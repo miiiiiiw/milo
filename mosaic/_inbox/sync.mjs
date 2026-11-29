@@ -30,7 +30,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的文章下次執行會重新套用
-const VERSION = 1;
+const VERSION = 2;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -43,7 +43,7 @@ const folders = readJSON("folders.json", {});
 const taipeiDay = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(d);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const strip = (s) => s.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
-const norm = (s) => strip(s).toLowerCase().replace(/\s+/g, "");
+const norm = (s) => strip(s).toLowerCase().replace(/[\s\-_]+/g, ""); // 忽略大小寫、空格與連字號：「Harness Engineering」＝ harness-engineering
 const metaOf = (html, name) => {
   const m = html.match(new RegExp(`<meta\\s+name=["']${name}["']\\s+content=["']([^"']*)["'][^>]*>`, "i"));
   return m ? m[1].trim() : null;
@@ -70,6 +70,8 @@ const CSS =
   ".page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}\n" +
   ".eyebrow{color:var(--olive)}\n" +
   "a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}\n" +
+  // 還沒有對應文章的 wiki 詞：顯示成一般文字（不加虛線），以免讀者以為可以點
+  "span.wiki{color:inherit;border-bottom:0}\n" +
   ".mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}\n" +
   ".mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}\n" +
   ".mz-nav a:hover{border-color:var(--dust)}\n" +
@@ -195,6 +197,7 @@ function transform(html, { series, seriesName, date, description, keywords, note
 const rows = [], problems = [], notes = [], rejected = {};
 let changed = 0, failed = 0;
 const touched = new Set();      // 這次寫入的文章 "系列/文章"
+const prevHtml = {};            // 寫入前網站上的版本，用來判斷哪些連結是這次新接上的
 let foldersChanged = false;
 
 for (const series of ls(inboxDir)) {
@@ -250,6 +253,7 @@ for (const series of ls(inboxDir)) {
     const srcImgs = ls(path.join(adir, "web"));
     for (const n of ls(path.join(dstDir, "web"))) if (!srcImgs.includes(n)) fs.rmSync(path.join(dstDir, "web", n));
     for (const n of srcImgs) fs.copyFileSync(path.join(adir, "web", n), path.join(dstDir, "web", n));
+    prevHtml[key] = old;
     fs.writeFileSync(path.join(dstDir, "index.html"), out);
     touched.add(key);
     for (const n of srcImgs) if (!c.used.has(n)) anotes.push(`\`web/${n}\` 沒有被文章使用`);
@@ -277,6 +281,7 @@ for (const series of ls(DST)) {
       title: strip((h.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || article),
       h1: strip((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || ""),
       date: metaOf(h, "date") || "", description: metaOf(h, "description") || "",
+      aliases: (metaOf(h, "aliases") || "").split(/[,，]/).map((x) => x.trim()).filter(Boolean),
       hasCover: fs.existsSync(path.join(DST, series, article, "web", "00-cover.jpg")),
     });
   }
@@ -288,9 +293,13 @@ for (const [s, list] of Object.entries(bySeries)) {
   const rank = (a) => (ord.includes(a.article) ? ord.indexOf(a.article) : 1e6);
   list.sort((a, b) => rank(a) - rank(b) || a.date.localeCompare(b.date) || a.title.localeCompare(b.title));
 }
-// wiki 詞 → 目標：已上線文章的標題（title 與 h1）＋對照表的別名
+// wiki 詞 → 目標，任一種對上就接成連結（後面的優先）：
+//   文章資料夾名（harness-engineering）→ 標題（title 與 h1）→ 文章自己的 <meta name="aliases"> → 對照表 aliases（Claude 維護）
+// 不靠標題一字不差，所以文章改標題不會讓連結斷掉。
 const termTarget = new Map();
+for (const p of published) termTarget.set(norm(p.article), p.key);
 for (const p of published) for (const t of [p.title, p.h1]) if (t) termTarget.set(norm(t), p.key);
+for (const p of published) for (const t of p.aliases) termTarget.set(norm(t), p.key);
 for (const [term, target] of Object.entries(ALIASES)) termTarget.set(norm(term), target);
 // 目標 → 從某篇文章出發的相對網址；目標不存在（還沒上線）就回傳 null
 function hrefFrom(fromKey, target) {
@@ -317,7 +326,7 @@ for (const p of published) {
     if (target === p.key) return m;
     const href = hrefFrom(p.key, target);
     if (!href) { const k = strip(inner); linkReport.pending.set(k, (linkReport.pending.get(k) || 0) + 1); return m; }
-    if (!before.includes(`href="${href}">${inner}</a>`)) linkReport.lit.add(`\`${p.key}\`：「${strip(inner)}」→ \`${href}\``);
+    if (!(prevHtml[p.key] ?? before).includes(`href="${href}">${inner}</a>`)) linkReport.lit.add(`\`${p.key}\`：「${strip(inner)}」→ \`${href}\``);
     return `<a class="wiki" href="${href}">${inner}</a>`;
   });
   s = s.replace(/data-mz-target="([^"]*)" href="[^"]*"/g, (m, t) => `data-mz-target="${t}" href="${esc(hrefFrom(p.key, t.replace(/&amp;/g, "&")) || "#")}"`);
