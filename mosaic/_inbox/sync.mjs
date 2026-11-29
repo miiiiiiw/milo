@@ -30,7 +30,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的文章下次執行會重新套用
-const VERSION = 2;
+const VERSION = 3;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -72,6 +72,16 @@ const CSS =
   "a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}\n" +
   // 還沒有對應文章的 wiki 詞：顯示成一般文字（不加虛線），以免讀者以為可以點
   "span.wiki{color:inherit;border-bottom:0}\n" +
+  // 三個閱讀層級：全文 Takeaway（唯一有底色的重點卡）＞ 小段 Takeaway（細線、無底色）＞ 往下讀（藍色出口）
+  "aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}\n" +
+  "aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}\n" +
+  "aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}\n" +
+  "p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}\n" +
+  "p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}\n" +
+  "p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}\n" +
+  "p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}\n" +
+  "p.mz-next>strong:first-child::after{content:\" →\"}\n" +
+  "p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}\n" +
   ".mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}\n" +
   ".mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}\n" +
   ".mz-nav a:hover{border-color:var(--dust)}\n" +
@@ -172,6 +182,9 @@ function transform(html, { series, seriesName, date, description, keywords, note
   let s = html;
   // 製圖筆記（原文圖解 Mermaid）不上線：配圖已取代它
   s = s.replace(/\s*<details\s+class=["'][^"']*\bsrc-notes\b[^"']*["'][\s\S]*?<\/details>/gi, "");
+  // 小段的「Takeaway：」「往下讀：」段落加上層級樣式（標籤去掉冒號，文字不動）
+  s = s.replace(/<p>\s*<strong>\s*Takeaway\s*[：:]\s*<\/strong>\s*/gi, '<p class="mz-takeaway"><strong>Takeaway</strong>');
+  s = s.replace(/<p>\s*<strong>\s*往下讀\s*[：:]\s*<\/strong>\s*/g, '<p class="mz-next"><strong>往下讀</strong>');
   // meta
   s = setMeta(s, "date", date);
   if (description) s = setMeta(s, "description", description);
