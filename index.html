@@ -321,7 +321,8 @@ function norm(f){
     tags: f.tags || [],
     cat: f.category || "",
     date: f.date || null,
-    dir: path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "",
+    // 乾貨拼圖：一篇文章是一個資料夾（mosaic/系列/文章/index.html），側欄把它直接放在系列底下，不多一層
+    dir: /^mosaic\/[^/]+\/[^/]+\/index\.html?$/i.test(path) ? path.split("/").slice(0, 2).join("/") : path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "",
     get tdir(){ return this._tdir ?? this.dir; }, set tdir(v){ this._tdir = v; }
   };
 }
@@ -492,7 +493,8 @@ function renderCover(){
 
 /* ---------- open / route ---------- */
 function show(path, push=true){
-  const f = FILES.find(x=>x.path===path || slug(x.path)===path);
+  // 乾貨拼圖的資料夾網址結尾有「/」，route() 會先拿掉，這裡補一種去掉結尾「/」的比對
+  const f = FILES.find(x=>x.path===path || slug(x.path)===path) || FILES.find(x=>/^mosaic\//.test(x.path) && slug(x.path).replace(/\/$/,"")===path);
   if(!f){ home(push); return; }
   path = CURRENT = f.path;
   const url = encodeURI(path);

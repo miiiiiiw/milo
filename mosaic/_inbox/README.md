@@ -1,0 +1,69 @@
+# 乾貨拼圖：收件匣同步
+
+頁面資料夾：`mosaic/`（導覽頁顯示「乾貨拼圖」）。這個 `_inbox` 資料夾以 `_` 開頭，不會出現在導覽頁，但 repo 是公開的。內容由 Grok Bot「萬花筒」產出。
+
+## 流程
+
+```
+Grok Bot（萬花筒）──寫入──▶ grokbot-inbox 的 mosaic/<系列>/<文章>/（index.html＋web/ 配圖）
+                                  │  每小時第 43 分（.github/workflows/mosaic-inbox.yml）
+                                  ▼
+  sync.mjs：檢查 → 套上 milo 規範 → 寫入 mosaic/<系列>/<文章>/ → 重算文章互連、系列導覽、系列目錄頁
+                                  ▼
+                   分支 grokbot/mosaic 開或更新 PR，報告寫在 PR 說明
+                                  ▼
+                    使用者合併＝發布（manifest workflow 自動更新清單）
+```
+
+讀收件匣用 `GROKBOT_INBOX_TOKEN`（唯讀，與原文學習、影片學習共用）。
+
+## 檔案
+
+| 檔案 | 用途 |
+|---|---|
+| `sync.mjs` | 檢查與轉換。用法：`node mosaic/_inbox/sync.mjs <收件匣的 mosaic 資料夾> <報告.md>`，在 repo 根目錄執行 |
+| `link-map.json` | Claude 維護的對照表：`aliases`（wiki 詞的別名 → 目標）、`hrefs`（底稿的本機連結 → 目標，`null` 表示拿掉）、`order`（系列 → 文章順序） |
+| `sources.json` | 已同步的文章與其收件匣版本的 sha256（整個資料夾一起算）；沒變就略過 |
+| `rejected.json` | 目前未通過的文章與原因 |
+
+交件規格（給 Grok Bot）在收件匣的 `mosaic/README.md`，由 Claude 維護；改 `sync.mjs` 的檢查規則時兩邊要一起改。
+
+## 網址
+
+- 文章：`mosaic/<系列>/<文章>/index.html` → `https://miiiiiiw.github.io/milo/mosaic/<系列>/<文章>/`
+- 系列目錄：`mosaic/<系列>/index.html`（同步時自動產生）→ `https://miiiiiiw.github.io/milo/mosaic/<系列>/`
+- 導覽頁側欄把文章直接放在系列底下（`index.html` 的 `norm()`，只對 `mosaic/系列/文章/index.html` 生效）。
+
+## 轉換規則
+
+文章正文與乾貨拼圖版型一字不改，只「加東西」：
+
+- **頁首小標**：原本的 kicker 換成「乾貨拼圖 · 系列名稱」，系列名稱一律取自 `folders.json` 的 `mosaic/<系列>`；新系列第一次同步時，取交件的 kicker 自動補進去。交件寫法不一致時報告會提醒。
+- **meta**：`date` 依序取 meta → 文中「寫於 YYYY-MM-DD」→ 收件日期，更新時保留原日期；`description` 沒有時取 Takeaway 第一句；`keywords` 放系列名稱（加上交件自己的）。
+- **進度條**：沿用共用的 `PROGRESS_CSS`／`PROGRESS_JS`。`<article>` 加上 `id="panel-article"`，共用腳本就會以整篇計算、刻度對應每個 H2。**共用的 `scripts/page-enhance.mjs` 不修改。**
+- **標籤**：外觀沿用 `TAGS_CSS`；腳本另寫一份（文章在第三層資料夾，回導覽頁要用完整網址）。
+- **暗色模式**：乾貨拼圖模板的顏色幾乎都是 CSS 變數，暗色時改寫變數（配色取自導覽頁暗色），另補 `th` 的寫死底色，圖片降到 0.88 亮度。讀 `localStorage` 的 `cab:theme` 跟著導覽頁 ◐ 切換，沒有設定時跟隨系統。
+- **製圖筆記**：`<details class="src-notes">`（原文圖解 Mermaid）上線時拿掉（2026-11-29 與使用者確認）。
+- **本機連結**：底稿裡指向本機檔案的連結（例如 `../../refs/*.md`）依 `link-map.json` 的 `hrefs` 改成網站連結，沒有對應就拿掉連結只留文字，報告列出。
+- **字型**：維持乾貨拼圖原本的系統黑體，不套原文學習的 Saira 規範。
+- 改了轉換規則就把 `VERSION` +1，所有已上線的文章會重新套用。
+
+## 文章互連與系列導覽（每次同步都依整個網站重算）
+
+- `<span class="wiki">詞</span>`：詞和已上線文章的標題（`<title>` 或 `<h1>`）相同，或在 `aliases` 裡，就接成連結；目標還沒上線就維持虛線文字。新文章上線時，舊文章裡指向它的詞會一起亮起來（報告列在「這次接上的文章連結」）。
+- 目標寫法：`系列`（系列目錄）、`系列/文章`、`/reading/xxx`（milo 根目錄的其他頁面）。
+- 文末自動加「上一篇／下一篇／系列目錄」，順序依 `order`，沒列的依日期。
+- 報告的「還沒對應的 wiki 詞」可以當作還沒寫的文章清單；別名或要指到原文學習的詞補進 `aliases`。
+
+## 檢查（未通過就不上線，網站上的舊版不動）
+
+- 系列、文章資料夾名：小寫英文、數字、`-`。
+- 一篇只能有 `index.html`（≤ 1 MB）和 `web/`；圖檔名小寫英文連字號，jpg／png／webp，單張 ≤ 800 KB。
+- `<img>` 只能用 `web/檔名`，且檔案存在；CSS `url()` 只能用 data: 或 `#id`。
+- 不允許 `<script>`、`<iframe>`、`<object>`、`<embed>`、`<form>`、`<base>`、`<meta http-equiv>`、事件屬性、`javascript:`、外部樣式表、`@import`、內嵌影音、`srcset`。一般超連結可以。
+- 必須有 `<!DOCTYPE html>`、`<title>`、`<h1>`、一個 `<article>`、`<style>`。
+
+## 其他
+
+- 收件匣同一篇更新＝覆蓋網站頁面。下架不自動化：手動刪除網站上的資料夾，並請 Grok Bot 從收件匣移除，否則下次會被放回來。
+- 圖片是獨立檔案（不轉 data URI），會永久留在 git 歷史裡。
