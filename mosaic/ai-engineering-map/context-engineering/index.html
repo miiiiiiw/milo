@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Context Engineering</title>
+<meta name="keywords" content="AI 工程知識地圖">
+<meta name="description" content="Context 是有限的注意力：每一步只放最少、最有用的資訊，其他的留著線索，需要時再取。">
+<meta name="date" content="2026-11-01">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>Context Engineering</h1>
+  <p class="meta meta-extra">寫於 2026-11-01</p>
+</header>
+<figure class="hero">
+  <img src="web/00-cover.jpg" alt="Context Engineering" width="1600" height="893">
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>Context 是有限的注意力：每一步只放最少、最有用的資訊，其他的留著線索，需要時再取。</p>
+
+</aside>
+<h2>為什麼要讀</h2>
+<p>在 Claude Code 裡做一件大一點的事，前半段很順，聊到後半段卻開始走樣：一開始講好的命名規則被忘了，改到一半又用回舊版的規格，明明說過不要動的檔案也被改了。Prompt 沒有變，變的是模型手上的資訊越來越多、越來越雜。</p>
+<p>反方向也會出問題：怕 AI 不懂，乾脆把整個資料夾、整份規格書都丟進去，結果回答反而更散。Prompt 寫清楚了還是出錯時，該檢查的就是另一半：模型在那一刻到底看到了什麼。</p>
+<figure class="article-fig">
+  <img src="web/01-why-read.jpg" alt="為什麼要讀：長對話越來越雜，整個資料夾一口氣倒進去也會散掉" width="1600" height="893">
+</figure>
+<h2>核心觀念</h2>
+<p>Context Engineering 是在 AI 每次要作答或做決策時，決定要放進哪些資訊：最相關、可信，而且剛好足夠。它和 <a class="wiki" href="../prompt-engineering/">Prompt Engineering</a> 一起組成第一階段「讓 AI 理解」：Prompt 決定怎麼提出要求，Context 決定模型依據什麼資訊工作。</p>
+<p>Context 指的是模型在那一刻看得到的所有內容，Prompt 只是其中一塊。以 Claude Code 為例，模型每一步看到的東西大致是這些：</p>
+<figure class="article-fig">
+  <img src="web/02-context-window.jpg" alt="Context Window：模型這一步看得到的全部" width="1600" height="893">
+</figure>
+<h3>為什麼不是越多越好</h3>
+<p>直覺上，資訊給得越多，模型應該越懂。實際上，Context 像人的工作記憶，容量有限，而且越塞越不精準：</p>
+<ul>
+<li><strong>注意力會被稀釋</strong>：每多一段內容，模型分給其他內容的注意力就少一點。Transformer 架構裡每個 token 都要和其他所有 token 建立關係，n 個 token 就有 n² 組關係要處理。
+</li>
+<li><strong>越長越容易忘</strong>：內容一長，模型準確找回其中某段資訊的能力就會下降，這個現象叫 context rot。下降是漸進的，不會在某個長度突然失效，所以很難察覺。
+</li>
+<li><strong>窗口更大也解決不了</strong>：雜訊和過期資訊一樣佔位置、一樣會干擾判斷。
+</li>
+</ul>
+<figure class="article-fig">
+  <img src="web/03-not-more.jpg" alt="為什麼不是越多越好：工作記憶快滿了" width="1600" height="893">
+</figure>
+<aside class="callout">
+<p>Find the smallest possible set of high-signal tokens that maximize the likelihood of some desired outcome.
+— Anthropic, Effective Context Engineering for AI Agents</p>
+
+</aside>
+<p>所以 Context 的價值取決於相關性、可信度和時效性，不是 token 的數量。</p>
+<h3>放什麼：每一塊都要精簡</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>內容</th>
+<th>容易出的問題</th>
+<th>比較好的做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系統提示詞、<code>AGENTS.md</code></td>
+<td>太死：寫成一長串「如果……就……」；太虛：只有空泛的期待，假設模型懂背景</td>
+<td>寫在剛好的高度：給原則和判斷依據，用標題分段；從精簡版開始，看到失誤再補</td>
+</tr>
+<tr>
+<td>工具</td>
+<td>工具太多、功能重疊，模型不知道該用哪一個</td>
+<td>每個工具功能清楚、不重疊；工具組怎麼設計，見 <span class="wiki">Harness Engineering</span></td>
+</tr>
+<tr>
+<td>範例</td>
+<td>用一長串特殊情況的規則來代替範例</td>
+<td>放幾個多樣、具代表性的範例，這是 <span class="wiki">Few-shot</span> 的用法</td>
+</tr>
+<tr>
+<td>文件與資料</td>
+<td>新舊版本混在一起，推論被當成事實</td>
+<td>區分已確認的事實、推論、過期資料和待確認事項，只給目前需要的那部分</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>「精簡」不等於「短」。系統提示詞可以很長，只要每一段都在提供判斷需要的資訊。</p>
+<figure class="article-fig">
+  <img src="web/04-what-to-include.jpg" alt="放什麼：每一塊都要精簡" width="1600" height="893">
+</figure>
+<h3>什麼時候取：事先放，還是需要時再找</h3>
+<p>資訊不一定要一開始就全部放進來。取用的時機有三種做法：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>怎麼運作</th>
+<th>優點</th>
+<th>代價</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>事先取用</td>
+<td>作答前先從知識庫找出相關內容放進來，例如 <span class="wiki">RAG</span></td>
+<td>快，資訊一開始就到位</td>
+<td>取回的內容可能不夠準，或已經過時</td>
+</tr>
+<tr>
+<td>需要時再取</td>
+<td>只留下檔案路徑、連結這類線索，模型工作時自己用工具去讀</td>
+<td>只讀真正需要的部分，Context 保持乾淨</td>
+<td>比較慢；工具和判斷不好時，反而會浪費 Context</td>
+</tr>
+<tr>
+<td>混合</td>
+<td>固定要知道的先放，其他的需要時再找</td>
+<td>兩邊的好處都拿到</td>
+<td>要想清楚哪些算「固定要知道」</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Claude Code 用的就是混合：專案說明檔 <code>AGENTS.md</code> 一開工就放進 Context，其他檔案則是用 glob、grep 這類搜尋工具，需要時才找出來讀，分析大量資料時，也是用 head、tail 這類指令只看一部分，不把整份資料載入。檔名、資料夾結構、修改時間本身也是線索：放在 <code>tests/</code> 裡的 <code>utils.py</code> 和放在 <code>src/</code> 裡的，用途就不一樣。</p>
+<figure class="article-fig">
+  <img src="web/05-when-to-retrieve.jpg" alt="什麼時候取：事先取用、需要時再取、混合" width="1600" height="893">
+</figure>
+<aside class="callout">
+<p>請 AI 修改一份 PRD 時，不必讓它讀完整個專案的歷史。只取回這個功能的最新需求、相關的設計決策和還沒解決的問題；其他文件只給路徑，真的需要時它可以自己打開。</p>
+
+</aside>
+<h3>長任務怎麼保住重點</h3>
+<p>任務長到超過一個 Context Window 能裝的量，例如花好幾個小時的重構或研究，就需要額外的機制，讓關鍵資訊撐過整個過程：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>怎麼運作</th>
+<th>適合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="wiki">Context Compression</span></td>
+<td>快滿的時候，把對話摘要起來，用摘要開一個新的 Context；保留架構決策和還沒解決的問題，丟掉重複的工具輸出</td>
+<td>來回很多的長對話</td>
+</tr>
+<tr>
+<td>結構化筆記</td>
+<td>模型把進度、決策和待辦寫進 Context 外的檔案，例如 <code>NOTES.md</code>，之後再讀回來；這是 <span class="wiki">Memory</span> 的一種做法</td>
+<td>有明確里程碑、會反覆迭代的開發</td>
+</tr>
+<tr>
+<td>子 Agent</td>
+<td>主 Agent 負責規劃，把探索工作交給子 Agent；子 Agent 在乾淨的 Context 裡探索，只回傳精簡的摘要</td>
+<td>需要平行探索的複雜研究和分析</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>子 Agent 的做法，是把大量的探索過程留在主 Agent 看不到的地方：</p>
+<figure class="article-fig">
+  <img src="web/06-long-tasks.jpg" alt="子 Agent 怎麼保護主 Agent 的 Context" width="1600" height="893">
+</figure>
+<p>壓縮摘要時，先求不漏，再求精簡：先確定每一項重要資訊都留下來，再慢慢刪掉多餘的部分。漏掉的決策，之後很難察覺。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>數字</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Transformer 的 token 關係數</td>
+<td>n 個 token 有 n² 組</td>
+<td>Anthropic, Effective Context Engineering for AI Agents</td>
+</tr>
+<tr>
+<td>子 Agent 回傳的摘要</td>
+<td>約 1,000–2,000 tokens</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>子 Agent 探索時的用量</td>
+<td>可能數萬 tokens</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>靠筆記跨過 Context 重置的長任務實例</td>
+<td>數千個遊戲步驟（Claude 玩寶可夢）</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2>哪裡不一樣</h2>
+<p>直覺會把 Context 的問題想成「給得不夠」：窗口越大越好，資料越完整越安心。</p>
+<p>麻煩的往往是反過來的「給太多」。Context 是一份需要每一步重新整理的預算：放進一段新內容，就要問它值不值得佔掉這些注意力。這也讓 Prompt 和 Context 的關係變得清楚：Prompt 是放進預算裡的其中一筆，Context Engineering 管的是整份預算。</p>
+<figure class="article-fig">
+  <img src="web/07-whats-different.jpg" alt="注意力預算：Prompt 只是其中一筆" width="1600" height="893">
+</figure>
+<p>時機也是一個容易忽略的面向。資訊不必在開頭就全部放好，留下路徑和檔名這類線索，讓模型需要時自己去讀，常常比一次塞滿更好。Claude Code 會用 grep 找檔案、只讀需要的段落，原因就在這裡。</p>
+<h2>怎麼用起來</h2>
+<ul>
+<li>長對話裡，AI 開始忘記前面講好的決定時，先把關鍵決策寫進筆記檔，或請它摘要後開一個新的對話。
+</li>
+<li>想把整個資料夾丟給 AI 時，改成給路徑和資料夾結構，讓它自己找需要的檔案。
+</li>
+<li>寫 <code>AGENTS.md</code> 時，只寫每次開工都必須知道的規則；只在特定任務才用到的說明，放在別的檔案，留一行指向它。
+</li>
+<li>同時有新舊版本的資料時，只給最新版，或明確標出哪一份是最新的。
+</li>
+<li>裝了很多工具或 MCP 時，拿掉功能重疊的；連自己都說不出差別的兩個工具，留一個就好。
+</li>
+<li>要做大範圍的調查時，交給子 Agent，主對話只收摘要。
+</li>
+</ul>
+<p>下一步可以試的：在 Claude Code 裡用 <code>/context</code> 看一次目前 Context 被什麼佔掉，再試著用 <code>/compact</code> 壓縮一次，比較壓縮前後 AI 還記得哪些決策。</p>
+<figure class="article-fig">
+  <img src="web/08-how-to-use.jpg" alt="怎麼用起來：六條檢查清單" width="1600" height="893">
+</figure>
+<h2>邊界與疑問</h2>
+<p>Context 處理的是「資訊對不對、夠不夠、乾不乾淨」。要求本身沒講清楚，屬於 <a class="wiki" href="../prompt-engineering/">Prompt Engineering</a> 的範圍；資訊都在，卻沒辦法讀檔或執行，是 <span class="wiki">Harness Engineering</span> 的問題。</p>
+<p>模型越來越強之後，需要人事先安排的部分大概會越來越少，但「Context 是有限資源」這件事看起來不會變。需要時再取也不是萬能的：比較慢，而且模型的搜尋工具和判斷力不夠好時，它會把 Context 浪費在讀錯的檔案上。</p>
+<aside class="callout question">
+<p>「最少但足夠」要怎麼判斷？目前只能靠失誤反推：看到 AI 缺了什麼就補，看到它被什麼干擾就刪。有沒有更早就能察覺的訊號？</p>
+
+</aside>
+<aside class="callout question">
+<p><code>AGENTS.md</code> 寫到多長會開始變成雜訊？規則越寫越多是很自然的事，什麼時候該拆成需要時才讀的檔案，還需要實際用一陣子才知道。初步的答案寫在 <span class="wiki">Agent-first Repository</span>：<code>AGENTS.md</code> 只寫約 100 行，當成目錄，指向真正放知識的 <code>docs/</code>。</p>
+
+</aside>
+<h2>連結</h2>
+<ul>
+<li><a class="wiki" href="../how-to-make-ai-reliable/">怎麼讓 AI 可靠地完成工作？</a>：總綱，Context Engineering 是第一階段「讓 AI 理解」的後半段
+<ul>
+<li><span class="wiki">RAG</span>：事先取用的代表做法，需要時從知識庫找出相關內容
+</li>
+<li><span class="wiki">Memory</span>：讓重要的偏好、進度和決策跨步驟、跨對話保留下來
+</li>
+<li><span class="wiki">Context Compression</span>：長任務快超出 Context Window 時，摘要並保留關鍵決策
+</li>
+</ul>
+
+</li>
+<li><a class="wiki" href="../prompt-engineering/">Prompt Engineering</a>：第一階段的前半段，Prompt 是 Context 裡的其中一塊
+</li>
+<li><span class="wiki">Few-shot</span>：範例也是 Context 的一部分，少量多樣的範例勝過一長串規則
+</li>
+<li><span class="wiki">Harness Engineering</span>：需要時再取的前提，是模型手上有可靠的搜尋和讀檔工具
+</li>
+<li><span class="wiki">Multi-Agent</span>：子 Agent 是多個 Agent 分工的一種形式，在這裡的作用是保護主 Agent 的 Context
+</li>
+<li><span class="wiki">Skills</span>：只先放一段說明，需要時才讀完整內容，看起來就是「需要時再取」的一種應用
+</li>
+</ul>
+<p><strong>來源</strong>（2026-11-01 查閱）</p>
+<ul>
+<li>AI Engineering 知識地圖 v1.0：主題定位、四種主要方法、來源管理、修改 PRD 的例子
+</li>
+<li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic — Effective Context Engineering for AI Agents</a>：Context 是有限資源、context rot、系統提示詞的高度、工具與範例的原則、需要時再取與混合策略、壓縮、結構化筆記、子 Agent
+</li>
+</ul>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../prompt-engineering/"><small>← 上一篇</small>Prompt Engineering</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 3 篇</a></nav>
+</article>
+</body>
+</html>
