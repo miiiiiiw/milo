@@ -182,6 +182,15 @@ article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
 .eyebrow{color:var(--olive)}
 a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
 span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
 .mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
 .mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
 .mz-nav a:hover{border-color:var(--dust)}
@@ -320,8 +329,8 @@ span.wiki{color:inherit;border-bottom:0}
 <p><strong>為什麼需要：</strong> 目標模糊、格式不明的時候，模型能力再強，給出的答案也很難直接使用。</p>
 <p><strong>如何運作：</strong> 交代四件事：目標、必要的背景、限制和完成標準、輸出形式。輸出形式很難用文字描述時，就給一個範例，這個做法叫 <span class="wiki">Few-shot</span>。</p>
 <p><strong>什麼時候用：</strong> 把訪談逐字稿整理成會議紀錄時，只說「整理一下」不夠；寫成「保留決議、待辦、負責人，不確定的標示待確認」，產出才能直接使用。</p>
-<p><strong>Takeaway：</strong> 好的 Prompt 不是長，而是目標、條件和驗收標準都很清楚。</p>
-<p><strong>往下讀：</strong> <a class="wiki" href="../prompt-engineering/">Prompt Engineering</a>，交辦的四件事怎麼寫、常用的技巧，以及哪些問題不該再靠改 Prompt 解決。</p>
+<p class="mz-takeaway"><strong>Takeaway</strong>好的 Prompt 不是長，而是目標、條件和驗收標準都很清楚。</p>
+<p class="mz-next"><strong>往下讀</strong><a class="wiki" href="../prompt-engineering/">Prompt Engineering</a>，交辦的四件事怎麼寫、常用的技巧，以及哪些問題不該再靠改 Prompt 解決。</p>
 <h3>Context Engineering：給對的資訊，而不是全部</h3>
 <p><strong>一句話理解：</strong> AI 每次要作答或做決策時，提供最相關、可信而且足夠的資訊。</p>
 <p><strong>為什麼需要：</strong> 模型不知道公司內部的規格，在冗長的對話裡也可能抓錯最新的決策；資訊塞得太多，成本和干擾也會跟著上升。</p>
@@ -340,8 +349,8 @@ span.wiki{color:inherit;border-bottom:0}
   <img src="web/03-context.jpg" alt="Context Engineering：給對的資訊，而不是全部" width="1600" height="893">
 </figure>
 <p><strong>什麼時候用：</strong> 請 AI 修改 PRD 時，只取回這個功能的最新需求、相關的設計決策和還沒解決的問題，不必每次都讀完整個專案的歷史。Claude Code 專案裡的 <code>AGENTS.md</code> 也是一種 Context：每次開工前，先讓 AI 知道這個專案的規則。</p>
-<p><strong>Takeaway：</strong> Context 的價值取決於相關性、可信度和時效性，不是 Token 的數量。</p>
-<p><strong>往下讀：</strong> <a class="wiki" href="../context-engineering/">Context Engineering</a>，為什麼資訊不是越多越好、事先放還是需要時再找，以及長任務怎麼保住重點。</p>
+<p class="mz-takeaway"><strong>Takeaway</strong>Context 的價值取決於相關性、可信度和時效性，不是 Token 的數量。</p>
+<p class="mz-next"><strong>往下讀</strong><a class="wiki" href="../context-engineering/">Context Engineering</a>，為什麼資訊不是越多越好、事先放還是需要時再找，以及長任務怎麼保住重點。</p>
 <p>第二階段的主角是 <span class="wiki">AI Agent</span>：能自己決定下一步、呼叫工具、完成多步驟任務的 AI 系統。接下來兩個主軸，分別回答它「在什麼條件下工作」和「怎麼持續工作」。</p>
 <h3>Harness Engineering：讓 AI 能安全地動手</h3>
 <p><strong>一句話理解：</strong> 設計模型周圍的執行框架，包括工具、環境、權限和驗證方式，讓 AI 從回答走向行動。</p>
@@ -361,8 +370,8 @@ span.wiki{color:inherit;border-bottom:0}
   <img src="web/04-harness.jpg" alt="Harness Engineering：讓 AI 能安全地動手" width="1600" height="893">
 </figure>
 <p><strong>什麼時候用：</strong> Coding Agent 可以讀取指定的 repository、修改允許修改的檔案、執行單元測試，但部署到正式環境前需要人工核准。Claude Code 和 Codex 本身就是 Harness 的實例：執行指令前跳出的權限確認、可以呼叫的工具、可以載入的 Skills，都屬於這一層。</p>
-<p><strong>Takeaway：</strong> 工具多不代表能力好；工具清楚、可靠、權限適當才重要。每個組件都隱含「模型自己做不到」的假設，模型變強之後，要回頭拆掉用不到的部分。</p>
-<p><strong>往下讀：</strong> <span class="wiki">Harness Engineering</span>，讓 AI 看得見自己的成果、讓另一個 Agent 驗收、先劃好權限範圍，以及 Harness 為什麼會過期。</p>
+<p class="mz-takeaway"><strong>Takeaway</strong>工具多不代表能力好；工具清楚、可靠、權限適當才重要。每個組件都隱含「模型自己做不到」的假設，模型變強之後，要回頭拆掉用不到的部分。</p>
+<p class="mz-next"><strong>往下讀</strong><span class="wiki">Harness Engineering</span>，讓 AI 看得見自己的成果、讓另一個 Agent 驗收、先劃好權限範圍，以及 Harness 為什麼會過期。</p>
 <h3>Loop Engineering：根據結果修正，直到完成</h3>
 <p><strong>一句話理解：</strong> 讓 AI 根據行動的結果調整下一步，直到達成目標，或觸發預先定義好的停止條件。</p>
 <p><strong>為什麼需要：</strong> 寫程式、查資料、修問題，很少靠一次回覆就能完成。</p>
@@ -382,8 +391,8 @@ span.wiki{color:inherit;border-bottom:0}
   <img src="web/05-loop.jpg" alt="Loop 的回饋循環" width="1600" height="893">
 </figure>
 <p><strong>什麼時候用：</strong> Agent 改完程式就執行測試；失敗了就讀錯誤訊息、修正、再測一次；通過或達到重試上限時停止。</p>
-<p><strong>Takeaway：</strong> Loop 的核心是有回饋的迭代，不是無限重試。目標能被驗證，才有辦法判斷什麼時候該停下來。</p>
-<p><strong>往下讀：</strong> <span class="wiki">Loop Engineering</span>，開始前要定好的四件事、什麼樣的回饋擋得下錯誤，以及一個只有一行指令的極簡迴圈。</p>
+<p class="mz-takeaway"><strong>Takeaway</strong>Loop 的核心是有回饋的迭代，不是無限重試。目標能被驗證，才有辦法判斷什麼時候該停下來。</p>
+<p class="mz-next"><strong>往下讀</strong><span class="wiki">Loop Engineering</span>，開始前要定好的四件事、什麼樣的回饋擋得下錯誤，以及一個只有一行指令的極簡迴圈。</p>
 <p>工作從一條直線，變成有分支、有依賴、需要交接的網絡時，就進入第三階段。這一階段只有一個主軸，處理的是流程本身怎麼組織。</p>
 <h3>Graph Engineering：把複雜流程攤開來</h3>
 <p><strong>一句話理解：</strong> 用節點、連線和共享狀態，表示任務怎麼分工、依賴、分支、交接，以及出錯後怎麼恢復。</p>
@@ -403,8 +412,8 @@ span.wiki{color:inherit;border-bottom:0}
 <figure class="article-fig">
   <img src="web/06-graph.jpg" alt="PRD 產出流程" width="1600" height="893">
 </figure>
-<p><strong>Takeaway：</strong> 不需要分支和狀態管理的簡單任務，不必付出 Graph 的額外複雜度。</p>
-<p><strong>往下讀：</strong> <span class="wiki">Graph Engineering</span>，怎麼把工作畫成圖、出錯和暫停怎麼設計，以及 Graph 的兩種意思。</p>
+<p class="mz-takeaway"><strong>Takeaway</strong>不需要分支和狀態管理的簡單任務，不必付出 Graph 的額外複雜度。</p>
+<p class="mz-next"><strong>往下讀</strong><span class="wiki">Graph Engineering</span>，怎麼把工作畫成圖、出錯和暫停怎麼設計，以及 Graph 的兩種意思。</p>
 <h3>可靠性實務：貫穿所有階段</h3>
 <p>第四階段不是另一個主軸，而是作用在前面每一個主軸上的品質與營運實務。</p>
 <div class="table-wrap">
@@ -451,7 +460,7 @@ span.wiki{color:inherit;border-bottom:0}
 </tbody>
 </table>
 </div>
-<p><strong>往下讀：</strong> <span class="wiki">AI 可靠性實務</span>，五項實務各自怎麼做，以及從執行紀錄到持續改善的飛輪。</p>
+<p class="mz-next"><strong>往下讀</strong><span class="wiki">AI 可靠性實務</span>，五項實務各自怎麼做，以及從執行紀錄到持續改善的飛輪。</p>
 <h2>哪裡不一樣</h2>
 <p>剛開始看這四個階段，很容易把它讀成一條升級路線：先學 Prompt、再學 Context，最後做到 Multi-Agent 才算完整。整理完才看出，它其實是一張<strong>診斷表</strong>：每一層解決不同的問題，該用哪一層，取決於現在卡在哪裡。</p>
 <p>順著這個角度，真正需要花力氣的是把邊界畫清楚。這些邊界正好是最容易混淆的地方：</p>
