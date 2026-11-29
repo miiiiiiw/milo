@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>怎麼讓 AI 可靠地完成工作？</title>
+<meta name="keywords" content="AI 工程知識地圖">
+<meta name="description" content="先判斷 AI 卡在理解、執行、協作還是可靠，再選對應的方法；不必一次導入全部。">
+<meta name="date" content="2026-10-31">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>怎麼讓 AI 可靠地完成工作？</h1>
+  <p class="meta meta-extra">寫於 2026-10-31</p>
+</header>
+<figure class="hero">
+  <img src="web/00-cover.jpg" alt="怎麼讓 AI 可靠地完成工作？" width="1600" height="893">
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>先判斷 AI 卡在理解、執行、協作還是可靠，再選對應的方法；不必一次導入全部。</p>
+
+</aside>
+<h2>為什麼要讀</h2>
+<p>在 Claude Code、Codex 這類工具裡，一句指令就能讓 AI 讀檔、改程式、跑測試。可是一旦結果不對，問題可能出在很多地方：指令沒講清楚、沒讀到該讀的檔案、沒有權限，或是改完根本沒驗證。只會調整 Prompt，能處理的只有第一種。</p>
+<p>AI 應用會遇到的問題，可以拆成四個：</p>
+<ol>
+<li><strong>理解</strong>：AI 理解目標了嗎？拿到正確的資訊了嗎？
+</li>
+<li><strong>執行</strong>：有合適的工具、環境，以及持續工作的機制嗎？
+</li>
+<li><strong>協作</strong>：多個步驟或 Agent 之間，怎麼分工、交接、保存狀態？
+</li>
+<li><strong>可靠</strong>：怎麼證明結果正確、安全、可以追蹤，而且成本合理？
+</li>
+</ol>
+<p>結果不對時，先問「卡在哪一個」，比先問「該換什麼工具」更快找到方向。</p>
+<figure class="article-fig">
+  <img src="web/01-why-read.jpg" alt="為什麼要讀：結果不對時，先問卡在哪一個" width="1600" height="893">
+</figure>
+<h2>核心觀念</h2>
+<p>四個問題各對應一個階段，撐起整張地圖的是五個核心主軸：Prompt、Context、Harness、Loop、Graph Engineering。RAG、MCP、Evals 這些則是在主軸底下運作的技術和實務。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>階段</th>
+<th>情境問題</th>
+<th>核心主軸</th>
+<th>延伸主題</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>01 讓 AI 理解</strong></td>
+<td>AI 聽懂了嗎？知道必要的背景嗎？</td>
+<td>Prompt Engineering、Context Engineering</td>
+<td>Few-shot、結構化輸出、RAG、Memory、Context Compression</td>
+</tr>
+<tr>
+<td><strong>02 讓 AI 執行</strong></td>
+<td>能不能真正動手完成多步驟任務？</td>
+<td>Harness Engineering、Loop Engineering</td>
+<td>AI Agent、Function Calling、MCP、Skills、沙箱、工具權限</td>
+</tr>
+<tr>
+<td><strong>03 讓 AI 協作</strong></td>
+<td>有分支、依賴和分工時怎麼組織？</td>
+<td>Graph Engineering</td>
+<td>Workflow、State、Multi-Agent、Handoff、Knowledge Graph</td>
+</tr>
+<tr>
+<td><strong>04 讓 AI 可靠</strong></td>
+<td>品質怎麼驗證？出錯怎麼控制？</td>
+<td>跨領域的品質與營運實務</td>
+<td>Evals、Guardrails、Human-in-the-loop、Tracing、成本與模型選擇</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>這是方便學習的分層，不是一定要照順序走的路線：簡單任務只用 Prompt 就夠，也不是每個產品都需要 Graph。第四階段的位置也不一樣，它不是疊在第三階段上面的一層，而是貫穿前三個階段的品質檢查。</p>
+<p>疊起來看，前三個階段各自獨立，外框的「可靠」把它們全部包住：</p>
+<figure class="article-fig">
+  <img src="web/02-core-idea.jpg" alt="AI 工程四階段全景" width="1600" height="893">
+</figure>
+<p>第一階段要回答的是「AI 聽懂了嗎」。兩個主軸各管一半：Prompt 決定怎麼提出要求，Context 決定模型依據什麼資訊工作。</p>
+<h3>Prompt Engineering：把要求說清楚</h3>
+<p><strong>一句話理解：</strong> 設計清楚、可以執行、可以檢查的指令，讓模型知道要做什麼、遵守哪些限制、用什麼形式呈現結果。</p>
+<p><strong>為什麼需要：</strong> 目標模糊、格式不明的時候，模型能力再強，給出的答案也很難直接使用。</p>
+<p><strong>如何運作：</strong> 交代四件事：目標、必要的背景、限制和完成標準、輸出形式。輸出形式很難用文字描述時，就給一個範例，這個做法叫 <span class="wiki">Few-shot</span>。</p>
+<p><strong>什麼時候用：</strong> 把訪談逐字稿整理成會議紀錄時，只說「整理一下」不夠；寫成「保留決議、待辦、負責人，不確定的標示待確認」，產出才能直接使用。</p>
+<p><strong>Takeaway：</strong> 好的 Prompt 不是長，而是目標、條件和驗收標準都很清楚。</p>
+<p><strong>往下讀：</strong> <a class="wiki" href="../prompt-engineering/">Prompt Engineering</a>，交辦的四件事怎麼寫、常用的技巧，以及哪些問題不該再靠改 Prompt 解決。</p>
+<h3>Context Engineering：給對的資訊，而不是全部</h3>
+<p><strong>一句話理解：</strong> AI 每次要作答或做決策時，提供最相關、可信而且足夠的資訊。</p>
+<p><strong>為什麼需要：</strong> 模型不知道公司內部的規格，在冗長的對話裡也可能抓錯最新的決策；資訊塞得太多，成本和干擾也會跟著上升。</p>
+<p><strong>如何運作：</strong></p>
+<ul>
+<li><span class="wiki">RAG</span>：需要的時候，從文件或知識庫取回和問題相關的內容，再交給模型參考
+</li>
+<li><span class="wiki">Memory</span>：保留跨步驟、跨對話值得記住的偏好、進度和決策，過期時更新
+</li>
+<li><span class="wiki">Context Compression</span>：把舊的紀錄摘要起來，只保留關鍵決策，避免重要資訊被大量的過程訊息淹沒
+</li>
+<li>來源管理：區分已經確認的事實、推論、過期的資料和待確認的事項
+</li>
+</ul>
+<figure class="article-fig">
+  <img src="web/03-context.jpg" alt="Context Engineering：給對的資訊，而不是全部" width="1600" height="893">
+</figure>
+<p><strong>什麼時候用：</strong> 請 AI 修改 PRD 時，只取回這個功能的最新需求、相關的設計決策和還沒解決的問題，不必每次都讀完整個專案的歷史。Claude Code 專案裡的 <code>AGENTS.md</code> 也是一種 Context：每次開工前，先讓 AI 知道這個專案的規則。</p>
+<p><strong>Takeaway：</strong> Context 的價值取決於相關性、可信度和時效性，不是 Token 的數量。</p>
+<p><strong>往下讀：</strong> <a class="wiki" href="../context-engineering/">Context Engineering</a>，為什麼資訊不是越多越好、事先放還是需要時再找，以及長任務怎麼保住重點。</p>
+<p>第二階段的主角是 <span class="wiki">AI Agent</span>：能自己決定下一步、呼叫工具、完成多步驟任務的 AI 系統。接下來兩個主軸，分別回答它「在什麼條件下工作」和「怎麼持續工作」。</p>
+<h3>Harness Engineering：讓 AI 能安全地動手</h3>
+<p><strong>一句話理解：</strong> 設計模型周圍的執行框架，包括工具、環境、權限和驗證方式，讓 AI 從回答走向行動。</p>
+<p><strong>為什麼需要：</strong> AI 可能說得出該怎麼修，但如果不能讀寫檔案、不能執行測試，就沒辦法把建議變成成果。</p>
+<p><strong>如何運作：</strong> 由四類組件構成：</p>
+<ul>
+<li><strong>工具與介面</strong>：<span class="wiki">Function Calling</span>（模型用結構化的格式呼叫外部函式）、API、<span class="wiki">MCP</span>（讓 AI 連接外部工具和資料的開放協定）
+</li>
+<li><strong>執行環境</strong>：工作目錄、程式執行環境、沙箱、必要的依賴套件
+</li>
+<li><strong>可重用能力</strong>：<span class="wiki">Skills</span>（打包好的作業程序和指令，需要時才載入）、專案指令
+</li>
+<li><strong>控制與驗證</strong>：權限邊界、核准要求、測試工具、狀態保存、執行紀錄
+</li>
+</ul>
+<figure class="article-fig">
+  <img src="web/04-harness.jpg" alt="Harness Engineering：讓 AI 能安全地動手" width="1600" height="893">
+</figure>
+<p><strong>什麼時候用：</strong> Coding Agent 可以讀取指定的 repository、修改允許修改的檔案、執行單元測試，但部署到正式環境前需要人工核准。Claude Code 和 Codex 本身就是 Harness 的實例：執行指令前跳出的權限確認、可以呼叫的工具、可以載入的 Skills，都屬於這一層。</p>
+<p><strong>Takeaway：</strong> 工具多不代表能力好；工具清楚、可靠、權限適當才重要。每個組件都隱含「模型自己做不到」的假設，模型變強之後，要回頭拆掉用不到的部分。</p>
+<p><strong>往下讀：</strong> <span class="wiki">Harness Engineering</span>，讓 AI 看得見自己的成果、讓另一個 Agent 驗收、先劃好權限範圍，以及 Harness 為什麼會過期。</p>
+<h3>Loop Engineering：根據結果修正，直到完成</h3>
+<p><strong>一句話理解：</strong> 讓 AI 根據行動的結果調整下一步，直到達成目標，或觸發預先定義好的停止條件。</p>
+<p><strong>為什麼需要：</strong> 寫程式、查資料、修問題，很少靠一次回覆就能完成。</p>
+<p><strong>如何運作：</strong> 基本循環是「設定目標 → 執行 → 觀察結果 → 驗證 → 修正或結束」。設計時要先定好四件事：</p>
+<ol>
+<li><strong>成功條件</strong>：例如測試通過、必要的資料都齊了
+</li>
+<li><strong>回饋依據</strong>：測試、系統結果或人工意見，不只靠 AI 自己評估
+</li>
+<li><strong>停止條件</strong>：重試上限、成本預算、逾時、人工接管
+</li>
+<li><strong>狀態延續</strong>：每一輪保留必要的進度，避免重做做過的事
+</li>
+</ol>
+<p>下圖是這個循環，關鍵在「驗證」這一步之後的兩個出口：</p>
+<figure class="article-fig">
+  <img src="web/05-loop.jpg" alt="Loop 的回饋循環" width="1600" height="893">
+</figure>
+<p><strong>什麼時候用：</strong> Agent 改完程式就執行測試；失敗了就讀錯誤訊息、修正、再測一次；通過或達到重試上限時停止。</p>
+<p><strong>Takeaway：</strong> Loop 的核心是有回饋的迭代，不是無限重試。目標能被驗證，才有辦法判斷什麼時候該停下來。</p>
+<p><strong>往下讀：</strong> <span class="wiki">Loop Engineering</span>，開始前要定好的四件事、什麼樣的回饋擋得下錯誤，以及一個只有一行指令的極簡迴圈。</p>
+<p>工作從一條直線，變成有分支、有依賴、需要交接的網絡時，就進入第三階段。這一階段只有一個主軸，處理的是流程本身怎麼組織。</p>
+<h3>Graph Engineering：把複雜流程攤開來</h3>
+<p><strong>一句話理解：</strong> 用節點、連線和共享狀態，表示任務怎麼分工、依賴、分支、交接，以及出錯後怎麼恢復。</p>
+<p><strong>為什麼需要：</strong> 多個步驟、條件判斷、平行任務和人工核准混在一起時，只用一條連續的指令，很難追蹤進度和錯誤。</p>
+<p><strong>如何運作：</strong> 由四個元素構成：</p>
+<ul>
+<li><strong>Node（節點）</strong>：一個任務、Agent 或處理步驟
+</li>
+<li><strong>Edge（連線）</strong>：決定下一步去哪裡，可以是條件分支或循環
+</li>
+<li><strong>State（狀態）</strong>：各節點共用的資料、進度和決策
+</li>
+<li><strong>Handoff（交接）</strong>：把工作交給另一個節點、Agent 或人工審查者
+</li>
+</ul>
+<p><strong>什麼時候用：</strong> AI 產出 PRD 的流程：先分析訪談和現有文件，再寫草稿；缺少關鍵資料就回頭查詢，品質檢查通過後交給 PM 審核。下圖看的是其中的條件分支和交接：</p>
+<figure class="article-fig">
+  <img src="web/06-graph.jpg" alt="PRD 產出流程" width="1600" height="893">
+</figure>
+<p><strong>Takeaway：</strong> 不需要分支和狀態管理的簡單任務，不必付出 Graph 的額外複雜度。</p>
+<p><strong>往下讀：</strong> <span class="wiki">Graph Engineering</span>，怎麼把工作畫成圖、出錯和暫停怎麼設計，以及 Graph 的兩種意思。</p>
+<h3>可靠性實務：貫穿所有階段</h3>
+<p>第四階段不是另一個主軸，而是作用在前面每一個主軸上的品質與營運實務。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>實務</th>
+<th>是什麼</th>
+<th>回答的問題</th>
+<th>立即可用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="wiki">Evals</span></td>
+<td>用有代表性的測試案例和可以檢查的標準，評估 AI 的表現</td>
+<td>AI 真的變好了嗎？</td>
+<td>每次修改 Prompt、Context 或工具配置，都用同一批案例比較結果</td>
+</tr>
+<tr>
+<td><span class="wiki">Guardrails</span></td>
+<td>由系統強制執行的限制，例如禁止寫入敏感資料</td>
+<td>哪些行為必須受控？</td>
+<td>把權限分成「可以自動讀取」「可以自動修改」「必須核准才能執行」三級</td>
+</tr>
+<tr>
+<td><span class="wiki">Human-in-the-loop</span></td>
+<td>在關鍵步驟由人審核或核准</td>
+<td>哪些決定該留給人？</td>
+<td>外部寫入、金流、正式部署之前，要求人工核准</td>
+</tr>
+<tr>
+<td><span class="wiki">Tracing</span></td>
+<td>記錄模型呼叫、工具使用、交接、錯誤、耗時和 Token 用量</td>
+<td>出錯時怎麼找原因？</td>
+<td>追查是檢索錯、判斷錯、工具錯，還是交接錯</td>
+</tr>
+<tr>
+<td><span class="wiki">模型選擇與成本</span></td>
+<td>依照準確度、延遲、上下文長度和成本來選模型</td>
+<td>每一步都需要最強的模型嗎？</td>
+<td>常見的任務同時記錄成功率、耗時和單次成本</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>往下讀：</strong> <span class="wiki">AI 可靠性實務</span>，五項實務各自怎麼做，以及從執行紀錄到持續改善的飛輪。</p>
+<h2>哪裡不一樣</h2>
+<p>剛開始看這四個階段，很容易把它讀成一條升級路線：先學 Prompt、再學 Context，最後做到 Multi-Agent 才算完整。整理完才看出，它其實是一張<strong>診斷表</strong>：每一層解決不同的問題，該用哪一層，取決於現在卡在哪裡。</p>
+<p>順著這個角度，真正需要花力氣的是把邊界畫清楚。這些邊界正好是最容易混淆的地方：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>容易混在一起</th>
+<th>實際的分界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>好的 Prompt／長的 Prompt</td>
+<td>重點在目標、條件和驗收標準清楚，長度不是指標</td>
+</tr>
+<tr>
+<td>Prompt Chaining／Loop</td>
+<td>Chaining 是把任務拆成固定順序的步驟；Loop 會根據結果自主修正和重試</td>
+</tr>
+<tr>
+<td>RAG／Memory</td>
+<td>RAG 解決「需要時去哪裡查」；Memory 決定「哪些資訊值得一直保留」</td>
+</tr>
+<tr>
+<td>Harness／Loop</td>
+<td>Harness 決定 AI 在什麼條件下工作，包括工具、環境和權限；Loop 決定它怎麼持續工作，包括行動、觀察、修正和停止</td>
+</tr>
+<tr>
+<td>Graph／Multi-Agent</td>
+<td><span class="wiki">Multi-Agent</span> 是讓多個 Agent 分工協作，只是 Graph 的其中一種實作；單一 Agent 的多步驟工作也可以用 Graph 組織</td>
+</tr>
+<tr>
+<td>Workflow Graph／Knowledge Graph</td>
+<td>Workflow Graph 組織任務和執行狀態，例如 LangGraph 的節點和條件路由；<span class="wiki">Knowledge Graph</span> 表示知識實體和它們之間的關係，例如「需求屬於功能，功能隸屬於產品」</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Knowledge Graph 還連到兩個常一起出現的詞：<span class="wiki">Ontology</span> 定義一個領域裡的概念和關係的語意規則，<span class="wiki">GraphRAG</span> 則用知識圖譜來支援檢索和回答。它們都和任務編排有關，但不是同一件事。</p>
+<p>另一條邊界在層級：五個主軸是設計方向，RAG、MCP、Evals 是實現這些方向的方法和工具。層級分清楚了，遇到問題時才知道該調整整體設計，還是只需要換一個方法。</p>
+<p>可靠性那一層也有一條容易被忽略的邊界：讓 AI 自己判斷安不安全並不夠，重要的限制要交給系統機制強制執行，這正是 Guardrails 存在的理由。</p>
+<h2>怎麼用起來</h2>
+<p>AI 的結果不對時，先對照這張表找方向：</p>
+<figure class="article-fig">
+  <img src="web/08-diagnosis.jpg" alt="怎麼用起來：先對照這張表找方向" width="1600" height="893">
+</figure>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>遇到的問題</th>
+<th>先看哪裡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 常誤解任務，輸出格式不一致</td>
+<td>Prompt Engineering</td>
+</tr>
+<tr>
+<td>缺少背景，或引用過期、無關的資訊</td>
+<td>Context Engineering、RAG、Memory</td>
+</tr>
+<tr>
+<td>會提建議，卻不能操作檔案或系統</td>
+<td>Harness Engineering、Function Calling、MCP</td>
+</tr>
+<tr>
+<td>做到一半就停住，或失敗後不會修正</td>
+<td>Loop Engineering</td>
+</tr>
+<tr>
+<td>任務有多個分支、依賴、Agent 和審查關卡</td>
+<td>Graph Engineering</td>
+</tr>
+<tr>
+<td>想知道修改後品質有沒有變好</td>
+<td>Evals</td>
+</tr>
+<tr>
+<td>擔心越權、寫錯資料或未經審核就發布</td>
+<td>Guardrails、Human-in-the-loop</td>
+</tr>
+<tr>
+<td>不知道正式環境中是哪一步出錯</td>
+<td>Tracing</td>
+</tr>
+<tr>
+<td>成本太高，或速度太慢</td>
+<td>模型選擇與成本</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>五個主軸怎麼一起運作，可以用同一個案例來看：建立一個 AI PM 助理，根據訪談資料產出 PRD，整理成可以進入開發流程的需求。</p>
+<ol>
+<li><strong>Prompt</strong>：定義 PRD 必須包含問題、使用情境、需求、驗收條件和待確認事項
+</li>
+<li><strong>Context</strong>：提供最新的訪談、舊版規格和已經確認的決策；缺資料時從知識庫檢索
+</li>
+<li><strong>Harness</strong>：提供文件讀寫、Azure DevOps 查詢和測試工具，並限制可以修改的範圍
+</li>
+<li><strong>Loop</strong>：產出草稿、檢查缺漏、修正；符合條件或達到上限時停止
+</li>
+<li><strong>Graph</strong>：把資料蒐集、需求分析、撰寫、檢查和人工核准排成一條可以追蹤的流程
+</li>
+</ol>
+<p>最後再用 Evals 測品質、用 Guardrails 控制操作、用 Tracing 追查錯誤。</p>
+<p>整個系統由內而外看：四個主軸處理任務本身，Graph 把它們串成一條流程，可靠性實務包在最外圍：</p>
+<figure class="article-fig">
+  <img src="web/07-five-pillars.jpg" alt="用 AI PM 助理串起五個主軸" width="1600" height="893">
+</figure>
+<p>接下來可以直接拿去用的判斷：</p>
+<ul>
+<li><strong>AI 的結果不對時</strong>，先用四個問題定位：卡在理解、執行、協作還是可靠，再翻上面那張表
+</li>
+<li><strong>用 Claude Code 或 Codex 卡住時</strong>，依序檢查：指令說清楚了嗎（Prompt）→ 讀到該讀的檔案了嗎（Context）→ 有權限和工具嗎（Harness）→ 有驗證方式和停止條件嗎（Loop）
+</li>
+<li><strong>想導入更複雜的架構前</strong>，先用 Evals 確認它真的改善了結果，不是只是看起來比較厲害
+</li>
+<li><strong>想深入任何一個主題時</strong>，先回到這一頁確認它在哪個階段、和誰有關，再往下讀對應的主題筆記
+</li>
+</ul>
+<h2>邊界與疑問</h2>
+<ul>
+<li>這套分類只是目前用起來最順手的一張地圖，拿來幫自己找路，不是什麼標準答案。之後讀到新概念，先試著把它放進這張地圖；真的放不進去，就是地圖該長大的時候了。
+</li>
+<li>AI Agent、Multi-Agent、知識圖譜，每一個都大到可以自成一章。實際展開之後，它們都寫成了延伸筆記，掛在對應的主軸底下，主幹還是撐得住；之後讀到新的概念，也先試著這樣掛上去。
+</li>
+<li>這個領域變得很快，延伸閱讀裡甚至有 2026 年才出現的預印本。每一篇筆記都回頭讀過第一手資料，也記下了查閱日期；保存期限最短的是模型、價格和產品功能，大概幾個月就要回頭翻一次。
+</li>
+</ul>
+<aside class="callout question">
+<ul>
+<li>Context Compression 和 Memory 的界線在哪？摘要後保留下來的舊紀錄，算不算 Memory？初步的答案寫在 <span class="wiki">Memory</span>：壓縮讓這一次對話撐下去，記憶讓下一次對話接得上。
+</li>
+<li>第四階段的實務，放在個人使用 Claude Code 的規模下，哪些現在就值得做，哪些要到團隊規模才需要？初步的答案散在第四階段的延伸筆記裡：個人現在就做得到的，有把不能發生的動作寫成 deny 規則或 hook（<span class="wiki">Guardrails</span>）、開一次遙測看錢花在哪裡（<span class="wiki">Tracing</span>）、收集最近 20 次的結果做錯誤分析（<span class="wiki">Evals</span>），以及同一個任務試幾個 effort（<span class="wiki">模型選擇與成本</span>）。固定的測試集和持續跑的監控，大概要等任務會重複、使用者不只自己時才划算。
+</li>
+</ul>
+
+</aside>
+<h2>連結</h2>
+<p><strong>主軸</strong></p>
+<ul>
+<li><a class="wiki" href="../prompt-engineering/">Prompt Engineering</a>：第一階段，把要求說清楚
+<ul>
+<li><span class="wiki">Few-shot</span>：用範例示範輸出形式
+</li>
+</ul>
+
+</li>
+<li><a class="wiki" href="../context-engineering/">Context Engineering</a>：第一階段，給對的資訊
+<ul>
+<li><span class="wiki">RAG</span>：需要時去哪裡查
+</li>
+<li><span class="wiki">Memory</span>：哪些資訊值得持續保留
+</li>
+<li><span class="wiki">Context Compression</span>：長任務中保住關鍵決策
+</li>
+</ul>
+
+</li>
+<li><span class="wiki">Harness Engineering</span>：第二階段，讓 AI 在受控的條件下動手
+<ul>
+<li><span class="wiki">AI Agent</span>：第二階段的主角，Harness 和 Loop 的作用對象
+</li>
+<li><span class="wiki">Function Calling</span>：模型呼叫外部函式的方式
+</li>
+<li><span class="wiki">MCP</span>：連接外部工具和資料的協定
+</li>
+<li><span class="wiki">Skills</span>：可以重複使用的作業程序
+</li>
+<li><span class="wiki">Agent-first Repository</span>：專案尺度的 Harness，讓整個 repo 適合 Agent 工作
+</li>
+</ul>
+
+</li>
+<li><span class="wiki">Loop Engineering</span>：第二階段，根據回饋持續修正
+</li>
+<li><span class="wiki">Graph Engineering</span>：第三階段，組織分工、分支和狀態
+<ul>
+<li><span class="wiki">Multi-Agent</span>：Graph 的其中一種實作
+</li>
+<li><span class="wiki">Knowledge Graph</span>：Graph 的另一種意思，表示知識的關係
+</li>
+<li><span class="wiki">Ontology</span>：知識圖譜的語意規則
+</li>
+<li><span class="wiki">GraphRAG</span>：用知識圖譜支援檢索
+</li>
+</ul>
+
+</li>
+<li><span class="wiki">AI 可靠性實務</span>：第四階段，貫穿所有主軸的品質與營運
+<ul>
+<li><span class="wiki">Evals</span>：確認改動真的讓結果變好
+</li>
+<li><span class="wiki">Guardrails</span>：由系統強制執行的限制
+</li>
+<li><span class="wiki">Human-in-the-loop</span>：關鍵步驟留給人
+</li>
+<li><span class="wiki">Tracing</span>：出錯時找到是哪一步
+</li>
+<li><span class="wiki">模型選擇與成本</span>：不是每一步都需要最強的模型
+</li>
+</ul>
+
+</li>
+</ul>
+<p><strong>來源</strong></p>
+<ul>
+<li>AI Engineering 知識地圖 v1.0：這份筆記的內容架構
+</li>
+<li>內容製作與編輯指南 v1.0：這個筆記系列的寫法，包括五段式、資訊密度和視覺準則
+</li>
+</ul>
+<p><strong>延伸閱讀</strong>（2026-11-02 查證：全部都已讀過全文，內容寫進對應的主題和延伸筆記）</p>
+<ol>
+<li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic — Effective Context Engineering for AI Agents</a>
+</li>
+<li><a href="https://openai.com/index/harness-engineering/">OpenAI — Harness Engineering: Leveraging Codex in an Agent-First World</a>
+</li>
+<li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic — Effective Harnesses for Long-Running Agents</a>
+</li>
+<li><a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">Anthropic — Harness Design for Long-Running Application Development</a>
+</li>
+<li><a href="https://www.ibm.com/think/topics/loop-engineering">IBM — What Is Loop Engineering?</a>
+</li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/thinking-in-langgraph">LangGraph — Thinking in LangGraph</a>
+</li>
+<li><a href="https://arxiv.org/abs/2608.21156">Graph Engineering in the Era of LLM Agents（2026 年研究預印本）</a>
+</li>
+<li><a href="https://www.microsoft.com/en-us/research/blog/graphrag-unlocking-llm-discovery-on-narrative-private-data/">Microsoft Research — GraphRAG</a>
+</li>
+<li><a href="https://developers.openai.com/api/docs/guides/agent-evals">OpenAI — Evaluate Agent Workflows</a>
+</li>
+</ol>
+<nav class="mz-nav" aria-label="系列導覽"><a class="next" href="../prompt-engineering/"><small>下一篇 →</small>Prompt Engineering</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 3 篇</a></nav>
+</article>
+</body>
+</html>
