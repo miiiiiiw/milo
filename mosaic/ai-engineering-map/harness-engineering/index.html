@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harness Engineering</title>
+<meta name="keywords" content="AI 工程知識地圖, Harness Engineering, AI Agent, Claude Code, Codex, 權限">
+<meta name="description" content="模型決定 AI 想得到什麼，Harness 決定它做得成什麼：工具夠用、權限劃清、結果能驗證、進度接得上；模型變強之後，再拆掉用不到的部分。">
+<meta name="date" content="2026-11-01">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>Harness Engineering</h1>
+  <p class="meta meta-extra">寫於 2026-11-01</p>
+</header>
+<figure class="hero">
+  <img src="web/00-cover.jpg" alt="Harness Engineering" width="1376" height="768">
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>模型決定 AI 想得到什麼，Harness 決定它做得成什麼：工具夠用、權限劃清、結果能驗證、進度接得上；模型變強之後，再拆掉用不到的部分。</p>
+
+</aside>
+<h2>為什麼要讀</h2>
+<p>用 Claude Code 或 Codex 時，有三個時刻很常見：要執行指令前，它停下來問能不能跑；改完程式，它說「應該修好了」，但根本沒跑測試；隔天開一個新的對話接著做，它完全不知道昨天做到哪裡。</p>
+<p>這三個時刻都和 Prompt、Context 無關。模型本身沒有變笨，差別在它周圍的條件：能用什麼工具、被允許做什麼、有沒有辦法確認結果、能不能接上前一輪的進度。這一圈條件由什麼組成？又該怎麼設計？</p>
+<figure class="article-fig">
+  <img src="web/01-why-read.jpg" alt="為什麼要讀：執行前詢問、沒跑測試、換對話就接不上進度" width="1376" height="768">
+</figure>
+<h2>核心觀念</h2>
+<p>Harness Engineering 是設計模型周圍的執行框架：工具、環境、權限和驗證方式，讓 AI 能從回答走向行動，而且是在受控的條件下行動。</p>
+<p>它是第二階段「讓 AI 執行」的前半段。這一階段的主角是 <span class="wiki">AI Agent</span>：自己決定下一步、呼叫工具、完成多步驟任務的 AI 系統。Harness 決定 Agent 在什麼條件下工作；<a class="wiki" href="../loop-engineering/">Loop Engineering</a> 決定它怎麼持續工作，包括行動、觀察、修正和停止。Harness 這個字原意是馬具：馬有力氣，但要有韁繩和挽具，力氣才會用在對的方向。</p>
+<p>模型在中間，Harness 是包住它的那一圈：</p>
+<figure class="article-fig">
+  <img src="web/02-four-components.jpg" alt="四類組件：工具與介面、執行環境、可重用能力、控制與驗證包住模型" width="1376" height="768">
+</figure>
+<h3>四類組件</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>組件</th>
+<th>包括什麼</th>
+<th>在 Claude Code、Codex 裡的樣子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工具與介面</td>
+<td><span class="wiki">Function Calling</span>（模型用結構化格式呼叫外部函式）、API、<span class="wiki">MCP</span>（讓 AI 連接外部工具和資料的開放協定）</td>
+<td>讀寫檔案、執行終端機指令、連上 GitHub 或資料庫的 MCP</td>
+</tr>
+<tr>
+<td>執行環境</td>
+<td>工作目錄、程式執行環境、沙箱、依賴套件</td>
+<td>在哪個資料夾工作、能不能連網、能不能裝套件</td>
+</tr>
+<tr>
+<td>可重用能力</td>
+<td><span class="wiki">Skills</span>（打包好的作業程序，需要時才載入）、專案指令、文件入口</td>
+<td><code>AGENTS.md</code>、Skills、slash command</td>
+</tr>
+<tr>
+<td>控制與驗證</td>
+<td>權限邊界、核准要求、測試工具、狀態保存、執行紀錄</td>
+<td>執行指令前的權限確認、測試指令、git 紀錄</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>工具不是越多越好。功能清楚、可靠、權限剛好的工具組，比一大堆重疊的工具更有用；人看了都不知道該用哪一個的工具組，模型也會選錯。</p>
+<aside class="callout">
+<p>Coding Agent 可以讀取指定的 repository、修改允許修改的檔案、執行單元測試，但部署到正式環境前，要停下來等人核准。能做的事很多，危險的那一步留給人。</p>
+</aside>
+<h3>兩種尺度：一個長任務，和一整個專案</h3>
+<p>Harness 可以小到只服務一個任務，也可以大到涵蓋整個專案，兩端的重點不一樣：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>一個長任務</th>
+<th>一整個專案</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>要解決的問題</td>
+<td>任務長到要分好幾輪做，每一輪都不記得前一輪</td>
+<td>專案的程式碼幾乎全由 Agent 寫，怎麼讓它長期穩定地工作</td>
+</tr>
+<tr>
+<td>主要做法</td>
+<td>功能清單、進度紀錄、每一輪固定的開場流程</td>
+<td><code>AGENTS.md</code> 當目錄、規則交給機器檢查、Agent 讀得到執行狀況、持續清理</td>
+</tr>
+<tr>
+<td>人的角色</td>
+<td>準備好清單和環境，之後讓 Agent 一輪一輪接力</td>
+<td>決定優先順序、把回饋變成驗收標準，發現 Agent 卡住時補上缺少的能力</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>兩者不衝突，可以疊起來用：專案層級的 Harness 讓 repo 適合 Agent 工作，任務層級的 Harness 讓單一的長任務不會斷在中間。不管哪一種尺度，都要先讓 Agent 看得見自己的成果。</p>
+<h3>讓 AI 看得見自己的成果</h3>
+<p>Agent 很容易在沒有真正驗證的情況下宣布完成：單元測試過了、<code>curl</code> 有回應，就把功能標成做好，實際打開畫面卻是壞的。解法是給它和人一樣的檢查方式，大致分成三種：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>檢查方式</th>
+<th>怎麼做</th>
+<th>適合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>規則</td>
+<td>lint、型別檢查、測試；沒通過時說清楚是哪一條、為什麼</td>
+<td>有明確對錯的要求</td>
+</tr>
+<tr>
+<td>畫面</td>
+<td>把截圖或錄影交回給模型，檢查版面、樣式、資訊層次和不同螢幕寬度</td>
+<td>介面和視覺成果</td>
+</tr>
+<tr>
+<td>另一個模型</td>
+<td>由獨立的模型照著標準評分</td>
+<td>沒有標準答案的品質，例如語氣、設計；比較慢，結果也比較不穩定</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>實際做起來是這樣：</p>
+<ul>
+<li><strong>像使用者一樣測試</strong>：給 Agent 瀏覽器自動化工具（例如 Playwright），讓它真的點開畫面、操作一遍，必要時截圖、讀取網頁結構，甚至錄下修正前後的影片。加上這一步之後，它能找到很多光看程式碼看不出來的錯誤。
+</li>
+<li><strong>讓它讀得到執行狀況</strong>：應用程式的日誌、指標和追蹤資料匯進一套本機的可觀測性服務，Agent 用 LogQL、PromQL、TraceQL 這類查詢語言直接查。讀得到數字，要求就能寫成可以檢查的標準，例如「服務啟動時間低於 800 毫秒」；改完程式、重啟、重跑使用者流程，再查一次，就是一個回饋循環。
+</li>
+<li><strong>每個任務一個獨立環境</strong>：每個任務在自己的 git worktree 裡啟動一份獨立的應用程式，連同專屬的日誌和指標，做完就拆掉，任務之間互不干擾。
+</li>
+</ul>
+<p>以畫面為例，Codex 透過 Chrome DevTools 驗證一次修正，流程是這樣：</p>
+<figure class="article-fig">
+  <img src="web/03-see-own-results.jpg" alt="讓 AI 看得見自己的成果：用規則、畫面和另一個模型來驗證" width="1376" height="768">
+</figure>
+<p>驗證工具也有盲點。例如 Anthropic 的實驗裡，Agent 透過 Puppeteer MCP 操作瀏覽器時，看不到瀏覽器原生的警告視窗，依賴這類視窗的功能就比較容易出錯。</p>
+<h3>讓另一個 Agent 驗收</h3>
+<p>工具給齊了，還有一個限制：Agent 評自己的作品時偏向寬鬆，品質普通也會稱讚，設計這類沒有標準答案的工作特別明顯。Anthropic 的做法是把「做」和「評」交給不同的 Agent：</p>
+<ul>
+<li><strong>規劃 Agent</strong> 只寫產品脈絡和高層設計，不寫技術細節，避免規格裡的一個錯誤一路錯到底。
+</li>
+<li><strong>開發 Agent</strong> 每段開工前，先和評估 Agent 談好這一段「做到什麼算完成」，列出可以測試的行為。
+</li>
+<li><strong>評估 Agent</strong> 像使用者一樣點過正在執行的應用，也檢查 API 和資料庫狀態；每個標準都有門檻，任何一項沒過，這一段就退回重做。
+</li>
+</ul>
+<p>評估 Agent 一樣是模型，一樣可能放水；但把一個獨立的評估者調得嚴格，比讓開發者學會自我批評容易得多。直接拿 Claude 當 QA 效果並不好：它找到真正的問題，接著又說服自己問題不大，最後放行。評估用的 Prompt 是對照人的判斷，調了好幾輪才可靠。</p>
+<p>代價也很明顯。以做一個復古遊戲編輯器為例：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>做法</th>
+<th>時間</th>
+<th>費用</th>
+<th>結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>單一 Agent</td>
+<td>20 分鐘</td>
+<td>9 美元</td>
+<td>核心的遊玩模式不能用</td>
+</tr>
+<tr>
+<td>規劃、開發、評估三個 Agent</td>
+<td>6 小時</td>
+<td>200 美元</td>
+<td>遊戲可以玩，物理效果還有瑕疵</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img src="web/04-another-agent-reviews.jpg" alt="讓另一個 Agent 驗收：規劃、開發、評估三個 Agent" width="1376" height="768">
+</figure>
+<h3>權限：先劃好範圍，少問幾次</h3>
+<p>權限設得太緊，Agent 每一步都停下來問，人很快就會不看內容直接按同意。這種「核准疲勞」反而更不安全。Claude Code 的沙箱換了方向：先劃好範圍，範圍內不必再問。</p>
+<ul>
+<li><strong>檔案</strong>：只能讀寫目前的工作目錄，改不到外面的系統檔案。
+</li>
+<li><strong>網路</strong>：只能連到核准過的網域，要連新的網域得由人確認。
+</li>
+</ul>
+<p>兩道隔離缺一不可。只隔離檔案，被 prompt injection 操控的 Agent 仍能把 SSH 金鑰傳出去；只隔離網路，它可以改掉沙箱外的檔案，繞過限制。在 Anthropic 內部的使用中，沙箱讓權限詢問少了 84%。</p>
+<p>範圍之外的動作，用「收不收得回來」決定要不要問：讀檔、跑測試，做錯了可以重來；部署、刪除、呼叫外部服務做錯了就收不回來，留給人確認。憑證則乾脆放在 Agent 碰不到的地方。Anthropic 的託管 Agent 服務只在建立沙箱時用 git token 複製 repo；MCP 工具的 OAuth token 存在保管庫，由代理程式代為呼叫，Agent 執行的程式碼完全拿不到憑證。</p>
+<figure class="article-fig">
+  <img src="web/05-permissions.jpg" alt="權限：先劃好範圍，少問幾次" width="1376" height="768">
+</figure>
+<h3>一個長任務：讓下一輪接得上</h3>
+<p>很長的任務沒辦法在一個 Context Window 裡做完，只能分成好幾輪。每一輪開始時，Agent 都不記得前一輪做了什麼，就像輪班的工程師接手時不知道上一班的進度。光靠 <span class="wiki">Context Compression</span> 不夠，常見的兩種失敗是：</p>
+<ul>
+<li><strong>一次想做完</strong>：Context 用完時剛好做到一半，留下沒有說明的半成品，下一輪得先猜它是什麼。
+</li>
+<li><strong>太早宣布完成</strong>：下一輪看到已經有進度，就以為整件事做完了。
+</li>
+</ul>
+<p>一種有效的設計是把工作分給兩種 Agent。它們的系統提示詞、工具和 Harness 完全一樣，只差在第一句交辦：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>角色</th>
+<th>什麼時候跑</th>
+<th>做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始化 Agent</td>
+<td>只在第一輪</td>
+<td>把需求拆成一份功能清單；寫一支啟動開發環境的腳本；建立進度紀錄檔；做第一次 git commit</td>
+</tr>
+<tr>
+<td>開發 Agent</td>
+<td>之後的每一輪</td>
+<td>讀進度、一次只做一個功能、驗證、commit、更新進度，留下乾淨的狀態給下一輪</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>功能清單用 JSON 寫，每一項都附測試步驟，一開始全部標成「未通過」。開發 Agent 只能改「是否通過」這個欄位，不能刪改測試內容。選 JSON 而不是 Markdown，是因為模型比較不會隨手改寫或覆蓋 JSON 檔。</p>
+<p>每一輪開發都照同一套開場流程：</p>
+<figure class="article-fig">
+  <img src="web/06-long-tasks.jpg" alt="一個長任務：每一輪的開場流程，讓下一輪接得上" width="1376" height="768">
+</figure>
+<p>四種失敗各有對應的解法：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>問題</th>
+<th>第一輪先準備</th>
+<th>之後每一輪怎麼做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>太早宣布完成</td>
+<td>依需求建立 JSON 功能清單</td>
+<td>讀清單，一次只做一個功能</td>
+</tr>
+<tr>
+<td>環境留下錯誤或沒有說明</td>
+<td>建立 git repo 和進度紀錄</td>
+<td>開工先讀紀錄、跑基本測試；收工前 commit 並更新紀錄</td>
+</tr>
+<tr>
+<td>功能太早被標成完成</td>
+<td>準備功能清單</td>
+<td>自己驗證，仔細測過才標成通過</td>
+</tr>
+<tr>
+<td>每一輪都在摸索怎麼啟動</td>
+<td>寫好啟動腳本</td>
+<td>開工先跑啟動腳本</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>數字</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初始化 Agent 拆出的功能清單</td>
+<td>超過 200 項（以複製 claude.ai 網頁應用為例）</td>
+<td>Anthropic, Effective Harnesses for Long-Running Agents</td>
+</tr>
+<tr>
+<td>每一輪開發處理的功能數</td>
+<td>1 個</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>一整個專案：讓 repo 適合 Agent 工作</h3>
+<p>當專案裡幾乎所有程式碼都由 Agent 產生，Harness 就從「服務一個任務」放大到「設計整個 repo」：<code>AGENTS.md</code> 寫成約 100 行的目錄，真正的知識放進結構化的 <code>docs/</code>；Agent 讀不到的決定，等於不存在；重要的規則寫成 lint 和結構測試，由機器檢查；背景 Agent 持續清理偏差，不等累積成大掃除。做到這一步，一個 Prompt 就能讓 Agent 從重現錯誤一路推進到合併 PR。完整的做法寫在 <span class="wiki">Agent-first Repository</span>。</p>
+<h3>Harness 會過期</h3>
+<p>Harness 的每個組件都隱含一個假設：模型自己做不到這件事。模型變強之後，假設可能就不成立了。</p>
+<p>Sonnet 4.5 察覺 Context 快用完時，會提早收尾，所以 Harness 加上了 context reset：定期清空 Context，換一個新的 Agent 帶著交接資料接手。換成 Opus 4.5 之後，這個行為消失了，reset 反而成了多餘的負擔。規劃、開發、評估那套架構換到 Opus 4.6 時，也逐一重新檢查過：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>組件</th>
+<th>結果</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>分段開發</td>
+<td>拿掉</td>
+<td>模型能連貫地做完長時間的開發</td>
+</tr>
+<tr>
+<td>規劃 Agent</td>
+<td>保留</td>
+<td>少了它，開發 Agent 會把範圍做小</td>
+</tr>
+<tr>
+<td>評估 Agent</td>
+<td>改成最後評一次</td>
+<td>任務在模型能力範圍內時，評估只是額外成本；接近能力邊界的部分才有幫助</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>拆也有方法。一次拿掉很多組件，表現變差時分不出是哪一個造成的；一次拿掉一個，才看得出哪些組件真的在撐著。</p>
+<h2>哪裡不一樣</h2>
+<p>一開始以為 Harness 就是幫 AI 多接幾個工具、多開一點權限，讓它能做更多事。</p>
+<p>讀完兩種尺度的做法，它更像替一位新同事準備到職：工作環境、存取權限、交接筆記，還有怎麼確認工作做完。限制和驗證跟工具一樣是主角。沒有驗證，Agent 會很有自信地交出壞掉的成果；沒有交接機制，任務一長就會斷在中間。</p>
+<p>最大的轉變是遇到失敗時的第一個問題。以前 AI 做錯，直覺是改 Prompt 或叫它再試一次；現在多了一個選項：問環境缺了什麼。缺的可能是一份文件、一個測試、一條檢查規則，補上之後，同樣的錯就不會再發生。</p>
+<p>反方向的問題也要問：模型變強之後，哪些組件已經用不到了？OpenAI 的經驗偏重「補」，Anthropic 反覆提醒的是「拆」。兩邊合起來看，Harness 不是一次搭好的架子，而是跟著模型持續調整的東西。Claude Code 和 Codex 本身是現成的 Harness，但專案裡的 <code>AGENTS.md</code>、測試指令、檢查規則和權限設定，是使用者自己能設計的那一層。</p>
+<figure class="article-fig">
+  <img src="web/07-whats-different.jpg" alt="哪裡不一樣：限制和驗證跟工具一樣是主角" width="1376" height="768">
+</figure>
+<h2>怎麼用起來</h2>
+<ul>
+<li>AI 做錯時，先問缺的是工具、文件還是檢查規則，補進專案裡，而不是只叫它再試一次。
+</li>
+<li>AI 常說「應該好了」卻沒驗證時，把測試指令寫進 <code>AGENTS.md</code>，要求回報完成前一定要跑過。
+</li>
+<li>任務會跨好幾個對話時，維護一份進度紀錄檔，每完成一步就 commit 一次。
+</li>
+<li>拆出待辦清單時，每一項都寫出怎麼算通過，驗證過才打勾。
+</li>
+<li>做畫面相關的功能時，給 AI 能打開瀏覽器的工具，讓它像使用者一樣點過一遍。
+</li>
+<li>設定權限時，讀檔和常用的唯讀指令直接放行，部署、刪除和對外發送保留人工確認。
+</li>
+<li>權限詢問多到開始不看就按同意時，改用沙箱：劃好工作目錄和可以連的網域，範圍內就不必一條條核准。
+</li>
+<li>要判斷設計、語氣這類沒有標準答案的品質時，另開一個對話或 subagent 專門評分，給它明確的標準，不讓做的那一個自己打分。
+</li>
+<li>換了新模型，重讀 <code>AGENTS.md</code> 和自訂的流程，一次刪一條，看拿掉之後是否做得一樣好。
+</li>
+</ul>
+<p>下一步可以試的：在 Claude Code 輸入 <code>/sandbox</code> 看看沙箱的設定，再打開權限設定，列出每次都在問、可以直接放行的指令，以及目前放行、應該改成由自己確認的指令。</p>
+<figure class="article-fig">
+  <img src="web/08-how-to-use.jpg" alt="怎麼用起來：把缺的能力補進專案，並檢查權限與沙箱" width="1376" height="768">
+</figure>
+<h2>邊界與疑問</h2>
+<p>Harness 管的是「在什麼條件下工作」。要求沒講清楚，屬於 <a class="wiki" href="../prompt-engineering/">Prompt Engineering</a>；資訊給錯或給太多，屬於 <a class="wiki" href="../context-engineering/">Context Engineering</a>；行動之後怎麼根據結果修正、什麼時候停，則是 <a class="wiki" href="../loop-engineering/">Loop Engineering</a> 的範圍。Harness 和 Loop 最容易混在一起：工具和權限是 Harness，「做、看結果、再做」的節奏是 Loop。</p>
+<p>專案尺度的做法有規模上的前提，個人專案能借的大概是想法而不是規模，細節見 <span class="wiki">Agent-first Repository</span>。</p>
+<p>這些做法也大多來自寫程式的場景。換到研究或財務分析這類工作，大概也需要對應的「清單、紀錄、檢查和清理」，只是形式會不一樣。</p>
+<aside class="callout question">
+<p>長任務交給一個通用的 Agent 比較好，還是拆成負責測試、品質檢查、整理程式碼的專門 Agent？獨立的評估 Agent 已經證明在接近能力邊界的任務上有用，但其他角色要不要各自獨立，還沒有定論。初步的答案寫在 <span class="wiki">Multi-Agent</span>：專門的角色適合和主線互不干擾的工作，主線的實作交給一個 Agent 比較穩。</p>
+
+</aside>
+<h2>連結</h2>
+<ul>
+<li><a class="wiki" href="../how-to-make-ai-reliable/">怎麼讓 AI 可靠地完成工作？</a>：總綱，Harness Engineering 是第二階段「讓 AI 執行」的前半段
+<ul>
+<li><span class="wiki">AI Agent</span>：Harness 和 Loop 的作用對象，能自己決定下一步、呼叫工具的 AI 系統
+</li>
+<li><span class="wiki">Function Calling</span>：模型呼叫外部函式的方式，最基本的工具介面
+</li>
+<li><span class="wiki">MCP</span>：連接外部工具和資料的開放協定
+</li>
+<li><span class="wiki">Skills</span>：打包好的作業程序，需要時才載入
+</li>
+<li><span class="wiki">Agent-first Repository</span>：專案尺度的 Harness，讓整個 repo 適合 Agent 工作
+</li>
+</ul>
+
+</li>
+<li><a class="wiki" href="../loop-engineering/">Loop Engineering</a>：第二階段的後半段，Harness 給條件，Loop 給節奏；Agent 反覆審查、修正直到通過的 PR 流程，就是一種 Loop
+</li>
+<li><a class="wiki" href="../context-engineering/">Context Engineering</a>：<code>AGENTS.md</code> 當目錄、細節需要時再讀，是兩個主軸交會的地方
+</li>
+<li><span class="wiki">Context Compression</span>：長任務只靠壓縮不夠，還需要進度紀錄和交接流程
+</li>
+<li><span class="wiki">Guardrails</span>：權限邊界、核准要求和機器強制的架構規則，延伸到第四階段就是由系統強制執行的限制
+</li>
+<li><span class="wiki">Human-in-the-loop</span>：部署、刪除這類關鍵步驟留給人確認
+</li>
+<li><span class="wiki">Tracing</span>：讓 Agent 讀得到日誌、指標和追蹤資料，也是第四階段追查錯誤的基礎
+</li>
+<li><span class="wiki">Evals</span>：用另一個模型評分、對照人的判斷調校評估者，延伸到第四階段就是系統化的評估
+</li>
+<li><span class="wiki">Multi-Agent</span>：規劃、開發、評估分給不同的 Agent，是多 Agent 分工的一種
+</li>
+</ul>
+<p><strong>來源</strong>（2026-11-02 查閱）</p>
+<ul>
+<li>AI Engineering 知識地圖 v1.0：主題定位、四類組件、Coding Agent 的權限例子
+</li>
+<li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Anthropic — Effective Harnesses for Long-Running Agents</a>：長任務的兩種失敗、初始化 Agent 與開發 Agent、JSON 功能清單、每一輪的開場流程、瀏覽器端對端測試
+</li>
+<li><a href="https://www.anthropic.com/engineering/harness-design-long-running-apps">Anthropic — Harness design for long-running application development</a>（Prithvi Rajasekaran，2026-03-24）：自評偏寬鬆、規劃・開發・評估三個 Agent、事先約定完成標準、復古遊戲編輯器的時間與費用、換到 Opus 4.6 後逐一拆掉組件
+</li>
+<li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic — Beyond permission prompts</a>（2025-10-20）：核准疲勞、檔案與網路兩道隔離、權限詢問減少 84%
+</li>
+<li><a href="https://www.anthropic.com/engineering/managed-agents">Anthropic — Scaling Managed Agents</a>（2026-04-08）：憑證放在沙箱碰不到的地方、context reset 在 Opus 4.5 變成多餘
+</li>
+<li><a href="https://claude.com/blog/harnessing-claudes-intelligence">Claude — Agent harness design: 3 patterns</a>（Lance Martin，2026-04-02）：組件隱含「模型做不到」的假設、問能不能少做什麼、用可逆性決定哪些動作要確認
+</li>
+<li><a href="https://claude.com/blog/building-agents-with-the-claude-agent-sdk">Claude — Building agents with the Claude Agent SDK</a>（Thariq Shihipar，2025-09-29）：規則、畫面、另一個模型三種檢查方式
+</li>
+<li><a href="https://openai.com/index/harness-engineering/">OpenAI — Harness engineering: leveraging Codex in an agent-first world</a>（Ryan Lopopolo，2026-02-11，繁體中文版）：兩種尺度中的專案尺度、讓 Agent 讀得到畫面、日誌和指標、每個任務一個獨立環境、遇到失敗先找缺少的能力、Chrome DevTools 驗證流程圖和可觀測性架構圖
+</li>
+</ul>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../context-engineering/"><small>← 上一篇</small>Context Engineering</a><a class="next" href="../loop-engineering/"><small>下一篇 →</small>Loop Engineering</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 5 篇</a></nav>
+</article>
+</body>
+</html>
