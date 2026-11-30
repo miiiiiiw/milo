@@ -30,7 +30,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的文章下次執行會重新套用
-const VERSION = 3;
+const VERSION = 4;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -257,7 +257,9 @@ for (const series of ls(inboxDir)) {
     const date = (old && metaOf(old, "date")) || written || inboxDate(adir);
     const callout = (html.match(/<aside\s+class=["'][^"']*\bcallout\b[^"']*["'][^>]*>[\s\S]*?<p>([\s\S]*?)<\/p>/i) || [])[1];
     const description = metaOf(html, "description") || (callout ? strip(callout).slice(0, 120) : "");
-    const kw = [seriesName, ...(metaOf(html, "keywords") || "").split(/[,，]/).map((x) => x.trim())].filter((x, i, a) => x && x !== NAME && a.indexOf(x) === i);
+    // 標籤去重時忽略大小寫、空格與連字號（交件寫「AI工程知識地圖」不會和系列名「AI 工程知識地圖」重複出現）
+    const kw = [seriesName, ...(metaOf(html, "keywords") || "").split(/[,，]/).map((x) => x.trim())]
+      .filter((x, i, a) => x && norm(x) !== norm(NAME) && a.findIndex((y) => norm(y) === norm(x)) === i);
     const anotes = [];
     let out = transform(html, { series, seriesName, date, description, keywords: kw.join(", "), notes: anotes });
 
