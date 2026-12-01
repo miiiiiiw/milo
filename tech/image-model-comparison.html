@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山稜側坐｜三個圖像模型比較筆記</title>
+<meta name="origin" content="grokbot-insights">
+<meta name="keywords" content="圖像模型, OpenRouter, Nano Banana, Seedream, Muse Image, 角色場景">
+<meta name="description" content="同一份提示詞與角色設定圖，比較 Muse Image、Seedream 5.5、Nano Banana 2.1 畫〈山稜側坐〉的結果、花費與適用情境。">
+<meta name="date" content="2026-12-01">
+<style>
+:root{--bg:#FBF6EC;--card:#FFFDF8;--ink:#2E2A25;--mute:#7A7066;--line:#E6DCCB;--acc:#9C7A2E;--acc2:#CDAF57;--good:#5E7D4E;--warn:#A2553A;--tint:#F5ECD8;--th:#F2E9D7;--code-bg:#2F2B26;--code-ink:#F3EADB}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 "Noto Serif TC","Source Han Serif TC","PingFang TC","Microsoft JhengHei",serif;-webkit-text-size-adjust:100%}
+main{max-width:900px;margin:0 auto;padding:28px 20px 80px}
+header{padding:40px 0 18px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.kicker{font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.14em;color:var(--acc)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.3;margin:.3em 0 .2em;font-weight:700}
+.sub{color:var(--mute);margin:0}
+h2{font-size:24px;margin:56px 0 14px;padding-top:10px;border-top:3px double var(--line)}
+h2 .n{color:var(--acc);font-family:system-ui,sans-serif;font-size:15px;display:block;letter-spacing:.1em}
+h3{font-size:19px;margin:30px 0 8px}
+p,li{text-wrap:pretty}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:22px 0;font-family:system-ui,sans-serif;font-size:15px}
+nav.toc ol{margin:6px 0;padding-left:1.4em;columns:2;column-gap:28px}@media(max-width:560px){nav.toc ol{columns:1}}
+nav a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--mute)}
+.tldr{background:var(--tint);border-left:4px solid var(--acc2);padding:14px 18px;border-radius:0 10px 10px 0;margin:20px 0}
+.tldr b{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:700px){.g4{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.g2{grid-template-columns:1fr}}
+figure{margin:0}figure img,.thumb img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+figcaption{font:14px/1.6 system-ui,sans-serif;color:var(--mute);margin-top:6px}
+figcaption b{color:var(--ink)}
+.lb{display:none;position:fixed;inset:0;background:rgba(30,26,22,.92);z-index:9;align-items:center;justify-content:center;flex-direction:column;padding:16px;text-decoration:none}
+.lb:target{display:flex}.lb img{max-width:100%;max-height:88vh;border-radius:6px}.lb span{color:#eee;font:14px system-ui,sans-serif;margin-top:10px}
+pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;font:13.5px/1.7 ui-monospace,Menlo,Consolas,monospace}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+table{border-collapse:collapse;width:100%;font:14.5px/1.6 system-ui,sans-serif;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--th);font-weight:600;white-space:nowrap}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.score{font-weight:700;font-variant-numeric:tabular-nums}.hi{color:var(--good)}.lo{color:var(--warn)}
+small,.note{color:var(--mute);font-size:14px}
+.chips span{display:inline-block;font:13px/1 system-ui,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:99px;margin:3px 4px 3px 0;background:var(--card)}
+.tag{display:inline-block;font:600 12px/1 system-ui,sans-serif;padding:4px 8px;border-radius:6px;color:#fff;vertical-align:middle;margin-left:6px}
+.t-b{background:#5E7D4E}.t-s{background:#6B7F96}.t-m{background:#A07A3A}.t-a{background:#8A8178}
+ul.pm{padding-left:1.2em}ul.pm li::marker{color:var(--acc)}
+footer{margin-top:60px;color:var(--mute);font:13px/1.7 system-ui,sans-serif;border-top:1px solid var(--line);padding-top:14px}
+
+/* ── milo：激盪洞見收件匣同步自動加入，請勿手改 ── */
+body>main,body>article{padding-top:56px!important}main>article{padding-top:0!important;margin-top:0!important}
+header:has(>.page-kicker){padding-top:0!important;margin-top:0!important}
+@media (max-width:560px){body>main,body>article{padding-top:32px!important}}
+:where(p,li,td,th,figcaption,footer) code,:where(p,li) a{overflow-wrap:anywhere}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:var(--mute,#7A7066)}
+
+/* ── milo 暗色模式（激盪洞見收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--bg:#16150f;--card:#1f1d17;--ink:#ece6d8;--mute:#b3aa9a;--line:#3a362b;--acc:#d9b443;--acc2:#b8963a;--good:#9cbf86;--warn:#e39274;--tint:#2a2617;--th:#2c2921;--code-bg:#1e1c16;--code-ink:#ece6d8}:root:not([data-theme="light"]) th{background:var(--th)}:root:not([data-theme="light"]) .tldr{background:var(--tint)}:root:not([data-theme="light"]) pre{background:var(--code-bg);color:var(--code-ink)}:root:not([data-theme="light"]) figure img,:root:not([data-theme="light"]) .thumb img,:root:not([data-theme="light"]) article img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--bg:#16150f;--card:#1f1d17;--ink:#ece6d8;--mute:#b3aa9a;--line:#3a362b;--acc:#d9b443;--acc2:#b8963a;--good:#9cbf86;--warn:#e39274;--tint:#2a2617;--th:#2c2921;--code-bg:#1e1c16;--code-ink:#ece6d8}:root[data-theme="dark"] th{background:var(--th)}:root[data-theme="dark"] .tldr{background:var(--tint)}:root[data-theme="dark"] pre{background:var(--code-bg);color:var(--code-ink)}:root[data-theme="dark"] figure img,:root[data-theme="dark"] .thumb img,:root[data-theme="dark"] article img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（激盪洞見版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var h=document.querySelector("h1");if(!h)return;var hd=h.closest("header");if(hd)hd.appendChild(nav);else h.parentNode.insertBefore(nav,h.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head><body><main><article id="panel-article">
+<header>
+<p class="eyebrow page-kicker">技術筆記 · OPENROUTER 圖像模型實測</p>
+<h1>山稜側坐：同一份素材，三個模型怎麼畫</h1>
+<p class="sub">Muse Image、Seedream 5.5、Nano Banana 2.1，對照已點頭的 agy（Gemini）原圖</p>
+</header>
+
+<div class="tldr"><b>一句話結論：</b>要畫「有 Mike 角色的場景」，Nano Banana 2.1 最接近已點頭的那張，構圖和領巾都對，是目前最穩的選擇；Seedream 5.5 的水墨暈染最漂亮，但人物線條偏軟，適合純氛圍、不放角色的插圖；Muse Image 每張只要 $0.01、解析度還最大，角色大致認得出來，可是天空和遠山太滿、領巾糊掉，適合拿來大量打草稿。每個模型只跑了一張，以下結論只能看方向。</div>
+
+<nav class="toc"><b>目錄</b><ol>
+<li><a href="#s1">測試目的與方法</a></li><li><a href="#s2">參考圖</a></li><li><a href="#s3">提示詞</a></li><li><a href="#s4">成果並排</a></li><li><a href="#s5">花費與速度</a></li><li><a href="#s6">逐項評分</a></li><li><a href="#s7">各模型深入分析</a></li><li><a href="#s8">我的評估與建議</a></li><li><a href="#s9">下次可以怎麼測</a></li></ol></nav>
+
+<h2 id="s1"><span class="n">01</span>測試目的與方法</h2>
+<p>11/30 用 agy（Gemini）畫出〈山稜側坐〉，你和 dr eggbot 都覺得可以，它成了這次的基準圖。這次要問的是：<b>同一份提示詞和角色設定圖，換成 OpenRouter 上的其他圖像模型，畫出來會差多少？各要花多少錢？</b></p>
+<div class="card">
+<ul class="pm">
+<li><b>端點：</b>三個模型都打同一個 <code>POST https://openrouter.ai/api/v1/images</code>。</li>
+<li><b>提示詞：</b>完全相同，取自當初畫基準圖時用的同一則提示詞，一字不改。</li>
+<li><b>參考圖：</b>三張角色設定圖，用 data URL 放進 <code>input_references</code>。<b>沒有附任何山景風格參考圖</b>，水墨風格只靠文字描述。</li>
+<li><b>參數：</b><code>aspect_ratio 1:1</code>、<code>n=1</code>。Seedream 和 Banana 指定 <code>resolution 1K</code>；Muse 這邊沒有帶 resolution，只設了 <code>output_format jpeg</code>。</li>
+<li><b>受測模型：</b><code>meta/muse-image</code>、<code>bytedance-seed/seedream-5-5</code>、<code>google/gemini-nano-banana-2.1</code>。</li>
+</ul></div>
+<p class="note">⚠️ 先講兩個限制：① 解析度不一樣。Muse 預設吐出 1600×1600，另外兩家是 1024×1024，所以 Muse 的細節多少佔了點便宜。② 每個模型只生一張，沒有重抽，也沒有固定 seed。同一模型換一次抽獎，結果可能就差很多，所以這裡的結論都只是方向。</p>
+
+<h2 id="s2"><span class="n">02</span>參考圖：三張角色設定圖</h2>
+<p>三個模型拿到的都是同樣這三張，全部是 Mike IP 角色 v3 的定案設定圖。每張都可以點開放大。</p>
+<div class="grid">
+<figure><a class="thumb" href="#lb-r1"><img src="img/image-model-comparison-01-character-turnaround.jpg" alt="01-外型總表" loading="lazy"></a><a class="lb" id="lb-r1" href="#_"><img src="img/image-model-comparison-01-character-turnaround.jpg" alt=""><span>01-外型總表　（點任意處關閉）</span></a><figcaption><b>01-外型總表</b>：正面、側面、背面、四分之三側四個角度，旁邊有 4 頭身的比例尺，下方是髮型、眼睛、領巾的特寫和七個色碼。這張主要告訴模型「他長什麼樣、比例多少」。側面那一格跟這次的側坐構圖最有關係。</figcaption></figure>
+<figure><a class="thumb" href="#lb-r2"><img src="img/image-model-comparison-02-character-expressions.jpg" alt="02-表情與手勢表" loading="lazy"></a><a class="lb" id="lb-r2" href="#_"><img src="img/image-model-comparison-02-character-expressions.jpg" alt=""><span>02-表情與手勢表　（點任意處關閉）</span></a><figcaption><b>02-表情與手勢表</b>：九種表情加四個手勢，固定的是臉型、圓點眼和山羊鬍。這次畫面裡的人很小，表情只看得出是平靜的側臉，這張的作用主要是把臉鎖住。</figcaption></figure>
+<figure><a class="thumb" href="#lb-r3"><img src="img/image-model-comparison-03-character-poses.jpg" alt="03-動作與道具表" loading="lazy"></a><a class="lb" id="lb-r3" href="#_"><img src="img/image-model-comparison-03-character-poses.jpg" alt=""><span>03-動作與道具表　（點任意處關閉）</span></a><figcaption><b>03-動作與道具表</b>：講解、坐著打電腦、走路、拿咖啡，還有筆電、手機、杯子這些道具。坐姿那一格示範了他坐下時褲子和鞋子的樣子。</figcaption></figure>
+</div>
+<h3>這次要對照的六個辨識點</h3>
+<div class="chips"><span>① 推平頭：頭頂有蓬度往後梳，兩側推短</span><span>② 下巴一小撮山羊鬍</span><span>③ 芥黃領巾在前面打結，兩端垂下，沒有飄尾</span><span>④ 暖白上衣</span><span>⑤ 深灰長褲</span><span>⑥ 灰色 NB 風慢跑鞋，側面有淺色 N</span></div>
+
+<h2 id="s3"><span class="n">03</span>提示詞（原文照錄）</h2>
+<pre>STYLE (draft preset 水墨淡彩, apply fully):
+Quiet editorial scene illustration in ink and light watercolor wash on warm ivory, toothy cold-press paper. The palette is nearly monochrome: warm greys, sepia, and gray-brown ink diluted into many soft values, from pale tea-stain washes to a few deep charcoal-brown darks. Color is rare and small. Contours are light, thin, slightly shaky hand-drawn ink lines, broken in places and partly lost under the wash. Washes are soft-edged and layered, with visible blooms, backruns, wet-in-wet bleeds, granulation, and paper grain. Distant forms fade into pale mist or bare paper, with plenty of calm empty sky. Cinematic, contemplative, soft diffused light.
+
+When Mike&#x27;s IP character appears in a scene, keep the official 4-heads proportions, face, and outfit from the character sheets. Place the character small in the frame, in the lower part of a large space — not a close-up, not filling the picture. The character&#x27;s ink lines stay a little clearer and more defined than the surrounding wash, so the person reads against mist with a mild contrast; do not dissolve the character into the scenery, and do not make the scenery as sharp as the character.
+
+SCENE: the character sits on a rough grassy mountain ridge in the lower-left, knees drawn up, in profile looking out to the right at layered misty mountains and a pale tea-stain band at the horizon. Lots of empty pale sky. Do not add any text, signature, or frame.</pre>
+<p class="note">比例：<code>1:1</code>。當初指定的姿勢：<i>sitting on a grassy ridge in the lower-left, knees drawn up, in profile looking right at the misty mountains; character small in the frame</i></p>
+<h3>這段提示詞分三塊</h3>
+<div class="card"><b>① STYLE：水墨淡彩風格</b><br>暖象牙色的冷壓粗紋紙，整體接近單色，用暖灰、深褐和灰褐墨兌出很多層濃淡，彩度很低，有顏色的地方也很小。線條要細、輕、微抖，有斷筆，還會被水彩蓋掉一部分。暈染要做出水漬花、回流、濕中濕和顆粒感。遠景淡到變成霧或紙白，天空要大片留白，光線柔和、安靜、有電影感。</div>
+<div class="card"><b>② 角色規則：Mike 出場時怎麼處理</b><br>三件事。第一，比例、臉和服裝照設定圖，維持 4 頭身。第二，人要小，放在大空間的下方，不要特寫，也不要塞滿畫面。第三，<b>人景反差</b>：人物的墨線要比周圍的暈染再清楚一點，讓人在霧裡浮得出來。但人不能溶進背景，背景也不能跟人一樣銳利。這一條最難，三家的差別大多出在這裡。</div>
+<div class="card"><b>③ SCENE：場景</b><br>人坐在左下一道粗糙的草坡山稜上，抱膝，側臉朝右看著一層一層的霧山。地平線有一條淡淡的茶漬色帶，天空大片留白，畫面裡不能有任何文字、簽名或邊框。</div>
+
+<h2 id="s4"><span class="n">04</span>成果並排</h2>
+<p>四張都可以點開放大。第一張是已點頭的基準圖。</p>
+<div class="grid g2">
+<figure><a class="thumb" href="#lb-agy"><img src="img/image-model-comparison-04-agy-baseline.jpg" alt="基準：agy（Gemini）" loading="lazy"></a><a class="lb" id="lb-agy" href="#_"><img src="img/image-model-comparison-04-agy-baseline.jpg" alt=""><span>基準：agy（Gemini）　（點任意處關閉）</span></a><figcaption><span class="tag t-a">基準</span> <b>agy（Gemini）</b>　1024×1024　2026-11-30 18:47 台北時間</figcaption></figure>
+<figure><a class="thumb" href="#lb-banana"><img src="img/image-model-comparison-05-nano-banana.jpg" alt="Nano Banana 2.1" loading="lazy"></a><a class="lb" id="lb-banana" href="#_"><img src="img/image-model-comparison-05-nano-banana.jpg" alt=""><span>Nano Banana 2.1　（點任意處關閉）</span></a><figcaption><span class="tag t-b">Banana</span> <b>google/gemini-nano-banana-2.1</b>　1024×1024　$0.0506</figcaption></figure>
+<figure><a class="thumb" href="#lb-seed"><img src="img/image-model-comparison-06-seedream.jpg" alt="Seedream 5.5" loading="lazy"></a><a class="lb" id="lb-seed" href="#_"><img src="img/image-model-comparison-06-seedream.jpg" alt=""><span>Seedream 5.5　（點任意處關閉）</span></a><figcaption><span class="tag t-s">Seedream</span> <b>bytedance-seed/seedream-5-5</b>　1024×1024　$0.044</figcaption></figure>
+<figure><a class="thumb" href="#lb-muse"><img src="img/image-model-comparison-07-muse.jpg" alt="Muse Image" loading="lazy"></a><a class="lb" id="lb-muse" href="#_"><img src="img/image-model-comparison-07-muse.jpg" alt=""><span>Muse Image　（點任意處關閉）</span></a><figcaption><span class="tag t-m">Muse</span> <b>meta/muse-image</b>　1600×1600（這裡縮成 1200 顯示）　$0.01</figcaption></figure>
+</div>
+<h3>人物特寫：把四個角色裁切成同樣高度並排</h3>
+<p class="note">每張都裁到人物，放大到同一個高度，方便逐項對照辨識點。原圖裡人的大小差很多，Banana 那張其實是放大最多倍的。</p>
+<div class="grid g4">
+<figure><a class="thumb" href="#lb-c-agy"><img src="img/image-model-comparison-08-crop-agy.jpg" alt="特寫：agy" loading="lazy"></a><a class="lb" id="lb-c-agy" href="#_"><img src="img/image-model-comparison-08-crop-agy.jpg" alt=""><span>特寫：agy　（點任意處關閉）</span></a><figcaption><b>agy</b></figcaption></figure>
+<figure><a class="thumb" href="#lb-c-banana"><img src="img/image-model-comparison-09-crop-banana.jpg" alt="特寫：Banana 2.1" loading="lazy"></a><a class="lb" id="lb-c-banana" href="#_"><img src="img/image-model-comparison-09-crop-banana.jpg" alt=""><span>特寫：Banana 2.1　（點任意處關閉）</span></a><figcaption><b>Banana 2.1</b></figcaption></figure>
+<figure><a class="thumb" href="#lb-c-seed"><img src="img/image-model-comparison-10-crop-seedream.jpg" alt="特寫：Seedream 5.5" loading="lazy"></a><a class="lb" id="lb-c-seed" href="#_"><img src="img/image-model-comparison-10-crop-seedream.jpg" alt=""><span>特寫：Seedream 5.5　（點任意處關閉）</span></a><figcaption><b>Seedream 5.5</b></figcaption></figure>
+<figure><a class="thumb" href="#lb-c-muse"><img src="img/image-model-comparison-11-crop-muse.jpg" alt="特寫：Muse" loading="lazy"></a><a class="lb" id="lb-c-muse" href="#_"><img src="img/image-model-comparison-11-crop-muse.jpg" alt=""><span>特寫：Muse　（點任意處關閉）</span></a><figcaption><b>Muse</b></figcaption></figure>
+</div>
+<div class="tblwrap"><table>
+<tr><th>辨識點</th><th>agy（基準）</th><th>Banana 2.1</th><th>Seedream 5.5</th><th>Muse</th></tr>
+<tr><td>推平頭</td><td>✅ 很清楚</td><td>✅ 蓬度和推短都在</td><td>△ 有推短，頂部比較圓、毛</td><td>✅ 最像設定圖，油頭感強</td></tr>
+<tr><td>山羊鬍</td><td>✅</td><td>✅ 小小一撮</td><td>✅ 有，但很淡很小</td><td>✅ 清楚</td></tr>
+<tr><td>芥黃領巾，前面打結</td><td>✅ 結和兩端都畫出來了</td><td>✅ 芥黃、有結、兩端垂下</td><td>✅ 芥黃，看得到結</td><td>✗ 變成暗橄欖色的一圈，像衣領，看不出結</td></tr>
+<tr><td>白上衣</td><td>✅</td><td>✅</td><td>✅ 偏灰</td><td>✅</td></tr>
+<tr><td>灰褲</td><td>✅</td><td>✅</td><td>✅ 偏深</td><td>✅</td></tr>
+<tr><td>NB 鞋的 N</td><td>✅ 很清楚</td><td>✗ 畫成有鞋帶的登山鞋，沒有 N</td><td>△ 放大看得到一個淡淡的 N</td><td>✅ 清楚</td></tr>
+<tr><td>左下抱膝側坐，看右邊</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+</table></div>
+<p class="note">之前口頭比較時，我說 Seedream「鬍子很少、沒有 N」、Muse「領巾幾乎不見」。這次裁切放大後要修正一下：Seedream 其實有一點鬍子，鞋側也有淡淡的 N；Muse 的領巾不是不見，而是顏色變暗、形狀糊成衣領，所以還是不及格。另外 Banana 的鞋子沒有 N，看起來像登山鞋，這點之前漏看了。</p>
+
+<h2 id="s5"><span class="n">05</span>花費與速度</h2>
+<div class="tblwrap"><table>
+<tr><th>模型</th><th>輸出尺寸</th><th>花費（USD）</th><th>計價方式（回應 JSON 的 usage）</th><th>每百萬像素成本</th><th>約略耗時</th></tr>
+<tr><td><b>Muse Image</b></td><td>1600×1600</td><td class="num">$0.0100</td><td>prompt 成本 $0，圖片 $0.01。參考圖不另外收錢。圖片 token 1,271。</td><td class="num">≈ $0.0039</td><td class="num">~23 秒</td></tr>
+<tr><td><b>Seedream 5.5</b></td><td>1024×1024</td><td class="num">$0.0440</td><td>圖片 $0.02，加上 prompt 端 $0.024，也就是 3 張參考圖各 $0.008。</td><td class="num">≈ $0.042</td><td class="num">~29 秒</td></tr>
+<tr><td><b>Nano Banana 2.1</b></td><td>1024×1024</td><td class="num">$0.0506</td><td>照 token 計費：輸入 3,694 token 收 $0.005541，輸出 2,652 token（含推理 774、圖片 1,120）收 $0.04509。</td><td class="num">≈ $0.048</td><td class="num">~26 秒</td></tr>
+<tr><td colspan="2"><b>合計</b></td><td class="num"><b>$0.1046</b></td><td colspan="3">大約是儲值 $10 的 1%。</td></tr>
+</table></div>
+<ul class="pm note">
+<li>金額直接取自三家 API 回應裡的費用欄位。</li>
+<li>回應 JSON 沒有計時欄位，耗時是執行當下記錄的牆鐘時間，包含上傳三張參考圖的時間，三家其實差不多。</li>
+<li>Muse 請求時要的是 <code>response_format: url</code>，回來的卻是 <code>b64_json</code>，整個回應檔約 800 KB。另外兩家回傳暫存網址，大約 24 小時後失效。之後如果要寫成固定流程，兩種格式都要能處理。</li>
+<li>Seedream 的參考圖是按張數收錢，<b>參考圖越多越貴</b>。如果之後再加兩張山景風格參考圖，每張會多 $0.016。</li>
+</ul>
+
+<h2 id="s6"><span class="n">06</span>逐項評分</h2>
+<p class="note">滿分 5 分，用我自己的眼睛看，拿已點頭的 agy 當參考。agy 那欄只當作尺標，不列入比較。</p>
+<div class="tblwrap"><table>
+<tr><th>面向</th><th>Banana 2.1</th><th>Seedream 5.5</th><th>Muse</th><th>理由</th></tr>
+<tr><td>角色辨識</td><td class="score hi">4</td><td class="score">3</td><td class="score">4</td><td>Banana 領巾最對，但鞋子變成登山鞋。Muse 頭髮、鬍子和鞋子都最像，可是領巾壞了。Seedream 每一點都有，但都偏淡、偏糊。</td></tr>
+<tr><td>構圖與人物大小</td><td class="score hi">5</td><td class="score">4</td><td class="score lo">3</td><td>Banana 的人最小（大約佔畫面高度 17%），上半部天空幾乎全空。Seedream 的人也小，可是左上一座大山把天空吃掉一角。Muse 人偏大，地平線在畫面中線，前景小草和樹叢也多。</td></tr>
+<tr><td>水墨質感</td><td class="score">3.5</td><td class="score hi">5</td><td class="score">4</td><td>Seedream 的濕中濕、霧氣和留白最像真的水墨。Muse 暈染也多，但比較接近一般水彩風景。Banana 的山用細墨線勾邊，草地帶土黃色，更像淡彩速寫。</td></tr>
+<tr><td>人景反差</td><td class="score hi">4.5</td><td class="score lo">3</td><td class="score">3</td><td>Banana 的人線條黑而清楚，四周是淡霧，一眼就看得到人。Seedream 的人線條偏灰偏軟，接近背景的濃淡。Muse 的人雖然清楚，可是背景的遠山也很實、很密，兩邊在搶。</td></tr>
+<tr><td>提示詞遵循</td><td class="score hi">4.5</td><td class="score">4</td><td class="score">3</td><td>Banana 的茶漬帶剛好橫在地平線上，「大片空白天空」也做到了。Seedream 的茶漬帶跑到右上的天空裡，比較像晚霞。Muse 天空鋪滿雲紋，不算留白，茶漬帶也很弱。</td></tr>
+<tr><td>細節瑕疵</td><td class="score">3.5</td><td class="score hi">4</td><td class="score">3.5</td><td>Banana 的前景草叢和石頭描得太實，跟 agy 是同一個毛病，再加上鞋子不對。Seedream 幾乎挑不到硬傷。Muse 領巾糊掉，前景小樹枝有點雜。</td></tr>
+<tr><td>性價比</td><td class="score">4</td><td class="score lo">3</td><td class="score hi">5</td><td>Muse $0.01 就給 1600px，每百萬像素便宜十倍以上。Banana 最貴，但第一張就最接近能用。Seedream 單價不低，參考圖越多越貴，畫角色又不是它的強項。</td></tr>
+<tr><td><b>平均</b></td><td class="score hi"><b>4.1</b></td><td class="score"><b>3.7</b></td><td class="score"><b>3.6</b></td><td>七項等權平均。分數接近，排名看「你要拿來做什麼」比看總分準。</td></tr>
+</table></div>
+
+<h2 id="s7"><span class="n">07</span>各模型深入分析</h2>
+<h3>Nano Banana 2.1 <span class="tag t-b">最接近基準</span></h3>
+<p>這張跟 agy 是同一家族的模型，所以「讀懂提示詞」的方式很像。左下抱膝、人很小、上方 45% 左右幾乎是紙白，地平線那條茶漬帶從左橫到右，位置和濃淡都對。人物的墨線是四張裡最黑、最確定的，四周的霧剛好是最淡的區域，反差做得很聰明。領巾是芥黃色、在前面打結、兩端垂在胸前，完全照新規則。</p>
+<p>問題有兩個。第一，景也被「畫」出來了：遠山的稜線都有細墨線勾邊，前景石頭和草叢的輪廓很實，草地還加了土黃色。這跟 dr eggbot 對 agy 的意見一樣，景的銳利度會往人靠近，吃掉一點反差。第二，鞋子畫成有鞋帶的登山鞋，NB 的 N 不見了。人在畫面裡太小，鞋子只剩幾十個像素，模型大概就照「爬山」的情境自己補了。另外，它照 token 計價，輸出裡有 774 個推理 token。這表示它會先「想」再畫，也說明了為什麼它最守提示詞。</p>
+<h3>Seedream 5.5 <span class="tag t-s">水墨最美</span></h3>
+<p>單看「水墨淡彩」四個字，這張最好。山腰的霧是濕中濕暈開的，邊緣軟，有水漬感，遠山一層比一層淡，最後淡到紙白，跟提示詞裡「distant forms fade into pale mist or bare paper」那句最貼。整體也最接近單色，顏色只有領巾和右上那抹茶色。</p>
+<p>可是用在角色場景上就有點吃虧。人物線條偏灰偏細，衣服塗成灰白，跟背景的濃淡太接近，正好踩到提示詞說的「do not dissolve the character into the scenery」。辨識點都在，但每一點都打了折：頭頂比較圓、比較毛，鬍子很淡，N 要放大才看得出來。構圖上，左上那座大山從畫面中段一路頂到上緣，天空比 Banana 少一截。茶漬帶也飄到右上天空裡，變成晚霞，而不是地平線上的一條帶子。</p>
+<h3>Muse Image <span class="tag t-m">最便宜</span></h3>
+<p>角色的「形」抓得很好：油頭、推平、鬍子、白衣灰褲，鞋側的 N 也很清楚，臉的比例跟設定圖很像。輸出還是 1600px，價格只有另外兩家的四分之一到五分之一。</p>
+<p>但它對風格那段的理解比較偏「一般水彩風景」。天空鋪滿淡淡的雲紋，不是留白。地平線在畫面正中，遠山長滿一叢一叢的樹，很實也很密，前景還多了幾枝小樹苗。人物雖然清楚，卻沒有「一個小人面對大片空靈」的感覺，人景反差反而比較弱。最大的扣分是領巾：顏色變成暗橄欖色，形狀糊成一圈衣領，看不到結也看不到垂下的兩端，而這是角色最重要的招牌配件。它也是唯一沒照要求回傳 url 的，工程上要多處理一種格式。</p>
+<h3>順帶一提：基準 agy 本身</h3>
+<p>拿來對照才看得出來，agy 的人其實是四張裡最大的（大約佔畫面高度三分之一），表情和 NB 鞋最清楚。它被點頭，靠的是「角色完整度」，不是「人夠小」。如果之後真的想要人再小一點，Banana 這張是比 agy 更接近提示詞字面意思的版本。</p>
+
+<h2 id="s8"><span class="n">08</span>我的評估與建議</h2>
+<div class="card"><b><span class="tag t-b">Banana 2.1</span>　有 Mike 角色的場景圖，首選</b><br>構圖、留白、人景反差和領巾規則都做到了，第一張就接近可以交件。要補的是兩件事：在提示詞裡把鞋子寫死（例如「grey retro New Balance-style running shoes with a light N on the side, not hiking boots」），再加一句讓前景草石也淡下去，比如「foreground grass and rocks in soft wash, no hard outlines」。每張大約 $0.05，以文章插圖來說可以接受。</div>
+<div class="card"><b><span class="tag t-s">Seedream 5.5</span>　沒有角色的氛圍圖、章節扉頁、空景，首選</b><br>它的暈染和霧最有水墨味。如果畫面裡沒有角色，就不需要附三張設定圖，每張成本會降回 $0.02，剛好避開它最弱的人物線條。有角色的圖我目前不建議用它，除非之後多抽幾張證明人物能穩住。</div>
+<div class="card"><b><span class="tag t-m">Muse</span>　便宜的草稿機</b><br>$0.01 一張，適合在動筆前大量試構圖、試姿勢、試場景，例如一次抽 10 張只要 $0.1，挑出方向再交給 Banana 正式畫。不建議直接拿來交件，因為領巾錯了，天空也太滿。</div>
+<p><b>總結：</b>預設的角色場景流程可以從 agy 換成 Banana 2.1，或兩個並用；Seedream 留給空景；Muse 只打草稿。不過這是單張樣本的判斷，正式改流程前，最好先照下一段的方式補測一輪。</p>
+
+<h2 id="s9"><span class="n">09</span>下次可以怎麼測</h2>
+<ol>
+<li><b>解析度對齊：</b>Muse 也明確指定 1K，或者三家都用 2K，再比細節。</li>
+<li><b>每個模型抽 3–4 張：</b>看穩定度，特別是 Banana 的鞋子、Muse 的領巾、Seedream 的人物線條，判斷是偶發還是常態。三家各抽 4 張，總共大約 $0.42。</li>
+<li><b>加山景風格參考圖：</b>把既有的「雨後巷弄」和「霧中山稜」兩張風格參考圖一起放進參考圖，看風格能不能被圖鎖住，尤其是 Muse 的天空和 Banana 的前景線條。要注意 Seedream 每多一張參考圖多 $0.008。</li>
+<li><b>換第二個場景：</b>只測一張山稜可能剛好有利或不利某家，可以再加一個室內或街景（例如雨後巷弄），看人景反差是不是一樣的排序。</li>
+<li><b>修正版提示詞 A/B：</b>加上鞋子和前景淡化那兩句，同一模型跑舊版和新版各一張，看改動有沒有效。</li>
+<li><b>盲評：</b>把四張去掉檔名讓 dr eggbot 排序，避免先入為主。</li>
+</ol>
+
+<footer>來源：提示詞與三張角色設定圖，和畫基準圖〈山稜側坐〉時用的相同；基準為已點頭的 agy（Gemini）原圖。本頁圖片以獨立檔案放在頁面旁邊（Muse 縮成 1200px、設定圖縮成 1400px 寬），用相對路徑引用，不會連到任何外部資源。</footer>
+</article></main></body></html>
