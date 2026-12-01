@@ -33,7 +33,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的洞見下次執行會重新套用
-const VERSION = 1;
+const VERSION = 2;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -70,6 +70,20 @@ const CSS =
   "@media (max-width:560px){body>main,body>article{padding-top:32px!important}}\n" +
   // milo 規範：頁面不能橫向捲動。長網址、長的行內程式碼在手機上自動斷行
   ":where(p,li,td,th,figcaption,footer) code,:where(p,li) a{overflow-wrap:anywhere}\n" +
+  // 中文用 text-wrap:pretty／balance 時，iOS Safari 會刻意把行長拉平均，行尾空一大截。一律用一般換行
+  "p,li,td,th,figcaption,dd,blockquote,h2,h3,h4,.tldr,.card,.note{text-wrap-style:auto!important}\n" +
+  // 手機上的表格：每一列變成一張卡片，第一格當標題，其餘格前面加上欄名（欄名由同步時寫進 data-label）
+  "@media (max-width:560px){" +
+  "table.ins-stack,table.ins-stack tbody{display:block;width:100%;background:none!important;border-radius:0!important;overflow:visible!important}" +
+  "table.ins-stack tr.ins-head{display:none}" +
+  "table.ins-stack tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}" +
+  "table.ins-stack td,table.ins-stack th{display:block;border:0!important;padding:3px 0!important;text-align:left!important;white-space:normal!important;background:none!important}" +
+  "table.ins-stack tr>:first-child{font-weight:700;padding-bottom:6px!important;margin-bottom:4px;border-bottom:1px solid var(--line)!important}" +
+  "table.ins-stack tr>:only-child{border-bottom:0!important;margin:0;padding-bottom:3px!important}" +
+  "table.ins-stack [data-label]{display:grid;grid-template-columns:7.5em 1fr;gap:10px}" +
+  "table.ins-stack [data-label]::before{content:attr(data-label);color:var(--mute);font-weight:400}" +
+  ".tblwrap:has(>table.ins-stack){overflow:visible}" +
+  "}\n" +
   "/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */\n" +
   ".page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:var(--mute,#7A7066)}\n";
 
@@ -205,6 +219,30 @@ function transform(html, { slug, folderName, topic, date, description, keywords 
   else s = s.replace(/<h1[\s>]/i, (m) => `${kick}\n${m}`);
   // 攤平：web/xx.jpg → img/<slug>-xx.jpg
   s = s.replace(/(\s(?:src|href)=["'])web\/([^"']+)(["'])/gi, (m, a, n, b) => `${a}img/${slug}-${n}${b}`);
+  // 表格：寫入欄名，讓手機版能排成卡片（只加屬性，內容不動）
+  s = s.replace(/<table(\s[^>]*)?>([\s\S]*?)<\/table>/gi, (m, a = "", body) => {
+    const trs = [...body.matchAll(/<tr[^>]*>[\s\S]*?<\/tr>/gi)].map((x) => x[0]);
+    const head = trs.find((tr) => /<th[\s>]/i.test(tr) && !/<td[\s>]/i.test(tr));
+    if (!head) return m;
+    const labels = [];
+    for (const [, attrs, inner] of head.matchAll(/<th([^>]*)>([\s\S]*?)<\/th>/gi)) {
+      const span = +((attrs.match(/colspan=["']?(\d+)/i) || [])[1] || 1);
+      for (let k = 0; k < span; k++) labels.push(strip(inner));
+    }
+    const body2 = body.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/gi, (row, ra, cells) => {
+      if (row === head) return `<tr class="ins-head"${ra}>${cells}</tr>`;
+      let col = 0;
+      const out = cells.replace(/<(td|th)([^>]*)>/gi, (c, tag, ca) => {
+        const span = +((ca.match(/colspan=["']?(\d+)/i) || [])[1] || 1);
+        const lab = col > 0 && span === 1 ? labels[col] : "";
+        col += span;
+        return lab && !/data-label=/i.test(ca) ? `<${tag}${ca} data-label="${esc(lab)}">` : c;
+      });
+      return `<tr${ra}>${out}</tr>`;
+    });
+    const cls = /class=["']/i.test(a) ? a.replace(/class=(["'])/i, 'class=$1ins-stack ') : `${a} class="ins-stack"`;
+    return `<table${cls}>${body2}</table>`;
+  });
   // 進度條以整篇正文計算（共用腳本會找 id 以 panel- 開頭的元素）
   s = s.replace(/<article(\s[^>]*)?>/i, (m, a = "") => (/\sid=/.test(a) ? m : `<article id="panel-article"${a}>`));
   const i = s.search(/<\/style>/i);
