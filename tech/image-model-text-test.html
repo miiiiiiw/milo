@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五個模型筆下的同一行字</title>
+<meta name="origin" content="grokbot-insights">
+<meta name="keywords" content="圖像模型, 圖中文字, 繁體中文, OpenRouter, Nano Banana, Seedream, Muse Image, Grok Bot 內建繪圖, 資訊圖">
+<meta name="description" content="同一份提示詞和三張角色設定圖，agy、Muse、Seedream、Banana 和 Grok Bot 內建繪圖畫三輪有字的圖：簡單圖卡、手繪資訊圖，再各畫三張。字幾乎都寫得對，差別在排版和穩定度。">
+<meta name="date" content="2026-12-01">
+<style>
+:root{--bg:#FBF6EC;--card:#FFFDF8;--ink:#2E2A25;--mute:#7A7066;--line:#E6DCCB;--acc:#9C7A2E;--acc2:#CDAF57;--good:#5E7D4E;--warn:#A2553A;--tint:#F5ECD8;--th:#F2E9D7;--code-bg:#2F2B26;--code-ink:#F3EADB}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.85 "Noto Serif TC","Source Han Serif TC","PingFang TC","Microsoft JhengHei",serif;-webkit-text-size-adjust:100%}
+main{max-width:900px;margin:0 auto;padding:28px 20px 80px}
+header{padding:40px 0 18px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.kicker{font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.14em;color:var(--acc)}
+h1{font-size:clamp(28px,6vw,40px);line-height:1.3;margin:.3em 0 .2em;font-weight:700}
+.sub{color:var(--mute);margin:0}
+.prev{font:14px/1.6 system-ui,sans-serif;color:var(--mute);margin:14px 0 0}
+.prev a{color:var(--acc)}
+.prev.end{margin-top:48px}
+h2{font-size:24px;margin:56px 0 14px;padding-top:10px;border-top:3px double var(--line)}
+h2 .n{color:var(--acc);font-family:system-ui,sans-serif;font-size:15px;display:block;letter-spacing:.1em}
+h3{font-size:19px;margin:30px 0 8px}
+p,li{text-wrap:pretty}
+nav.toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 20px;margin:22px 0;font-family:system-ui,sans-serif;font-size:15px}
+nav.toc ol{margin:6px 0;padding-left:1.4em;columns:2;column-gap:28px}@media(max-width:560px){nav.toc ol{columns:1}}
+nav a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--mute)}
+.tldr{background:var(--tint);border-left:4px solid var(--acc2);padding:16px 18px 18px;border-radius:0 10px 10px 0;margin:20px 0 28px}
+.tldr h2{font-size:1.05rem;margin:0 0 .85rem;padding:0;border:0;color:var(--acc);letter-spacing:.08em}
+.tldr p{margin:.75rem 0}.tldr p:last-child{margin-bottom:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:700px){.g4{grid-template-columns:repeat(2,1fr)}.g5{grid-template-columns:repeat(3,1fr)}}@media(max-width:480px){.g2{grid-template-columns:1fr}}
+figure{margin:0}figure img,.thumb img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+figure.wide{margin:16px 0}
+figcaption{font:14px/1.6 system-ui,sans-serif;color:var(--mute);margin-top:6px}
+figcaption b{color:var(--ink)}
+.lb{display:none;position:fixed;inset:0;background:rgba(30,26,22,.92);z-index:9;align-items:center;justify-content:center;flex-direction:column;padding:16px;text-decoration:none}
+.lb:target{display:flex}.lb img{max-width:100%;max-height:88vh;border-radius:6px;border:0}.lb span{color:#eee;font:14px system-ui,sans-serif;margin-top:10px}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+.tblwrap table{min-width:600px}
+table{border-collapse:collapse;width:100%;font:14.5px/1.6 system-ui,sans-serif;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--th);font-weight:600;white-space:nowrap}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--good);font-weight:600}.bad{color:var(--warn);font-weight:600}
+small,.note{color:var(--mute);font-size:14px}
+.chips span{display:inline-block;font:13px/1.3 system-ui,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:99px;margin:3px 4px 3px 0;background:var(--card)}
+ul.pm{padding-left:1.2em}ul.pm li::marker{color:var(--acc)}
+code{font:13.5px ui-monospace,Menlo,Consolas,monospace;word-break:break-word}
+footer{margin-top:60px;color:var(--mute);font:13px/1.7 system-ui,sans-serif;border-top:1px solid var(--line);padding-top:14px}
+
+/* ── milo：激盪洞見收件匣同步自動加入，請勿手改 ── */
+body>main,body>article{padding-top:56px!important}main>article{padding-top:0!important;margin-top:0!important}
+header:has(>.page-kicker){padding-top:0!important;margin-top:0!important}
+@media (max-width:560px){body>main,body>article{padding-top:32px!important}}
+:where(p,li,td,th,figcaption,footer) code,:where(p,li) a{overflow-wrap:anywhere}
+p,li,td,th,figcaption,dd,blockquote,h2,h3,h4,.tldr,.card,.note{text-wrap-style:auto!important}
+@media (max-width:560px){table.ins-stack,table.ins-stack tbody{display:block;width:100%;min-width:0!important;background:none!important;border-radius:0!important;overflow:visible!important}table.ins-stack tr.ins-head{display:none}table.ins-stack tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}table.ins-stack td,table.ins-stack th{display:block;border:0!important;padding:3px 0!important;text-align:left!important;white-space:normal!important;background:none!important}table.ins-stack tr>:first-child{font-weight:700;padding-bottom:6px!important;margin-bottom:4px;border-bottom:1px solid var(--line)!important}table.ins-stack tr>:only-child{border-bottom:0!important;margin:0;padding-bottom:3px!important}table.ins-stack [data-label]{display:grid;grid-template-columns:7.5em 1fr;gap:10px}table.ins-stack [data-label]::before{content:attr(data-label);color:var(--mute);font-weight:400}.tblwrap:has(>table.ins-stack){overflow:visible}}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:var(--mute,#7A7066)}
+
+/* ── milo 暗色模式（激盪洞見收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--bg:#16150f;--card:#1f1d17;--ink:#ece6d8;--mute:#b3aa9a;--line:#3a362b;--acc:#d9b443;--acc2:#b8963a;--good:#9cbf86;--warn:#e39274;--tint:#2a2617;--th:#2c2921;--code-bg:#1e1c16;--code-ink:#ece6d8}:root:not([data-theme="light"]) th{background:var(--th)}:root:not([data-theme="light"]) .tldr{background:var(--tint)}:root:not([data-theme="light"]) pre{background:var(--code-bg);color:var(--code-ink)}:root:not([data-theme="light"]) figure img,:root:not([data-theme="light"]) .thumb img,:root:not([data-theme="light"]) article img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--bg:#16150f;--card:#1f1d17;--ink:#ece6d8;--mute:#b3aa9a;--line:#3a362b;--acc:#d9b443;--acc2:#b8963a;--good:#9cbf86;--warn:#e39274;--tint:#2a2617;--th:#2c2921;--code-bg:#1e1c16;--code-ink:#ece6d8}:root[data-theme="dark"] th{background:var(--th)}:root[data-theme="dark"] .tldr{background:var(--tint)}:root[data-theme="dark"] pre{background:var(--code-bg);color:var(--code-ink)}:root[data-theme="dark"] figure img,:root[data-theme="dark"] .thumb img,:root[data-theme="dark"] article img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（激盪洞見版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var h=document.querySelector("h1");if(!h)return;var hd=h.closest("header");if(hd)hd.appendChild(nav);else h.parentNode.insertBefore(nav,h.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head><body><main><article id="panel-article">
+<header>
+<p class="eyebrow page-kicker">技術筆記 · 生圖模型比較</p>
+<h1>五個模型筆下的同一行字</h1>
+<p class="sub">同一份提示詞、同三張角色設定圖，畫三輪有字的圖</p>
+<p class="prev">上一篇：<a href="../tech/image-model-comparison.html">五個模型眼中的同一個人</a></p>
+</header>
+
+<section class="tldr" id="view">
+<h2>自己的看法</h2>
+<p>三輪畫下來，字寫得最準的是 Grok Bot 內建繪圖。第二、三輪 72 個字串全對，也只有它把「可靠性實務」畫成了蠟筆大標。倒是最簡單的第一輪圖卡，多打了一個逗號。費用含在方案內，就不放進價錢裡比。</p>
+<p>按張付費的幾家裡，Muse 最準。第三輪三張、54 個字串一個沒錯，第二輪也只寫壞一個「靠」。它又最便宜，一張 $0.01，手繪感也最好，色鉛筆塗出來的筆觸看得見。</p>
+<p>可是它不太聽複雜的排版。要它一層包一層、四格照順序接下去，它幾乎每次都自己改結構，有一次還繞成一圈。</p>
+<p>所以有層次的結構圖解，交給 Banana 比較放心。第三輪三張結構都對，字只漏過一個頓號。就是貴，大約是 Muse 的五到六倍。</p>
+<p>簡單的文字圖、圖卡，Muse 就夠了。第一輪的圖卡，除了那個逗號大家都全對，那種難度看不出差別。</p>
+<p>最不穩的是 Seedream。同一份提示詞，一張整片變成簡體字，一張幾乎全對，一張自己多加了大標題。agy 介於中間，結構還算穩，但同一個頓號掉了兩次。</p>
+</section>
+
+<nav class="toc"><b>目錄</b><ol>
+<li><a href="#view">自己的看法</a></li><li><a href="#s1">怎麼測</a></li><li><a href="#s2">第一輪：簡單圖卡</a></li><li><a href="#s3">第二輪：手繪資訊圖</a></li><li><a href="#s4">第三輪：各畫三張</a></li><li><a href="#s5">放大看幾個錯</a></li><li><a href="#s6">花了多少</a></li><li><a href="#s7">怎麼分工用</a></li><li><a href="#s8">先記下的限制</a></li></ol></nav>
+
+<h2 id="s1"><span class="n">01</span>怎麼測</h2>
+<p>上一篇看的是人物，這次看圖裡的字。五個模型拿到的條件都一樣：</p>
+<div class="card"><ul class="pm">
+<li><b>模型：</b>agy（Gemini 4 Neon，訂閱額度）、Muse（<code>meta/muse-image</code>）、Seedream 5.5（<code>bytedance-seed/seedream-5-5</code>）、Banana 2.1（<code>google/gemini-nano-banana-2.1</code>）、Grok Bot 內建繪圖。中間三家走 OpenRouter；內建繪圖用的是 Grok Bot 自己的繪圖工具，費用含在方案內。</li>
+<li><b>參考圖：</b>同樣三張角色設定圖（外型總表、表情與手勢表、動作與道具表）。agy 用起來最多附三張，內建繪圖三張都收得下，五家一致。</li>
+<li><b>提示詞：</b>每一輪五家用同一份，一字不差，也沒有截短。字串都寫進提示詞裡，並要求不能多加字。</li>
+<li><b>參數：</b>每張 <code>n=1</code>。Seedream 和 Banana 指定 1K；Muse 不能指定解析度；agy 只能用文字說比例；Grok Bot 內建繪圖只能選比例，解析度和 seed 都不能指定。</li>
+</ul></div>
+<p>看的是：每個字串有沒有一字不差、有沒有簡體或不存在的字、有沒有多出來的字；接著看版面照不照做、像不像手畫的，最後看角色。</p>
+
+<h2 id="s2"><span class="n">02</span>第一輪：簡單圖卡</h2>
+<p>一張 3:4 的資訊卡，內容是上一篇的心得。角色站在右下角指著重點，不遮字。圖上要有這 8 段：</p>
+<div class="chips"><span>四個模型，同一個人</span><span>One character, four image models</span><span>三家付費模型落差不大</span><span>Muse 一張 $0.01，解析度最高</span><span>Banana 約是 Muse 的五倍價</span><span>Seedream 的水墨質感最軟</span><span>下一步：測圖裡的文字</span><span>乾貨拼圖 · 2026.12</span></div>
+<div class="grid g5" style="margin-top:16px">
+<figure><a class="thumb" href="#lb-1a"><img src="img/image-model-text-test-01-r1-agy.jpg" alt="第一輪 agy" loading="lazy"></a><a class="lb" id="lb-1a" href="#_"><img src="img/image-model-text-test-01-r1-agy.jpg" alt=""><span>第一輪 agy　（點任意處關閉）</span></a><figcaption><b>agy</b>　896×1200</figcaption></figure>
+<figure><a class="thumb" href="#lb-1m"><img src="img/image-model-text-test-02-r1-muse.jpg" alt="第一輪 Muse" loading="lazy"></a><a class="lb" id="lb-1m" href="#_"><img src="img/image-model-text-test-02-r1-muse.jpg" alt=""><span>第一輪 Muse　（點任意處關閉）</span></a><figcaption><b>Muse</b>　1344×1792</figcaption></figure>
+<figure><a class="thumb" href="#lb-1s"><img src="img/image-model-text-test-03-r1-seedream.jpg" alt="第一輪 Seedream" loading="lazy"></a><a class="lb" id="lb-1s" href="#_"><img src="img/image-model-text-test-03-r1-seedream.jpg" alt=""><span>第一輪 Seedream　（點任意處關閉）</span></a><figcaption><b>Seedream</b>　832×1110</figcaption></figure>
+<figure><a class="thumb" href="#lb-1b"><img src="img/image-model-text-test-04-r1-banana.jpg" alt="第一輪 Banana" loading="lazy"></a><a class="lb" id="lb-1b" href="#_"><img src="img/image-model-text-test-04-r1-banana.jpg" alt=""><span>第一輪 Banana　（點任意處關閉）</span></a><figcaption><b>Banana</b>　896×1200</figcaption></figure>
+<figure><a class="thumb" href="#lb-1g"><img src="img/image-model-text-test-20-r1-builtin.jpg" alt="第一輪 Grok Bot 內建繪圖" loading="lazy"></a><a class="lb" id="lb-1g" href="#_"><img src="img/image-model-text-test-20-r1-builtin.jpg" alt=""><span>第一輪 Grok Bot 內建繪圖　（點任意處關閉）</span></a><figcaption><b>Grok Bot 內建繪圖</b>　864×1152</figcaption></figure>
+</div>
+<p>五家幾乎都是 8 段全對，沒有簡體，也沒多出字，角色也都像。只有 Grok Bot 內建繪圖在「Muse 一張 $0.01，解析度最高」裡多打了一個半形逗號，變成「$0.01,，」，算 7/8。</p>
+<p>但這一輪太簡單了。字是乾淨的印刷字，平平地放在米色底上，像打字貼上去的，看不出誰比較會「畫」字。所以第二輪換成真正要用的那種手繪資訊圖。</p>
+
+<h2 id="s3"><span class="n">03</span>第二輪：手繪資訊圖</h2>
+<p>拿一張已經做好的系列配圖當對照：〈怎麼用起來：五主軸〉，當初用 Gemini API 的 Banana 2.1 畫的 2K 圖。它是一層包一層的結構：最外框「可靠性實務」配一條藍色的 Evals／Guardrails／Tracing，中間是 Graph 和它的五個步驟，最裡面是 Prompt → Context → Harness → Loop 四格。整張要像在方格紙上用色鉛筆畫的。</p>
+<figure class="wide"><a class="thumb" href="#lb-2o"><img src="img/image-model-text-test-05-r2-original.jpg" alt="對照的原圖" loading="lazy"></a><a class="lb" id="lb-2o" href="#_"><img src="img/image-model-text-test-05-r2-original.jpg" alt=""><span>對照的原圖　（點任意處關閉）</span></a><figcaption><b>對照的原圖</b>　Banana 2.1（Gemini API）2752×1536</figcaption></figure>
+<p>圖上一共 18 個字串：</p>
+<div class="chips"><span>可靠性實務</span><span>Evals</span><span>Guardrails</span><span>Tracing</span><span>Graph</span><span>蒐集</span><span>分析</span><span>撰寫</span><span>檢查</span><span>人工核准</span><span>Prompt</span><span>定義 PRD 必備內容</span><span>Context</span><span>訪談、舊規格、已確認決策</span><span>Harness</span><span>文件讀寫、DevOps 查詢</span><span>Loop</span><span>草稿→檢查→修正</span></div>
+<p class="note">原圖當時的提示詞沒有完整留下來，這次是照當時的設定重建的，大約一萬一千字，不保證跟原本一字不差。五家拿到的是同一份重建版，比例 16:9。有些平台的文件寫 Seedream 上限 5,000 字，OpenRouter 這邊整份都收了。</p>
+<div class="grid g2">
+<figure><a class="thumb" href="#lb-2a"><img src="img/image-model-text-test-06-r2-agy.jpg" alt="第二輪 agy" loading="lazy"></a><a class="lb" id="lb-2a" href="#_"><img src="img/image-model-text-test-06-r2-agy.jpg" alt=""><span>第二輪 agy　（點任意處關閉）</span></a><figcaption><b>agy</b>　1376×768</figcaption></figure>
+<figure><a class="thumb" href="#lb-2m"><img src="img/image-model-text-test-07-r2-muse.jpg" alt="第二輪 Muse" loading="lazy"></a><a class="lb" id="lb-2m" href="#_"><img src="img/image-model-text-test-07-r2-muse.jpg" alt=""><span>第二輪 Muse　（點任意處關閉）</span></a><figcaption><b>Muse</b>　2048×1152</figcaption></figure>
+<figure><a class="thumb" href="#lb-2s"><img src="img/image-model-text-test-08-r2-seedream.jpg" alt="第二輪 Seedream" loading="lazy"></a><a class="lb" id="lb-2s" href="#_"><img src="img/image-model-text-test-08-r2-seedream.jpg" alt=""><span>第二輪 Seedream　（點任意處關閉）</span></a><figcaption><b>Seedream</b>　1280×720</figcaption></figure>
+<figure><a class="thumb" href="#lb-2b"><img src="img/image-model-text-test-09-r2-banana.jpg" alt="第二輪 Banana" loading="lazy"></a><a class="lb" id="lb-2b" href="#_"><img src="img/image-model-text-test-09-r2-banana.jpg" alt=""><span>第二輪 Banana　（點任意處關閉）</span></a><figcaption><b>Banana</b>　1376×768</figcaption></figure>
+<figure><a class="thumb" href="#lb-2g"><img src="img/image-model-text-test-21-r2-builtin.jpg" alt="第二輪 Grok Bot 內建繪圖" loading="lazy"></a><a class="lb" id="lb-2g" href="#_"><img src="img/image-model-text-test-21-r2-builtin.jpg" alt=""><span>第二輪 Grok Bot 內建繪圖　（點任意處關閉）</span></a><figcaption><b>Grok Bot 內建繪圖</b>　1280×720</figcaption></figure>
+</div>
+<div class="tblwrap"><table class="ins-stack">
+<tr class="ins-head"><th></th><th>字對幾個</th><th>寫錯的</th><th>多出來的字</th><th>結構</th></tr>
+<tr><td><b>原圖</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="寫錯的">—</td><td data-label="多出來的字">—</td><td data-label="結構">對照基準</td></tr>
+<tr><td><b>agy</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="寫錯的">—</td><td data-label="多出來的字">藍條在底部又畫了一次</td><td data-label="結構">最清楚，層次和順序都對</td></tr>
+<tr><td><b>Muse</b></td><td class="num" data-label="字對幾個">17/18</td><td data-label="寫錯的">「靠」寫成不存在的字</td><td data-label="多出來的字">—</td><td class="bad" data-label="結構">四格繞成一圈，順序錯，還多了箭頭</td></tr>
+<tr><td><b>Seedream</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="寫錯的">—</td><td data-label="多出來的字">外框上多一個淡淡的「可靠性實務」，放大鏡裡多一個「Prompt」</td><td data-label="結構">三層有，藍條跑到底部，標題變成框外的大標</td></tr>
+<tr><td><b>Banana</b></td><td class="num" data-label="字對幾個">17/18</td><td data-label="寫錯的">Context 少了第二個「、」</td><td data-label="多出來的字">把提示詞裡的叮嚀「（逗號/頓號請準確保留）」畫進圖裡</td><td data-label="結構">層次和順序都對，藍條變成三個標籤</td></tr>
+<tr><td><b>Grok Bot 內建繪圖</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="寫錯的">—</td><td data-label="多出來的字">—</td><td data-label="結構">層次和順序都對，標題放在外框上方</td></tr>
+</table></div>
+<figure class="wide"><a class="thumb" href="#lb-2c"><img src="img/image-model-text-test-10-r2-contact-sheet.jpg" alt="第二輪對照表" loading="lazy"></a><a class="lb" id="lb-2c" href="#_"><img src="img/image-model-text-test-10-r2-contact-sheet.jpg" alt=""><span>第二輪：原圖和五家　（點任意處關閉）</span></a><figcaption><b>原圖和五家放在一起</b></figcaption></figure>
+<p>手繪感最好的是 Muse，框和藍條是真的用色鉛筆塗的，字也像寫在格子裡。Seedream 也軟，但顏色太淡，層次不太分得出來。agy 和 Banana 最像原圖，線條是手畫的，字還是乾淨的印刷體，有一點貼上去的感覺。提示詞要的蠟筆大標，只有 Grok Bot 內建繪圖做到了：「可靠性實務」像用粗蠟筆寫的，框裡的小字還是印刷體。</p>
+<p>角色這一輪有點走樣：agy 臉變長、身體偏高，比較像五頭身。回頭查才發現重建的提示詞自己打架：前面寫 5.5 頭身，後面寫 4 頭身；一處說領巾開心時會往上飄，另一處說永遠不飄。</p>
+
+<h2 id="s4"><span class="n">04</span>第三輪：修掉矛盾，各畫三張</h2>
+<p>只改兩處：頭身比全部改成 4 頭身，跟現在的設定圖一致；領巾全部改成前面打結、兩端垂下、不會飄。其他一字不動。這次每家各畫三張，看是運氣還是本事。</p>
+<div class="tblwrap"><table class="ins-stack">
+<tr class="ins-head"><th>這一張</th><th>字對幾個</th><th>字的問題</th><th>結構</th></tr>
+<tr><td><b>agy 1</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td data-label="結構">四格改成直排，順序對；藍條在底部，多了幾層裝飾框</td></tr>
+<tr><td><b>agy 2</b></td><td class="num" data-label="字對幾個">17/18</td><td data-label="字的問題">Context 少了第二個「、」</td><td class="bad" data-label="結構">藍條在底部又畫一次；多一條 Loop 回到 Prompt 的箭頭</td></tr>
+<tr><td><b>agy 3</b></td><td class="num" data-label="字對幾個">17/18</td><td data-label="字的問題">Context 少了第二個「、」</td><td class="ok" data-label="結構">對</td></tr>
+<tr><td><b>Muse 1</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td class="bad" data-label="結構">四格繞成一圈（Prompt → Context → Loop → Harness），沒有 Graph 的框</td></tr>
+<tr><td><b>Muse 2</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td class="bad" data-label="結構">順序對，但多了從 Graph 往下的箭頭；四格沒包在 Graph 裡</td></tr>
+<tr><td><b>Muse 3</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td class="bad" data-label="結構">四格沒包在 Graph 裡；Graph 變成哥德體，每格多一塊空色塊</td></tr>
+<tr><td><b>Seedream 1</b></td><td class="num" data-label="字對幾個">10/18</td><td data-label="字的問題">整片簡體：实务、撰写、检查、必备、访谈、已确認、读写、查询；「蒐」畫錯</td><td class="ok" data-label="結構">對</td></tr>
+<tr><td><b>Seedream 2</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td class="ok" data-label="結構">大致對，五步驟放在 Graph 框的下緣</td></tr>
+<tr><td><b>Seedream 3</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">多一個大標「可靠性實務如何協同運作」；「可靠性實務」出現兩次</td><td class="bad" data-label="結構">四格排成 2×2，少了 Context → Harness 的箭頭；五步驟跑到 Graph 外</td></tr>
+<tr><td><b>Banana 1</b></td><td class="num" data-label="字對幾個">17/18</td><td data-label="字的問題">Context 少了第二個「、」；藍條多加兩個「、」</td><td class="ok" data-label="結構">對</td></tr>
+<tr><td><b>Banana 2</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td class="ok" data-label="結構">對，藍條變成淺色標籤</td></tr>
+<tr><td><b>Banana 3</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td class="ok" data-label="結構">對，四格標題用了近黑的底</td></tr>
+<tr><td><b>內建繪圖 1</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td class="ok" data-label="結構">對；旁邊多畫了一個畫架和角色素描，放大鏡對著畫架</td></tr>
+<tr><td><b>內建繪圖 2</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td class="bad" data-label="結構">五步驟跑到 Graph 框外</td></tr>
+<tr><td><b>內建繪圖 3</b></td><td class="num" data-label="字對幾個">18/18</td><td data-label="字的問題">—</td><td class="ok" data-label="結構">對，大標變小，收進外框裡</td></tr>
+</table></div>
+<h3>三張加起來</h3>
+<div class="tblwrap"><table class="ins-stack">
+<tr class="ins-head"><th>模型</th><th>字對幾個</th><th>重複出現的錯</th><th>結構對的</th><th>手繪感</th></tr>
+<tr><td><b>agy</b></td><td class="num" data-label="字對幾個">52/54</td><td data-label="重複出現的錯">Context 的第二個頓號，掉了兩次</td><td class="num" data-label="結構對的">2/3</td><td data-label="手繪感">線條手畫，字偏印刷</td></tr>
+<tr><td><b>Muse</b></td><td class="num ok" data-label="字對幾個">54/54</td><td data-label="重複出現的錯">字沒錯；結構三次都自己改</td><td class="num bad" data-label="結構對的">0/3</td><td data-label="手繪感">最好</td></tr>
+<tr><td><b>Seedream</b></td><td class="num bad" data-label="字對幾個">46/54</td><td data-label="重複出現的錯">沒有固定的錯，一張簡體、一張多標題</td><td class="num" data-label="結構對的">2/3</td><td data-label="手繪感">軟，但顏色淡</td></tr>
+<tr><td><b>Banana</b></td><td class="num" data-label="字對幾個">53/54</td><td data-label="重複出現的錯">Context 頓號掉一次</td><td class="num ok" data-label="結構對的">3/3</td><td data-label="手繪感">線條手畫，字偏印刷</td></tr>
+<tr><td><b>Grok Bot 內建繪圖</b></td><td class="num ok" data-label="字對幾個">54/54</td><td data-label="重複出現的錯">字沒錯；一次五步驟跑出框，一次多畫了畫架</td><td class="num" data-label="結構對的">2/3</td><td data-label="手繪感">大標像蠟筆字（第 3 張除外），小字偏印刷</td></tr>
+</table></div>
+<p class="note">「結構對的」算的是三層有包好、四格順序對、沒有多的箭頭；藍條位置和配色的小出入不扣。</p>
+<p>角色這次穩了。15 張都是 4 頭身，領巾都在前面打結、兩端垂下，平頭、山羊鬍、白衣灰褲、鞋側的 N 都在，也沒有人擋到字。第二輪 agy 那種長臉、高個子沒再出現，看來是提示詞的矛盾在作怪。Grok Bot 內建繪圖第 1 張的畫架上，多了一張角色的素描，提示詞裡沒有。</p>
+<figure class="wide"><a class="thumb" href="#lb-3a"><img src="img/image-model-text-test-11-r3-agy-sheet.jpg" alt="第三輪 agy 三張" loading="lazy"></a><a class="lb" id="lb-3a" href="#_"><img src="img/image-model-text-test-11-r3-agy-sheet.jpg" alt=""><span>第三輪 agy 三張　（點任意處關閉）</span></a><figcaption><b>agy</b>　三張</figcaption></figure>
+<figure class="wide"><a class="thumb" href="#lb-3m"><img src="img/image-model-text-test-12-r3-muse-sheet.jpg" alt="第三輪 Muse 三張" loading="lazy"></a><a class="lb" id="lb-3m" href="#_"><img src="img/image-model-text-test-12-r3-muse-sheet.jpg" alt=""><span>第三輪 Muse 三張　（點任意處關閉）</span></a><figcaption><b>Muse</b>　三張</figcaption></figure>
+<figure class="wide"><a class="thumb" href="#lb-3s"><img src="img/image-model-text-test-13-r3-seedream-sheet.jpg" alt="第三輪 Seedream 三張" loading="lazy"></a><a class="lb" id="lb-3s" href="#_"><img src="img/image-model-text-test-13-r3-seedream-sheet.jpg" alt=""><span>第三輪 Seedream 三張　（點任意處關閉）</span></a><figcaption><b>Seedream</b>　三張</figcaption></figure>
+<figure class="wide"><a class="thumb" href="#lb-3b"><img src="img/image-model-text-test-14-r3-banana-sheet.jpg" alt="第三輪 Banana 三張" loading="lazy"></a><a class="lb" id="lb-3b" href="#_"><img src="img/image-model-text-test-14-r3-banana-sheet.jpg" alt=""><span>第三輪 Banana 三張　（點任意處關閉）</span></a><figcaption><b>Banana</b>　三張</figcaption></figure>
+<figure class="wide"><a class="thumb" href="#lb-3g"><img src="img/image-model-text-test-22-r3-builtin-sheet.jpg" alt="第三輪 Grok Bot 內建繪圖三張" loading="lazy"></a><a class="lb" id="lb-3g" href="#_"><img src="img/image-model-text-test-22-r3-builtin-sheet.jpg" alt=""><span>第三輪 Grok Bot 內建繪圖三張　（點任意處關閉）</span></a><figcaption><b>Grok Bot 內建繪圖</b>　三張</figcaption></figure>
+
+<h2 id="s5"><span class="n">05</span>放大看幾個錯</h2>
+<figure class="wide"><a class="thumb" href="#lb-c1"><img src="img/image-model-text-test-15-crop-r2-muse-kao.jpg" alt="Muse 的靠" loading="lazy"></a><a class="lb" id="lb-c1" href="#_"><img src="img/image-model-text-test-15-crop-r2-muse-kao.jpg" alt=""><span>（點任意處關閉）</span></a><figcaption><b>Muse 唯一的錯字</b>：第二輪的「靠」寫成一個不存在的字。第三輪就沒再出現。</figcaption></figure>
+<figure class="wide" style="max-width:460px"><a class="thumb" href="#lb-c3"><img src="img/image-model-text-test-17-crop-r2-banana-copied.jpg" alt="Banana 畫進叮嚀" loading="lazy"></a><a class="lb" id="lb-c3" href="#_"><img src="img/image-model-text-test-17-crop-r2-banana-copied.jpg" alt=""><span>（點任意處關閉）</span></a><figcaption><b>Banana 把叮嚀畫進圖</b>：提示詞再三提醒頓號要保留，它乾脆把這句寫在框裡，頓號還是漏了。</figcaption></figure>
+<figure class="wide"><a class="thumb" href="#lb-c2"><img src="img/image-model-text-test-16-crop-r3-seedream-simplified.jpg" alt="Seedream 變簡體" loading="lazy"></a><a class="lb" id="lb-c2" href="#_"><img src="img/image-model-text-test-16-crop-r3-seedream-simplified.jpg" alt=""><span>（點任意處關閉）</span></a><figcaption><b>Seedream 整片變簡體</b>：第三輪第 1 張。提示詞明寫只能用繁體，它還是混了一堆簡體，同一行裡「舊規格」又是繁體。</figcaption></figure>
+<figure class="wide"><a class="thumb" href="#lb-c4"><img src="img/image-model-text-test-18-crop-r3-missing-dunhao.jpg" alt="少一個頓號" loading="lazy"></a><a class="lb" id="lb-c4" href="#_"><img src="img/image-model-text-test-18-crop-r3-missing-dunhao.jpg" alt=""><span>（點任意處關閉）</span></a><figcaption><b>最常掉的頓號</b>：「訪談、舊規格、已確認決策」換行時，第二個「、」最容易不見。agy 第三輪掉兩次；Banana 第二、三輪各掉一次。</figcaption></figure>
+<figure class="wide"><a class="thumb" href="#lb-c5"><img src="img/image-model-text-test-19-crop-r3-muse-cycle.jpg" alt="Muse 繞成一圈" loading="lazy"></a><a class="lb" id="lb-c5" href="#_"><img src="img/image-model-text-test-19-crop-r3-muse-cycle.jpg" alt=""><span>（點任意處關閉）</span></a><figcaption><b>Muse 自己改結構</b>：要的是 Prompt → Context → Harness → Loop 一路往下，它排成田字再繞一圈。第二輪也是這樣。</figcaption></figure>
+<figure class="wide"><a class="thumb" href="#lb-c6"><img src="img/image-model-text-test-23-crop-r1-builtin-comma.jpg" alt="內建繪圖多一個逗號" loading="lazy"></a><a class="lb" id="lb-c6" href="#_"><img src="img/image-model-text-test-23-crop-r1-builtin-comma.jpg" alt=""><span>（點任意處關閉）</span></a><figcaption><b>Grok Bot 內建繪圖唯一的錯</b>：第一輪最簡單的圖卡，「$0.01」後面多了一個半形逗號。第二、三輪 72 個字串反而全對。</figcaption></figure>
+
+<h2 id="s6"><span class="n">06</span>花了多少</h2>
+<div class="tblwrap"><table class="ins-stack">
+<tr class="ins-head"><th>模型</th><th>第一輪（1 張）</th><th>第二輪（1 張）</th><th>第三輪（3 張）</th><th>合計（5 張）</th><th>每張大約幾秒</th></tr>
+<tr><td><b>agy</b></td><td data-label="第一輪（1 張）">訂閱</td><td data-label="第二輪（1 張）">訂閱</td><td data-label="第三輪（3 張）">訂閱</td><td data-label="合計（5 張）">訂閱額度 5 張，沒撞到 429</td><td class="num" data-label="每張大約幾秒">70–100</td></tr>
+<tr><td><b>Muse</b></td><td class="num" data-label="第一輪（1 張）">$0.0100</td><td class="num" data-label="第二輪（1 張）">$0.0100</td><td class="num" data-label="第三輪（3 張）">$0.0300</td><td class="num" data-label="合計（5 張）"><b>$0.0500</b></td><td class="num" data-label="每張大約幾秒">20–40</td></tr>
+<tr><td><b>Seedream</b></td><td class="num" data-label="第一輪（1 張）">$0.0440</td><td class="num" data-label="第二輪（1 張）">$0.0440</td><td class="num" data-label="第三輪（3 張）">$0.1320</td><td class="num" data-label="合計（5 張）"><b>$0.2200</b></td><td class="num" data-label="每張大約幾秒">35–50</td></tr>
+<tr><td><b>Banana</b></td><td class="num" data-label="第一輪（1 張）">$0.0551</td><td class="num" data-label="第二輪（1 張）">$0.0622</td><td class="num" data-label="第三輪（3 張）">$0.1673</td><td class="num" data-label="合計（5 張）"><b>$0.2846</b></td><td class="num" data-label="每張大約幾秒">12–30</td></tr>
+<tr><td><b>Grok Bot 內建繪圖</b></td><td data-label="第一輪（1 張）">含在方案內</td><td data-label="第二輪（1 張）">含在方案內</td><td data-label="第三輪（3 張）">含在方案內</td><td data-label="合計（5 張）">含在方案內，5 張</td><td class="num" data-label="每張大約幾秒">40–65</td></tr>
+<tr><td><b>小計（OpenRouter 三家）</b></td><td class="num" data-label="第一輪（1 張）">$0.1091</td><td class="num" data-label="第二輪（1 張）">$0.1162</td><td class="num" data-label="第三輪（3 張）">$0.3293</td><td class="num" data-label="合計（5 張）"><b>$0.5546</b></td><td data-label="每張大約幾秒"></td></tr>
+</table></div>
+<ul class="pm note">
+<li>金額取自 OpenRouter 回應裡的費用欄位。Seedream 是固定的 $0.02 一張，加上三張參考圖各 $0.008；Banana 按 token 算，字越多、想得越久就越貴，三輪落在 $0.050–$0.062。</li>
+<li>Seedream 第三輪有一次 504，重送一次就好了，失敗那次沒有計費紀錄。</li>
+<li>agy 用訂閱，沒有單張價格，比較慢，但這 5 張都沒碰到額度上限。</li>
+<li>Grok Bot 內建繪圖含在方案內，沒有單張價格，不拿來比價。時間含工具來回。</li>
+</ul>
+
+<h2 id="s7"><span class="n">07</span>怎麼分工用</h2>
+<div class="tblwrap"><table class="ins-stack">
+<tr class="ins-head"><th>要畫的</th><th>先用</th><th>為什麼</th></tr>
+<tr><td>簡單圖卡、標題加幾條重點</td><td data-label="先用"><b>Muse</b></td><td data-label="為什麼">字準、最便宜、解析度最高，這種版面它不會亂改</td></tr>
+<tr><td>一層包一層、有順序的結構圖解</td><td data-label="先用"><b>Banana</b></td><td data-label="為什麼">三張結構都對，字也幾乎全對；貴一點換放心</td></tr>
+<tr><td>想要手繪筆記感、結構可以自由一點</td><td data-label="先用"><b>Muse</b></td><td data-label="為什麼">色鉛筆質感最好，只是要接受它自己排</td></tr>
+<tr><td>額度還有、不想另外花錢</td><td data-label="先用"><b>agy</b></td><td data-label="為什麼">結構還算穩，記得檢查頓號</td></tr>
+<tr><td>字要一字不差、又想要手寫大標</td><td data-label="先用"><b>Grok Bot 內建繪圖</b></td><td data-label="為什麼">第二、三輪 72/72，唯一畫出蠟筆大標；費用含在方案內。結構偶爾跑掉，簡單圖卡反而多打了一個逗號</td></tr>
+<tr><td>有字的圖</td><td data-label="先用">先不用 <b>Seedream</b></td><td data-label="為什麼">同一份提示詞，好壞落差太大</td></tr>
+</table></div>
+<p>不管用哪一家，有字的圖畫完都要逐字看一遍，尤其是頓號、換行和多出來的字。</p>
+
+<h2 id="s8"><span class="n">08</span>先記下的限制</h2>
+<ul class="pm">
+<li><b>張數很少。</b>第一、二輪每家一張，第三輪每家三張，都沒有固定 seed。看得出方向，不夠下定論。</li>
+<li><b>解析度不一樣。</b>Muse 不能指定解析度，16:9 給到 2048×1152；agy 和 Banana 是 1376×768，Seedream 和 Grok Bot 內建繪圖 1280×720。小字的清楚程度，Muse 多少佔點便宜。</li>
+<li><b>Grok Bot 內建繪圖調不了參數。</b>只能選比例，解析度和 seed 都不能指定；費用含在方案內，價格上沒辦法跟其他家放在一起比。</li>
+<li><b>agy 和 Banana 是同一家。</b>兩個都是 Google 的模型，對照的原圖又是 Banana 畫的，所以這兩家長得像原圖、照原圖的版面走，不全是本事。</li>
+<li><b>第二輪的提示詞是重建的。</b>跟原圖當時用的不保證一模一樣，原圖和各家的差別不能全算在模型頭上。</li>
+<li><b>字串是自己逐字看的。</b>沒有跑自動辨識，看的是放大後的截圖。</li>
+</ul>
+
+<p class="prev end">上一篇：<a href="../tech/image-model-comparison.html">五個模型眼中的同一個人</a></p>
+<footer>三輪都用同樣三張角色設定圖。第一輪是 3:4 的圖卡，第二、三輪是 16:9 的資訊圖。圖片縮小後放在旁邊，用相對路徑，沒有連到外面。</footer>
+</article></main></body></html>

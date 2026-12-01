@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>四個模型眼中的同一個人</title>
+<title>五個模型眼中的同一個人</title>
 <meta name="origin" content="grokbot-insights">
-<meta name="keywords" content="圖像模型, OpenRouter, Nano Banana, Seedream, Muse Image, 角色場景">
-<meta name="description" content="同一份提示詞和角色設定圖，agy、Muse、Seedream、Banana 各畫一次〈山稜側坐〉。三張都不錯，落差不大，最有感的是花費。">
+<meta name="keywords" content="圖像模型, OpenRouter, Nano Banana, Seedream, Muse Image, Grok Bot 內建繪圖, 角色場景">
+<meta name="description" content="同一份提示詞和角色設定圖，agy、Muse、Seedream、Banana 和 Grok Bot 內建繪圖各畫一次〈山稜側坐〉。落差不大，最有感的是花費。">
 <meta name="date" content="2026-12-01">
 <style>
 :root{--bg:#FBF6EC;--card:#FFFDF8;--ink:#2E2A25;--mute:#7A7066;--line:#E6DCCB;--acc:#9C7A2E;--acc2:#CDAF57;--good:#5E7D4E;--warn:#A2553A;--tint:#F5ECD8;--th:#F2E9D7;--code-bg:#2F2B26;--code-ink:#F3EADB}
@@ -17,6 +17,10 @@ header{padding:40px 0 18px;border-bottom:1px solid var(--line);margin-bottom:10p
 .kicker{font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.14em;color:var(--acc)}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.3;margin:.3em 0 .2em;font-weight:700}
 .sub{color:var(--mute);margin:0}
+.prev{font:14px/1.6 system-ui,sans-serif;color:var(--mute);margin:14px 0 0}
+.prev a{color:var(--acc)}
+.prev.end{margin-top:48px}
+.note a{color:var(--acc)}
 h2{font-size:24px;margin:56px 0 14px;padding-top:10px;border-top:3px double var(--line)}
 h2 .n{color:var(--acc);font-family:system-ui,sans-serif;font-size:15px;display:block;letter-spacing:.1em}
 h3{font-size:19px;margin:30px 0 8px}
@@ -30,8 +34,8 @@ nav a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--mute)
 .tldr p:last-child{margin-bottom:0}
 .tldr b{color:var(--acc)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
-.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-@media(max-width:700px){.g4{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.g2{grid-template-columns:1fr}}
+.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:700px){.g4{grid-template-columns:repeat(2,1fr)}.g5{grid-template-columns:repeat(3,1fr)}}@media(max-width:480px){.g2{grid-template-columns:1fr}}
 figure{margin:0}figure img,.thumb img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 figcaption{font:14px/1.6 system-ui,sans-serif;color:var(--mute);margin-top:6px}
 figcaption b{color:var(--ink)}
@@ -39,6 +43,7 @@ figcaption b{color:var(--ink)}
 .lb:target{display:flex}.lb img{max-width:100%;max-height:88vh;border-radius:6px}.lb span{color:#eee;font:14px system-ui,sans-serif;margin-top:10px}
 pre{background:var(--code-bg);color:var(--code-ink);padding:16px 18px;border-radius:12px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;font:13.5px/1.7 ui-monospace,Menlo,Consolas,monospace}
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0}
+code{overflow-wrap:anywhere}
 table{border-collapse:collapse;width:100%;font:14.5px/1.6 system-ui,sans-serif;background:var(--card);border-radius:12px;overflow:hidden}
 th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{background:var(--th);font-weight:600;white-space:nowrap}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -46,7 +51,7 @@ th{background:var(--th);font-weight:600;white-space:nowrap}td.num{text-align:rig
 small,.note{color:var(--mute);font-size:14px}
 .chips span{display:inline-block;font:13px/1 system-ui,sans-serif;padding:6px 10px;border:1px solid var(--line);border-radius:99px;margin:3px 4px 3px 0;background:var(--card)}
 .tag{display:inline-block;font:600 12px/1 system-ui,sans-serif;padding:4px 8px;border-radius:6px;color:#fff;vertical-align:middle;margin-left:6px}
-.t-b{background:#5E7D4E}.t-s{background:#6B7F96}.t-m{background:#A07A3A}.t-a{background:#8A8178}
+.t-b{background:#5E7D4E}.t-s{background:#6B7F96}.t-m{background:#A07A3A}.t-a{background:#8A8178}.t-g{background:#7A6A8C}
 ul.pm{padding-left:1.2em}ul.pm li::marker{color:var(--acc)}
 footer{margin-top:60px;color:var(--mute);font:13px/1.7 system-ui,sans-serif;border-top:1px solid var(--line);padding-top:14px}
 
@@ -56,7 +61,7 @@ header:has(>.page-kicker){padding-top:0!important;margin-top:0!important}
 @media (max-width:560px){body>main,body>article{padding-top:32px!important}}
 :where(p,li,td,th,figcaption,footer) code,:where(p,li) a{overflow-wrap:anywhere}
 p,li,td,th,figcaption,dd,blockquote,h2,h3,h4,.tldr,.card,.note{text-wrap-style:auto!important}
-@media (max-width:560px){table.ins-stack,table.ins-stack tbody{display:block;width:100%;background:none!important;border-radius:0!important;overflow:visible!important}table.ins-stack tr.ins-head{display:none}table.ins-stack tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}table.ins-stack td,table.ins-stack th{display:block;border:0!important;padding:3px 0!important;text-align:left!important;white-space:normal!important;background:none!important}table.ins-stack tr>:first-child{font-weight:700;padding-bottom:6px!important;margin-bottom:4px;border-bottom:1px solid var(--line)!important}table.ins-stack tr>:only-child{border-bottom:0!important;margin:0;padding-bottom:3px!important}table.ins-stack [data-label]{display:grid;grid-template-columns:7.5em 1fr;gap:10px}table.ins-stack [data-label]::before{content:attr(data-label);color:var(--mute);font-weight:400}.tblwrap:has(>table.ins-stack){overflow:visible}}
+@media (max-width:560px){table.ins-stack,table.ins-stack tbody{display:block;width:100%;min-width:0!important;background:none!important;border-radius:0!important;overflow:visible!important}table.ins-stack tr.ins-head{display:none}table.ins-stack tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}table.ins-stack td,table.ins-stack th{display:block;border:0!important;padding:3px 0!important;text-align:left!important;white-space:normal!important;background:none!important}table.ins-stack tr>:first-child{font-weight:700;padding-bottom:6px!important;margin-bottom:4px;border-bottom:1px solid var(--line)!important}table.ins-stack tr>:only-child{border-bottom:0!important;margin:0;padding-bottom:3px!important}table.ins-stack [data-label]{display:grid;grid-template-columns:7.5em 1fr;gap:10px}table.ins-stack [data-label]::before{content:attr(data-label);color:var(--mute);font-weight:400}.tblwrap:has(>table.ins-stack){overflow:visible}}
 /* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
 .page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:var(--mute,#7A7066)}
 
@@ -108,36 +113,38 @@ p,li,td,th,figcaption,dd,blockquote,h2,h3,h4,.tldr,.card,.note{text-wrap-style:a
 </head><body><main><article id="panel-article">
 <header>
 <p class="eyebrow page-kicker">技術筆記 · 生圖模型比較</p>
-<h1>四個模型眼中的同一個人</h1>
-<p class="sub">agy 先畫了一張；Muse、Seedream、Banana 用同一份素材再畫一次</p>
+<h1>五個模型眼中的同一個人</h1>
+<p class="sub">agy 先畫了一張；Muse、Seedream、Banana 和 Grok Bot 內建繪圖用同一份素材再畫一次</p>
+<p class="prev">下一篇：<a href="../tech/image-model-text-test.html">五個模型筆下的同一行字</a></p>
 </header>
 
 <section class="tldr" id="view">
 <h2>自己的看法</h2>
-<p>三張其實都畫得不錯，落差沒有想像中大。</p>
+<p>幾張其實都畫得不錯，落差沒有想像中大。</p>
 <p>Muse 那張，人物稍稍融進情境裡，表情跟設定圖有一點點不一樣，但神韻都有抓到。自己比較喜歡的排序是 Muse、Seedream、Banana，各有各的好處。</p>
-<p>最有感的是花費。同一次生圖，Banana 要 $0.0506，大約是 Muse $0.01 的五倍；Seedream $0.044，大約四倍。可是 Muse 給的解析度反而最高：1600px，另外兩家是 1024px。</p>
+<p>Grok Bot 內建繪圖那張，角色也對，只是領巾糊成一圈衣領，整張偏暖色水彩，少了點水墨味。它含在方案內，就不放進價錢裡比。</p>
+<p>最有感的是花費。同一次生圖，Banana 要 $0.0506，大約是 Muse $0.01 的五倍；Seedream $0.044，大約四倍。可是 Muse 給的解析度反而最高：1600px，其他家都是 1024px。</p>
 <p>分數是對提示詞、角色設定圖和水墨質感打的，agy 也一起比，不再用「像不像基準圖」當尺——那套標準會讓和 agy 同家的 Banana 天生佔便宜。分數跟「自己想用哪一家」也還是兩件事。</p>
 <p>下一個實驗想試試文字比較多的圖文，看差異會不會變大。如果還是差不太多，日常就會先用 Muse，畢竟超便宜。</p>
 </section>
 
 <nav class="toc"><b>目錄</b><ol>
-<li><a href="#view">自己的看法</a></li><li><a href="#s1">這次想弄清楚什麼</a></li><li><a href="#s2">三張設定圖</a></li><li><a href="#s3">用的提示詞</a></li><li><a href="#s4">四張放一起看</a></li><li><a href="#s5">花了多少、等多久</a></li><li><a href="#s6">打個分數</a></li><li><a href="#s7">再看細一點</a></li><li><a href="#s8">目前會怎麼用</a></li><li><a href="#s9">額度的經驗</a></li><li><a href="#s10">下次想再試的</a></li></ol></nav>
+<li><a href="#view">自己的看法</a></li><li><a href="#s1">這次想弄清楚什麼</a></li><li><a href="#s2">三張設定圖</a></li><li><a href="#s3">用的提示詞</a></li><li><a href="#s4">五張放一起看</a></li><li><a href="#s5">花了多少、等多久</a></li><li><a href="#s6">打個分數</a></li><li><a href="#s7">再看細一點</a></li><li><a href="#s8">目前會怎麼用</a></li><li><a href="#s9">額度的經驗</a></li><li><a href="#s10">下次想再試的</a></li></ol></nav>
 
 <h2 id="s1"><span class="n">01</span>這次想弄清楚什麼</h2>
-<p>11/30 用 agy（Gemini）先畫出〈山稜側坐〉。想知道的是：<b>同一份提示詞和角色設定圖，換成 OpenRouter 上的其他圖像模型，畫出來會差多少？各要花多少錢？</b></p>
+<p>11/30 用 agy（Gemini）先畫出〈山稜側坐〉。想知道的是：<b>同一份提示詞和角色設定圖，換成 OpenRouter 上的三個圖像模型和 Grok Bot 內建繪圖，畫出來會差多少？各要花多少錢？</b></p>
 <div class="card">
 <ul class="pm">
-<li><b>端點：</b>三個模型都打同一個 <code>POST https://openrouter.ai/api/v1/images</code>。</li>
+<li><b>端點：</b>OpenRouter 上的三個模型都打同一個 <code>POST https://openrouter.ai/api/v1/images</code>；Grok Bot 內建繪圖直接用 Grok Bot 的繪圖工具。</li>
 <li><b>提示詞：</b>完全相同，取自當初畫〈山稜側坐〉時用的同一則提示詞，一字不改。</li>
-<li><b>參考圖：</b>三張角色設定圖，用 data URL 放進 <code>input_references</code>。<b>沒有附任何山景風格參考圖</b>，水墨風格只靠文字描述。各家能附幾張（OpenRouter Image API）：Muse 0–10，參考圖不另外收費；Seedream 5.5 0–10，每張另收 $0.008；Banana 2.1 0–14。agy 用起來好像只能附 3 張（實際使用的經驗，不是官方數字）。這次四家都是這三張。</li>
-<li><b>參數：</b><code>aspect_ratio 1:1</code>、<code>n=1</code>。Seedream 和 Banana 指定 <code>resolution 1K</code>；Muse 這邊沒有帶 resolution，只設了 <code>output_format jpeg</code>。</li>
-<li><b>這次比的是：</b><code>meta/muse-image</code>、<code>bytedance-seed/seedream-5-5</code>、<code>google/gemini-nano-banana-2.1</code>。</li>
+<li><b>參考圖：</b>三張角色設定圖，用 data URL 放進 <code>input_references</code>。<b>沒有附任何山景風格參考圖</b>，水墨風格只靠文字描述。各家能附幾張（OpenRouter Image API）：Muse 0–10，參考圖不另外收費；Seedream 5.5 0–10，每張另收 $0.008；Banana 2.1 0–14。agy 用起來好像只能附 3 張（實際使用的經驗，不是官方數字）。Grok Bot 內建繪圖三張都收得下，上限沒試。這次五家都是這三張。</li>
+<li><b>參數：</b><code>aspect_ratio 1:1</code>、<code>n=1</code>。Seedream 和 Banana 指定 <code>resolution 1K</code>；Muse 這邊沒有帶 resolution，只設了 <code>output_format jpeg</code>。Grok Bot 內建繪圖只能選比例，這次選 1:1，出來是 1024×1024。</li>
+<li><b>這次比的是：</b><code>meta/muse-image</code>、<code>bytedance-seed/seedream-5-5</code>、<code>google/gemini-nano-banana-2.1</code> 和 Grok Bot 內建繪圖。</li>
 </ul></div>
-<p class="note">兩個限制先記下來：Muse 預設是 1600×1600，另外兩家是 1024×1024，細節多少佔了點便宜。每個模型也只生一張，沒有重抽、沒有固定 seed，換一次抽獎結果可能差很多，所以判斷只看方向。</p>
+<p class="note">幾個限制先記下來：Muse 預設是 1600×1600，其他家是 1024×1024，細節多少佔了點便宜。每個模型也只生一張，沒有重抽、沒有固定 seed，換一次抽獎結果可能差很多，所以判斷只看方向。Grok Bot 內建繪圖不能指定解析度和 seed，費用含在方案內，價格上沒辦法跟其他家放在一起比。</p>
 
 <h2 id="s2"><span class="n">02</span>三張設定圖</h2>
-<p>三個模型拿到的都是同樣這三張，角色 v3 的定案設定圖。都可以點開放大。</p>
+<p>五個模型拿到的都是同樣這三張，角色 v3 的定案設定圖。都可以點開放大。</p>
 <div class="grid">
 <figure><a class="thumb" href="#lb-r1"><img src="img/image-model-comparison-01-character-turnaround.jpg" alt="01-外型總表" loading="lazy"></a><a class="lb" id="lb-r1" href="#_"><img src="img/image-model-comparison-01-character-turnaround.jpg" alt=""><span>01-外型總表　（點任意處關閉）</span></a><figcaption><b>01-外型總表</b>：正面、側面、背面、四分之三側，旁邊有 4 頭身比例尺，下方是髮型、眼睛、領巾的特寫和七個色碼。側面那一格跟這次的側坐最有關係。</figcaption></figure>
 <figure><a class="thumb" href="#lb-r2"><img src="img/image-model-comparison-02-character-expressions.jpg" alt="02-表情與手勢表" loading="lazy"></a><a class="lb" id="lb-r2" href="#_"><img src="img/image-model-comparison-02-character-expressions.jpg" alt=""><span>02-表情與手勢表　（點任意處關閉）</span></a><figcaption><b>02-表情與手勢表</b>：九種表情加四個手勢，臉型、圓點眼和山羊鬍是固定的。這次人很小，表情只看得出平靜的側臉，主要用來把臉鎖住。</figcaption></figure>
@@ -156,37 +163,39 @@ SCENE: the character sits on a rough grassy mountain ridge in the lower-left, kn
 <p class="note">比例：<code>1:1</code>。當初指定的姿勢：<i>sitting on a grassy ridge in the lower-left, knees drawn up, in profile looking right at the misty mountains; character small in the frame</i></p>
 <h3>這段提示詞分三塊</h3>
 <div class="card"><b>① STYLE：水墨淡彩風格</b><br>暖象牙色的冷壓粗紋紙，接近單色：暖灰、深褐、灰褐墨兌出很多層濃淡，彩度很低。線條細、輕、微抖，有斷筆，也會被水彩蓋掉。暈染要有水漬花、回流、濕中濕和顆粒感。遠景淡成霧或紙白，天空大片留白，光線柔和、有電影感。</div>
-<div class="card"><b>② 角色規則：角色出場時怎麼處理</b><br>三件事。比例、臉和服裝照設定圖，維持 4 頭身。人要小，放在大空間的下方，不要特寫，也不要塞滿畫面。<b>人景反差</b>最難，也是三家差別最大的地方：人物墨線要比周圍的暈染再清楚一點，讓人在霧裡浮得出來；人不能溶進背景，背景也不能跟人一樣銳利。</div>
+<div class="card"><b>② 角色規則：角色出場時怎麼處理</b><br>三件事。比例、臉和服裝照設定圖，維持 4 頭身。人要小，放在大空間的下方，不要特寫，也不要塞滿畫面。<b>人景反差</b>最難，也是各家差別最大的地方：人物墨線要比周圍的暈染再清楚一點，讓人在霧裡浮得出來；人不能溶進背景，背景也不能跟人一樣銳利。</div>
 <div class="card"><b>③ SCENE：場景</b><br>人坐在左下一道粗糙的草坡山稜上，抱膝，側臉朝右看著層疊的霧山。地平線有一條淡淡的茶漬色帶，天空大片留白，畫面裡不能有文字、簽名或邊框。</div>
 
-<h2 id="s4"><span class="n">04</span>四張放一起看</h2>
+<h2 id="s4"><span class="n">04</span>五張放一起看</h2>
 <p>都可以點開放大。第一張是 11/30 先畫的 agy。</p>
 <div class="grid g2">
 <figure><a class="thumb" href="#lb-agy"><img src="img/image-model-comparison-04-agy-baseline.jpg" alt="agy（Gemini）" loading="lazy"></a><a class="lb" id="lb-agy" href="#_"><img src="img/image-model-comparison-04-agy-baseline.jpg" alt=""><span>agy（Gemini）　（點任意處關閉）</span></a><figcaption><span class="tag t-a">agy</span> <b>agy（Gemini）</b>　1024×1024　2026-11-30 18:47 台北時間</figcaption></figure>
 <figure><a class="thumb" href="#lb-banana"><img src="img/image-model-comparison-05-nano-banana.jpg" alt="Nano Banana 2.1" loading="lazy"></a><a class="lb" id="lb-banana" href="#_"><img src="img/image-model-comparison-05-nano-banana.jpg" alt=""><span>Nano Banana 2.1　（點任意處關閉）</span></a><figcaption><span class="tag t-b">Banana</span> <b>google/gemini-nano-banana-2.1</b>　1024×1024　$0.0506</figcaption></figure>
 <figure><a class="thumb" href="#lb-seed"><img src="img/image-model-comparison-06-seedream.jpg" alt="Seedream 5.5" loading="lazy"></a><a class="lb" id="lb-seed" href="#_"><img src="img/image-model-comparison-06-seedream.jpg" alt=""><span>Seedream 5.5　（點任意處關閉）</span></a><figcaption><span class="tag t-s">Seedream</span> <b>bytedance-seed/seedream-5-5</b>　1024×1024　$0.044</figcaption></figure>
 <figure><a class="thumb" href="#lb-muse"><img src="img/image-model-comparison-07-muse.jpg" alt="Muse Image" loading="lazy"></a><a class="lb" id="lb-muse" href="#_"><img src="img/image-model-comparison-07-muse.jpg" alt=""><span>Muse Image　（點任意處關閉）</span></a><figcaption><span class="tag t-m">Muse</span> <b>meta/muse-image</b>　1600×1600（這裡縮成 1200 顯示）　$0.01</figcaption></figure>
+<figure><a class="thumb" href="#lb-builtin"><img src="img/image-model-comparison-12-builtin.jpg" alt="Grok Bot 內建繪圖" loading="lazy"></a><a class="lb" id="lb-builtin" href="#_"><img src="img/image-model-comparison-12-builtin.jpg" alt=""><span>Grok Bot 內建繪圖　（點任意處關閉）</span></a><figcaption><span class="tag t-g">內建</span> <b>Grok Bot 內建繪圖</b>　1024×1024　含在方案內</figcaption></figure>
 </div>
 <h3>把人裁出來，拉成一樣高再並排</h3>
 <p class="note">裁到人物、拉成同一高度，方便對照。原圖裡人的大小差很多，Banana 那張放大最多。</p>
-<div class="grid g4">
+<div class="grid g5">
 <figure><a class="thumb" href="#lb-c-agy"><img src="img/image-model-comparison-08-crop-agy.jpg" alt="特寫：agy" loading="lazy"></a><a class="lb" id="lb-c-agy" href="#_"><img src="img/image-model-comparison-08-crop-agy.jpg" alt=""><span>特寫：agy　（點任意處關閉）</span></a><figcaption><b>agy</b></figcaption></figure>
 <figure><a class="thumb" href="#lb-c-banana"><img src="img/image-model-comparison-09-crop-banana.jpg" alt="特寫：Banana 2.1" loading="lazy"></a><a class="lb" id="lb-c-banana" href="#_"><img src="img/image-model-comparison-09-crop-banana.jpg" alt=""><span>特寫：Banana 2.1　（點任意處關閉）</span></a><figcaption><b>Banana 2.1</b></figcaption></figure>
 <figure><a class="thumb" href="#lb-c-seed"><img src="img/image-model-comparison-10-crop-seedream.jpg" alt="特寫：Seedream 5.5" loading="lazy"></a><a class="lb" id="lb-c-seed" href="#_"><img src="img/image-model-comparison-10-crop-seedream.jpg" alt=""><span>特寫：Seedream 5.5　（點任意處關閉）</span></a><figcaption><b>Seedream 5.5</b></figcaption></figure>
 <figure><a class="thumb" href="#lb-c-muse"><img src="img/image-model-comparison-11-crop-muse.jpg" alt="特寫：Muse" loading="lazy"></a><a class="lb" id="lb-c-muse" href="#_"><img src="img/image-model-comparison-11-crop-muse.jpg" alt=""><span>特寫：Muse　（點任意處關閉）</span></a><figcaption><b>Muse</b></figcaption></figure>
+<figure><a class="thumb" href="#lb-c-builtin"><img src="img/image-model-comparison-13-crop-builtin.jpg" alt="特寫：Grok Bot 內建繪圖" loading="lazy"></a><a class="lb" id="lb-c-builtin" href="#_"><img src="img/image-model-comparison-13-crop-builtin.jpg" alt=""><span>特寫：Grok Bot 內建繪圖　（點任意處關閉）</span></a><figcaption><b>Grok Bot 內建繪圖</b></figcaption></figure>
 </div>
 <div class="tblwrap"><table class="ins-stack">
-<tr class="ins-head"><th>辨識點</th><th>agy</th><th>Banana 2.1</th><th>Seedream 5.5</th><th>Muse</th></tr>
-<tr><td>推平頭</td><td data-label="agy">✅ 很清楚</td><td data-label="Banana 2.1">✅ 蓬度和推短都在</td><td data-label="Seedream 5.5">△ 有推短，頂部比較圓、毛</td><td data-label="Muse">✅ 最像設定圖，油頭感強</td></tr>
-<tr><td>山羊鬍</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅ 小小一撮</td><td data-label="Seedream 5.5">✅ 有，但很淡很小</td><td data-label="Muse">✅ 清楚</td></tr>
-<tr><td>芥黃領巾，前面打結</td><td data-label="agy">✅ 結和兩端都畫出來了</td><td data-label="Banana 2.1">✅ 芥黃、有結、兩端垂下</td><td data-label="Seedream 5.5">✅ 芥黃，看得到結</td><td data-label="Muse">✗ 變成暗橄欖色的一圈，像衣領，看不出結</td></tr>
-<tr><td>白上衣</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅</td><td data-label="Seedream 5.5">✅ 偏灰</td><td data-label="Muse">✅</td></tr>
-<tr><td>灰褲</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅</td><td data-label="Seedream 5.5">✅ 偏深</td><td data-label="Muse">✅</td></tr>
-<tr><td>NB 鞋的 N</td><td data-label="agy">✅ 很清楚</td><td data-label="Banana 2.1">✗ 畫成有鞋帶的登山鞋，沒有 N</td><td data-label="Seedream 5.5">△ 放大看得到一個淡淡的 N</td><td data-label="Muse">✅ 清楚</td></tr>
-<tr><td>4 頭身</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅</td><td data-label="Seedream 5.5">△ 頭稍圓</td><td data-label="Muse">✅</td></tr>
-<tr><td>左下抱膝側坐，看右邊</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅</td><td data-label="Seedream 5.5">✅</td><td data-label="Muse">✅</td></tr>
+<tr class="ins-head"><th>辨識點</th><th>agy</th><th>Banana 2.1</th><th>Seedream 5.5</th><th>Muse</th><th>Grok Bot 內建繪圖</th></tr>
+<tr><td>推平頭</td><td data-label="agy">✅ 很清楚</td><td data-label="Banana 2.1">✅ 蓬度和推短都在</td><td data-label="Seedream 5.5">△ 有推短，頂部比較圓、毛</td><td data-label="Muse">✅ 最像設定圖，油頭感強</td><td data-label="Grok Bot 內建繪圖">✅ 推短和蓬度都在</td></tr>
+<tr><td>山羊鬍</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅ 小小一撮</td><td data-label="Seedream 5.5">✅ 有，但很淡很小</td><td data-label="Muse">✅ 清楚</td><td data-label="Grok Bot 內建繪圖">✅ 清楚</td></tr>
+<tr><td>芥黃領巾，前面打結</td><td data-label="agy">✅ 結和兩端都畫出來了</td><td data-label="Banana 2.1">✅ 芥黃、有結、兩端垂下</td><td data-label="Seedream 5.5">✅ 芥黃，看得到結</td><td data-label="Muse">✗ 變成暗橄欖色的一圈，像衣領，看不出結</td><td data-label="Grok Bot 內建繪圖">✗ 芥黃的一圈，像衣領，看不到結和兩端</td></tr>
+<tr><td>白上衣</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅</td><td data-label="Seedream 5.5">✅ 偏灰</td><td data-label="Muse">✅</td><td data-label="Grok Bot 內建繪圖">✅</td></tr>
+<tr><td>灰褲</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅</td><td data-label="Seedream 5.5">✅ 偏深</td><td data-label="Muse">✅</td><td data-label="Grok Bot 內建繪圖">✅</td></tr>
+<tr><td>NB 鞋的 N</td><td data-label="agy">✅ 很清楚</td><td data-label="Banana 2.1">✗ 畫成有鞋帶的登山鞋，沒有 N</td><td data-label="Seedream 5.5">△ 放大看得到一個淡淡的 N</td><td data-label="Muse">✅ 清楚</td><td data-label="Grok Bot 內建繪圖">✅ 清楚</td></tr>
+<tr><td>4 頭身</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅</td><td data-label="Seedream 5.5">△ 頭稍圓</td><td data-label="Muse">✅</td><td data-label="Grok Bot 內建繪圖">✅</td></tr>
+<tr><td>左下抱膝側坐，看右邊</td><td data-label="agy">✅</td><td data-label="Banana 2.1">✅</td><td data-label="Seedream 5.5">✅</td><td data-label="Muse">✅</td><td data-label="Grok Bot 內建繪圖">✅</td></tr>
 </table></div>
-<p class="note">口頭比的時候，說過 Seedream「鬍子很少、沒有 N」、Muse「領巾幾乎不見」。放大後要修正：Seedream 其實有一點鬍子，鞋側也有淡淡的 N；Muse 的領巾不是不見，是顏色變暗、糊成衣領。Banana 的鞋子沒有 N，像登山鞋，這點之前漏看了。</p>
+<p class="note">口頭比的時候，說過 Seedream「鬍子很少、沒有 N」、Muse「領巾幾乎不見」。放大後要修正：Seedream 其實有一點鬍子，鞋側也有淡淡的 N；Muse 的領巾不是不見，是顏色變暗、糊成衣領。Banana 的鞋子沒有 N，像登山鞋，這點之前漏看了。Grok Bot 內建繪圖的領巾跟 Muse 一樣，糊成一圈衣領。</p>
 
 <h2 id="s5"><span class="n">05</span>花了多少、等多久</h2>
 <div class="tblwrap"><table class="ins-stack">
@@ -194,48 +203,53 @@ SCENE: the character sits on a rough grassy mountain ridge in the lower-left, kn
 <tr><td><b>Muse Image</b></td><td data-label="輸出尺寸">1600×1600</td><td class="num" data-label="花費（USD）">$0.0100</td><td data-label="怎麼算的">prompt 成本 $0，圖片 $0.01。參考圖不另外收錢。圖片 token 1,271。</td><td class="num" data-label="每百萬像素成本">≈ $0.0039</td><td class="num" data-label="約略耗時">~23 秒</td></tr>
 <tr><td><b>Seedream 5.5</b></td><td data-label="輸出尺寸">1024×1024</td><td class="num" data-label="花費（USD）">$0.0440</td><td data-label="怎麼算的">圖片 $0.02，加上 prompt 端 $0.024，也就是 3 張參考圖各 $0.008。</td><td class="num" data-label="每百萬像素成本">≈ $0.042</td><td class="num" data-label="約略耗時">~29 秒</td></tr>
 <tr><td><b>Nano Banana 2.1</b></td><td data-label="輸出尺寸">1024×1024</td><td class="num" data-label="花費（USD）">$0.0506</td><td data-label="怎麼算的">照 token 計費：輸入 3,694 token 收 $0.005541，輸出 2,652 token（含推理 774、圖片 1,120）收 $0.04509。</td><td class="num" data-label="每百萬像素成本">≈ $0.048</td><td class="num" data-label="約略耗時">~26 秒</td></tr>
-<tr><td colspan="2"><b>合計</b></td><td class="num" data-label="花費（USD）"><b>$0.1046</b></td><td colspan="3">大約是儲值 $10 的 1%。</td></tr>
+<tr><td><b>Grok Bot 內建繪圖</b></td><td data-label="輸出尺寸">1024×1024</td><td data-label="花費（USD）">含在方案內</td><td data-label="怎麼算的">不另計單張價，不能拿來比價。</td><td class="num" data-label="每百萬像素成本">—</td><td class="num" data-label="約略耗時">~40 秒</td></tr>
+<tr><td colspan="2"><b>合計（OpenRouter 三家）</b></td><td class="num" data-label="花費（USD）"><b>$0.1046</b></td><td colspan="3">大約是儲值 $10 的 1%。</td></tr>
 </table></div>
 <ul class="pm note">
-<li>金額取自三家 API 回應的費用欄位。</li>
-<li>回應沒有計時欄位，時間是當下記的，含上傳三張參考圖，三家差不多。</li>
-<li>Muse 請求時要的是 <code>response_format: url</code>，回來的卻是 <code>b64_json</code>，整個回應檔約 800 KB。另外兩家回傳暫存網址，約 24 小時後失效。之後若寫成固定流程，兩種格式都得能處理。</li>
+<li>金額取自 OpenRouter 三家 API 回應的費用欄位。</li>
+<li>回應沒有計時欄位，時間是當下記的，含上傳三張參考圖，OpenRouter 三家都在 30 秒內。Grok Bot 內建繪圖的時間含工具來回，久一點。</li>
+<li>Muse 請求時要的是 <code>response_format: url</code>，回來的卻是 <code>b64_json</code>，整個回應檔約 800 KB。Seedream、Banana 回傳暫存網址，約 24 小時後失效。之後若寫成固定流程，兩種格式都得能處理。</li>
 <li>Seedream 的參考圖按張數收費，<b>越多越貴</b>。若再加兩張山景風格參考圖，每張會多 $0.016。</li>
 </ul>
 
 <h2 id="s6"><span class="n">06</span>打個分數</h2>
-<p class="note">滿分 5 分，憑眼睛看。四家一起比，對的是提示詞、角色設定圖和水墨質感。agy 走訂閱工具，沒有單張 API 價格，性價比不計，平均只算前三項。</p>
+<p class="note">滿分 5 分，憑眼睛看。五家一起比，對的是提示詞、角色設定圖和水墨質感。agy 走訂閱工具，沒有單張 API 價格；Grok Bot 內建繪圖費用含在方案內。這兩家性價比不計，平均只算前三項。</p>
 <div class="tblwrap"><table class="ins-stack">
-<tr class="ins-head"><th>面向</th><th>agy</th><th>Banana 2.1</th><th>Seedream 5.5</th><th>Muse</th><th>理由</th></tr>
-<tr><td>照不照提示詞</td><td class="score" data-label="agy">4</td><td class="score hi" data-label="Banana 2.1">4.5</td><td class="score" data-label="Seedream 5.5">4</td><td class="score lo" data-label="Muse">3.5</td><td data-label="理由">Banana 人最小，留白和茶漬帶都對，前景草石偏實。agy 姿勢和茶漬帶好，但人太大。Seedream 人也小，茶漬帶偏到右上，人略溶進景裡。Muse 天空太滿，地平線偏中，茶漬帶弱。</td></tr>
-<tr><td>像不像角色</td><td class="score hi" data-label="agy">5</td><td class="score" data-label="Banana 2.1">4</td><td class="score" data-label="Seedream 5.5">3.5</td><td class="score" data-label="Muse">4</td><td data-label="理由">agy 最完整。Banana 領巾對，鞋子畫成登山鞋。Muse 頭髮和鞋子最像設定圖，領巾糊成衣領。Seedream 都有，但偏淡、偏糊。</td></tr>
-<tr><td>水墨質感</td><td class="score" data-label="agy">4</td><td class="score" data-label="Banana 2.1">3.5</td><td class="score hi" data-label="Seedream 5.5">5</td><td class="score" data-label="Muse">4</td><td data-label="理由">Seedream 的濕中濕和留白最像水墨。agy、Muse 暈染也好，前景或遠山偏實。Banana 山有細線勾邊，草地帶土黃色，更像淡彩速寫。</td></tr>
-<tr><td>性價比</td><td data-label="agy">不計</td><td class="score lo" data-label="Banana 2.1">3</td><td class="score lo" data-label="Seedream 5.5">3</td><td class="score hi" data-label="Muse">5</td><td data-label="理由">Muse $0.01 就給 1600px。Banana $0.0506、Seedream $0.044，都是 1024px。agy 沒有單張 API 價格，不計。</td></tr>
-<tr><td><b>平均</b></td><td class="score hi" data-label="agy"><b>4.3</b></td><td class="score" data-label="Banana 2.1"><b>3.8</b></td><td class="score" data-label="Seedream 5.5"><b>3.9</b></td><td class="score hi" data-label="Muse"><b>4.1</b></td><td data-label="理由">agy 只平均前三項。分數接近。</td></tr>
+<tr class="ins-head"><th>面向</th><th>agy</th><th>Banana 2.1</th><th>Seedream 5.5</th><th>Muse</th><th>Grok Bot 內建繪圖</th><th>理由</th></tr>
+<tr><td>照不照提示詞</td><td class="score" data-label="agy">4</td><td class="score hi" data-label="Banana 2.1">4.5</td><td class="score" data-label="Seedream 5.5">4</td><td class="score lo" data-label="Muse">3.5</td><td class="score lo" data-label="Grok Bot 內建繪圖">3.5</td><td data-label="理由">Banana 人最小，留白和茶漬帶都對，前景草石偏實。agy 姿勢和茶漬帶好，但人太大。Seedream 人也小，茶漬帶偏到右上，人略溶進景裡。Muse 天空太滿，地平線偏中，茶漬帶弱。內建繪圖人也偏大，跟 agy 差不多，前景土石偏實，天空是暖黃漸層，不是紙白。</td></tr>
+<tr><td>像不像角色</td><td class="score hi" data-label="agy">5</td><td class="score" data-label="Banana 2.1">4</td><td class="score" data-label="Seedream 5.5">3.5</td><td class="score" data-label="Muse">4</td><td class="score" data-label="Grok Bot 內建繪圖">4</td><td data-label="理由">agy 最完整。Banana 領巾對，鞋子畫成登山鞋。Muse 頭髮和鞋子最像設定圖，領巾糊成衣領。Seedream 都有，但偏淡、偏糊。內建繪圖頭髮、鬍子、N 都對，領巾也糊成衣領。</td></tr>
+<tr><td>水墨質感</td><td class="score" data-label="agy">4</td><td class="score" data-label="Banana 2.1">3.5</td><td class="score hi" data-label="Seedream 5.5">5</td><td class="score" data-label="Muse">4</td><td class="score" data-label="Grok Bot 內建繪圖">4</td><td data-label="理由">Seedream 的濕中濕和留白最像水墨。agy、Muse 暈染也好，前景或遠山偏實。Banana 山有細線勾邊，草地帶土黃色，更像淡彩速寫。內建繪圖霧和遠山層次好，但整張偏暖色水彩，不夠單色。</td></tr>
+<tr><td>性價比</td><td data-label="agy">不計</td><td class="score lo" data-label="Banana 2.1">3</td><td class="score lo" data-label="Seedream 5.5">3</td><td class="score hi" data-label="Muse">5</td><td data-label="Grok Bot 內建繪圖">不計</td><td data-label="理由">Muse $0.01 就給 1600px。Banana $0.0506、Seedream $0.044，都是 1024px。agy 沒有單張 API 價格，內建繪圖含在方案內，都不計。</td></tr>
+<tr><td><b>平均</b></td><td class="score hi" data-label="agy"><b>4.3</b></td><td class="score" data-label="Banana 2.1"><b>3.8</b></td><td class="score" data-label="Seedream 5.5"><b>3.9</b></td><td class="score hi" data-label="Muse"><b>4.1</b></td><td class="score" data-label="Grok Bot 內建繪圖"><b>3.8</b></td><td data-label="理由">agy 和內建繪圖只平均前三項。分數接近。</td></tr>
 </table></div>
 
 <h2 id="s7"><span class="n">07</span>再看細一點</h2>
 <h3>agy（Gemini） <span class="tag t-a">角色最完整</span></h3>
 <p>角色最完整：推平頭、山羊鬍、芥黃領巾的結和兩端、白衣灰褲、鞋側的 N，都清楚。茶漬帶橫在地平線上，天空也留白。這張是訂閱工具生的，沒有單張 API 價格，性價比不計。</p>
-<p>人是四張裡最大的，大約佔畫面高度三分之一，比較不像「小人物面對大空間」。前景草石也偏實，跟 Banana 同一個毛病。當初被點頭，靠的是角色完整度，不是人夠小。</p>
+<p>人偏大，大約佔畫面高度三分之一，比較不像「小人物面對大空間」。前景草石也偏實，跟 Banana 同一個毛病。當初被點頭，靠的是角色完整度，不是人夠小。</p>
 <h3>Nano Banana 2.1 <span class="tag t-b">提示詞跟得最緊</span></h3>
-<p>左下抱膝、人很小，上方約 45% 幾乎是紙白，地平線的茶漬帶從左到右，位置和濃淡都對。人物墨線是四張裡最黑、最確定的，四周剛好是最淡的霧。領巾也完全照規則：芥黃、前面打結、兩端垂在胸前。</p>
+<p>左下抱膝、人很小，上方約 45% 幾乎是紙白，地平線的茶漬帶從左到右，位置和濃淡都對。人物墨線是五張裡最黑、最確定的，四周剛好是最淡的霧。領巾也完全照規則：芥黃、前面打結、兩端垂在胸前。</p>
 <p>問題有兩個。遠山稜線有細墨線，前景草石太實，草地還帶土黃色，景的銳利度往人靠近，吃掉一點反差。鞋子畫成有鞋帶的登山鞋，N 不見了——人太小，鞋子只剩幾十個像素，大概就照「爬山」自己補了。它照 token 計價，輸出裡有 774 個推理 token，會先「想」再畫，提示詞跟得比較緊。</p>
 <h3>Seedream 5.5 <span class="tag t-s">水墨最美</span></h3>
 <p>單看「水墨淡彩」，這張最好。山腰的霧是濕中濕暈開的，遠山一層比一層淡，最後淡到紙白，跟提示詞裡 distant forms fade into pale mist or bare paper 那句最貼。也最接近單色，顏色只剩領巾和右上一點抹茶。</p>
 <p>人物線條偏灰偏細，衣服灰白，跟背景濃淡太近，正好踩到 do not dissolve the character into the scenery。辨識點都在，但都打了折：頭頂比較圓、比較毛，鬍子很淡，N 要放大才看得到。左上那座大山從中段頂到上緣，天空比 Banana 少一截；茶漬帶飄到右上，比較像晚霞。</p>
 <h3>Muse Image <span class="tag t-m">最便宜</span></h3>
-<p>角色的形抓得很好：油頭、推平、鬍子、白衣灰褲，鞋側的 N 清楚，臉的比例也像設定圖。輸出 1600px，價格只有另外兩家的四分之一到五分之一。</p>
+<p>角色的形抓得很好：油頭、推平、鬍子、白衣灰褲，鞋側的 N 清楚，臉的比例也像設定圖。輸出 1600px，價格只有 Seedream、Banana 的四分之一到五分之一。</p>
 <p>風格卻比較偏一般水彩風景。天空鋪滿淡雲紋，不是留白；地平線在正中，遠山又實又密，前景還多了幾枝小樹苗。人雖然清楚，卻沒有小人面對大片空靈的感覺。領巾是最明顯的地方：變成暗橄欖色的一圈衣領，看不到結，也看不到垂下的兩端。它也是唯一沒照要求回傳 url 的，之後流程要多處理一種格式。</p>
+<h3>Grok Bot 內建繪圖 <span class="tag t-g">含在方案內</span></h3>
+<p>角色的形也抓得好：推平頭、山羊鬍、白衣灰褲、鞋側的 N 都清楚，表情跟設定圖很像。遠山一層一層淡進霧裡，暈染乾淨。費用含在方案內，三張設定圖都收，不用另外接 API。</p>
+<p>問題跟 Muse 很像。人偏大，約佔畫面高度三分之一，跟 agy 差不多，比較不像小人物面對大空間；前景土石也偏實、偏土黃。天空是暖黃的漸層，不是紙白，整張偏暖色水彩，不夠單色。領巾也糊成芥黃的一圈衣領，看不到結和兩端。能調的只有比例，解析度和 seed 都不能指定。</p>
 
 <h2 id="s8"><span class="n">08</span>目前會怎麼用</h2>
 <div class="card"><b><span class="tag t-m">Muse</span>　日常可能會先用</b><br>$0.01 一張，解析度還最高。等文字比較多的圖文也測完，落差還是不大的話，就先用它。</div>
 <div class="card"><b><span class="tag t-b">Banana 2.1</span>　要人小、留白多、比較跟提示詞走時</b><br>構圖、留白、人景反差和領巾都比較貼提示詞。鞋子可以在提示詞裡再寫死（例如「grey retro New Balance-style running shoes with a light N on the side, not hiking boots」），前景草石也可以再淡一點（「foreground grass and rocks in soft wash, no hard outlines」）。每張大約 $0.05。</div>
 <div class="card"><b><span class="tag t-s">Seedream 5.5</span>　想要最軟的水墨氛圍時</b><br>暈染和霧最有水墨味。畫面沒有角色就不必附三張設定圖，每張成本降回 $0.02。</div>
+<div class="card"><b><span class="tag t-g">Grok Bot 內建繪圖</span>　不想另外接 API、手邊直接畫時</b><br>費用含在方案內，角色在水準，只是偏暖色水彩，水墨味淡一點。人偏大、領巾容易糊，提示詞裡可以再寫明「人要小」和「領巾在前面打結、兩端垂下」。</div>
 
 
 <h2 id="s9"><span class="n">09</span>額度的經驗</h2>
-<p>同一段時間，訂閱的 agy（Google AI Pro，模型 Gemini 4 Neon High）和直連的 Gemini API，碰到的上限不一樣。時間都是台北時間。</p>
+<p>同一段時間，訂閱的 agy（Google AI Pro，模型 Gemini 4 Neon）和直連的 Gemini API，碰到的上限不一樣。時間都是台北時間。</p>
 <div class="tblwrap"><table class="ins-stack">
 <tr class="ins-head"><th>agy 窗格</th><th>畫成的張數</th><th>怎麼結束</th><th>要等多久</th></tr>
 <tr><td>11/26 22:56–11/27 00:25</td><td class="num" data-label="畫成的張數">4</td><td data-label="怎麼結束">沒撞到 429，後來改走 API</td><td data-label="要等多久">—</td></tr>
@@ -251,8 +265,10 @@ SCENE: the character sits on a rough grassy mountain ridge in the lower-left, kn
 
 <h2 id="s10"><span class="n">10</span>下次想再試的</h2>
 <p>角色這次落差已經不大，真正要決的是圖裡的字。</p>
-<p>同一則文字比較多的提示詞，準備一套繁體中文、一套英文，送給四個模型：agy、Muse、Seedream、Banana。看字有沒有寫對（不錯字、不亂碼），好不好讀，版面整不整齊。</p>
+<p>同一則文字比較多的提示詞，準備一套繁體中文、一套英文，送給各個模型。看字有沒有寫對（不錯字、不亂碼），好不好讀，版面整不整齊。</p>
+<p class="note">測完寫在下一篇〈<a href="../tech/image-model-text-test.html">五個模型筆下的同一行字</a>〉。</p>
 <p class="note">解析度對齊、各抽幾張、加風格參考圖，可以順手再看，不是這次的重點。</p>
 
+<p class="prev end">下一篇：<a href="../tech/image-model-text-test.html">五個模型筆下的同一行字</a></p>
 <footer>提示詞和三張角色設定圖，跟畫〈山稜側坐〉時用的一樣。agy 那張是 11/30 先畫的原圖。圖片放在旁邊，Muse 縮成 1200px、設定圖縮成 1400px，用相對路徑，沒有連到外面。</footer>
 </article></main></body></html>
