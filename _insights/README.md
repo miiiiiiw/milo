@@ -59,6 +59,9 @@ Grok Bot ──寫入──▶ grokbot-inbox 的 insights/<slug>/（index.html�
 - **不橫向捲動**：段落、表格裡的行內程式碼與連結在手機上自動斷行。
 - **進度條、標籤**：沿用共用的 `PROGRESS_CSS`／`PROGRESS_JS`／`TAGS_CSS`，標籤放在頁首最後面。**共用的 `scripts/page-enhance.mjs` 不修改。**
 - **暗色模式**：改寫範本的 CSS 變數（`--bg`、`--card`、`--ink`、`--mute`、`--line`、`--acc`、`--acc2`、`--good`、`--warn`，另有 `--tint`、`--th`、`--code-bg`、`--code-ink`），配色取自導覽頁暗色；圖片降到 0.88 亮度。跟著導覽頁 ◐ 切換（`localStorage` 的 `cab:theme`），沒設定時跟隨系統。報告出現「⚠️ 暗色模式可能未涵蓋」時，在 `DARK_EXTRA` 補規則或把顏色加進 `DARK_OK`，用 Playwright（colorScheme: dark）截圖確認。
+- **圖片捲到才載入**：每個 `<img>` 都加 `loading="lazy"`（燈箱裡的大圖也是），打開頁面只先下載眼前那幾張。
+- **洞見互連**：收件匣的 `../<slug>/`（或 `../<slug>/index.html`）改成 `../<資料夾>/<slug>.html`。連到收件匣沒有的洞見時報告會提醒。
+- **系列**：交件寫 `<meta name="series" content="系列名稱">` 與 `<meta name="series-order" content="1">`，同名的洞見組成一個系列（依 order，再依 slug 排序；只收已上線或這次會通過的洞見）。同步時在標題下方加「系列：名稱（n/N）」、正文最後加系列目錄，系列名稱也自動加進標籤。系列的名稱、順序或任一篇標題變了，同系列的每一篇都會重新產生目錄，報告標「系列目錄更新」。系列可以跨資料夾。
 - **字型**：維持交件自己的字型，不套原文學習的 Saira 規範。
 - 改了轉換規則就把 `VERSION` +1，所有已上線的洞見會重新套用。
 

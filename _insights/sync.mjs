@@ -33,7 +33,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的洞見下次執行會重新套用
-const VERSION = 3;
+const VERSION = 4;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -85,6 +85,12 @@ const CSS =
   ".tblwrap:has(>table.ins-stack){overflow:visible}" +
   "}\n" +
   "/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */\n" +
+  // 系列：標題下方的「系列：名稱（2/3）」與文末的系列目錄
+  ".ins-series{font-size:14px;line-height:24px;color:var(--mute,#7A7066);margin:12px 0 0}.ins-series b{color:var(--acc,#B5532E);font-weight:600}\n" +
+  ".ins-series-nav{margin:48px 0 8px;padding:16px 20px;border:1px solid var(--line,#E2D9CA);border-radius:12px;background:var(--card,#fff)}" +
+  ".ins-series-nav>p{margin:0;font-size:14px;line-height:24px;color:var(--mute,#7A7066)}.ins-series-nav>p b{color:var(--ink,#2A2522)}" +
+  ".ins-series-nav ol{margin:8px 0 0;padding-left:1.4em}.ins-series-nav li{margin:4px 0;line-height:28px}" +
+  ".ins-series-nav a{color:var(--acc,#B5532E)}.ins-series-nav li[aria-current]{font-weight:700;color:var(--ink,#2A2522)}\n" +
   ".page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:var(--mute,#7A7066)}\n";
 
 // 暗色配色：取自 milo 導覽頁的暗色變數，對應洞見範本（insights/_template）的 CSS 變數。
@@ -207,8 +213,10 @@ function folderSha(dir) {
 }
 
 // ── 轉換 ──
-function transform(html, { slug, folderName, topic, date, description, keywords, destOf }) {
+function transform(html, { slug, folderName, topic, date, description, keywords, destOf, series }) {
   let s = publicHtml(html);
+  // 圖片捲到才載入：燈箱裡的大圖平常是藏起來的，沒有 lazy 會在一打開頁面就全部下載，和眼前的圖搶頻寬
+  s = s.replace(/<img\b(?![^>]*\sloading=)/gi, '<img loading="lazy" decoding="async"');
   // 洞見互連：收件匣的 ../<slug>/ 或 ../<slug>/index.html → milo 的 ../<資料夾>/<slug>.html（頁面都在第一層資料夾）
   s = s.replace(/(\shref=["'])\.\.\/([a-z0-9-]+)\/(?:index\.html)?(#[^"']*)?(["'])/gi, (m, a, t, h = "", b) => `${a}../${destOf(t)}/${t}.html${h}${b}`);
   s = setMeta(s, "date", date);
@@ -245,6 +253,22 @@ function transform(html, { slug, folderName, topic, date, description, keywords,
     const cls = /class=["']/i.test(a) ? a.replace(/class=(["'])/i, 'class=$1ins-stack ') : `${a} class="ins-stack"`;
     return `<table${cls}>${body2}</table>`;
   });
+  // 系列：標題所在的 header 尾端加「系列：名稱（n/N）」，正文最後加系列目錄
+  if (series) {
+    const { name, members } = series;
+    const i = members.findIndex((m) => m.slug === slug);
+    const line = `<p class="ins-series">系列：<b>${esc(name)}</b>（${i + 1}/${members.length}）</p>`;
+    const h1 = s.search(/<h1[\s>]/i);
+    const hEnd = s.slice(h1).search(/<\/header>/i);
+    if (h1 >= 0 && hEnd >= 0) s = s.slice(0, h1 + hEnd) + line + "\n" + s.slice(h1 + hEnd);
+    else s = s.replace(/<\/h1>/i, (m) => `${m}\n${line}`);
+    const items = members.map((m) => m.slug === slug
+      ? `<li aria-current="page">${esc(m.title)}</li>`
+      : `<li><a href="../${m.dest}/${m.slug}.html">${esc(m.title)}</a></li>`).join("");
+    const nav = `<nav class="ins-series-nav" aria-label="系列目錄"><p>這篇是 <b>${esc(name)}</b> 系列的第 ${i + 1} 篇，共 ${members.length} 篇</p><ol>${items}</ol></nav>\n`;
+    const end = s.lastIndexOf("</article>") >= 0 ? s.lastIndexOf("</article>") : s.lastIndexOf("</main>");
+    if (end >= 0) s = s.slice(0, end) + nav + s.slice(end);
+  }
   // 進度條以整篇正文計算（共用腳本會找 id 以 panel- 開頭的元素）
   s = s.replace(/<article(\s[^>]*)?>/i, (m, a = "") => (/\sid=/.test(a) ? m : `<article id="panel-article"${a}>`));
   const i = s.search(/<\/style>/i);
@@ -255,6 +279,28 @@ function transform(html, { slug, folderName, topic, date, description, keywords,
 
 // 每則洞見會放在哪個資料夾（已上線的鎖在原位置）
 const destOf = (t) => { const d = sources[t]?.dest || destMap[t] || DEFAULT_DEST; return ALLOWED.includes(d) ? d : DEFAULT_DEST; };
+
+// ── 系列：Grok 交件寫 <meta name="series"> 與 <meta name="series-order">，同名的洞見組成一個系列 ──
+// 只收已上線、或這次會通過檢查的洞見，避免目錄連到不存在的頁面
+const seriesOf = {};
+for (const t of ls(inboxDir)) {
+  const d = path.join(inboxDir, t), f = path.join(d, "index.html");
+  if (!isDir(d) || t.startsWith("_") || !fs.existsSync(f)) continue;
+  const h = fs.readFileSync(f, "utf8");
+  const name = (metaOf(h, "series") || "").trim();
+  if (!name) continue;
+  if (!sources[t] && (check(h, d).errors.length || checkFiles(d).length || !SLUG_RE.test(t))) continue;
+  const order = parseFloat(metaOf(h, "series-order"));
+  const title = strip((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || t);
+  (seriesOf[name] ||= []).push({ slug: t, title, order: isNaN(order) ? 999 : order, dest: destOf(t) });
+}
+const seriesFor = {};
+for (const [name, members] of Object.entries(seriesOf)) {
+  members.sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
+  for (const m of members) seriesFor[m.slug] = { name, members };
+}
+// 系列內容（名稱、順序、各篇標題）變了，同系列的每一篇都要重新產生目錄
+const seriesSig = (t) => { const x = seriesFor[t]; return x ? crypto.createHash("sha256").update(x.name + "\0" + x.members.map((m) => `${m.slug}:${m.dest}:${m.title}`).join("\0")).digest("hex").slice(0, 16) : ""; };
 
 // ── 主流程 ──
 const rows = [], problems = [], notes = [], actions = [], rejected = {}, urls = [];
@@ -274,7 +320,8 @@ for (const slug of ls(inboxDir)) {
   if (prev && destMap[slug] && destMap[slug] !== prev.dest) notes.push(`- \`${slug}\`：⚠️ 對照表改成 \`${destMap[slug]}\`，但已上線在 \`${prev.dest}\`，不自動搬移（網址會失效）。真的要搬請手動處理。`);
   const page = path.join(dest, `${slug}.html`);
   const exists = fs.existsSync(page);
-  if (prev?.sha256 === sha && prev?.v === VERSION && exists) continue;
+  const sig = seriesSig(slug);
+  if (prev?.sha256 === sha && prev?.v === VERSION && (prev?.series || "") === sig && exists) continue;
 
   const errs = [];
   if (!SLUG_RE.test(slug)) errs.push("資料夾名只能用小寫英文、數字和 `-`");
@@ -305,9 +352,9 @@ for (const slug of ls(inboxDir)) {
   const date = (old && metaOf(old, "date")) || written || inboxDate(dir);
   const tldr = (html.match(/<div\s+class=["'][^"']*\btldr\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i) || [])[1];
   const description = metaOf(html, "description") || (tldr ? strip(tldr).slice(0, 120) : "");
-  const kw = (metaOf(html, "keywords") || "").split(/[,，]/).map((x) => x.trim())
+  const kw = [...(metaOf(html, "keywords") || "").split(/[,，]/), seriesFor[slug]?.name || ""].map((x) => x.trim())
     .filter((x, i, a) => x && a.findIndex((y) => norm(y) === norm(x)) === i);
-  const out = transform(html, { slug, folderName, topic, date, description, keywords: kw.join(", "), destOf });
+  const out = transform(html, { slug, folderName, topic, date, description, keywords: kw.join(", "), destOf, series: seriesFor[slug] });
   for (const [, t] of html.matchAll(/\shref=["']\.\.\/([a-z0-9-]+)\//gi)) if (!isDir(path.join(inboxDir, t))) notes.push(`- \`${slug}\`：⚠️ 連到 \`../${t}/\`，但收件匣沒有這則洞見，連結會失效`);
 
   // 寫入：<資料夾>/<slug>.html 與 <資料夾>/img/<slug>-*（移除收件匣已不存在的舊圖）
@@ -322,14 +369,14 @@ for (const slug of ls(inboxDir)) {
   for (const n of srcImgs) if (!c.used.has(n)) notes.push(`- \`${slug}\`：\`web/${n}\` 沒有被頁面使用，不上傳`);
 
   const formatOnly = prev?.sha256 === sha;
-  sources[slug] = { dest, sha256: sha, v: VERSION, images: keep, synced: taipeiDay(new Date()) };
+  sources[slug] = { dest, sha256: sha, v: VERSION, ...(sig ? { series: sig } : {}), images: keep, synced: taipeiDay(new Date()) };
   changed++;
-  const kind = !exists ? "新增" : formatOnly ? "格式重新套用" : "內容更新";
+  const kind = !exists ? "新增" : !formatOnly ? "內容更新" : prev?.v === VERSION ? "系列目錄更新" : "格式重新套用";
   rows.push(`| ✓ | \`${slug}\` | ${esc(c.title)} | ${esc(folderName)}（\`${dest}/\`） | ${kind}（${date}） |`);
   urls.push(`- ${SITE}${dest}/${slug}`);
   for (const w of c.warnings) notes.push(`- \`${slug}\`：${w}`);
   const act = metaOf(html, "claude_action");
-  if (act && kind !== "格式重新套用") actions.push(`- \`${slug}\`：${act}`);
+  if (act && kind !== "格式重新套用" && kind !== "系列目錄更新") actions.push(`- \`${slug}\`：${act}`);
 }
 
 if (mapChanged) {
