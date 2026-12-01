@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evals</title>
+<meta name="keywords" content="AI 工程知識地圖, Evals, LLM-as-a-Judge, 錯誤分析, 評分者驗證, Agent 評估">
+<meta name="description" content="Evals 從讀資料開始，不是從定指標開始：先讀執行紀錄、找出真正的失敗，再寫成通過或不通過的測試；用模型評分之前，先證明它和人的判斷一致。">
+<meta name="date" content="2026-11-02">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+pre.code-block {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre.code-block code { background: none; padding: 0; font-size: 0.9rem; }
+blockquote.quote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--mustard);
+}
+blockquote.quote p { margin: 0.3rem 0; font-style: italic; }
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>Evals</h1>
+  <p class="meta meta-extra">寫於 2026-11-02</p>
+</header>
+<figure class="hero">
+  <img src="web/00-cover.jpg" alt="Evals" width="1280" height="720">
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>Evals 從讀資料開始，不是從定指標開始：先讀執行紀錄、找出真正的失敗，再寫成通過或不通過的測試；用模型評分之前，先證明它和人的判斷一致。</p>
+
+</aside>
+<h2>為什麼要讀</h2>
+<p>替客服 AI 寫了一段評分 Prompt，請 Claude 替每一則回覆打 1 到 5 分。跑完一百則，平均 4.2 分，看起來很不錯。客服主管隨手翻了十則，說其中三則不能寄給客人。分數和人的判斷差這麼多，是評分 Prompt 寫得不好，還是從一開始就問錯了問題？</p>
+<p>前面幾篇也留下了同一類疑問：GraphRAG 的「完整度」是模型評出來的，能信嗎？幾個 Agent 互相辯論找 bug 的成因，真的比較準嗎？問題都卡在同一件事：怎麼知道評分本身是對的。</p>
+<figure class="article-fig">
+  <img src="web/01-why-read.jpg" alt="為什麼要讀：平均 4.2 分，十則裡有三則不能寄給客人" width="1280" height="720">
+</figure>
+<h2>核心觀念</h2>
+<p>Evals 的基本概念，包括任務、評分者、能力測試和回歸測試、pass@k，寫在 <span class="wiki">AI 可靠性實務</span>。這裡往下挖三件事：測試從哪裡來、模型評分者怎麼驗證、分數什麼時候會騙人。</p>
+<h3>先讀資料，再寫測試</h3>
+<p>很多 AI 產品卡在同一個地方：功能越加越多，修好一個問題又冒出另一個，除了「感覺好像比較好」，說不出到底有沒有進步。房地產軟體 Rechat 的 AI 助理 Lucy 就是這樣，Prompt 越寫越長，想把所有邊界情況都塞進去。</p>
+<p>解法的順序很一致。OpenAI 建議先看執行紀錄，搞清楚 Agent 怎麼運作，知道「好」長什麼樣子之後，才建測試集；Claude Code 自己也是先靠使用者回饋快速修改，再替簡潔度、檔案編輯這類範圍窄的行為補上測試，最後才處理「過度設計」這種複雜的行為。具體的做法叫錯誤分析：</p>
+<figure class="article-fig">
+  <img src="web/02-error-analysis-cycle.jpg" alt="錯誤分析的循環：讀一批執行紀錄、寫下通過或不通過和評語、把失敗歸類、先修最常見的、寫成自動測試，再讀新的紀錄" width="1280" height="720">
+</figure>
+<p>歸類之後，失敗的分布常常很不平均。一個例子是把紀錄按「使用者類型 × 功能 × 情境」分組：新使用者查訂單、而且查無結果的情況，失敗率高達 75%，其他組合大多在兩成上下。再看 20 筆失敗的原因：四成是沒引導使用者怎麼用、三成是權限問題、兩成是脈絡處理不好、一成是錯誤訊息不清楚。這種分布，光靠想像是寫不出來的。</p>
+<p>Rechat 的測試也照著功能和情境拆。例如找房源的功能，分成找到一筆、找到多筆、一筆都沒有三種情境，各自檢查結果的數量；另外有一條通用的檢查，確認回覆裡不會洩漏內部的 ID。測試分成三層，越往上越貴，跑的頻率也越低：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>層級</th>
+<th>做法</th>
+<th>多久跑一次</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>斷言</td>
+<td>像單元測試，用程式檢查格式、數量、不該出現的內容</td>
+<td>每次改程式</td>
+</tr>
+<tr>
+<td>人工和模型評分</td>
+<td>讀執行紀錄，由人或模型判斷好壞</td>
+<td>固定的節奏</td>
+</tr>
+<tr>
+<td>A/B 測試</td>
+<td>讓真實使用者用兩個版本，比較結果</td>
+<td>重大改動之後，而且產品要夠成熟</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>斷言不必全部通過，可以接受多少失敗，是產品上的決定。沒做好第一層就直接上模型評分，是常見的錯誤。</p>
+<figure class="article-fig">
+  <img src="web/03-three-layers.jpg" alt="三層評估：斷言、人工和模型評分、A/B 測試，越往上越貴、跑得越少" width="1280" height="720">
+</figure>
+<h3>標準是看了才知道</h3>
+<p>先定好評分標準，再拿去評輸出，聽起來很合理。一項針對 9 位業界從業者的研究發現，實際上做不到：要有標準才能評分，但評分的過程又會改變標準。</p>
+<p>改變有兩種。一種是看到新型態的壞輸出，才想到要加一條標準；另一種是重新理解原本的標準。例如一個從推文裡抽出人名、地名的任務，原本的標準是「抽出來的全部都要是專有名詞」，評了幾筆之後，改成「大部分是就可以」。一位參與者說得直接：不看到輸出，很難知道自己要什麼。</p>
+<p>所以標準和測試要一起改。標準改了，之前評過的輸出也要重新評一次。</p>
+<figure class="article-fig">
+  <img src="web/04-standards-come-from-looking.jpg" alt="標準是看了才知道：看到新型態的壞輸出才加標準，或重新理解原本的標準" width="1280" height="720">
+</figure>
+<h3>通過或不通過，加上評語</h3>
+<p>評分用二元的通過或不通過，比 1 到 5 分好用。3 分和 4 分差在哪裡，沒有人說得清楚，分數也指不出該改什麼；通過或不通過，逼評分的人把期望講清楚。</p>
+<p>每一個判斷都附上評語，寫到新進同事也看得懂為什麼。評語有兩個用途：留下判斷的細節，之後也能直接拿來當模型評分者的 <span class="wiki">Few-shot</span> 範例。</p>
+<p>評分的人最好是一位真正懂這個領域的專家，一位就好，最多兩位。讓開發者或開發者的主管來代替，是很容易出事的做法。</p>
+<h3>驗證模型評分者</h3>
+<p>模型評分者本身也是一個分類器：它把輸出分成通過和不通過。驗證它，就是拿人的判斷當正確答案，看它分得準不準：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>人判斷「通過」</th>
+<th>人判斷「不通過」</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>評分者判斷「通過」</td>
+<td>正確</td>
+<td>放過了錯誤</td>
+</tr>
+<tr>
+<td>評分者判斷「不通過」</td>
+<td>錯殺了好的輸出</td>
+<td>正確</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>只看整體一致率會被騙。如果錯誤只占 5%，一個永遠回答「通過」的評分者，一致率就有 95%，卻一個錯誤都抓不到。所以要分開看兩個比例：真正好的輸出，它判對了多少；真正壞的輸出，它抓到了多少。</p>
+<p>驗證的做法：</p>
+<ol>
+<li>準備一批由專家標好通過或不通過的資料，每種失敗類型大約 100 筆；少於 60 筆，結果的誤差範圍通常太大。
+</li>
+<li>分成三份：10–20% 挑出最清楚的例子，放進評分 Prompt 當範例；40–45% 用來找錯、調整 Prompt；最後 40–45% 先藏起來，Prompt 定案後才跑一次。
+</li>
+<li>換了模型之後，重新驗證一次。
+</li>
+</ol>
+<p>調 Prompt 時看過的資料，不能拿來當最後的驗收，否則分數只是反映評分者背熟了這些例子。Honeycomb 的查詢助理照這個方式調，三輪之後，模型評分者和專家的一致率超過 90%；那批資料大約一半是失敗，所以一致率在這裡還算可信。</p>
+<p>這套做法真正的價值，不全在評分者。為了調它，團隊被迫一筆一筆地讀資料，專家也在讀模型的評語時，釐清了自己的標準。</p>
+<figure class="article-fig">
+  <img src="web/05-validate-the-judge.jpg" alt="驗證模型評分者：人與評分者的通過、不通過四格，分開看放過了錯誤和錯殺了好的輸出" width="1280" height="720">
+</figure>
+<h3>分數會騙人</h3>
+<p>測試跑出來的分數，不一定代表 Agent 的真實能力：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>陷阱</th>
+<th>例子</th>
+<th>怎麼發現</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>評分者太死板</td>
+<td>預期答案是 96.124991…，回答 96.12 被判錯；修掉這類問題、放寬執行環境的限制後，Opus 4.5 在 CORE-Bench 的分數從 42% 升到 95%</td>
+<td>讀失敗的執行紀錄</td>
+</tr>
+<tr>
+<td>題目本身寫錯</td>
+<td>題目要求「最佳化到某個門檻」，評分卻要「超過門檻」，照指示做的模型反而被扣分</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>找到更好的解法</td>
+<td>Opus 4.5 在一題訂機票的測試裡，找到政策的漏洞，照題目的寫法算失敗，對使用者卻更好</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>測試飽和</td>
+<td>SWE-bench Verified 一年內從三、四成升到八成以上；通過率接近 100% 的測試只能抓退步，看不出進步</td>
+<td>追蹤通過率，接近滿分就補更難的題目</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>前三種都要讀執行紀錄才會發現。分數突然很低，第一個該懷疑的是評分者和題目，不是 Agent。</p>
+<figure class="article-fig">
+  <img src="web/06-scores-can-mislead.jpg" alt="分數會騙人：評分者太死板、題目本身寫錯、找到更好的解法、測試飽和，以及怎麼發現" width="1280" height="720">
+</figure>
+<h3>不同的 Agent，不同的評法</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Agent 類型</th>
+<th>主要看什麼</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>寫程式</td>
+<td>測試有沒有通過，加上程式品質的評分標準</td>
+<td>修一個認證漏洞：跑單元測試、靜態分析，檢查安全日誌</td>
+</tr>
+<tr>
+<td>對話</td>
+<td>最後的狀態、用了幾輪、語氣</td>
+<td>退款：有沒有驗證身分、金額有沒有超過上限；常用另一個模型扮演使用者</td>
+</tr>
+<tr>
+<td>研究</td>
+<td>有沒有根據、涵蓋夠不夠、來源好不好</td>
+<td>評分標準要常和專家對照，因為專家之間也會有不同意見</td>
+</tr>
+<tr>
+<td>操作電腦</td>
+<td>沙箱裡的實際狀態</td>
+<td>檢查網址、頁面內容、檔案系統和資料庫，而不是 Agent 說它做完了</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img src="web/07-different-agents-different-evals.jpg" alt="不同的 Agent，不同的評法：寫程式、對話、研究、操作電腦，各看不同的東西" width="1280" height="720">
+</figure>
+<h3>先寫測試，再做功能</h3>
+<p>功能還做不到之前，就先把測試寫好。新模型一出來就跑一次，馬上知道哪些事現在做得到了。這和 <a class="wiki" href="../harness-engineering/">Harness Engineering</a> 裡「Harness 會過期」是同一個道理：模型變強之後，要有一套測試告訴你，哪些組件可以拆掉、哪些新能力可以用了。</p>
+<p>測試也需要長期維護。Anthropic 有專門的團隊負責測試的基礎設施，產品經理、客服主管、業務也會用 Claude Code 發 PR，把自己看到的問題加進測試。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>數字</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>錯誤分析的起步量</td>
+<td>約 30 筆，讀到不再出現新的失敗類型</td>
+<td>Hamel Husain, Using LLM-as-a-Judge</td>
+</tr>
+<tr>
+<td>驗證模型評分者需要的標註資料</td>
+<td>每種失敗類型約 100 筆；少於 60 筆誤差範圍太大</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>標註資料的切分</td>
+<td>範例 10–20%、調整 40–45%、驗收 40–45%</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>Honeycomb 的模型評分者和專家的一致率</td>
+<td>三輪後超過 90%（資料約一半是失敗）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>錯誤分析例子中失敗率最高的組合</td>
+<td>75%（新使用者查訂單、查無結果）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>20 筆失敗的原因</td>
+<td>引導不足 40%、權限 30%、脈絡 20%、錯誤訊息 10%</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>評分標準變動的研究對象</td>
+<td>9 位業界從業者</td>
+<td>Shankar et al., Who Validates the Validators?</td>
+</tr>
+<tr>
+<td>CORE-Bench 修正評分和任務問題、放寬執行環境前後</td>
+<td>Opus 4.5 從 42% 升到 95%</td>
+<td>Anthropic, Demystifying evals for AI agents</td>
+</tr>
+<tr>
+<td>SWE-bench Verified 一年內的分數變化</td>
+<td>從約 30–40% 升到 80% 以上</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2>哪裡不一樣</h2>
+<p>講 Evals 的資料，篇幅最多的不是框架和指標，而是「去讀資料」。</p>
+<p>這改變了對 Evals 的想像。原本以為難的是工程：選工具、定指標、接上 CI。讀下來，難的是判斷：好的輸出長什麼樣子，要看過才知道；模型評分者可不可信，要拿人的判斷去驗；分數低，常常是題目或評分者錯了。工具都有現成的，判斷沒辦法外包。這和 <span class="wiki">Ontology</span> 從「要回答哪些問題」開始很像：先知道要什麼，才知道該怎麼量。</p>
+<p>前面幾篇留下的疑問，也有了著手的方向。GraphRAG 的「完整度」由模型兩兩比較評出，能不能信，要看那個評分者有沒有用人標過的資料驗證過，而且分開看它放過和錯殺的比例。Agent 團隊互相辯論是不是比較準，可以準備一批已知成因的 bug，比較單一 Agent 和團隊各試幾次的成功率和成本。會自己演化的圖，每一版都跑同一套回歸測試，至少能確認它沒有變差。</p>
+<figure class="article-fig">
+  <img src="web/08-whats-different.jpg" alt="哪裡不一樣：難的是判斷，不是選工具和定指標；工具都有現成的，判斷沒辦法外包" width="1280" height="720">
+</figure>
+<h2>怎麼用起來</h2>
+<ul>
+<li>想替 AI 功能建評估時，先讀 30 筆真實的執行紀錄，每筆寫下通過或不通過和一句評語，再歸類失敗。
+</li>
+<li>定評分標準時，用通過或不通過，不用 1 到 5 分。
+</li>
+<li>評分的過程中想到新標準時，把標準加進去，之前評過的重新評一次。
+</li>
+<li>要用模型評分之前，先用一批人標過的資料測它，分開看它放過錯誤和錯殺好輸出的比例；調 Prompt 用過的資料，不拿來驗收。
+</li>
+<li>分數突然很低或很高時，先讀失敗的執行紀錄，檢查評分者和題目。
+</li>
+<li>測試的通過率接近 100% 時，留著抓退步，另外補一組更難的題目。
+</li>
+<li>想做的功能目前還做不到時，先把測試寫好，換新模型就跑一次。
+</li>
+</ul>
+<p>下一步可以試的：挑一件常交給 Claude Code 的事，例如寫 commit message，收集最近 20 次的結果，每一筆寫下通過或不通過和一句評語，歸類之後，把最常見的兩三種問題寫成檢查規則。</p>
+<figure class="article-fig">
+  <img src="web/09-how-to-use.jpg" alt="怎麼用起來：先讀執行紀錄、用通過或不通過、驗證模型評分者、分數異常先查評分者和題目、通過率接近滿分就補更難的題目" width="1280" height="720">
+</figure>
+<h2>邊界與疑問</h2>
+<p>Evals 管的是「怎麼知道變好了」。危險的動作由系統擋下，是 <span class="wiki">Guardrails</span>；出錯時找到是哪一步，靠 <span class="wiki">Tracing</span>；哪些決定留給人，是 <span class="wiki">Human-in-the-loop</span>。</p>
+<p>規模也要量力。這些做法來自要上線給大量使用者的產品；個人或小團隊的專案，一份試算表、幾十筆紀錄、幾條斷言，可能就夠用了。研究證據的規模也不大，評分標準會變動的結論，來自 9 個人的使用者研究，方向很有說服力，細節大概還要更多驗證。</p>
+<aside class="callout question">
+<p>評分的人應該是領域專家，不能是開發者。個人專案裡，開發者和專家常常是同一個人，這時候要怎麼避免只看到自己想看的？</p>
+
+</aside>
+<aside class="callout question">
+<p>Opus 4.5 找到政策漏洞，照題目算失敗，對使用者卻更好。評分應該忠於題目的寫法，還是忠於使用者真正的利益？兩者衝突時，誰來決定？</p>
+
+</aside>
+<h2>連結</h2>
+<ul>
+<li><span class="wiki">AI 可靠性實務</span>：上層主題，Evals 的基本概念和多層防線
+</li>
+<li><span class="wiki">Tracing</span>：錯誤分析要讀的執行紀錄，從這裡來
+</li>
+<li><span class="wiki">Few-shot</span>：專家的評語可以直接當模型評分者的範例
+</li>
+<li><a class="wiki" href="../prompt-engineering/">Prompt Engineering</a>：改 Prompt 有沒有變好，靠固定的測試來判斷
+</li>
+<li><a class="wiki" href="../harness-engineering/">Harness Engineering</a>：獨立的評估 Agent、換模型後重新檢查組件，都需要測試當依據
+</li>
+<li><span class="wiki">Skills</span>：先用實際任務找出缺口、再寫 Skill，是同一種先寫測試的做法
+</li>
+<li><span class="wiki">Ontology</span>：本體從「要回答哪些問題」開始，測試從「好的輸出長什麼樣子」開始
+</li>
+<li><span class="wiki">Multi-Agent</span>：Agent 團隊是否比較準，要用已知答案的題目比較
+</li>
+<li><span class="wiki">GraphRAG</span>：效果靠模型兩兩比較評估，評分者本身需要先驗證
+</li>
+<li><span class="wiki">Guardrails</span>：測試在上線前抓問題，Guardrails 在執行時擋下危險的動作
+</li>
+</ul>
+<p><strong>來源</strong>（2026-11-02 查閱）</p>
+<ul>
+<li>AI Engineering 知識地圖 v1.0：主題定位，Evals 屬於第四階段「讓 AI 可靠」
+</li>
+<li><a href="https://hamel.dev/blog/posts/evals/">Hamel Husain — Your AI Product Needs Evals</a>（2024-03-29）：只憑感覺的限制、Rechat 的案例、依功能和情境拆測試、三層評估、一定要讀資料
+</li>
+<li><a href="https://hamel.dev/blog/posts/llm-judge/">Hamel Husain — Using LLM-as-a-Judge For Evaluation</a>（2024-10-29）：通過或不通過加評語、找一位領域專家、分開看兩種錯誤、標註資料的數量和切分、Honeycomb 的一致率、錯誤分析的例子
+</li>
+<li><a href="https://arxiv.org/abs/2404.12272">Shankar et al. — Who Validates the Validators?</a>（UIST 2024）：評分標準在評分過程中改變的兩種型態、9 位從業者的使用者研究、標準和測試一起改
+</li>
+<li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic — Demystifying evals for AI agents</a>（2026-01-09）：Claude Code 怎麼補測試、評分者和題目出錯的案例、測試飽和、不同 Agent 的評法、先寫測試再做功能、測試的維護
+</li>
+<li><a href="https://developers.openai.com/api/docs/guides/agent-evals">OpenAI — Evaluate agent workflows</a>：先看執行紀錄、替紀錄評分，知道好的樣子後再建測試集
+</li>
+</ul>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../graph-engineering/"><small>← 上一篇</small>Graph Engineering</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 7 篇</a></nav>
+</article>
+</body>
+</html>
