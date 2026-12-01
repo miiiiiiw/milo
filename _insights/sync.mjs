@@ -33,7 +33,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的洞見下次執行會重新套用
-const VERSION = 2;
+const VERSION = 3;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -74,7 +74,7 @@ const CSS =
   "p,li,td,th,figcaption,dd,blockquote,h2,h3,h4,.tldr,.card,.note{text-wrap-style:auto!important}\n" +
   // 手機上的表格：每一列變成一張卡片，第一格當標題，其餘格前面加上欄名（欄名由同步時寫進 data-label）
   "@media (max-width:560px){" +
-  "table.ins-stack,table.ins-stack tbody{display:block;width:100%;background:none!important;border-radius:0!important;overflow:visible!important}" +
+  "table.ins-stack,table.ins-stack tbody{display:block;width:100%;min-width:0!important;background:none!important;border-radius:0!important;overflow:visible!important}" +
   "table.ins-stack tr.ins-head{display:none}" +
   "table.ins-stack tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}" +
   "table.ins-stack td,table.ins-stack th{display:block;border:0!important;padding:3px 0!important;text-align:left!important;white-space:normal!important;background:none!important}" +
@@ -207,8 +207,10 @@ function folderSha(dir) {
 }
 
 // ── 轉換 ──
-function transform(html, { slug, folderName, topic, date, description, keywords }) {
+function transform(html, { slug, folderName, topic, date, description, keywords, destOf }) {
   let s = publicHtml(html);
+  // 洞見互連：收件匣的 ../<slug>/ 或 ../<slug>/index.html → milo 的 ../<資料夾>/<slug>.html（頁面都在第一層資料夾）
+  s = s.replace(/(\shref=["'])\.\.\/([a-z0-9-]+)\/(?:index\.html)?(#[^"']*)?(["'])/gi, (m, a, t, h = "", b) => `${a}../${destOf(t)}/${t}.html${h}${b}`);
   s = setMeta(s, "date", date);
   if (description) s = setMeta(s, "description", description);
   s = setMeta(s, "keywords", keywords);
@@ -250,6 +252,9 @@ function transform(html, { slug, folderName, topic, date, description, keywords 
   s = s.replace(/<\/head>/i, THEME_JS + PROGRESS_JS + TAGS_JS + "\n</head>");
   return s;
 }
+
+// 每則洞見會放在哪個資料夾（已上線的鎖在原位置）
+const destOf = (t) => { const d = sources[t]?.dest || destMap[t] || DEFAULT_DEST; return ALLOWED.includes(d) ? d : DEFAULT_DEST; };
 
 // ── 主流程 ──
 const rows = [], problems = [], notes = [], actions = [], rejected = {}, urls = [];
@@ -302,7 +307,8 @@ for (const slug of ls(inboxDir)) {
   const description = metaOf(html, "description") || (tldr ? strip(tldr).slice(0, 120) : "");
   const kw = (metaOf(html, "keywords") || "").split(/[,，]/).map((x) => x.trim())
     .filter((x, i, a) => x && a.findIndex((y) => norm(y) === norm(x)) === i);
-  const out = transform(html, { slug, folderName, topic, date, description, keywords: kw.join(", ") });
+  const out = transform(html, { slug, folderName, topic, date, description, keywords: kw.join(", "), destOf });
+  for (const [, t] of html.matchAll(/\shref=["']\.\.\/([a-z0-9-]+)\//gi)) if (!isDir(path.join(inboxDir, t))) notes.push(`- \`${slug}\`：⚠️ 連到 \`../${t}/\`，但收件匣沒有這則洞見，連結會失效`);
 
   // 寫入：<資料夾>/<slug>.html 與 <資料夾>/img/<slug>-*（移除收件匣已不存在的舊圖）
   const imgDir = path.join(dest, "img");
