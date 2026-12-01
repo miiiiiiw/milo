@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Graph Engineering</title>
+<meta name="keywords" content="AI 工程知識地圖, Graph Engineering, LangGraph, Workflow, State, Multi-Agent, Human-in-the-loop">
+<meta name="description" content="流程開始分岔、需要交接、可能中斷時，把它攤成圖：每個節點只做一件事，狀態集中保存，出錯和人工審核都畫進流程裡。">
+<meta name="date" content="2026-11-01">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+pre.code-block {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre.code-block code { background: none; padding: 0; font-size: 0.9rem; }
+blockquote.quote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--mustard);
+}
+blockquote.quote p { margin: 0.3rem 0; font-style: italic; }
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>Graph Engineering</h1>
+  <p class="meta meta-extra">寫於 2026-11-01</p>
+</header>
+<figure class="hero">
+  <img src="web/00-cover.jpg" alt="Graph Engineering" width="1376" height="768">
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>流程開始分岔、需要交接、可能中斷時，把它攤成圖：每個節點只做一件事，狀態集中保存，出錯和人工審核都畫進流程裡。</p>
+
+</aside>
+<h2>為什麼要讀</h2>
+<p>想讓 AI 處理客服信件，最直覺的做法是寫一段很長的 Prompt：讀信、判斷類型、查文件、寫回覆，帳務問題轉給專人。試幾封信都還可以，真的上線就開始出狀況：回覆錯了，卻分不出是分類錯、查錯文件，還是回覆寫錯；帳務問題需要人先看過，AI 卻沒辦法停下來等；網路斷一下，整封信從頭再來。</p>
+<p><a class="wiki" href="../loop-engineering/">Loop Engineering</a> 處理的是一條路反覆走；這裡的問題是路開始分岔、需要換手、可能走到一半停下來。這種流程該怎麼組織，才看得出現在走到哪、錯在哪、停下來之後怎麼接回去？</p>
+<figure class="article-fig">
+  <img src="web/01-why-read.jpg" alt="為什麼要讀：回覆錯了分不出錯在哪一步、帳務問題沒辦法停下來等人看、網路斷一下整封信從頭再來" width="1376" height="768">
+</figure>
+<h2>核心觀念</h2>
+<p>Graph Engineering 是用節點、連線和共享狀態，明確表示任務怎麼分工、依賴、分支、交接，以及出錯後怎麼恢復。它是第三階段「讓 AI 協作」唯一的主軸：工作從一條直線，變成有分支、有依賴、需要交接的網絡時，就需要它。</p>
+<p>Graph 不等於 <span class="wiki">Multi-Agent</span>。多個 Agent 分工只是 Graph 的其中一種用法；單一 Agent 的多步驟工作，也可以用圖來組織。</p>
+<h3>四個元素</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>元素</th>
+<th>是什麼</th>
+<th>在客服信件裡的樣子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node（節點）</td>
+<td>一個步驟、任務或 Agent，每個只做一件事</td>
+<td>讀信、分類、查文件、寫回覆、送出</td>
+</tr>
+<tr>
+<td>Edge（連線）</td>
+<td>決定下一步去哪裡，可以是條件分支或循環</td>
+<td>帳務問題走向人工審核，產品問題走向查文件</td>
+</tr>
+<tr>
+<td>State（狀態）</td>
+<td>所有節點共用的資料、進度和決策</td>
+<td>原始信件、分類結果、查到的文件、回覆草稿</td>
+</tr>
+<tr>
+<td>Handoff（交接）</td>
+<td>把工作交給另一個節點、Agent 或人</td>
+<td>草稿交給客服主管審核</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>狀態可以想成整個流程共用的筆記本：每個節點讀它、做完自己的事、把結果寫回去。狀態裡存原始資料，不存排好版的文字，需要時再由各節點自己整理成要用的樣子，同一份資料才能被不同節點用不同方式使用。</p>
+<figure class="article-fig">
+  <img src="web/02-four-elements.jpg" alt="四個元素：Node（節點）、Edge（連線）、State（狀態）、Handoff（交接），以及在客服信件裡的樣子" width="1376" height="768">
+</figure>
+<h3>把工作畫成圖</h3>
+<p>設計一個圖式流程，可以照五個步驟走：</p>
+<ol>
+<li><strong>拆成獨立的步驟</strong>：每個步驟成為一個節點，先畫出它們可能怎麼連。
+</li>
+<li><strong>確認每個步驟需要什麼</strong>：步驟大致分成四種，需要的東西不一樣（見下表）。
+</li>
+<li><strong>設計狀態</strong>：只存跨步驟一定要保留的資料，算得出來的就不存。
+</li>
+<li><strong>寫出每個節點</strong>：讀狀態、做事、回傳更新，也可以決定下一步去哪裡。
+</li>
+<li><strong>連起來</strong>：只接必要的連線，並加上存檔機制，讓狀態在每一步之間保存下來。
+</li>
+</ol>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>步驟類型</th>
+<th>例子</th>
+<th>需要準備的</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型步驟</td>
+<td>判斷信件類型、寫回覆草稿</td>
+<td>固定的 Prompt，加上從狀態取出的資料</td>
+</tr>
+<tr>
+<td>資料步驟</td>
+<td>查文件、查客戶紀錄</td>
+<td>查詢參數、失敗時的重試方式，可能還有快取</td>
+</tr>
+<tr>
+<td>動作步驟</td>
+<td>寄出回覆、建立 bug 單</td>
+<td>什麼條件下才執行、失敗怎麼重試；寄信這類動作不能快取</td>
+</tr>
+<tr>
+<td>使用者輸入步驟</td>
+<td>人工審核</td>
+<td>做判斷需要看到的資訊，以及回覆的格式</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>客服信件畫成圖，是這個樣子：</p>
+<figure class="article-fig">
+  <img src="web/03-support-email-flow.jpg" alt="客服信件的圖式流程：讀信、分類，再分成查文件、建立 bug 單、人工審核，最後寫回覆草稿並送出" width="1376" height="768">
+</figure>
+<p>連線圖只表示「可能的路徑」，真正的決定發生在節點裡：分類節點看完信，自己決定下一步去哪裡。好處是隨時看著目前的節點，就知道接下來會發生什麼。</p>
+<h3>出錯也是流程的一部分</h3>
+<p>一長串 Prompt 出錯時，只能整個重來。畫成圖之後，可以依照「誰能修好這個錯」分開處理：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>錯誤類型</th>
+<th>例子</th>
+<th>處理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>暫時性錯誤</td>
+<td>網路中斷、超過 API 呼叫上限</td>
+<td>自動重試，可以加上時間上限</td>
+</tr>
+<tr>
+<td>模型能自己修的錯</td>
+<td>產出格式不對、工具呼叫失敗</td>
+<td>把錯誤寫進狀態，繞回同一個節點，讓模型看到錯誤再調整</td>
+</tr>
+<tr>
+<td>需要人補資訊的錯</td>
+<td>缺少帳號、指示不清楚</td>
+<td>暫停流程，等人補上</td>
+</tr>
+<tr>
+<td>意料之外的錯</td>
+<td>程式本身的問題</td>
+<td>不要硬接住，讓它浮上來，方便除錯</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img src="web/04-errors-in-the-flow.jpg" alt="出錯也是流程的一部分：暫時性錯誤、模型能自己修的錯、需要人補資訊的錯、意料之外的錯，各自的處理方式" width="1280" height="720">
+</figure>
+<h3>能暫停，也能接回去</h3>
+<p>人工審核在圖裡是一個正式的節點，不是臨時在對話裡問一句。流程走到這裡就暫停，把狀態存起來；審核的人核准、修改或退回之後，流程從暫停的地方繼續，就算是幾天後也一樣。</p>
+<p>狀態在每個節點結束時存檔，所以節點切得越小，出錯後要重做的部分就越少。這和 <a class="wiki" href="../harness-engineering/">Harness Engineering</a> 裡長任務靠進度紀錄接續是同一個道理，只是 Graph 把它內建在流程的結構裡。</p>
+<figure class="article-fig">
+  <img src="web/05-pause-and-resume.jpg" alt="能暫停也能接回去：人工審核是暫停節點，把狀態存起來，核准、修改或退回後從暫停的地方繼續" width="1280" height="720">
+</figure>
+<h3>Graph 的兩種意思</h3>
+<p>「Graph」在 AI 工程裡有兩個常被混在一起的方向：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>主要用途</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Workflow／Agent Graph</td>
+<td>組織任務、Agent 和執行狀態</td>
+<td>LangGraph 的節點和條件路由</td>
+</tr>
+<tr>
+<td><span class="wiki">Knowledge Graph</span></td>
+<td>表示知識實體和它們之間的關係</td>
+<td>「需求屬於功能，功能隸屬於產品」</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>這篇講的是第一種。和 Knowledge Graph 常一起出現的還有 <span class="wiki">Ontology</span>（定義一個領域裡概念和關係的語意規則）和 <span class="wiki">GraphRAG</span>（用知識圖譜支援檢索和回答），它們和任務編排有關，但不是同一件事。</p>
+<figure class="article-fig">
+  <img src="web/06-two-meanings-of-graph.jpg" alt="Graph 的兩種意思：Workflow／Agent Graph 和 Knowledge Graph" width="1280" height="720">
+</figure>
+<h3>從一條流程到整個系統</h3>
+<p>研究上有一種更大的看法：複雜任務需要不同專長、彼此依賴的子任務、平行執行、獨立驗證和持續保存的狀態，這些靠強化單一 Agent 補不起來，只能把能力分散給多個專門的 Agent，在系統層級組織起來。依這個看法，Graph Engineering 要同時處理三張圖：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>觀點</th>
+<th>回答的問題</th>
+<th>包括什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任務組織</td>
+<td>要做什麼？</td>
+<td>把目標拆成有依賴關係的子目標，再編成可以執行的工作流程</td>
+</tr>
+<tr>
+<td>Agent 協調</td>
+<td>誰來做？</td>
+<td>每個 Agent 的能力和權限、團隊怎麼分工、彼此怎麼溝通</td>
+</tr>
+<tr>
+<td>執行狀態管理</td>
+<td>系統怎麼運作？</td>
+<td>記錄狀態、找出哪裡出錯、從失敗中恢復</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>圖本身也不一定固定。有的在上線前就最佳化好；有的在執行中依照中間結果調整；更進一步的，會隨著時間持續演化。最後這一種目前還很少真正落地。</p>
+<h2>哪裡不一樣</h2>
+<p>Graph 這個詞，很容易讓人聯想到 Multi-Agent，以及用 LangGraph 這類框架打造的複雜系統。</p>
+<p>拆開來看，它的核心只是讓流程看得見：每一步做什麼、下一步去哪、資料存在哪裡、錯了怎麼辦、什麼時候換人接手，全部攤在結構裡。框架只是實作的工具，先在紙上把方框和箭頭畫清楚，才是真正的設計工作。</p>
+<p>Graph 也是前面幾個主軸自然長出來的結果。一個迴圈開始分岔，就成了圖；Harness 的進度紀錄和人工核准，在圖裡變成狀態和暫停節點。錯誤和人的介入不再是例外狀況，而是流程裡本來就畫好的路徑。</p>
+<figure class="article-fig">
+  <img src="web/07-whats-different.jpg" alt="哪裡不一樣：不是 Multi-Agent 和框架打造的複雜系統，先在紙上把方框和箭頭畫清楚才是真正的設計工作" width="1280" height="720">
+</figure>
+<h2>怎麼用起來</h2>
+<ul>
+<li>想把多步驟的工作交給 AI 之前，先在紙上畫出方框和箭頭，每個方框只做一件事。
+</li>
+<li>某一步需要人確認時，把它設計成明確的暫停點，而不是期待 AI 在對話裡記得問。
+</li>
+<li>設計流程時，替每種錯誤想好由誰處理：自動重試、讓 AI 自己修、等人補資訊，還是直接回報。
+</li>
+<li>保存中間結果時，存原始資料，不存排好版的文字。
+</li>
+<li>流程沒有分支，也不需要暫停和接續時，用一段 Prompt 或固定的步驟就好，不必畫成圖。
+</li>
+</ul>
+<p>下一步可以試的：把「參考資料 → 反思筆記 → HTML → 發布到 milo」這條正在用的流程畫成圖，標出哪些節點由 AI 做、哪裡需要人確認、哪一步最常需要重做。</p>
+<figure class="article-fig">
+  <img src="web/08-how-to-use.jpg" alt="怎麼用起來：先在紙上畫方框和箭頭、設計明確的暫停點、替每種錯誤想好由誰處理、存原始資料、沒有分支就不必畫成圖" width="1280" height="720">
+</figure>
+<h2>邊界與疑問</h2>
+<p>Graph 管的是「流程怎麼組織」。只是一條路反覆走，<a class="wiki" href="../loop-engineering/">Loop Engineering</a> 就夠了；每個節點裡的 AI 能不能動手、權限怎麼劃，還是 <a class="wiki" href="../harness-engineering/">Harness Engineering</a> 的事。Graph 也有成本：節點、狀態、存檔機制都要設計和維護，簡單任務付出這些複雜度並不划算。</p>
+<p>Graph 該用多大，也有不同的看法：一種把它當成組織流程的方法，單一 Agent 也用得上；另一種主張複雜任務本來就需要多個專門的 Agent，Graph 是讓它們成為一個整體的方式。兩種看法比較像是同一條光譜的兩端：從替一個 Agent 畫流程圖開始，到組織一整個 Agent 團隊為止。</p>
+<aside class="callout question">
+<p>Claude Code 會派出子 Agent 平行調查，再整合結果，這算不算一種 Graph？如果算，平常使用時要不要刻意設計它的形狀，還是交給 Claude Code 自己決定？初步的答案寫在 <span class="wiki">Multi-Agent</span>：算，形狀交給它決定，但交辦時說清楚怎麼分、要不要等、回傳什麼。</p>
+
+</aside>
+<aside class="callout question">
+<p>會隨著時間自己演化的圖，聽起來很有吸引力，但要怎麼確認它變得更好，而不是變得更難懂？初步的方向寫在 <a class="wiki" href="../evals/">Evals</a>：每一版都跑同一套回歸測試，至少確認沒有變差；後半題寫在 <span class="wiki">Tracing</span>：從每一版的執行紀錄推回實際的流程圖，比較節點、迴圈和常走的路徑有沒有變複雜。</p>
+
+</aside>
+<h2>連結</h2>
+<ul>
+<li><a class="wiki" href="../how-to-make-ai-reliable/">怎麼讓 AI 可靠地完成工作？</a>：總綱，Graph Engineering 是第三階段「讓 AI 協作」唯一的主軸
+<ul>
+<li><span class="wiki">Multi-Agent</span>：多個 Agent 分工協作，是 Graph 的其中一種實作
+</li>
+<li><span class="wiki">Knowledge Graph</span>：Graph 的另一種意思，表示知識實體和它們之間的關係
+</li>
+<li><span class="wiki">Ontology</span>：定義領域概念和關係的語意規則
+</li>
+<li><span class="wiki">GraphRAG</span>：用知識圖譜支援檢索和回答
+</li>
+</ul>
+
+</li>
+<li><a class="wiki" href="../loop-engineering/">Loop Engineering</a>：一個迴圈開始分岔，就成了圖
+</li>
+<li><a class="wiki" href="../harness-engineering/">Harness Engineering</a>：長任務的進度紀錄和人工核准，在 Graph 裡變成狀態和暫停節點
+</li>
+<li><a class="wiki" href="../context-engineering/">Context Engineering</a>：狀態裡存什麼、每個節點讀到什麼，也是 Context 的取捨
+</li>
+<li><span class="wiki">Human-in-the-loop</span>：人工審核是圖裡的正式節點
+</li>
+<li><span class="wiki">Tracing</span>：節點和狀態都明確之後，出錯時才找得到是哪一步
+</li>
+</ul>
+<p><strong>來源</strong>（2026-11-01 查閱）</p>
+<ul>
+<li>AI Engineering 知識地圖 v1.0：主題定位、四個元素、Graph 不等於 Multi-Agent、Graph 的兩種意思
+</li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/thinking-in-langgraph">LangChain — Thinking in LangGraph</a>：設計圖式流程的五個步驟、四種步驟類型、狀態存原始資料、依錯誤類型處理、暫停與存檔、客服信件的例子
+</li>
+<li><a href="https://arxiv.org/abs/2608.21156">Feng et al. — Graph Engineering in the Era of LLM Agents</a>（2026-08 預印本，尚未經過同行審查）：系統智慧的主張、任務組織／Agent 協調／執行狀態管理三種觀點、靜態到演化的圖。全文很長，只讀了摘要和前半部
+</li>
+</ul>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../loop-engineering/"><small>← 上一篇</small>Loop Engineering</a><a class="next" href="../evals/"><small>下一篇 →</small>Evals</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 7 篇</a></nav>
+</article>
+</body>
+</html>
