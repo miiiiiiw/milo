@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tracing</title>
+<meta name="keywords" content="AI 工程知識地圖, Tracing, OpenTelemetry, 可觀測性, Langfuse, Claude Code 遙測">
+<meta name="description" content="Tracing 把一次執行記成一棵巢狀的樹，每次模型呼叫、工具呼叫、交接都是一個節點，附上耗時、token 和成本；先決定要不要記內容，再用共通的格式記，紀錄才能同時拿來除錯、評估和比較版本。">
+<meta name="date" content="2026-11-02">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+pre.code-block {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre.code-block code { background: none; padding: 0; font-size: 0.9rem; }
+blockquote.quote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--mustard);
+}
+blockquote.quote p { margin: 0.3rem 0; font-style: italic; }
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>Tracing</h1>
+  <p class="meta meta-extra">寫於 2026-11-02</p>
+</header>
+<figure class="hero">
+  <img src="web/00-cover.jpg" alt="Tracing" width="2752" height="1536">
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>Tracing 把一次執行記成一棵巢狀的樹，每次模型呼叫、工具呼叫、交接都是一個節點，附上耗時、token 和成本；先決定要不要記內容，再用共通的格式記，紀錄才能同時拿來除錯、評估和比較版本。</p>
+
+</aside>
+<h2>為什麼要讀</h2>
+<p>Claude Code 跑了二十分鐘，花了幾美元，最後的結果卻是錯的。時間花在哪裡？錢花在哪一步？是哪一次工具呼叫失敗了，還是它一開始就讀錯了檔案？往上捲對話紀錄，只看得到一長串訊息，看不出結構。</p>
+<p>自己做的 Agent 更麻煩。使用者回報答案錯了，手上只有最後那一句回答。這一次執行裡到底發生了什麼，要怎麼記下來，才查得出原因？</p>
+<figure class="article-fig">
+  <img src="web/01-why-read.jpg" alt="為什麼要讀：左邊是捲不完的對話紀錄，右邊是同一次執行整理成一棵樹，每一步都清清楚楚" width="2752" height="1536">
+</figure>
+<h2>核心觀念</h2>
+<p>Tracing 是把 AI 的一次執行從頭到尾記下來。紀錄裡有什麼、怎麼從紀錄走到 <a class="wiki" href="../evals/">Evals</a>，寫在 <span class="wiki">AI 可靠性實務</span>；讓 Agent 自己查日誌和指標來驗證修正，寫在 <a class="wiki" href="../harness-engineering/">Harness Engineering</a>。這裡往下挖：紀錄的結構、跨工具的共通格式、內容要不要記，以及紀錄怎麼用起來。</p>
+<h3>一棵樹：trace、span、session</h3>
+<p>一筆執行紀錄是一棵巢狀的樹：</p>
+<ul>
+<li><strong>Span</strong>：一個有開始和結束時間的操作，例如一次模型呼叫、一次工具呼叫。每個 span 記著自己的上一層是誰，所以能組成樹。
+</li>
+<li><strong>Trace</strong>：一次完整的執行，包含其中所有的 span，共用同一個 trace ID。
+</li>
+<li><strong>Session</strong>：把同一段對話裡的好幾次執行串起來，例如同一個聊天串。OpenAI Agents SDK 用 <code>group_id</code> 做這件事。
+</li>
+</ul>
+<figure class="article-fig">
+  <img src="web/02-nested-tree.jpg" alt="一筆執行紀錄是一棵巢狀的樹：一個聊天串是 Session，每次提問是一個 Trace，底下的每一步都是 Span" width="1376" height="768">
+</figure>
+<p>Claude Code 自己的紀錄長這樣，每一次提問是一棵樹：</p>
+<figure class="article-fig">
+  <img src="web/03-claude-code-span-structure.jpg" alt="Claude Code 一次提問的 span 結構：等人核准和實際執行是分開的兩個 span，看得出時間是花在等人，還是花在執行" width="2752" height="1536">
+</figure>
+<p>每個節點的種類，各家的叫法不同，意思大致相通：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>節點種類</th>
+<th>OpenAI Agents SDK</th>
+<th>Langfuse</th>
+<th>OpenTelemetry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>模型呼叫</td>
+<td>generation</td>
+<td>generation</td>
+<td><code>chat</code> 等推論操作</td>
+</tr>
+<tr>
+<td>工具呼叫</td>
+<td>function</td>
+<td>tool</td>
+<td><code>execute_tool</code></td>
+</tr>
+<tr>
+<td>Agent</td>
+<td>agent</td>
+<td>agent</td>
+<td><code>invoke_agent</code></td>
+</tr>
+<tr>
+<td>檢索</td>
+<td>—</td>
+<td>retriever</td>
+<td><code>retrieval</code></td>
+</tr>
+<tr>
+<td>Guardrail</td>
+<td>guardrail</td>
+<td>guardrail</td>
+<td>—</td>
+</tr>
+<tr>
+<td>交接</td>
+<td>handoff</td>
+<td>—</td>
+<td>交接相關的屬性（<code>gen_ai.transfer.*</code>）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>「—」表示文件裡沒有專門的類型，可以用一般的 span 加上屬性來記。</p>
+<p>模型呼叫的節點，通常記著用了哪個模型、輸入和輸出各多少 token、為什麼停止、花了多久、多少錢。成本有兩種算法：由 API 回報，或由觀測工具用模型的單價乘上 token 數推算。推算的成本在寫入當下就算好了，之後模型調價，舊紀錄不會跟著改。</p>
+<figure class="article-fig">
+  <img src="web/04-node-types.jpg" alt="節點種類對照：模型呼叫、工具呼叫、Agent、檢索、Guardrail、交接，在 OpenAI Agents SDK、Langfuse、OpenTelemetry 三家的叫法" width="2752" height="1536">
+</figure>
+<h3>共通的格式：OpenTelemetry</h3>
+<p>OpenTelemetry 是一套不綁定廠商的觀測標準，原本用在一般的軟體系統。它替生成式 AI 訂了一組命名規則：模型呼叫、工具呼叫、Agent 呼叫都是 span，用 <code>gen_ai.operation.name</code> 區分是哪一種，屬性都以 <code>gen_ai.</code> 開頭：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>屬性</th>
+<th>記什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gen_ai.operation.name</code></td>
+<td>操作種類，例如 <code>chat</code>、<code>execute_tool</code>、<code>invoke_agent</code></td>
+</tr>
+<tr>
+<td><code>gen_ai.request.model</code></td>
+<td>請求用的模型</td>
+</tr>
+<tr>
+<td><code>gen_ai.usage.input_tokens</code>、<code>gen_ai.usage.output_tokens</code></td>
+<td>token 用量，輸入要包含快取命中的部分</td>
+</tr>
+<tr>
+<td><code>gen_ai.response.finish_reasons</code></td>
+<td>模型為什麼停止</td>
+</tr>
+<tr>
+<td><code>gen_ai.tool.name</code>、<code>gen_ai.tool.call.id</code></td>
+<td>呼叫了哪個工具、是哪一次呼叫</td>
+</tr>
+<tr>
+<td><code>gen_ai.conversation.id</code></td>
+<td>屬於哪一段對話</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>工具呼叫的 span 名稱寫成 <code>execute_tool</code> 加上工具名稱，一眼就看得出是哪一步。統一格式的好處，是不會被某一家的工具綁住：Langfuse 可以直接接收 OpenTelemetry 格式的資料，Claude Code 的遙測也用它輸出。這組規則目前還在發展階段，會繼續變動，原本放在 OpenTelemetry 官網的規格，也已經搬到 GitHub 上獨立的 repo。</p>
+<figure class="article-fig">
+  <img src="web/05-opentelemetry.jpg" alt="共通的格式：Langfuse、Claude Code、自己做的 Agent 都插進同一種插頭 OpenTelemetry" width="2752" height="1536">
+</figure>
+<h3>記不記內容</h3>
+<p>紀錄最敏感的部分，是提示詞、模型的回覆和工具的參數，裡面可能有使用者的個人資料。各家的預設值剛好不一樣：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>工具</th>
+<th>預設</th>
+<th>怎麼改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OpenTelemetry 規格</td>
+<td>不記內容，但要讓使用者能選擇開啟</td>
+<td>設定 <code>OTEL_INSTRUMENTATION_GENAI_CAPTURE_CONTENT</code></td>
+</tr>
+<tr>
+<td>OpenAI Agents SDK</td>
+<td>記下模型和工具的輸入輸出</td>
+<td><code>trace_include_sensitive_data</code> 設成 <code>False</code></td>
+</tr>
+<tr>
+<td>Claude Code</td>
+<td>提示詞和回覆遮掉，只記長度；工具參數也不記</td>
+<td><code>OTEL_LOG_USER_PROMPTS=1</code> 等環境變數逐項開啟</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>OpenTelemetry 不預設記錄的理由有兩個：內容敏感，而且體積很大。真的要記時，有幾個做法：</p>
+<ul>
+<li><strong>送出前遮罩</strong>：Langfuse 在資料離開應用程式之前處理，例如把信用卡號換成 <code>[REDACTED CREDIT CARD]</code>。
+</li>
+<li><strong>遮罩和送出放在同一步</strong>：OpenAI 提醒，如果遮罩是另外一個步驟，遮罩失敗時，資料可能照樣送出去。
+</li>
+<li><strong>只記行為，不讀內容</strong>：Anthropic 的多 Agent 研究系統在正式環境追蹤完整的執行過程，監控 Agent 的決策模式和互動結構，但不讀使用者的對話內容。
+</li>
+</ul>
+<p>這裡有一個真實的拉扯。<a class="wiki" href="../evals/">Evals</a> 一再強調要讀資料，錯誤分析得看到實際的輸入和輸出；隱私的考量卻要求少記。比較實際的做法，大概是內容記在存取受控的地方，一般的觀測面板只看結構、耗時和成本。</p>
+<figure class="article-fig">
+  <img src="web/06-whether-to-record-content.jpg" alt="記不記內容：除錯要看資料，隱私要少記；做法是送出前遮罩、遮罩和送出放在同一步，或只記行為、不讀內容" width="2752" height="1536">
+</figure>
+<h3>把紀錄用起來</h3>
+<p>紀錄不只是出事後才打開的黑盒子，平常就有四種用途：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>怎麼用</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>除錯</td>
+<td>從最先失敗的那個 span 往回查，不要只看最後的回答</td>
+<td>Claude Code 的 <code>tool_result</code> 事件記著工具成功與否和耗時，<code>api_error</code> 記著 API 錯誤</td>
+</tr>
+<tr>
+<td>評估</td>
+<td>把分數附在紀錄上，人工標註、模型評分、使用者的讚和倒讚都算</td>
+<td>Langfuse 的分數可以附在一筆紀錄、一個步驟或一整段對話上；OpenTelemetry 也定義了記錄評估結果的事件</td>
+</tr>
+<tr>
+<td>比較版本</td>
+<td>替每筆紀錄標上環境、版本，比較不同版本的成本、延遲和品質</td>
+<td>Langfuse 用 environment 標部署情境，release 標整個應用的版本，version 標單一元件</td>
+</tr>
+<tr>
+<td>看出流程</td>
+<td>從紀錄的巢狀結構和時間順序，推回 Agent 實際走過的流程圖</td>
+<td>Langfuse 能把紀錄畫成流程圖，重複的步驟合併、迴圈畫成環</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>最後一種，剛好回答 <a class="wiki" href="../graph-engineering/">Graph Engineering</a> 留下的後半題：會自己演化的圖，怎麼確認它沒有變得更難懂？從每一版的紀錄推回實際的流程圖，就能比較節點有沒有變多、迴圈有沒有變長、大部分的執行走的是哪幾條路；再配上 <a class="wiki" href="../evals/">Evals</a> 的回歸測試，至少同時看得到「有沒有變差」和「有沒有變複雜」。</p>
+<figure class="article-fig">
+  <img src="web/07-using-the-records.jpg" alt="把紀錄用起來：除錯、評估、比較版本、看出流程四種用途" width="2752" height="1536">
+</figure>
+<h3>Claude Code 的遙測</h3>
+<p>Claude Code 能用 OpenTelemetry 輸出自己的使用資料，在本機試看看，只要幾個環境變數：</p>
+<pre class="code-block"><code class="language-bash">export CLAUDE_CODE_ENABLE_TELEMETRY=1
+export OTEL_METRICS_EXPORTER=console   # 指標直接印在終端機
+export OTEL_LOGS_EXPORTER=console      # 事件直接印在終端機
+claude</code></pre>
+<p>幾個常用的指標和事件：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>名稱</th>
+<th>記什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude_code.cost.usage</code></td>
+<td>這次工作階段花了多少美元</td>
+</tr>
+<tr>
+<td><code>claude_code.token.usage</code></td>
+<td>token 用量，分成輸入、輸出、快取讀取、快取寫入</td>
+</tr>
+<tr>
+<td><code>claude_code.lines_of_code.count</code></td>
+<td>新增和刪除了幾行程式</td>
+</tr>
+<tr>
+<td><code>claude_code.code_edit_tool.decision</code></td>
+<td>檔案修改被接受還是拒絕</td>
+</tr>
+<tr>
+<td><code>claude_code.active_time.total</code></td>
+<td>人和 Claude Code 各自活躍的時間</td>
+</tr>
+<tr>
+<td><code>tool_decision</code> 事件</td>
+<td>每次工具呼叫被接受或拒絕，以及是誰決定的：設定、hook、使用者</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>完整的 span 紀錄目前還是測試功能，要另外開啟。內容的遮罩規則和事件一樣，預設都遮掉。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>數字</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code 指標的預設輸出間隔</td>
+<td>60,000 毫秒</td>
+<td>Claude Code, Monitoring</td>
+</tr>
+<tr>
+<td>Claude Code 事件的預設輸出間隔</td>
+<td>5,000 毫秒</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>Langfuse 的成本拆分例子</td>
+<td>17,903 個輸入 token 中，17,817 個是快取命中</td>
+<td>Langfuse, Token and cost tracking</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2>哪裡不一樣</h2>
+<p>執行紀錄原本像飛機上的黑盒子：出事之後才打開。</p>
+<p>讀下來，它更像每天都在用的原料。錯誤分析要讀它，模型評分要附在它上面，比較兩個版本要靠它，人要監督 Agent，也得先看得到它在做什麼。<span class="wiki">Human-in-the-loop</span> 說有效的監督是「看著，必要時介入」，前提就是有紀錄可看。</p>
+<p>真正要先想清楚的，也不是選哪個觀測工具，而是兩個決定：記不記內容，以及用什麼格式記。前者是除錯和隱私之間的取捨，各家的預設值剛好相反；後者決定了紀錄能不能跟著換工具、換框架，一直用下去。</p>
+<figure class="article-fig">
+  <img src="web/08-whats-different.jpg" alt="哪裡不一樣：執行紀錄不像出事才打開的黑盒子，更像每天都在用的原料，拿去除錯、評估、比較" width="2752" height="1536">
+</figure>
+<h2>怎麼用起來</h2>
+<ul>
+<li>自己做 Agent 時，從第一天就開啟 tracing，並用 session 或 <code>group_id</code> 把同一段對話的紀錄串起來。
+</li>
+<li>開始記錄之前，先決定要不要記提示詞和回覆；會碰到個人資料時，在資料送出之前就遮罩。
+</li>
+<li>每次改 Prompt、換模型或換工具時，替紀錄標上版本，之後才比較得出差別。
+</li>
+<li>挑觀測工具時，優先選支援 OpenTelemetry 的，換工具時紀錄不必重做。
+</li>
+<li>結果出錯時，從紀錄裡最先失敗的那一步往回查，不要只盯著最後的回答。
+</li>
+<li>想知道 Claude Code 的時間和錢花在哪裡時，用 console 輸出開一次遙測，看 token、成本和工具的接受與拒絕。
+</li>
+</ul>
+<p>下一步可以試的：照上面的三個環境變數開啟 Claude Code 的遙測，做一件小任務，從輸出裡找出這次花了多少 token、多少錢，以及有幾次工具呼叫被拒絕、是誰拒絕的。</p>
+<h2>邊界與疑問</h2>
+<p>Tracing 管的是「記下發生了什麼」。判斷結果好不好，是 <a class="wiki" href="../evals/">Evals</a>；在執行時擋下危險的動作，是 <a class="wiki" href="../guardrails/">Guardrails</a>；人看到紀錄之後決定要不要介入，是 <span class="wiki">Human-in-the-loop</span>。</p>
+<p>標準也還在變。OpenTelemetry 的生成式 AI 規格仍在發展階段，各家工具的屬性名稱和節點種類也還沒統一，這裡整理的對照表，過一陣子大概就要更新。</p>
+<aside class="callout question">
+<p>Evals 需要讀內容，隱私要求少記。個人或小團隊的專案，要記到什麼程度，才夠做錯誤分析、又不會累積一堆不該留的資料？</p>
+
+</aside>
+<aside class="callout question">
+<p><a class="wiki" href="../harness-engineering/">Harness Engineering</a> 讓 Agent 自己查日誌來驗證修正。如果紀錄裡混進了使用者輸入或網頁內容，Agent 讀紀錄時，會不會也讀到藏在裡面的 prompt injection？</p>
+
+</aside>
+<h2>連結</h2>
+<ul>
+<li><span class="wiki">AI 可靠性實務</span>：上層主題，Tracing 記錄哪些東西、從紀錄走到 Evals 的飛輪
+</li>
+<li><a class="wiki" href="../evals/">Evals</a>：錯誤分析要讀的資料、評分要附上的地方，都是執行紀錄
+</li>
+<li><span class="wiki">Human-in-the-loop</span>：人要看得到 Agent 在做什麼，才能適時介入；等人核准的時間也有專門的紀錄
+</li>
+<li><a class="wiki" href="../graph-engineering/">Graph Engineering</a>：從紀錄推回實際的流程圖，比較不同版本有沒有變複雜
+</li>
+<li><a class="wiki" href="../harness-engineering/">Harness Engineering</a>：讓 Agent 自己查日誌、指標和追蹤資料，驗證自己的修正
+</li>
+<li><span class="wiki">Agent-first Repository</span>：本機的可觀測性服務，讓 Agent 讀得到執行狀況
+</li>
+<li><span class="wiki">Multi-Agent</span>：多個 Agent 同時跑，要靠紀錄的巢狀結構分出是哪一個出錯
+</li>
+<li><a class="wiki" href="../guardrails/">Guardrails</a>：Guardrail 的每一次檢查，也是紀錄裡的一個節點
+</li>
+<li><span class="wiki">模型選擇與成本</span>：每一步的 token 和成本，是決定哪裡換便宜模型的依據
+</li>
+</ul>
+<p><strong>來源</strong>（2026-11-02 查閱）</p>
+<ul>
+<li>AI Engineering 知識地圖 v1.0：主題定位，Tracing 記錄模型呼叫、工具使用、交接、錯誤、耗時和 token
+</li>
+<li><a href="https://openai.github.io/openai-agents-python/tracing/">OpenAI Agents SDK — Tracing</a>：trace 和 span 的欄位、預設記錄的節點種類、<code>group_id</code>、敏感資料的預設與設定、遮罩要和送出放在同一步
+</li>
+<li><a href="https://github.com/open-telemetry/semantic-conventions-genai">OpenTelemetry — Semantic conventions for generative AI</a>：操作名稱、span 命名、<code>gen_ai.*</code> 屬性、內容預設不記錄的規定和理由、記錄評估結果的事件、發展階段的狀態
+</li>
+<li><a href="https://opentelemetry.io/blog/2025/ai-agent-observability/">OpenTelemetry — AI Agent Observability</a>：遙測也是評估的回饋迴路、共通格式避免被綁住
+</li>
+<li><a href="https://langfuse.com/docs/observability/overview">Langfuse — Observability documentation</a>：trace、observation、session、節點種類、分數附在紀錄上、成本的算法、遮罩、環境和版本標記、從紀錄畫出流程圖
+</li>
+<li><a href="https://code.claude.com/docs/en/monitoring-usage">Claude Code — Monitoring</a>：開啟遙測的環境變數、指標和事件、內容預設遮掉、span 的結構
+</li>
+<li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic — How we built our multi-agent research system</a>（2025-06-13）：正式環境追蹤決策模式和互動結構，但不讀對話內容
+</li>
+</ul>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../guardrails/"><small>← 上一篇</small>Guardrails</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 9 篇</a></nav>
+</article>
+</body>
+</html>
