@@ -175,7 +175,7 @@ main{position:relative}
 .rank-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .rank-tabs button{font-size:12.5px;color:var(--ink-2);border:1px solid var(--rule);border-radius:99px;padding:4px 12px}
 .rank-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.rank-hint{font-size:12px;color:var(--ink-3);margin-top:8px}
+.rank-hint{font-size:12px;color:var(--ink-3);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ranks{margin-top:8px;border-top:1px solid var(--rule)}
 .rk{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--rule);cursor:pointer;text-align:left}
 .rk:hover{background:var(--paper-2)}
@@ -652,13 +652,13 @@ function rankings(){
     return {f, sc:(orig?1.5:0) + rare.length*0.6 + showTags(f.tags).filter(t=>df.get(t)===2).length*0.25, rare, orig};
   }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc || ts(b.f)-ts(a.f));
   return {
-    star: { name:"星等", hint:"三星排前面，同星等時已確認（★）的在 AI 建議（☆）前面。",
+    star: { name:"星等", hint:"三星優先，同星等時 ★ 排在 ☆ 前",
       list: FILES.filter(f=>f.rate).sort((a,b)=>starVal(b)-starVal(a) || ts(b)-ts(a)).map(f=>({f, meta:starBadge(f)})) },
-    hub: { name:"樞紐", hint:"和最多其他頁共用標籤的頁面，共用的標籤越少見分數越高；適合當作串起一個主題的入口。",
+    hub: { name:"樞紐", hint:"共用的少見標籤越多，排名越前",
       list: hub.map(x=>({f:x.f, sub:"串起："+x.key.join("、"), meta:`${x.n} 篇相關`})) },
-    words: { name:"份量", hint:"正文最長的頁面，依每分鐘約 400 字估算閱讀時間。",
+    words: { name:"份量", hint:"依正文長度，每分鐘約 400 字",
       list: [...FILES].sort((a,b)=>(b.words||0)-(a.words||0)).map(f=>({f, meta:`約 ${mins(f)} 分鐘`})) },
-    special: { name:"特別", hint:"自己寫的原創頁，以及帶有全站少見標籤的頁面。",
+    special: { name:"特別", hint:"原創頁與帶少見標籤的頁面",
       list: special.map(x=>({f:x.f, sub:[x.orig?"原創":"", x.rare.length?"少見標籤："+x.rare.slice(0,3).join("、"):""].filter(Boolean).join("・"), meta:starBadge(x.f)})) }
   };
 }
