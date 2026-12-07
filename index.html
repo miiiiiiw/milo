@@ -71,7 +71,17 @@ aside{display:flex;flex-direction:column;border-right:1px solid var(--rule);min-
 .row .tw{width:12px;flex:none;color:var(--ink-3);transition:transform .18s;font-size:10px}
 .folder.open > .row .tw{transform:rotate(90deg)}
 .row .ic{flex:none;width:16px;height:16px;color:var(--ink-2)}
+.row .slot{flex:none;width:22px;display:flex;justify-content:center;align-items:center}
+.sb{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--accent);letter-spacing:-.02em;line-height:1}
+.sb.ai{opacity:.8}
+.row.on .sb{color:var(--sel-ink)}
 .row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 檔案名稱最多顯示兩行，長標題不會只剩幾個字 */
+.file .row{align-items:flex-start}
+.file .row .tw,.file .row .slot,.file .row .meta{margin-top:2px}
+.file .row .new-dot{margin-top:7px}
+.file .row .svd{margin-top:4px}
+.file .row .nm{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.4;word-break:break-word}
 .row .meta{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);flex:none}
 .folder > .kids{display:none;margin-left:15px;border-left:1px dashed var(--rule);padding-left:4px}
 .folder.open > .kids{display:block}
@@ -503,9 +513,10 @@ function renderTree(node, depth=0){
       <div class="kids">${renderTree(d, depth+1)}</div></div>`;
   }
   for(const f of files){
-    html += `<div class="file"><button class="row ${CURRENT===f.path?"on":""}" data-open="${esc(f.path)}" title="${esc(f.path)}">
-      <span class="tw"></span>${ICON.file}<span class="nm">${hl(f.title)}</span>
-      ${isNew(f)?'<span class="new-dot" title="新"></span>':""}${rowMarks(f)}<span class="meta">${SORT==="words"?mins(f)+"′":shortDate(f.date)}</span></button>${hitTags(f)}</div>`;
+    // 星等放在檔案圖示的位置（★3／☆3），不再佔用標題右邊的寬度
+    html += `<div class="file"><button class="row ${CURRENT===f.path?"on":""}" data-open="${esc(f.path)}" title="${esc(f.title)}\n${esc(f.path)}">
+      <span class="tw"></span><span class="slot">${f.rate?`<span class="sb ${f.rate.by}" title="${f.rate.by==="me"?"已確認":"AI 建議"}・${f.rate.s} 星">${f.rate.by==="me"?"★":"☆"}${f.rate.s}</span>`:ICON.file}</span><span class="nm">${hl(f.title)}</span>
+      ${isNew(f)?'<span class="new-dot" title="新"></span>':""}${savedOf(f.path)?SVD_ICON:""}<span class="meta">${SORT==="words"?mins(f)+"′":shortDate(f.date)}</span></button>${hitTags(f)}</div>`;
   }
   return html;
 }
