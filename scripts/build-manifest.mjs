@@ -46,8 +46,27 @@ function gitDate(rel) {
   } catch { return null; }
 }
 
+// 正文份量：去掉 script／style／標籤後，中日韓字元一字算一、英文一個單字算一
+function countWords(html) {
+  const body = (html.match(/<body[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? html)
+    .replace(/<(script|style|svg|noscript)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&[a-z#0-9]+;/gi, " ");
+  const cjk = (body.match(/[㐀-鿿豈-﫿぀-ヿ가-힯]/g) || []).length;
+  const latin = (body.replace(/[㐀-鿿豈-﫿぀-ヿ가-힯]/g, " ").match(/[A-Za-z0-9][A-Za-z0-9'’-]*/g) || []).length;
+  return cjk + latin;
+}
+
+// category-map.json：補頁面沒寫 meta category 的分類（收件匣同步的頁面不能直接改 HTML），{ "路徑": "分類" }
+let categoryMap = {};
+if (existsSync("category-map.json")) {
+  try { categoryMap = JSON.parse(readFileSync("category-map.json", "utf8")); }
+  catch (e) { console.error("category-map.json 格式錯誤，已略過：" + e.message); }
+}
+
 const files = walk(ROOT).map(({ full, rel, mtime }) => {
-  const html = readFileSync(full, "utf8").slice(0, 20000);
+  const raw = readFileSync(full, "utf8");
+  const html = raw.slice(0, 20000);
   // 檔名前綴 YYYYMMDD（例如 20261012-台灣薪資.html）→ 2026-10-12
   const m = rel.split("/").pop().match(/^(\d{4})(\d{2})(\d{2})(?!\d)/);
   const fromName = m && +m[2] >= 1 && +m[2] <= 12 && +m[3] >= 1 && +m[3] <= 31 ? `${m[1]}-${m[2]}-${m[3]}` : null;
@@ -58,8 +77,9 @@ const files = walk(ROOT).map(({ full, rel, mtime }) => {
     title: decode(pick(html, /<title[^>]*>([\s\S]*?)<\/title>/i)) || undefined,
     description: decode(meta(html, "description")) || undefined,
     tags: kw ? kw.split(/[,，]/).map(s => s.trim()).filter(Boolean) : [],
-    category: meta(html, "category") || undefined,
-    date
+    category: meta(html, "category") || categoryMap[rel] || undefined,
+    date,
+    words: countWords(raw)
   };
 }).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
