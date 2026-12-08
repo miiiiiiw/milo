@@ -71,9 +71,11 @@ aside{display:flex;flex-direction:column;border-right:1px solid var(--rule);min-
 .row .tw{width:12px;flex:none;color:var(--ink-3);transition:transform .18s;font-size:10px}
 .folder.open > .row .tw{transform:rotate(90deg)}
 .row .ic{flex:none;width:16px;height:16px;color:var(--ink-2)}
-.row .slot{flex:none;width:22px;display:flex;justify-content:center;align-items:center}
-.sb{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--accent);letter-spacing:-.02em;line-height:1}
-.sb.ai{opacity:.8}
+.row .slot{flex:none;width:26px;display:flex;justify-content:center;align-items:center}
+.sb{display:inline-flex;align-items:center;gap:1px;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent);line-height:1}
+.sb svg{width:13px;height:13px;flex:none}
+.sb.me svg path{fill:currentColor;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.sb.ai svg path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round}
 .row.on .sb{color:var(--sel-ink)}
 .row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* 檔案名稱最多顯示兩行，長標題不會只剩幾個字 */
@@ -157,8 +159,8 @@ body.full{grid-template-columns:1fr}
 main{position:relative}
 #save.on{color:var(--accent);border-color:var(--accent)}
 #save.on svg{fill:currentColor}
-.rate{font-size:12px;color:var(--accent);white-space:nowrap}
-.rate.ai{opacity:.75}
+.rate .sb{font-size:14px}
+.rate .sb svg{width:16px;height:16px}
 .pop{position:absolute;top:58px;right:16px;z-index:15;width:min(320px,calc(100% - 24px));background:var(--paper);border:1px solid var(--rule);border-radius:10px;padding:12px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
 .pop-h{display:flex;justify-content:space-between;align-items:center;font-weight:500}
 .pop-h button{color:var(--ink-3);padding:2px 6px}
@@ -175,20 +177,21 @@ main{position:relative}
 .rank-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
 .rank-tabs button{font-size:12.5px;color:var(--ink-2);border:1px solid var(--rule);border-radius:99px;padding:4px 12px}
 .rank-tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.rank-hint{font-size:12px;color:var(--ink-3);margin-top:8px}
+.rank-hint{font-size:12px;color:var(--ink-3);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ranks{margin-top:8px;border-top:1px solid var(--rule)}
 .rk{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 6px;border-bottom:1px solid var(--rule);cursor:pointer;text-align:left}
 .rk:hover{background:var(--paper-2)}
 .rk .no{font-family:var(--serif);font-size:18px;font-weight:600;color:var(--ink-3);text-align:center}
 .rk:nth-child(-n+3) .no{color:var(--accent)}
 .rk .bd{min-width:0;display:flex;flex-direction:column}
-.rk .t{font-weight:500;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .t{font-weight:500;line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
 .rk .s{font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk .mt{font-family:var(--mono);font-size:11px;color:var(--ink-2);white-space:nowrap;display:flex;align-items:center;gap:6px}
 .rk .x{color:var(--ink-3);padding:4px 6px;border-radius:6px;font-size:13px}
 .rk .x:hover{color:var(--accent);background:var(--accent-soft)}
 .tile .n .stars{font-size:15px;line-height:1}
-.rk .stars{font-size:12px}
+.rk .sb{font-size:14px}
+.rk .sb svg{width:16px;height:16px}
 
 .scrim{display:none}
 .edge{display:none}
@@ -275,7 +278,7 @@ body.locked .menu-btn,body.locked #full{display:none!important}
     </button>
     <span class="rate" id="rate" hidden></span>
     <button class="btn" id="save" hidden title="收藏到這台裝置">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="hide-sm">收藏</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>收藏</span>
     </button>
     <button class="btn" id="copy" hidden title="複製分享連結">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><span class="hide-sm">複製連結</span>
@@ -358,6 +361,9 @@ const putSaved = () => store.set("saved", SAVED);
 const starVal = f => f.rate ? f.rate.s*2 + (f.rate.by==="me"?1:0) : 0;
 const starHTML = f => !f.rate ? "" :
   `<span class="stars ${f.rate.by==="me"?"me":"ai"}" title="${f.rate.by==="me"?"已確認":"AI 建議"}・${f.rate.s} 星">${(f.rate.by==="me"?"★":"☆").repeat(f.rate.s)}</span>`;
+// 星等徽章：實心星＝已確認、空心星＝AI 建議，後面接星數；用 SVG 畫，字型裡的 ☆ 太細
+const STAR_PATH = "M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z";
+const starBadge = f => !f.rate ? "" : `<span class="sb ${f.rate.by}" title="${f.rate.by==="me"?"已確認":"AI 建議"}・${f.rate.s} 星"><svg viewBox="0 0 24 24"><path d="${STAR_PATH}"/></svg>${f.rate.s}</span>`;
 const SVD_ICON = '<svg class="svd" viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 const mins = f => Math.max(1, Math.round((f.words||0)/400));
 const bySort = (a,b) => SORT==="star" ? (starVal(b)-starVal(a) || ts(b)-ts(a))
@@ -515,7 +521,7 @@ function renderTree(node, depth=0){
   for(const f of files){
     // 星等放在檔案圖示的位置（★3／☆3），不再佔用標題右邊的寬度
     html += `<div class="file"><button class="row ${CURRENT===f.path?"on":""}" data-open="${esc(f.path)}" title="${esc(f.title)}\n${esc(f.path)}">
-      <span class="tw"></span><span class="slot">${f.rate?`<span class="sb ${f.rate.by}" title="${f.rate.by==="me"?"已確認":"AI 建議"}・${f.rate.s} 星">${f.rate.by==="me"?"★":"☆"}${f.rate.s}</span>`:ICON.file}</span><span class="nm">${hl(f.title)}</span>
+      <span class="tw"></span><span class="slot">${f.rate?starBadge(f):ICON.file}</span><span class="nm">${hl(f.title)}</span>
       ${isNew(f)?'<span class="new-dot" title="新"></span>':""}${savedOf(f.path)?SVD_ICON:""}<span class="meta">${SORT==="words"?mins(f)+"′":shortDate(f.date)}</span></button>${hitTags(f)}</div>`;
   }
   return html;
@@ -540,7 +546,7 @@ function renderTimeline(){
     if(bydate && m!==lastM){ html += `<div class="month">${m}</div>`; lastM = m; }
     html += `<button class="card ${CURRENT===f.path?"on":""}" data-open="${esc(f.path)}">
       <div class="d">${d?d.getDate():"–"}<small>${d?["SUN","MON","TUE","WED","THU","FRI","SAT"][d.getDay()]:""}</small></div>
-      <div><div class="t">${hl(f.title)}${LOCKED?"":rowMarks(f)}</div><div class="p">${hl(dirLabel(f.tdir)||"/")}${SORT==="words"&&!LOCKED?` · 約 ${mins(f)} 分鐘`:""}</div>
+      <div><div class="t">${hl(f.title)}${LOCKED?"":" "+starBadge(f)+(savedOf(f.path)?SVD_ICON:"")}</div><div class="p">${hl(dirLabel(f.tdir)||"/")}${SORT==="words"&&!LOCKED?` · 約 ${mins(f)} 分鐘`:""}</div>
       ${f.tags.length?`<div class="tags">${showTags(f.tags).map(t=>`<span class="tag" data-tag="${esc(t)}">${hl(t)}</span>`).join("")}</div>`:""}</div></button>`;
   }
   return html;
@@ -599,17 +605,11 @@ function renderCover(){
       (more>0 ? `<button class="more" data-more="${id}">${open ? "收合" : `展開全部（+${more}）`}</button>` : "");
   };
   const allRecent = [...FILES].sort((a,b)=>ts(b)-ts(a)).slice(0,24);
-  const featured = FILES.filter(f=>f.rate && f.rate.s===3).sort((a,b)=>starVal(b)-starVal(a) || ts(b)-ts(a));
-  const starTile = f => `<button class="tile" data-open="${esc(f.path)}">
-      <div class="n">${starHTML(f)}<span>${fmtDate(f.date)}</span></div>
-      <div class="t">${esc(f.title)}</div>
-      <div class="s">${esc(f.description || dirLabel(f.dir))}</div>
-    </button>`;
   const saved = SAVED.map(s=>({s, f:FILES.find(f=>f.path===s.p)})).filter(x=>x.f).sort((a,b)=>b.s.t-a.s.t);
   const savedRow = ({s,f}) => `<div class="rk" data-open="${esc(f.path)}" role="button" tabindex="0">
       <span class="no">${SVD_ICON.replace('class="svd"','width="14" height="14"')}</span>
       <span class="bd"><span class="t">${esc(f.title)}</span><span class="s">${s.note ? "✎ "+esc(s.note) : esc(dirLabel(f.dir))}</span></span>
-      <span class="mt">${starHTML(f)}<button class="x" data-unsave="${esc(f.path)}" title="取消收藏" aria-label="取消收藏">✕</button></span></div>`;
+      <span class="mt">${starBadge(f)}<button class="x" data-unsave="${esc(f.path)}" title="取消收藏" aria-label="取消收藏">✕</button></span></div>`;
   const R = rankings(), tab = R[RANK_TAB] ? RANK_TAB : "star", cur = R[tab];
   const rankRow = (x,i) => `<div class="rk" data-open="${esc(x.f.path)}" role="button" tabindex="0">
       <span class="no">${i+1}</span>
@@ -619,9 +619,7 @@ function renderCover(){
     <div class="k">Notes · ${FILES.length} pages</div>
     <h2>把經驗，<i>寫下來</i>。</h2>
     <p class="lede">每一頁是一篇筆記，記下當時的做法與想法。如果剛好對你有用，歡迎取用。</p>
-    ${featured.length?`<div class="section-h">精選 <span class="note">★ 已確認　☆ AI 建議</span></div>
-      ${block("featured", NARROW()?4:6, featured, l=>`<div class="grid">${l.map(starTile).join("")}</div>`)}`:""}
-    <div class="section-h">排行榜</div>
+    <div class="section-h">排行榜 <span class="note">${starBadge({rate:{s:"",by:"me"}})} 已確認　${starBadge({rate:{s:"",by:"ai"}})} AI 建議</span></div>
     <div class="rank-tabs" role="group" aria-label="排行面向">${Object.entries(R).map(([k,v])=>`<button data-rank="${k}" aria-pressed="${k===tab}">${v.name}</button>`).join("")}</div>
     <div class="rank-hint">${cur.hint}</div>
     ${block("rank-"+tab, 10, cur.list.slice(0,30), l=>`<div class="ranks">${l.map(rankRow).join("")}</div>`)}
@@ -638,7 +636,6 @@ function renderCover(){
 }
 
 /* ---------- 排行榜：星等、樞紐、份量、特別 ---------- */
-const NARROW = () => matchMedia("(max-width: 820px)").matches;
 const ORIGINAL_DIRS = new Set(["family","tech","product"]); // 自己寫的，不是翻譯或轉錄
 function rankings(){
   // 標籤出現次數（資料夾同名標籤不算）。連結強度用 IDF 加權：共用越少見的標籤，關係越緊密
@@ -660,14 +657,14 @@ function rankings(){
     return {f, sc:(orig?1.5:0) + rare.length*0.6 + showTags(f.tags).filter(t=>df.get(t)===2).length*0.25, rare, orig};
   }).filter(x=>x.sc>0).sort((a,b)=>b.sc-a.sc || ts(b.f)-ts(a.f));
   return {
-    star: { name:"星等", hint:"三星排前面，同星等時已確認（★）的在 AI 建議（☆）前面。",
-      list: FILES.filter(f=>f.rate).sort((a,b)=>starVal(b)-starVal(a) || ts(b)-ts(a)).map(f=>({f, meta:starHTML(f)})) },
-    hub: { name:"樞紐", hint:"和最多其他頁共用標籤的頁面，共用的標籤越少見分數越高；適合當作串起一個主題的入口。",
+    star: { name:"星等", hint:"三星優先，同星等時已確認的排前面",
+      list: FILES.filter(f=>f.rate).sort((a,b)=>starVal(b)-starVal(a) || ts(b)-ts(a)).map(f=>({f, meta:starBadge(f)})) },
+    hub: { name:"樞紐", hint:"共用的少見標籤越多，排名越前",
       list: hub.map(x=>({f:x.f, sub:"串起："+x.key.join("、"), meta:`${x.n} 篇相關`})) },
-    words: { name:"份量", hint:"正文最長的頁面，依每分鐘約 400 字估算閱讀時間。",
+    words: { name:"份量", hint:"依正文長度，每分鐘約 400 字",
       list: [...FILES].sort((a,b)=>(b.words||0)-(a.words||0)).map(f=>({f, meta:`約 ${mins(f)} 分鐘`})) },
-    special: { name:"特別", hint:"自己寫的原創頁，以及帶有全站少見標籤的頁面。",
-      list: special.map(x=>({f:x.f, sub:[x.orig?"原創":"", x.rare.length?"少見標籤："+x.rare.slice(0,3).join("、"):""].filter(Boolean).join("・"), meta:starHTML(x.f)})) }
+    special: { name:"特別", hint:"原創頁與帶少見標籤的頁面",
+      list: special.map(x=>({f:x.f, sub:[x.orig?"原創":"", x.rare.length?"少見標籤："+x.rare.slice(0,3).join("、"):""].filter(Boolean).join("・"), meta:starBadge(x.f)})) }
   };
 }
 
@@ -721,7 +718,7 @@ function show(path, push=true){
   closePop();
   $("#save").hidden = LOCKED; syncSaveBtn();
   const rt = $("#rate"); rt.hidden = LOCKED || !f.rate;
-  if(f.rate){ rt.className = "rate " + f.rate.by; rt.textContent = (f.rate.by==="me"?"★":"☆").repeat(f.rate.s); rt.title = (f.rate.by==="me"?"已確認":"AI 建議") + "・" + f.rate.s + " 星"; }
+  rt.innerHTML = starBadge(f);
   const segs = f.tdir ? f.tdir.split("/") : [];
   $("#crumb").innerHTML = segs.map((s,i)=>`<span>${esc(label(segs.slice(0,i+1).join("/")))}</span><span class="sep">/</span>`).join("") + `<b>${esc(f.title)}</b>`;
   document.title = `${f.title} · ${CONFIG.title}`;

@@ -18,7 +18,7 @@ push 任何 `.html` 後，GitHub Action「Build manifest」會執行 `scripts/bu
 | `.github/workflows/manifest.yml` | push 時自動執行上述腳本 |
 | `.nojekyll` | 讓 GitHub Pages 直接提供檔案，不要刪 |
 | `folders.json` | 資料夾的中文顯示名稱，需要手動編輯（見「命名規則」） |
-| `ratings.json` | 每頁的星等，首頁精選與排行榜依這份顯示（見「星等與收藏」） |
+| `ratings.json` | 每頁的星等，首頁排行榜依這份顯示（見「星等與收藏」） |
 | `category-map.json` | 補頁面沒寫 `<meta name="category">` 的分類，用在不能直接改 HTML 的頁面（例如收件匣同步的乾貨拼圖、洞見） |
 
 ## 新增頁面
@@ -238,3 +238,5 @@ push 任何 `.html` 後，GitHub Action「Build manifest」會執行 `scripts/bu
 - 2026-11-29：新增「乾貨拼圖」（`mosaic/`）與收件匣同步：Grok Bot 萬花筒交到 grokbot-inbox 的 `mosaic/<系列>/<文章>/`，每小時自動檢查、套用規範並開 PR，合併即發布（見 `mosaic/_inbox/README.md`）。一篇是一個資料夾（`index.html`＋`web/` 配圖），保留自己的版型，沿用閱讀進度條與標籤、另寫暗色模式。導覽頁配合調整兩處，都只對 `mosaic/` 生效：系列底下的文章不多一層資料夾；帶 `#/` 的資料夾網址（結尾 `/`）也能打開。
 - 2026-12-07：新增星等與排行：`ratings.json`（★ 已確認、☆ AI 建議）、首頁精選與排行榜（星等、樞紐、份量、特別）、側欄排序（日期、星等、份量）與篩選（有星、收藏）、個人收藏（只存在這台裝置，可附備註、複製清單）；首頁各區塊先露出固定數量，其餘收合。manifest 多了 `words` 欄位，並可用 `category-map.json` 補分類。
 - 2026-12-07：側欄檔名改為最多顯示兩行；星等改放在檔案圖示的位置（★3／☆3），不再擠壓標題寬度。
+- 2026-12-07：首頁拿掉「精選」，排行榜移到最上面；排行與收藏的標題最多顯示兩行。
+- 2026-12-08：星等改用 SVG 畫（實心＝已確認、空心＝AI 建議）並放大；手機上的「收藏」按鈕也顯示文字。
