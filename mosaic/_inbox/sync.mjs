@@ -30,7 +30,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的文章下次執行會重新套用
-const VERSION = 5;
+const VERSION = 6;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -38,6 +38,7 @@ const linkmap = readJSON(LINKMAP, {});
 const ALIASES = linkmap.aliases || {};   // wiki 詞 → 目標（"系列" | "系列/文章" | "/reading/xxx" 這種 milo 根目錄路徑）
 const HREFS = linkmap.hrefs || {};       // 底稿裡的本機相對連結 → 目標（同上），值為 null 表示拿掉連結只留文字
 const ORDER = linkmap.order || {};       // 系列 → 文章順序
+const CATEGORY = linkmap.category || {}; // 導覽頁分類：系列 → 分類 key（categories.json），也可寫 "系列/文章" 個別指定
 const folders = readJSON("folders.json", {});
 
 const taipeiDay = (d) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Taipei" }).format(d);
@@ -180,7 +181,7 @@ function folderSha(dir) {
 }
 
 // ── 轉換（不含連結與系列導覽，那兩樣每次都依整個網站重算） ──
-function transform(html, { series, seriesName, date, description, keywords, notes }) {
+function transform(html, { series, seriesName, date, description, keywords, notes, category }) {
   let s = html;
   // 製圖筆記（原文圖解 Mermaid）不上線：配圖已取代它
   s = s.replace(/\s*<details\s+class=["'][^"']*\bsrc-notes\b[^"']*["'][\s\S]*?<\/details>/gi, "");
@@ -191,6 +192,8 @@ function transform(html, { series, seriesName, date, description, keywords, note
   s = setMeta(s, "date", date);
   if (description) s = setMeta(s, "description", description);
   s = setMeta(s, "keywords", keywords);
+  // 導覽頁分類：整個系列一起歸類，新文章不會漏掉（取代逐篇寫在 category-map.json）
+  if (category) s = setMeta(s, "category", category);
   // 頁首小標：系列名稱一律取自 folders.json
   s = s.replace(/<p\s+class=["'][^"']*\bkicker\b[^"']*["'][^>]*>[\s\S]*?<\/p>/i, `<p class="eyebrow page-kicker">${NAME} · ${esc(seriesName)}</p>`);
   // 進度條以整篇 <article> 計算（共用腳本會找 id 以 panel- 開頭的元素）
@@ -263,7 +266,7 @@ for (const series of ls(inboxDir)) {
     const kw = [seriesName, ...(metaOf(html, "keywords") || "").split(/[,，]/).map((x) => x.trim())]
       .filter((x, i, a) => x && norm(x) !== norm(NAME) && a.findIndex((y) => norm(y) === norm(x)) === i);
     const anotes = [];
-    let out = transform(html, { series, seriesName, date, description, keywords: kw.join(", "), notes: anotes });
+    let out = transform(html, { series, seriesName, date, description, keywords: kw.join(", "), notes: anotes, category: CATEGORY[key] || CATEGORY[series] });
 
     // 寫入：index.html 與 web/（移除收件匣已不存在的舊圖）
     fs.mkdirSync(path.join(dstDir, "web"), { recursive: true });
@@ -377,7 +380,7 @@ for (const [s, list] of Object.entries(bySeries)) {
 <title>${esc(name)}・系列目錄</title>
 <meta name="description" content="${esc(name)}系列目錄，已上線 ${list.length} 篇">
 <meta name="keywords" content="${esc(name)}">
-<meta name="date" content="${latest}">
+<meta name="date" content="${latest}">${CATEGORY[s] ? `\n<meta name="category" content="${esc(CATEGORY[s])}">` : ""}
 <style>
 :root{--paper:#F3EFE4;--ink:#3D342C;--ink-soft:#4A3F35;--grid:#D8CDBA;--rule:#C4B8A4;--mustard:#C9A227;--dust:#5B7C99;--olive:#6B6B4E;--sand:#E4D9C5;--tip-bg:#EFE6D2;--q-bg:#E7E4D8}
 *{box-sizing:border-box}html,body{margin:0;background:var(--paper);color:var(--ink)}
