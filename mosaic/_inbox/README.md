@@ -22,7 +22,7 @@ Grok Bot（萬花筒）──寫入──▶ grokbot-inbox 的 mosaic/<系列>/<
 | 檔案 | 用途 |
 |---|---|
 | `sync.mjs` | 檢查與轉換。用法：`node mosaic/_inbox/sync.mjs <收件匣的 mosaic 資料夾> <報告.md>`，在 repo 根目錄執行 |
-| `link-map.json` | Claude 維護的對照表：`aliases`（wiki 詞的別名 → 目標）、`hrefs`（底稿的本機連結 → 目標，`null` 表示拿掉）、`order`（系列 → 文章順序） |
+| `link-map.json` | Claude 維護的對照表：`aliases`（wiki 詞的別名 → 目標）、`hrefs`（底稿的本機連結 → 目標，`null` 表示拿掉）、`order`（系列 → 文章順序）、`category`（系列 → 導覽頁分類 key，寫進每篇的 `<meta name="category">`，新文章自動歸類；`"系列/文章"` 可個別指定） |
 | `sources.json` | 已同步的文章與其收件匣版本的 sha256（整個資料夾一起算）；沒變就略過 |
 | `rejected.json` | 目前未通過的文章與原因 |
 
@@ -72,6 +72,8 @@ Grok Bot（萬花筒）──寫入──▶ grokbot-inbox 的 mosaic/<系列>/<
 - 必須有 `<!DOCTYPE html>`、`<title>`、`<h1>`、一個 `<article>`、`<style>`。
 
 ## 其他
+
+- **星等**（`ratings.json`）要看內容判斷，無法自動：新文章送審時由 Claude 依 README「星等」標準補 `by: "ai"` 的建議，使用者確認的 `by: "me"` 不動。
 
 - 收件匣同一篇更新＝覆蓋網站頁面。下架不自動化：手動刪除網站上的資料夾，並請 Grok Bot 從收件匣移除，否則下次會被放回來。
 - 圖片是獨立檔案（不轉 data URI），會永久留在 git 歷史裡。
