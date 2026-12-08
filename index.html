@@ -428,10 +428,13 @@ function norm(f){
     get tdir(){ return this._tdir ?? this.dir; }, set tdir(v){ this._tdir = v; }
   };
 }
-// tdir：側邊欄用的資料夾路徑。資料夾裡只要有一頁標了分類，整個資料夾就分層，沒標的進「未分類」
+// tdir：側邊欄用的資料夾路徑。資料夾裡的頁面分屬兩種以上分類（沒標的算「未分類」）才分層；
+// 整個資料夾都是同一分類（例如乾貨拼圖全是「工程」）就不再多開一層
 function withCats(files){
   const known = k => Object.prototype.hasOwnProperty.call(CATS, k);
-  const catDirs = new Set(files.filter(f => known(f.cat)).map(f => f.dir));
+  const kinds = new Map();
+  for(const f of files){ if(!kinds.has(f.dir)) kinds.set(f.dir, new Set()); kinds.get(f.dir).add(known(f.cat) ? f.cat : NO_CAT); }
+  const catDirs = new Set([...kinds].filter(([d,ks]) => ks.size >= 2 && [...ks].some(k => k !== NO_CAT)).map(([d]) => d));
   CAT_DIRS.clear();
   for(const f of files){
     f.tdir = f.dir;
