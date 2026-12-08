@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { PROGRESS_CSS, PROGRESS_JS, TAGS_CSS } from "../../scripts/page-enhance.mjs";
+import { FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS } from "../../scripts/page-enhance.mjs";
 
 const [inboxDir, reportPath] = process.argv.slice(2);
 if (!inboxDir || !reportPath) { console.error("用法：node mosaic/_inbox/sync.mjs <收件匣的 mosaic 資料夾> <報告.md>"); process.exit(2); }
@@ -30,7 +30,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的文章下次執行會重新套用
-const VERSION = 4;
+const VERSION = 5;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -66,6 +66,8 @@ const isDir = (p) => fs.existsSync(p) && fs.statSync(p).isDirectory();
 const CSS =
   "\n/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */\n" +
   "article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}\n" +
+  // 字型沿用原文學習、影片學習的 milo 字型規範（TYPE_CSS，2026-12-08 與使用者確認）；表格字級同原文學習的 .tbl
+  "article table{font-size:14px;line-height:22px}\n" +
   "/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */\n" +
   ".page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}\n" +
   ".eyebrow{color:var(--olive)}\n" +
@@ -201,8 +203,8 @@ function transform(html, { series, seriesName, date, description, keywords, note
     return inner;
   });
   const i = s.search(/<\/style>/i);
-  s = s.slice(0, i) + CSS + DARK_CSS + PROGRESS_CSS + TAGS_CSS + s.slice(i);
-  s = s.replace(/<\/head>/i, THEME_JS + PROGRESS_JS + TAGS_JS + "\n</head>");
+  s = s.slice(0, i) + TYPE_CSS + CSS + DARK_CSS + PROGRESS_CSS + TAGS_CSS + s.slice(i);
+  s = s.replace(/<\/head>/i, FONT_LINK + THEME_JS + PROGRESS_JS + TAGS_JS + "\n</head>");
   return s;
 }
 
@@ -392,8 +394,8 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:1.1rem}
 .mz-card .d{display:block;padding:.35rem 1rem 0;color:var(--ink-soft);font-size:.92rem;line-height:1.6}
 .mz-card .dt{display:block;padding:.35rem 1rem .85rem;color:var(--olive);font-size:.78rem}
 @media (max-width:640px){body{font-size:16px}article{padding:1.2rem .9rem 3.5rem}}
-${CSS}${DARK_CSS}</style>
-${THEME_JS}
+${TYPE_CSS}${CSS}${DARK_CSS}</style>
+${FONT_LINK}${THEME_JS}
 </head>
 <body>
 <article>
