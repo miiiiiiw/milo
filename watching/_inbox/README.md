@@ -60,8 +60,8 @@ Grok Bot ──寫入──▶ grokbot-inbox 的 milo/watching/<檔名>.html
 
 ## 分類
 
-- 分類名單在 repo 根目錄 `categories.json`（`build` 工程、`motion` 影像、`design` 設計、`reach` 經營、`mind` 心智），書寫順序＝首頁顯示順序。原文學習和影片學習共用。
+- 分類名單在 repo 根目錄 `categories.json`（`build` 工程、`motion` 影像、`design` 設計、`reach` 經營、`mind` 心智、`body` 健康），書寫順序＝首頁顯示順序。原文學習和影片學習共用。
 - 每頁的分類寫在 `<meta name="category">`，`build-manifest.mjs` 讀進 `manifest.json`，首頁側邊欄在資料夾底下多一層**虛擬**分類資料夾；檔案不搬家，網址不變。分類連結：`#/reading/build`、`#/watching/motion`。
 - 同步時的分類來源：`category-map.json`（Claude 維護的「檔名 → 分類」）優先，其次是頁面自己標的 meta。對照表的值有變動時，該頁會重新同步。
-- 頁面標了五個以外的值 → 不通過。沒有分類 → 照常上線、放在「未分類」，報告提醒；上架時補進 `category-map.json`。
+- 頁面標了名單以外的值 → 不通過。沒有分類 → 照常上線、放在「未分類」，報告提醒；上架時補進 `category-map.json`。
 - 要更正某篇的分類：改 `category-map.json` 後觸發同步即可，不用請 Grok 重推。
