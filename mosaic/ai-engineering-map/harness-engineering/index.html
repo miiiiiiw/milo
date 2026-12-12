@@ -198,6 +198,14 @@ figcaption{font-size:12px;line-height:18px}
 /* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
 article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
 article table{font-size:14px;line-height:22px}
+.table-wrap,.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.16),transparent) left/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right/10px 100% no-repeat scroll}
+.table-wrap table,.tblwrap table{min-width:100%;width:100%}
+article td,article th{overflow-wrap:anywhere}article td code{word-break:break-all}
+article td.mz-xs{white-space:nowrap}
+@media (min-width:641px){article td.mz-long{min-width:12em}article td.mz-mid{min-width:6em}}
+.table-wrap tr>:first-child,.tblwrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--grid)}
+.table-wrap tr>th:first-child,.tblwrap tr>th:first-child{background:var(--sand)}
+@media (max-width:640px){.table-wrap:has(.mz-cards),.tblwrap:has(.mz-cards){background:none;overflow:visible}table.mz-cards,table.mz-cards tbody,table.mz-cards thead,table.mz-cards tr,table.mz-cards td,table.mz-cards th{display:block;width:auto!important;min-width:0!important;max-width:100%}table.mz-cards{border:0}table.mz-cards tr.mz-head{display:none}table.mz-cards tr{border:1px solid var(--grid);border-radius:6px;margin:0 0 .75rem;padding:.65rem .85rem .7rem;background:var(--sand)}table.mz-cards td,table.mz-cards th{border:0;padding:.12rem 0;position:static!important;box-shadow:none!important;background:none!important;white-space:normal}table.mz-cards tr>:first-child{font-weight:600;color:var(--ink);font-size:15px;line-height:1.5;padding-bottom:.4rem;margin-bottom:.35rem;border-bottom:1px solid var(--grid)}table.mz-cards tr>.mz-nw:not(:first-child){display:inline-block;margin:0 1rem .25rem 0;white-space:nowrap}table.mz-cards tr>.mz-nw:not(:first-child)::before{content:attr(data-label);color:var(--olive);font-size:12px;font-weight:400;margin-right:.4rem}table.mz-cards tr>:not(.mz-nw):not(:first-child){margin-top:.35rem}table.mz-cards tr>:not(.mz-nw):not(:first-child)::before{content:attr(data-label);display:block;color:var(--olive);font-size:12px;font-weight:400;margin-bottom:.1rem}}
 /* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
 .page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
 .eyebrow{color:var(--olive)}
@@ -300,31 +308,31 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th>組件</th>
-<th>包括什麼</th>
-<th>在 Claude Code、Codex 裡的樣子</th>
+<th class="mz-nw mz-xs">組件</th>
+<th class="mz-nw mz-xs">包括什麼</th>
+<th class="mz-mid">在 Claude Code、Codex 裡的樣子</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>工具與介面</td>
-<td><a class="wiki" href="../function-calling/">Function Calling</a>（模型用結構化格式呼叫外部函式）、API、<a class="wiki" href="../mcp/">MCP</a>（讓 AI 連接外部工具和資料的開放協定）</td>
-<td>讀寫檔案、執行終端機指令、連上 GitHub 或資料庫的 MCP</td>
+<td class="mz-nw mz-xs">工具與介面</td>
+<td class="mz-long"><a class="wiki" href="../function-calling/">Function Calling</a>（模型用結構化格式呼叫外部函式）、API、<a class="wiki" href="../mcp/">MCP</a>（讓 AI 連接外部工具和資料的開放協定）</td>
+<td class="mz-mid">讀寫檔案、執行終端機指令、連上 GitHub 或資料庫的 MCP</td>
 </tr>
 <tr>
-<td>執行環境</td>
-<td>工作目錄、程式執行環境、沙箱、依賴套件</td>
-<td>在哪個資料夾工作、能不能連網、能不能裝套件</td>
+<td class="mz-nw mz-xs">執行環境</td>
+<td class="mz-mid">工作目錄、程式執行環境、沙箱、依賴套件</td>
+<td class="mz-mid">在哪個資料夾工作、能不能連網、能不能裝套件</td>
 </tr>
 <tr>
-<td>可重用能力</td>
-<td><a class="wiki" href="../skills/">Skills</a>（打包好的作業程序，需要時才載入）、專案指令、文件入口</td>
-<td><code>AGENTS.md</code>、Skills、slash command</td>
+<td class="mz-nw mz-xs">可重用能力</td>
+<td class="mz-mid"><a class="wiki" href="../skills/">Skills</a>（打包好的作業程序，需要時才載入）、專案指令、文件入口</td>
+<td class="mz-mid"><code>AGENTS.md</code>、Skills、slash command</td>
 </tr>
 <tr>
-<td>控制與驗證</td>
-<td>權限邊界、核准要求、測試工具、狀態保存、執行紀錄</td>
-<td>執行指令前的權限確認、測試指令、git 紀錄</td>
+<td class="mz-nw mz-xs">控制與驗證</td>
+<td class="mz-mid">權限邊界、核准要求、測試工具、狀態保存、執行紀錄</td>
+<td class="mz-mid">執行指令前的權限確認、測試指令、git 紀錄</td>
 </tr>
 </tbody>
 </table>
@@ -339,26 +347,26 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th></th>
-<th>一個長任務</th>
-<th>一整個專案</th>
+<th class="mz-nw mz-xs"></th>
+<th class="mz-nw mz-xs">一個長任務</th>
+<th class="mz-nw mz-xs">一整個專案</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>要解決的問題</td>
-<td>任務長到要分好幾輪做，每一輪都不記得前一輪</td>
-<td>專案的程式碼幾乎全由 Agent 寫，怎麼讓它長期穩定地工作</td>
+<td class="mz-nw mz-xs">要解決的問題</td>
+<td class="mz-mid">任務長到要分好幾輪做，每一輪都不記得前一輪</td>
+<td class="mz-mid">專案的程式碼幾乎全由 Agent 寫，怎麼讓它長期穩定地工作</td>
 </tr>
 <tr>
-<td>主要做法</td>
-<td>功能清單、進度紀錄、每一輪固定的開場流程</td>
-<td><code>AGENTS.md</code> 當目錄、規則交給機器檢查、Agent 讀得到執行狀況、持續清理</td>
+<td class="mz-nw mz-xs">主要做法</td>
+<td class="mz-mid">功能清單、進度紀錄、每一輪固定的開場流程</td>
+<td class="mz-long"><code>AGENTS.md</code> 當目錄、規則交給機器檢查、Agent 讀得到執行狀況、持續清理</td>
 </tr>
 <tr>
-<td>人的角色</td>
-<td>準備好清單和環境，之後讓 Agent 一輪一輪接力</td>
-<td>決定優先順序、把回饋變成驗收標準，發現 Agent 卡住時補上缺少的能力</td>
+<td class="mz-nw mz-xs">人的角色</td>
+<td class="mz-mid">準備好清單和環境，之後讓 Agent 一輪一輪接力</td>
+<td class="mz-mid">決定優先順序、把回饋變成驗收標準，發現 Agent 卡住時補上缺少的能力</td>
 </tr>
 </tbody>
 </table>
@@ -370,26 +378,26 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th>檢查方式</th>
-<th>怎麼做</th>
-<th>適合</th>
+<th class="mz-nw mz-xs">檢查方式</th>
+<th class="mz-nw mz-xs">怎麼做</th>
+<th class="mz-nw mz-xs">適合</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>規則</td>
-<td>lint、型別檢查、測試；沒通過時說清楚是哪一條、為什麼</td>
-<td>有明確對錯的要求</td>
+<td class="mz-nw mz-xs">規則</td>
+<td class="mz-mid">lint、型別檢查、測試；沒通過時說清楚是哪一條、為什麼</td>
+<td class="mz-nw">有明確對錯的要求</td>
 </tr>
 <tr>
-<td>畫面</td>
-<td>把截圖或錄影交回給模型，檢查版面、樣式、資訊層次和不同螢幕寬度</td>
-<td>介面和視覺成果</td>
+<td class="mz-nw mz-xs">畫面</td>
+<td class="mz-mid">把截圖或錄影交回給模型，檢查版面、樣式、資訊層次和不同螢幕寬度</td>
+<td class="mz-nw">介面和視覺成果</td>
 </tr>
 <tr>
-<td>另一個模型</td>
-<td>由獨立的模型照著標準評分</td>
-<td>沒有標準答案的品質，例如語氣、設計；比較慢，結果也比較不穩定</td>
+<td class="mz-nw mz-xs">另一個模型</td>
+<td class="mz-nw">由獨立的模型照著標準評分</td>
+<td class="mz-mid">沒有標準答案的品質，例如語氣、設計；比較慢，結果也比較不穩定</td>
 </tr>
 </tbody>
 </table>
@@ -421,27 +429,27 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <p>評估 Agent 一樣是模型，一樣可能放水；但把一個獨立的評估者調得嚴格，比讓開發者學會自我批評容易得多。直接拿 Claude 當 QA 效果並不好：它找到真正的問題，接著又說服自己問題不大，最後放行。評估用的 Prompt 是對照人的判斷，調了好幾輪才可靠。</p>
 <p>代價也很明顯。以做一個復古遊戲編輯器為例：</p>
 <div class="table-wrap">
-<table>
+<table class="mz-cards">
 <thead>
-<tr>
-<th>做法</th>
-<th>時間</th>
-<th>費用</th>
-<th>結果</th>
+<tr class="mz-head">
+<th class="mz-nw mz-xs">做法</th>
+<th class="mz-nw mz-xs">時間</th>
+<th class="mz-nw mz-xs">費用</th>
+<th class="mz-nw mz-xs">結果</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>單一 Agent</td>
-<td>20 分鐘</td>
-<td>9 美元</td>
-<td>核心的遊玩模式不能用</td>
+<td class="mz-nw" data-label="做法">單一 Agent</td>
+<td class="mz-nw mz-xs" data-label="時間">20 分鐘</td>
+<td class="mz-nw mz-xs" data-label="費用">9 美元</td>
+<td class="mz-nw" data-label="結果">核心的遊玩模式不能用</td>
 </tr>
 <tr>
-<td>規劃、開發、評估三個 Agent</td>
-<td>6 小時</td>
-<td>200 美元</td>
-<td>遊戲可以玩，物理效果還有瑕疵</td>
+<td class="mz-mid" data-label="做法">規劃、開發、評估三個 Agent</td>
+<td class="mz-nw mz-xs" data-label="時間">6 小時</td>
+<td class="mz-nw mz-xs" data-label="費用">200 美元</td>
+<td data-label="結果">遊戲可以玩，物理效果還有瑕疵</td>
 </tr>
 </tbody>
 </table>
@@ -475,21 +483,21 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th>角色</th>
-<th>什麼時候跑</th>
-<th>做什麼</th>
+<th class="mz-nw mz-xs">角色</th>
+<th class="mz-nw mz-xs">什麼時候跑</th>
+<th class="mz-nw mz-xs">做什麼</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>初始化 Agent</td>
-<td>只在第一輪</td>
-<td>把需求拆成一份功能清單；寫一支啟動開發環境的腳本；建立進度紀錄檔；做第一次 git commit</td>
+<td class="mz-nw">初始化 Agent</td>
+<td class="mz-nw mz-xs">只在第一輪</td>
+<td class="mz-long">把需求拆成一份功能清單；寫一支啟動開發環境的腳本；建立進度紀錄檔；做第一次 git commit</td>
 </tr>
 <tr>
-<td>開發 Agent</td>
-<td>之後的每一輪</td>
-<td>讀進度、一次只做一個功能、驗證、commit、更新進度，留下乾淨的狀態給下一輪</td>
+<td class="mz-nw">開發 Agent</td>
+<td class="mz-nw mz-xs">之後的每一輪</td>
+<td class="mz-mid">讀進度、一次只做一個功能、驗證、commit、更新進度，留下乾淨的狀態給下一輪</td>
 </tr>
 </tbody>
 </table>
@@ -504,31 +512,31 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th>問題</th>
-<th>第一輪先準備</th>
-<th>之後每一輪怎麼做</th>
+<th class="mz-nw mz-xs">問題</th>
+<th class="mz-nw mz-xs">第一輪先準備</th>
+<th class="mz-nw">之後每一輪怎麼做</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>太早宣布完成</td>
+<td class="mz-nw mz-xs">太早宣布完成</td>
 <td>依需求建立 JSON 功能清單</td>
-<td>讀清單，一次只做一個功能</td>
+<td class="mz-nw">讀清單，一次只做一個功能</td>
 </tr>
 <tr>
-<td>環境留下錯誤或沒有說明</td>
-<td>建立 git repo 和進度紀錄</td>
-<td>開工先讀紀錄、跑基本測試；收工前 commit 並更新紀錄</td>
+<td class="mz-nw">環境留下錯誤或沒有說明</td>
+<td class="mz-mid">建立 git repo 和進度紀錄</td>
+<td class="mz-mid">開工先讀紀錄、跑基本測試；收工前 commit 並更新紀錄</td>
 </tr>
 <tr>
-<td>功能太早被標成完成</td>
-<td>準備功能清單</td>
+<td class="mz-nw">功能太早被標成完成</td>
+<td class="mz-nw mz-xs">準備功能清單</td>
 <td>自己驗證，仔細測過才標成通過</td>
 </tr>
 <tr>
-<td>每一輪都在摸索怎麼啟動</td>
-<td>寫好啟動腳本</td>
-<td>開工先跑啟動腳本</td>
+<td class="mz-nw">每一輪都在摸索怎麼啟動</td>
+<td class="mz-nw mz-xs">寫好啟動腳本</td>
+<td class="mz-nw">開工先跑啟動腳本</td>
 </tr>
 </tbody>
 </table>
@@ -537,21 +545,21 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th>項目</th>
-<th>數字</th>
-<th>來源</th>
+<th class="mz-nw mz-xs">項目</th>
+<th class="mz-nw mz-xs">數字</th>
+<th class="mz-nw mz-xs">來源</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>初始化 Agent 拆出的功能清單</td>
-<td>超過 200 項（以複製 claude.ai 網頁應用為例）</td>
-<td>Anthropic, Effective Harnesses for Long-Running Agents</td>
+<td class="mz-mid">初始化 Agent 拆出的功能清單</td>
+<td class="mz-mid">超過 200 項（以複製 claude.ai 網頁應用為例）</td>
+<td class="mz-long">Anthropic, Effective Harnesses for Long-Running Agents</td>
 </tr>
 <tr>
-<td>每一輪開發處理的功能數</td>
-<td>1 個</td>
-<td>同上</td>
+<td class="mz-nw">每一輪開發處理的功能數</td>
+<td class="mz-nw mz-xs">1 個</td>
+<td class="mz-nw mz-xs">同上</td>
 </tr>
 </tbody>
 </table>
@@ -565,26 +573,26 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th>組件</th>
-<th>結果</th>
-<th>原因</th>
+<th class="mz-nw mz-xs">組件</th>
+<th class="mz-nw mz-xs">結果</th>
+<th class="mz-nw mz-xs">原因</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>分段開發</td>
-<td>拿掉</td>
+<td class="mz-nw mz-xs">分段開發</td>
+<td class="mz-nw mz-xs">拿掉</td>
 <td>模型能連貫地做完長時間的開發</td>
 </tr>
 <tr>
-<td>規劃 Agent</td>
-<td>保留</td>
-<td>少了它，開發 Agent 會把範圍做小</td>
+<td class="mz-nw">規劃 Agent</td>
+<td class="mz-nw mz-xs">保留</td>
+<td class="mz-mid">少了它，開發 Agent 會把範圍做小</td>
 </tr>
 <tr>
-<td>評估 Agent</td>
-<td>改成最後評一次</td>
-<td>任務在模型能力範圍內時，評估只是額外成本；接近能力邊界的部分才有幫助</td>
+<td class="mz-nw">評估 Agent</td>
+<td class="mz-nw">改成最後評一次</td>
+<td class="mz-mid">任務在模型能力範圍內時，評估只是額外成本；接近能力邊界的部分才有幫助</td>
 </tr>
 </tbody>
 </table>

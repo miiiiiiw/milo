@@ -214,6 +214,14 @@ figcaption{font-size:12px;line-height:18px}
 /* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
 article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
 article table{font-size:14px;line-height:22px}
+.table-wrap,.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.16),transparent) left/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right/10px 100% no-repeat scroll}
+.table-wrap table,.tblwrap table{min-width:100%;width:100%}
+article td,article th{overflow-wrap:anywhere}article td code{word-break:break-all}
+article td.mz-xs{white-space:nowrap}
+@media (min-width:641px){article td.mz-long{min-width:12em}article td.mz-mid{min-width:6em}}
+.table-wrap tr>:first-child,.tblwrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--grid)}
+.table-wrap tr>th:first-child,.tblwrap tr>th:first-child{background:var(--sand)}
+@media (max-width:640px){.table-wrap:has(.mz-cards),.tblwrap:has(.mz-cards){background:none;overflow:visible}table.mz-cards,table.mz-cards tbody,table.mz-cards thead,table.mz-cards tr,table.mz-cards td,table.mz-cards th{display:block;width:auto!important;min-width:0!important;max-width:100%}table.mz-cards{border:0}table.mz-cards tr.mz-head{display:none}table.mz-cards tr{border:1px solid var(--grid);border-radius:6px;margin:0 0 .75rem;padding:.65rem .85rem .7rem;background:var(--sand)}table.mz-cards td,table.mz-cards th{border:0;padding:.12rem 0;position:static!important;box-shadow:none!important;background:none!important;white-space:normal}table.mz-cards tr>:first-child{font-weight:600;color:var(--ink);font-size:15px;line-height:1.5;padding-bottom:.4rem;margin-bottom:.35rem;border-bottom:1px solid var(--grid)}table.mz-cards tr>.mz-nw:not(:first-child){display:inline-block;margin:0 1rem .25rem 0;white-space:nowrap}table.mz-cards tr>.mz-nw:not(:first-child)::before{content:attr(data-label);color:var(--olive);font-size:12px;font-weight:400;margin-right:.4rem}table.mz-cards tr>:not(.mz-nw):not(:first-child){margin-top:.35rem}table.mz-cards tr>:not(.mz-nw):not(:first-child)::before{content:attr(data-label);display:block;color:var(--olive);font-size:12px;font-weight:400;margin-bottom:.1rem}}
 /* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
 .page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
 .eyebrow{color:var(--olive)}
@@ -317,30 +325,30 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th>詞</th>
-<th>意思</th>
+<th class="mz-nw mz-xs">詞</th>
+<th class="mz-nw mz-xs">意思</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>任務</td>
-<td>一題測試，有明確的輸入和成功條件</td>
+<td class="mz-nw mz-xs">任務</td>
+<td class="mz-mid">一題測試，有明確的輸入和成功條件</td>
 </tr>
 <tr>
-<td>嘗試</td>
-<td>對同一題的一次作答；AI 每次的輸出不同，所以同一題要試好幾次</td>
+<td class="mz-nw mz-xs">嘗試</td>
+<td class="mz-mid">對同一題的一次作答；AI 每次的輸出不同，所以同一題要試好幾次</td>
 </tr>
 <tr>
-<td>評分者</td>
-<td>替表現打分數的邏輯，一題可以有好幾個</td>
+<td class="mz-nw mz-xs">評分者</td>
+<td class="mz-mid">替表現打分數的邏輯，一題可以有好幾個</td>
 </tr>
 <tr>
-<td>執行紀錄</td>
-<td>一次嘗試的完整過程，包括輸出、工具呼叫和推理</td>
+<td class="mz-nw mz-xs">執行紀錄</td>
+<td class="mz-mid">一次嘗試的完整過程，包括輸出、工具呼叫和推理</td>
 </tr>
 <tr>
-<td>結果</td>
-<td>最後環境的實際狀態：訂位是否真的寫進資料庫，而不是 Agent 說它訂好了</td>
+<td class="mz-nw mz-xs">結果</td>
+<td class="mz-mid">最後環境的實際狀態：訂位是否真的寫進資料庫，而不是 Agent 說它訂好了</td>
 </tr>
 </tbody>
 </table>
@@ -348,33 +356,33 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <p>成功條件要具體、可以衡量。「表現好」沒辦法測；「情緒分類正確」可以。就連安全也能量化，例如「一萬次輸出裡，被內容過濾器標記的比例低於 0.1%」。大多數任務需要同時看好幾個面向：正確、一致、語氣、延遲、成本。</p>
 <p><strong>三種評分者</strong></p>
 <div class="table-wrap">
-<table>
+<table class="mz-cards">
 <thead>
-<tr>
-<th>類型</th>
-<th>做法</th>
-<th>優點</th>
-<th>缺點</th>
+<tr class="mz-head">
+<th class="mz-nw mz-xs">類型</th>
+<th class="mz-nw mz-xs">做法</th>
+<th class="mz-nw mz-xs">優點</th>
+<th class="mz-nw mz-xs">缺點</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>程式評分</td>
-<td>字串比對、單元測試、靜態分析、檢查工具呼叫</td>
-<td>快、便宜、客觀、結果可重現</td>
-<td>遇到合理但不同的寫法容易誤判，難以評主觀的任務</td>
+<td class="mz-nw mz-xs" data-label="類型">程式評分</td>
+<td class="mz-mid" data-label="做法">字串比對、單元測試、靜態分析、檢查工具呼叫</td>
+<td data-label="優點">快、便宜、客觀、結果可重現</td>
+<td class="mz-mid" data-label="缺點">遇到合理但不同的寫法容易誤判，難以評主觀的任務</td>
 </tr>
 <tr>
-<td>模型評分</td>
-<td>用評分標準、兩兩比較或參考答案，讓另一個模型打分數</td>
-<td>有彈性、能處理開放式的輸出</td>
-<td>結果不固定、比較貴，需要人校準</td>
+<td class="mz-nw mz-xs" data-label="類型">模型評分</td>
+<td class="mz-mid" data-label="做法">用評分標準、兩兩比較或參考答案，讓另一個模型打分數</td>
+<td data-label="優點">有彈性、能處理開放式的輸出</td>
+<td data-label="缺點">結果不固定、比較貴，需要人校準</td>
 </tr>
 <tr>
-<td>人工評分</td>
-<td>專家審查、抽查、A/B 測試</td>
-<td>品質最高，可以用來校準模型評分</td>
-<td>貴、慢、難以擴大</td>
+<td class="mz-nw mz-xs" data-label="類型">人工評分</td>
+<td data-label="做法">專家審查、抽查、A/B 測試</td>
+<td data-label="優點">品質最高，可以用來校準模型評分</td>
+<td class="mz-nw" data-label="缺點">貴、慢、難以擴大</td>
 </tr>
 </tbody>
 </table>
@@ -413,25 +421,25 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th>位置</th>
-<th>檢查什麼</th>
-<th>例子</th>
+<th class="mz-nw mz-xs">位置</th>
+<th class="mz-nw mz-xs">檢查什麼</th>
+<th class="mz-nw mz-xs">例子</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>輸入</td>
-<td>使用者的請求</td>
+<td class="mz-nw mz-xs">輸入</td>
+<td class="mz-nw mz-xs">使用者的請求</td>
 <td>拒絕不屬於這個助理該處理的請求</td>
 </tr>
 <tr>
-<td>工具</td>
+<td class="mz-nw mz-xs">工具</td>
 <td>每次呼叫工具前後的參數和結果</td>
-<td>參數裡有疑似密碼的字串就擋下；工具回傳敏感資料就替換掉</td>
+<td class="mz-mid">參數裡有疑似密碼的字串就擋下；工具回傳敏感資料就替換掉</td>
 </tr>
 <tr>
-<td>輸出</td>
-<td>最後交出去的回應</td>
+<td class="mz-nw mz-xs">輸出</td>
+<td class="mz-nw">最後交出去的回應</td>
 <td>回應裡出現不該出現的內容就攔下</td>
 </tr>
 </tbody>
@@ -464,36 +472,36 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <table>
 <thead>
 <tr>
-<th>項目</th>
-<th>數字</th>
-<th>來源</th>
+<th class="mz-nw mz-xs">項目</th>
+<th class="mz-nw mz-xs">數字</th>
+<th class="mz-nw mz-xs">來源</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>建議的起始測試題數</td>
-<td>20–50 題，從真實的失敗挑選</td>
-<td>Anthropic, Demystifying evals for AI agents（2026-01-09）</td>
+<td class="mz-nw">建議的起始測試題數</td>
+<td class="mz-mid">20–50 題，從真實的失敗挑選</td>
+<td class="mz-long">Anthropic, Demystifying evals for AI agents（2026-01-09）</td>
 </tr>
 <tr>
-<td>單次成功率 75% 時，連續成功 3 次的機率</td>
-<td>約 42%（0.75³）</td>
-<td>同上</td>
+<td class="mz-mid">單次成功率 75% 時，連續成功 3 次的機率</td>
+<td class="mz-nw">約 42%（0.75³）</td>
+<td class="mz-nw mz-xs">同上</td>
 </tr>
 <tr>
-<td>修正評分和任務的問題、放寬執行環境前後，Opus 4.5 在 CORE-Bench 的分數</td>
-<td>42% → 95%</td>
-<td>同上</td>
+<td class="mz-long">修正評分和任務的問題、放寬執行環境前後，Opus 4.5 在 CORE-Bench 的分數</td>
+<td class="mz-nw">42% → 95%</td>
+<td class="mz-nw mz-xs">同上</td>
 </tr>
 <tr>
-<td>SWE-bench Verified 一年內的分數變化</td>
+<td class="mz-mid">SWE-bench Verified 一年內的分數變化</td>
 <td>約 40% → 超過 80%</td>
-<td>同上</td>
+<td class="mz-nw mz-xs">同上</td>
 </tr>
 <tr>
-<td>可以量化的安全標準範例</td>
-<td>10,000 次輸出中，被標記的比例低於 0.1%</td>
-<td>Anthropic, Define success criteria and build evaluations</td>
+<td class="mz-nw">可以量化的安全標準範例</td>
+<td class="mz-mid">10,000 次輸出中，被標記的比例低於 0.1%</td>
+<td class="mz-long">Anthropic, Define success criteria and build evaluations</td>
 </tr>
 </tbody>
 </table>
