@@ -9,6 +9,7 @@
 // 共用的 scripts/page-enhance.mjs 只讀不改（原文學習、影片學習也在用）。
 
 import fs from "node:fs";
+import { convertImageFile, extractInlineImages, imageSize, toWebpName } from "../../scripts/inline-images.mjs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -269,10 +270,18 @@ for (const series of ls(inboxDir)) {
     let out = transform(html, { series, seriesName, date, description, keywords: kw.join(", "), notes: anotes, category: CATEGORY[key] || CATEGORY[series] });
 
     // 寫入：index.html 與 web/（移除收件匣已不存在的舊圖）
+    // JPG／PNG 轉成 WebP（最寬 1600px、品質 88），WebP 原樣複製；文章裡的 web/xxx.jpg 改指向 web/xxx.webp
     fs.mkdirSync(path.join(dstDir, "web"), { recursive: true });
     const srcImgs = ls(path.join(adir, "web"));
-    for (const n of ls(path.join(dstDir, "web"))) if (!srcImgs.includes(n)) fs.rmSync(path.join(dstDir, "web", n));
-    for (const n of srcImgs) fs.copyFileSync(path.join(adir, "web", n), path.join(dstDir, "web", n));
+    const outImgs = srcImgs.map(toWebpName);
+    for (const n of ls(path.join(dstDir, "web"))) if (!outImgs.includes(n)) fs.rmSync(path.join(dstDir, "web", n));
+    for (const n of srcImgs) {
+      const o = await convertImageFile(path.join(adir, "web", n), path.join(dstDir, "web"), n);
+      if (o !== n) out = out.split(`web/${n}`).join(`web/${o}`);
+    }
+    // 第一張圖（封面）立即載入，其餘延後載入；不抽任何圖（minBytes 設成無限大）
+    out = (await extractInlineImages(out, { dir: "", urlBase: "", minBytes: Infinity, write: false })).html;
+    for (const [i, o] of outImgs.entries()) if (outImgs.indexOf(o) !== i) anotes.push(`⚠️ \`web/${srcImgs[i]}\` 轉檔後和另一張圖同名（\`${o}\`），請改檔名`);
     prevHtml[key] = old;
     fs.writeFileSync(path.join(dstDir, "index.html"), out);
     touched.add(key);
@@ -302,10 +311,11 @@ for (const series of ls(DST)) {
       h1: strip((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || ""),
       date: metaOf(h, "date") || "", description: metaOf(h, "description") || "",
       aliases: (metaOf(h, "aliases") || "").split(/[,，]/).map((x) => x.trim()).filter(Boolean),
-      hasCover: fs.existsSync(path.join(DST, series, article, "web", "00-cover.jpg")),
+      cover: ["00-cover.webp", "00-cover.jpg", "00-cover.png"].find((n) => fs.existsSync(path.join(DST, series, article, "web", n))) || null,
     });
   }
 }
+for (const p of published) if (p.cover) p.coverSize = await imageSize(path.join(DST, p.series, p.article, "web", p.cover));
 const bySeries = {};
 for (const p of published) (bySeries[p.series] ||= []).push(p);
 for (const [s, list] of Object.entries(bySeries)) {
@@ -368,7 +378,7 @@ for (const [s, list] of Object.entries(bySeries)) {
   // 日期用系列裡最新一篇的日期：目錄頁在側欄排在系列最上面，系列有新文章時也會浮到「最近的筆記」
   const latest = list.map((x) => x.date).filter(Boolean).sort().at(-1) || taipeiDay(new Date());
   const cards = list.map((p, i) => `<li class="mz-card"><a href="${p.article}/">` +
-    (p.hasCover ? `<img src="${p.article}/web/00-cover.jpg" alt="" loading="lazy" width="1600" height="893">` : "") +
+    (p.cover ? `<img src="${p.article}/web/${p.cover}" alt="" loading="lazy" decoding="async" width="${p.coverSize?.w || 1600}" height="${p.coverSize?.h || 893}">` : "") +
     `<span class="no">${String(i + 1).padStart(2, "0")}</span><b>${esc(p.title)}</b>` +
     (p.description ? `<span class="d">${esc(p.description)}</span>` : "") +
     (p.date ? `<span class="dt">寫於 ${p.date}</span>` : "") + `</a></li>`).join("\n");

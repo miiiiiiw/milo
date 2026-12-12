@@ -44,6 +44,7 @@ Grok Bot ──寫入──▶ grokbot-inbox 的 milo/watching/<檔名>.html
 
 ## 規則
 
+- **圖片抽成檔案**（2026-12-12 與使用者確認，原文學習與影片學習共用）：`sync.mjs` 用 `scripts/inline-images.mjs` 把內嵌的 base64 圖片抽到 `watching/img/<檔名>/<內容雜湊>.<副檔名>`，HTML 改用相對路徑。WebP 原樣保存不重新壓縮（畫質零損失）；PNG、JPEG 才轉 WebP（最寬 1600px）。第一張圖立即載入，其餘加 `loading="lazy"`；全部加 `decoding="async"` 與寬高。小於 2 KB 的圖留在 HTML 裡。文章更新時，資料夾裡沒用到的舊圖會刪掉。交件規格仍要求單一檔案、圖片內嵌，抽檔完全在網站端處理。
 - 檔名＝網址：`watching/<檔名>.html` → `https://miiiiiiw.github.io/milo/watching/<檔名>`。
 - 新頁面的 `date`＝該檔在收件匣最後一次 commit 的日期（台北時間）；更新既有頁面時保留原日期。
 - 收件匣同名檔案更新＝覆蓋網站頁面。刪除不自動化：要下架請手動刪 `watching/<檔名>.html`，並請 Grok Bot 從收件匣移除該檔，否則下次會被當成新檔再放回來。
