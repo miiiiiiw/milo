@@ -36,7 +36,7 @@ Grok Bot（萬花筒）──寫入──▶ grokbot-inbox 的 mosaic/<系列>/<
 
 ## 轉換規則
 
-- **圖片轉 WebP**（2026-12-12 與使用者確認）：`web/` 的 JPG、PNG 用 `scripts/inline-images.mjs` 轉成 WebP（最寬 1600px、品質 88），文章裡的 `web/xxx.jpg` 改指向 `web/xxx.webp`；本來就是 WebP 的原樣複製。封面 `00-cover` 的副檔名不限，系列目錄頁的縮圖寬高依實際檔案。第一張圖立即載入，其餘延後載入。收件匣單張上限放寬到 5 MB，請萬花筒交原始畫質。
+- **圖片轉 WebP**（2026-12-12 與使用者確認）：`web/` 的 JPG、PNG 用 `scripts/inline-images.mjs` 轉成 WebP（最寬 1600px、品質 88），文章裡的 `web/xxx.jpg` 改指向 `web/xxx.webp`；本來就是 WebP 的原樣複製。封面 `00-cover` 的副檔名不限，系列目錄頁的縮圖寬高依實際檔案。第一張圖立即載入，其餘延後載入。收件匣單張上限維持 800 KB。
 文章正文與乾貨拼圖版型一字不改，只「加東西」：
 
 - **頁首小標**：原本的 kicker 換成「乾貨拼圖 · 系列名稱」，系列名稱一律取自 `folders.json` 的 `mosaic/<系列>`；新系列第一次同步時，取交件的 kicker 自動補進去，要改名直接改 `folders.json`。交件 kicker 只差空格視為相同；寫法明顯不同時報告會提醒，但不擋上線。

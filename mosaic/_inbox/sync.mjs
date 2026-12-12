@@ -26,7 +26,7 @@ const LINKMAP = `${BOX}/link-map.json`;
 const NAME = "乾貨拼圖";
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+){0,7}$/;
 const IMG_RE = /^[a-z0-9]+(-[a-z0-9]+)*\.(jpe?g|png|webp)$/;
-const MAX_IMG = 5 * 1024 * 1024; // 單張上限 5 MB：請交原始畫質，網站端會轉成 WebP、縮到 1600px（2026-12-12 起）
+const MAX_IMG = 800 * 1024;
 const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
@@ -169,7 +169,7 @@ function checkFiles(dir) {
     if (isDir(p)) { errors.push(`\`web/${n}\` 不能是資料夾`); continue; }
     if (!IMG_RE.test(n)) errors.push(`圖檔名 \`web/${n}\` 只能用小寫英文、數字、\`-\`，副檔名 jpg／png／webp`);
     const sz = fs.statSync(p).size;
-    if (sz > MAX_IMG) errors.push(`\`web/${n}\` ${(sz / 1048576).toFixed(1)} MB，超過 5 MB 上限`);
+    if (sz > MAX_IMG) errors.push(`\`web/${n}\` ${(sz / 1024).toFixed(0)} KB，超過 800 KB，請壓縮`);
   }
   return { errors, warnings };
 }
