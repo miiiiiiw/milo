@@ -31,7 +31,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的文章下次執行會重新套用
-const VERSION = 6;
+const VERSION = 7;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -99,7 +99,12 @@ const DARK_RULES = `{${DARK_VARS}}
 th{background:#2c2921}
 .src-notes pre{background:#1e1c16}
 figure.hero img,figure.article-fig img{filter:brightness(.88)}
-.mz-card img{filter:brightness(.88)}`;
+.mz-card img{filter:brightness(.88)}
+.card{background:#211f19}
+.ph{background:#2a2720}
+.unverified{color:#e0a55a}
+.hi,.ok{color:#a3c98f}
+.lo,.bad{color:#e3907a}`;
 const darkBlock = (sel) => {
   const [vars, ...rest] = DARK_RULES.split("\n");
   return `${sel}${vars}` + rest.map((r) => r.replace(/^([^{]+)\{/, (_, s) => s.split(",").map((x) => `${sel} ${x.trim()}`).join(",") + "{")).join("");
