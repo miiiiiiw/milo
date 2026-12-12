@@ -31,7 +31,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的文章下次執行會重新套用
-const VERSION = 8;
+const VERSION = 10;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -72,27 +72,17 @@ const CSS =
   "article table{font-size:14px;line-height:22px}\n" +
   // 表格（2026-12-12）：不再硬塞進螢幕寬度。短字（標題、分數）不換行、長文字欄固定閱讀寬度，
   // 表格比螢幕寬時左右滑；第一欄固定在左邊，右側陰影提示還能往右滑。mz-nw／mz-long 由同步依格內字數加上。
-  ".table-wrap,.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.16),transparent) left/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right/10px 100% no-repeat scroll}\n" +
+  ".table-wrap,.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),transparent) right/12px 100% no-repeat scroll}\n" +
   ".table-wrap table,.tblwrap table{min-width:100%;width:100%}\n" +
   "article td,article th{overflow-wrap:anywhere}article td code{word-break:break-all}\n" +
   "article td.mz-xs{white-space:nowrap}\n" +
   "@media (min-width:641px){article td.mz-long{min-width:12em}article td.mz-mid{min-width:6em}}\n" +
+  // 手機：寬表格不硬塞，欄名與短值不換行、長文字固定閱讀寬度（約 16 字一行），放不下就左右滑
+  // 表頭在空格或詞的邊界換行（「Grok Bot 內建繪圖」→「Grok Bot／內建繪圖」），不拆英文單字和中文詞，欄寬只需容納最長的詞
+  "table.mz-wide th{white-space:normal;word-break:keep-all;overflow-wrap:normal}table.mz-wide th,table.mz-wide td{padding:.45rem .5rem}\n" +
+  "@media (max-width:640px){table.mz-wide{width:auto;min-width:100%}table.mz-wide td.mz-nw{white-space:nowrap}table.mz-wide td.mz-long{min-width:16em;width:16em}table.mz-wide td.mz-mid{min-width:8em}}\n" +
   ".table-wrap tr>:first-child,.tblwrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--grid)}\n" +
   ".table-wrap tr>th:first-child,.tblwrap tr>th:first-child{background:var(--sand)}\n" +
-  // 手機（≤640px）：4 欄以上的表格改成一列一張卡片；第一格當卡片標題，短值排成標籤，長文字整段放下面
-  "@media (max-width:640px){" +
-  ".table-wrap:has(.mz-cards),.tblwrap:has(.mz-cards){background:none;overflow:visible}" +
-  "table.mz-cards,table.mz-cards tbody,table.mz-cards thead,table.mz-cards tr,table.mz-cards td,table.mz-cards th{display:block;width:auto!important;min-width:0!important;max-width:100%}" +
-  "table.mz-cards{border:0}" +
-  "table.mz-cards tr.mz-head{display:none}" +
-  "table.mz-cards tr{border:1px solid var(--grid);border-radius:6px;margin:0 0 .75rem;padding:.65rem .85rem .7rem;background:var(--sand)}" +
-  "table.mz-cards td,table.mz-cards th{border:0;padding:.12rem 0;position:static!important;box-shadow:none!important;background:none!important;white-space:normal}" +
-  "table.mz-cards tr>:first-child{font-weight:600;color:var(--ink);font-size:15px;line-height:1.5;padding-bottom:.4rem;margin-bottom:.35rem;border-bottom:1px solid var(--grid)}" +
-  "table.mz-cards tr>.mz-nw:not(:first-child){display:inline-block;margin:0 1rem .25rem 0;white-space:nowrap}" +
-  "table.mz-cards tr>.mz-nw:not(:first-child)::before{content:attr(data-label);color:var(--olive);font-size:12px;font-weight:400;margin-right:.4rem}" +
-  "table.mz-cards tr>:not(.mz-nw):not(:first-child){margin-top:.35rem}" +
-  "table.mz-cards tr>:not(.mz-nw):not(:first-child)::before{content:attr(data-label);display:block;color:var(--olive);font-size:12px;font-weight:400;margin-bottom:.1rem}" +
-  "}\n" +
   "/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */\n" +
   ".page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}\n" +
   ".eyebrow{color:var(--olive)}\n" +
@@ -127,7 +117,8 @@ figure.hero img,figure.article-fig img{filter:brightness(.88)}
 .ph{background:#2a2720}
 .unverified{color:#e0a55a}
 .hi,.ok{color:#a3c98f}
-.lo,.bad{color:#e3907a}`;
+.lo,.bad{color:#e3907a}
+.table-wrap,.tblwrap{background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(255,255,255,.22),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(255,255,255,.22),transparent) right/12px 100% no-repeat scroll}`;
 const darkBlock = (sel) => {
   const [vars, ...rest] = DARK_RULES.split("\n");
   return `${sel}${vars}` + rest.map((r) => r.replace(/^([^{]+)\{/, (_, s) => s.split(",").map((x) => `${sel} ${x.trim()}`).join(",") + "{")).join("");
@@ -228,23 +219,12 @@ function transform(html, { series, seriesName, date, description, keywords, note
     const a = /\sclass=["']/i.test(attrs) ? attrs.replace(/\sclass=(["'])/i, ` class=$1${cls} `) : `${attrs} class="${cls}"`;
     return `<${tag}${a}>${inner}</${tag}>`;
   });
-  // 手機卡片：4 欄以上、沒有合併儲存格的表格，加上 mz-cards 與每格的 data-label（取自標題列），手機上一列一張卡片
+  // 寬表格：4 欄以上加 mz-wide，手機上照合理欄寬排版、左右滑（見 CSS）
   s = s.replace(/<table([^>]*)>([\s\S]*?)<\/table>/gi, (m, tattrs, body) => {
-    if (/\b(colspan|rowspan)=/i.test(body)) return m;
-    const rows = [...body.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/gi)];
-    if (!rows.length) return m;
-    const cellsOf = (r) => [...r.matchAll(/<(td|th)(\s[^>]*)?>([\s\S]*?)<\/\1>/gi)];
-    const head = cellsOf(rows[0][2]);
-    if (head.length < 4 || head.some((c) => c[1].toLowerCase() !== "th")) return m;
-    const labels = head.map((c) => esc(strip(c[3])));
-    let first = true;
-    body = body.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/gi, (rm, ra, rb) => {
-      if (first) { first = false; return `<tr class="mz-head"${ra}>${rb}</tr>`; }
-      let i = 0;
-      rb = rb.replace(/<(td|th)(\s[^>]*)?>/gi, (cm, ct, ca = "") => `<${ct}${ca} data-label="${labels[i++] || ""}">`);
-      return `<tr${ra}>${rb}</tr>`;
-    });
-    const ta = /\sclass=["']/i.test(tattrs) ? tattrs.replace(/\sclass=(["'])/i, " class=$1mz-cards ") : `${tattrs} class="mz-cards"`;
+    const first = (body.match(/<tr[^>]*>([\s\S]*?)<\/tr>/i) || [])[1] || "";
+    const cols = [...first.matchAll(/<(td|th)(\s[^>]*)?>/gi)].reduce((n, c) => n + (+((c[2] || "").match(/colspan=["']?(\d+)/i) || [0, 1])[1]), 0);
+    if (cols < 4) return m;
+    const ta = /\sclass=["']/i.test(tattrs) ? tattrs.replace(/\sclass=(["'])/i, " class=$1mz-wide ") : `${tattrs} class="mz-wide"`;
     return `<table${ta}>${body}</table>`;
   });
   // meta
