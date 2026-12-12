@@ -221,8 +221,8 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 
 /* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
 :root{color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
-:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}:root:not([data-theme="light"]) .card{background:#211f19}:root:not([data-theme="light"]) .ph{background:#2a2720}:root:not([data-theme="light"]) .unverified{color:#e0a55a}:root:not([data-theme="light"]) .hi,:root:not([data-theme="light"]) .ok{color:#a3c98f}:root:not([data-theme="light"]) .lo,:root:not([data-theme="light"]) .bad{color:#e3907a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}:root[data-theme="dark"] .card{background:#211f19}:root[data-theme="dark"] .ph{background:#2a2720}:root[data-theme="dark"] .unverified{color:#e0a55a}:root[data-theme="dark"] .hi,:root[data-theme="dark"] .ok{color:#a3c98f}:root[data-theme="dark"] .lo,:root[data-theme="dark"] .bad{color:#e3907a}
 
 /* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
 #milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
@@ -274,7 +274,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
   <p class="meta meta-extra">寫於 2026-11-01</p>
 </header>
 <figure class="hero">
-  <img src="web/00-cover.jpg" alt="Harness Engineering" width="1376" height="768">
+  <img decoding="async" src="web/00-cover.webp" alt="Harness Engineering" width="1376" height="768">
 </figure>
 
 <aside class="callout">
@@ -286,14 +286,14 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <p>用 Claude Code 或 Codex 時，有三個時刻很常見：要執行指令前，它停下來問能不能跑；改完程式，它說「應該修好了」，但根本沒跑測試；隔天開一個新的對話接著做，它完全不知道昨天做到哪裡。</p>
 <p>這三個時刻都和 Prompt、Context 無關。模型本身沒有變笨，差別在它周圍的條件：能用什麼工具、被允許做什麼、有沒有辦法確認結果、能不能接上前一輪的進度。這一圈條件由什麼組成？又該怎麼設計？</p>
 <figure class="article-fig">
-  <img src="web/01-why-read.jpg" alt="為什麼要讀：執行前詢問、沒跑測試、換對話就接不上進度" width="1376" height="768">
+  <img loading="lazy" decoding="async" src="web/01-why-read.webp" alt="為什麼要讀：執行前詢問、沒跑測試、換對話就接不上進度" width="1376" height="768">
 </figure>
 <h2>核心觀念</h2>
 <p>Harness Engineering 是設計模型周圍的執行框架：工具、環境、權限和驗證方式，讓 AI 能從回答走向行動，而且是在受控的條件下行動。</p>
 <p>它是第二階段「讓 AI 執行」的前半段。這一階段的主角是 <a class="wiki" href="../ai-agent/">AI Agent</a>：自己決定下一步、呼叫工具、完成多步驟任務的 AI 系統。Harness 決定 Agent 在什麼條件下工作；<a class="wiki" href="../loop-engineering/">Loop Engineering</a> 決定它怎麼持續工作，包括行動、觀察、修正和停止。Harness 這個字原意是馬具：馬有力氣，但要有韁繩和挽具，力氣才會用在對的方向。</p>
 <p>模型在中間，Harness 是包住它的那一圈：</p>
 <figure class="article-fig">
-  <img src="web/02-four-components.jpg" alt="四類組件：工具與介面、執行環境、可重用能力、控制與驗證包住模型" width="1376" height="768">
+  <img loading="lazy" decoding="async" src="web/02-four-components.webp" alt="四類組件：工具與介面、執行環境、可重用能力、控制與驗證包住模型" width="1376" height="768">
 </figure>
 <h3>四類組件</h3>
 <div class="table-wrap">
@@ -405,7 +405,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 </ul>
 <p>以畫面為例，Codex 透過 Chrome DevTools 驗證一次修正，流程是這樣：</p>
 <figure class="article-fig">
-  <img src="web/03-see-own-results.jpg" alt="讓 AI 看得見自己的成果：用規則、畫面和另一個模型來驗證" width="1376" height="768">
+  <img loading="lazy" decoding="async" src="web/03-see-own-results.webp" alt="讓 AI 看得見自己的成果：用規則、畫面和另一個模型來驗證" width="1376" height="768">
 </figure>
 <p>驗證工具也有盲點。例如 Anthropic 的實驗裡，Agent 透過 Puppeteer MCP 操作瀏覽器時，看不到瀏覽器原生的警告視窗，依賴這類視窗的功能就比較容易出錯。</p>
 <h3>讓另一個 Agent 驗收</h3>
@@ -447,7 +447,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 </table>
 </div>
 <figure class="article-fig">
-  <img src="web/04-another-agent-reviews.jpg" alt="讓另一個 Agent 驗收：規劃、開發、評估三個 Agent" width="1376" height="768">
+  <img loading="lazy" decoding="async" src="web/04-another-agent-reviews.webp" alt="讓另一個 Agent 驗收：規劃、開發、評估三個 Agent" width="1376" height="768">
 </figure>
 <h3>權限：先劃好範圍，少問幾次</h3>
 <p>權限設得太緊，Agent 每一步都停下來問，人很快就會不看內容直接按同意。這種「核准疲勞」反而更不安全。Claude Code 的沙箱換了方向：先劃好範圍，範圍內不必再問。</p>
@@ -460,7 +460,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <p>兩道隔離缺一不可。只隔離檔案，被 prompt injection 操控的 Agent 仍能把 SSH 金鑰傳出去；只隔離網路，它可以改掉沙箱外的檔案，繞過限制。在 Anthropic 內部的使用中，沙箱讓權限詢問少了 84%。</p>
 <p>範圍之外的動作，用「收不收得回來」決定要不要問：讀檔、跑測試，做錯了可以重來；部署、刪除、呼叫外部服務做錯了就收不回來，留給人確認。憑證則乾脆放在 Agent 碰不到的地方。Anthropic 的託管 Agent 服務只在建立沙箱時用 git token 複製 repo；MCP 工具的 OAuth token 存在保管庫，由代理程式代為呼叫，Agent 執行的程式碼完全拿不到憑證。</p>
 <figure class="article-fig">
-  <img src="web/05-permissions.jpg" alt="權限：先劃好範圍，少問幾次" width="1376" height="768">
+  <img loading="lazy" decoding="async" src="web/05-permissions.webp" alt="權限：先劃好範圍，少問幾次" width="1376" height="768">
 </figure>
 <h3>一個長任務：讓下一輪接得上</h3>
 <p>很長的任務沒辦法在一個 Context Window 裡做完，只能分成好幾輪。每一輪開始時，Agent 都不記得前一輪做了什麼，就像輪班的工程師接手時不知道上一班的進度。光靠 <a class="wiki" href="../context-compression/">Context Compression</a> 不夠，常見的兩種失敗是：</p>
@@ -497,7 +497,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <p>功能清單用 JSON 寫，每一項都附測試步驟，一開始全部標成「未通過」。開發 Agent 只能改「是否通過」這個欄位，不能刪改測試內容。選 JSON 而不是 Markdown，是因為模型比較不會隨手改寫或覆蓋 JSON 檔。</p>
 <p>每一輪開發都照同一套開場流程：</p>
 <figure class="article-fig">
-  <img src="web/06-long-tasks.jpg" alt="一個長任務：每一輪的開場流程，讓下一輪接得上" width="1376" height="768">
+  <img loading="lazy" decoding="async" src="web/06-long-tasks.webp" alt="一個長任務：每一輪的開場流程，讓下一輪接得上" width="1376" height="768">
 </figure>
 <p>四種失敗各有對應的解法：</p>
 <div class="table-wrap">
@@ -596,7 +596,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <p>最大的轉變是遇到失敗時的第一個問題。以前 AI 做錯，直覺是改 Prompt 或叫它再試一次；現在多了一個選項：問環境缺了什麼。缺的可能是一份文件、一個測試、一條檢查規則，補上之後，同樣的錯就不會再發生。</p>
 <p>反方向的問題也要問：模型變強之後，哪些組件已經用不到了？OpenAI 的經驗偏重「補」，Anthropic 反覆提醒的是「拆」。兩邊合起來看，Harness 不是一次搭好的架子，而是跟著模型持續調整的東西。Claude Code 和 Codex 本身是現成的 Harness，但專案裡的 <code>AGENTS.md</code>、測試指令、檢查規則和權限設定，是使用者自己能設計的那一層。</p>
 <figure class="article-fig">
-  <img src="web/07-whats-different.jpg" alt="哪裡不一樣：限制和驗證跟工具一樣是主角" width="1376" height="768">
+  <img loading="lazy" decoding="async" src="web/07-whats-different.webp" alt="哪裡不一樣：限制和驗證跟工具一樣是主角" width="1376" height="768">
 </figure>
 <h2>怎麼用起來</h2>
 <ul>
@@ -621,7 +621,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 </ul>
 <p>下一步可以試的：在 Claude Code 輸入 <code>/sandbox</code> 看看沙箱的設定，再打開權限設定，列出每次都在問、可以直接放行的指令，以及目前放行、應該改成由自己確認的指令。</p>
 <figure class="article-fig">
-  <img src="web/08-how-to-use.jpg" alt="怎麼用起來：把缺的能力補進專案，並檢查權限與沙箱" width="1376" height="768">
+  <img loading="lazy" decoding="async" src="web/08-how-to-use.webp" alt="怎麼用起來：把缺的能力補進專案，並檢查權限與沙箱" width="1376" height="768">
 </figure>
 <h2>邊界與疑問</h2>
 <p>Harness 管的是「在什麼條件下工作」。要求沒講清楚，屬於 <a class="wiki" href="../prompt-engineering/">Prompt Engineering</a>；資訊給錯或給太多，屬於 <a class="wiki" href="../context-engineering/">Context Engineering</a>；行動之後怎麼根據結果修正、什麼時候停，則是 <a class="wiki" href="../loop-engineering/">Loop Engineering</a> 的範圍。Harness 和 Loop 最容易混在一起：工具和權限是 Harness，「做、看結果、再做」的節奏是 Loop。</p>
