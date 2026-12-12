@@ -31,7 +31,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的文章下次執行會重新套用
-const VERSION = 9;
+const VERSION = 10;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -78,7 +78,9 @@ const CSS =
   "article td.mz-xs{white-space:nowrap}\n" +
   "@media (min-width:641px){article td.mz-long{min-width:12em}article td.mz-mid{min-width:6em}}\n" +
   // 手機：寬表格不硬塞，欄名與短值不換行、長文字固定閱讀寬度（約 16 字一行），放不下就左右滑
-  "@media (max-width:640px){table.mz-wide{width:max-content;min-width:100%}table.mz-wide th.mz-nw,table.mz-wide td.mz-nw{white-space:nowrap}table.mz-wide td.mz-long{min-width:16em;max-width:16em}table.mz-wide td.mz-mid{min-width:8em;max-width:10em}table.mz-wide th:not(.mz-nw){min-width:5em;max-width:8em}}\n" +
+  // 表頭在空格或詞的邊界換行（「Grok Bot 內建繪圖」→「Grok Bot／內建繪圖」），不拆英文單字和中文詞，欄寬只需容納最長的詞
+  "table.mz-wide th{white-space:normal;word-break:keep-all;overflow-wrap:normal}table.mz-wide th,table.mz-wide td{padding:.45rem .5rem}\n" +
+  "@media (max-width:640px){table.mz-wide{width:auto;min-width:100%}table.mz-wide td.mz-nw{white-space:nowrap}table.mz-wide td.mz-long{min-width:16em;width:16em}table.mz-wide td.mz-mid{min-width:8em}}\n" +
   ".table-wrap tr>:first-child,.tblwrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--grid)}\n" +
   ".table-wrap tr>th:first-child,.tblwrap tr>th:first-child{background:var(--sand)}\n" +
   "/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */\n" +
