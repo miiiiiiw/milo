@@ -31,7 +31,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的文章下次執行會重新套用
-const VERSION = 7;
+const VERSION = 8;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -70,6 +70,29 @@ const CSS =
   "article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}\n" +
   // 字型沿用原文學習、影片學習的 milo 字型規範（TYPE_CSS，2026-12-08 與使用者確認）；表格字級同原文學習的 .tbl
   "article table{font-size:14px;line-height:22px}\n" +
+  // 表格（2026-12-12）：不再硬塞進螢幕寬度。短字（標題、分數）不換行、長文字欄固定閱讀寬度，
+  // 表格比螢幕寬時左右滑；第一欄固定在左邊，右側陰影提示還能往右滑。mz-nw／mz-long 由同步依格內字數加上。
+  ".table-wrap,.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.16),transparent) left/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.16),transparent) right/10px 100% no-repeat scroll}\n" +
+  ".table-wrap table,.tblwrap table{min-width:100%;width:100%}\n" +
+  "article td,article th{overflow-wrap:anywhere}article td code{word-break:break-all}\n" +
+  "article td.mz-xs{white-space:nowrap}\n" +
+  "@media (min-width:641px){article td.mz-long{min-width:12em}article td.mz-mid{min-width:6em}}\n" +
+  ".table-wrap tr>:first-child,.tblwrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--grid)}\n" +
+  ".table-wrap tr>th:first-child,.tblwrap tr>th:first-child{background:var(--sand)}\n" +
+  // 手機（≤640px）：4 欄以上的表格改成一列一張卡片；第一格當卡片標題，短值排成標籤，長文字整段放下面
+  "@media (max-width:640px){" +
+  ".table-wrap:has(.mz-cards),.tblwrap:has(.mz-cards){background:none;overflow:visible}" +
+  "table.mz-cards,table.mz-cards tbody,table.mz-cards thead,table.mz-cards tr,table.mz-cards td,table.mz-cards th{display:block;width:auto!important;min-width:0!important;max-width:100%}" +
+  "table.mz-cards{border:0}" +
+  "table.mz-cards tr.mz-head{display:none}" +
+  "table.mz-cards tr{border:1px solid var(--grid);border-radius:6px;margin:0 0 .75rem;padding:.65rem .85rem .7rem;background:var(--sand)}" +
+  "table.mz-cards td,table.mz-cards th{border:0;padding:.12rem 0;position:static!important;box-shadow:none!important;background:none!important;white-space:normal}" +
+  "table.mz-cards tr>:first-child{font-weight:600;color:var(--ink);font-size:15px;line-height:1.5;padding-bottom:.4rem;margin-bottom:.35rem;border-bottom:1px solid var(--grid)}" +
+  "table.mz-cards tr>.mz-nw:not(:first-child){display:inline-block;margin:0 1rem .25rem 0;white-space:nowrap}" +
+  "table.mz-cards tr>.mz-nw:not(:first-child)::before{content:attr(data-label);color:var(--olive);font-size:12px;font-weight:400;margin-right:.4rem}" +
+  "table.mz-cards tr>:not(.mz-nw):not(:first-child){margin-top:.35rem}" +
+  "table.mz-cards tr>:not(.mz-nw):not(:first-child)::before{content:attr(data-label);display:block;color:var(--olive);font-size:12px;font-weight:400;margin-bottom:.1rem}" +
+  "}\n" +
   "/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */\n" +
   ".page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}\n" +
   ".eyebrow{color:var(--olive)}\n" +
@@ -194,6 +217,36 @@ function transform(html, { series, seriesName, date, description, keywords, note
   // 小段的「Takeaway：」「往下讀：」段落加上層級樣式（標籤去掉冒號，文字不動）
   s = s.replace(/<p>\s*<strong>\s*Takeaway\s*[：:]\s*<\/strong>\s*/gi, '<p class="mz-takeaway"><strong>Takeaway</strong>');
   s = s.replace(/<p>\s*<strong>\s*往下讀\s*[：:]\s*<\/strong>\s*/g, '<p class="mz-next"><strong>往下讀</strong>');
+  // 沒包捲動容器的表格補包一層，所有表格都用同一套手機排版
+  s = s.replace(/(<div class="(?:table-wrap|tblwrap)">\s*)?(<table[\s>][\s\S]*?<\/table>)/gi, (m, wrap, t) => (wrap ? m : `<div class="table-wrap">${t}</div>`));
+  // 表格格子依字數加 class：短字不換行、長文字給閱讀寬度（見 CSS）
+  s = s.replace(/<(td|th)(\s[^>]*)?>([\s\S]*?)<\/\1>/gi, (m, tag, attrs = "", inner) => {
+    if (/<(table|br|ul|ol|p)\b/i.test(inner)) return m;
+    const n = strip(inner).length;
+    const cls = n <= 6 ? "mz-nw mz-xs" : n <= (tag.toLowerCase() === "th" ? 16 : 12) ? "mz-nw" : n >= 40 ? "mz-long" : n >= 16 ? "mz-mid" : "";
+    if (!cls) return m;
+    const a = /\sclass=["']/i.test(attrs) ? attrs.replace(/\sclass=(["'])/i, ` class=$1${cls} `) : `${attrs} class="${cls}"`;
+    return `<${tag}${a}>${inner}</${tag}>`;
+  });
+  // 手機卡片：4 欄以上、沒有合併儲存格的表格，加上 mz-cards 與每格的 data-label（取自標題列），手機上一列一張卡片
+  s = s.replace(/<table([^>]*)>([\s\S]*?)<\/table>/gi, (m, tattrs, body) => {
+    if (/\b(colspan|rowspan)=/i.test(body)) return m;
+    const rows = [...body.matchAll(/<tr([^>]*)>([\s\S]*?)<\/tr>/gi)];
+    if (!rows.length) return m;
+    const cellsOf = (r) => [...r.matchAll(/<(td|th)(\s[^>]*)?>([\s\S]*?)<\/\1>/gi)];
+    const head = cellsOf(rows[0][2]);
+    if (head.length < 4 || head.some((c) => c[1].toLowerCase() !== "th")) return m;
+    const labels = head.map((c) => esc(strip(c[3])));
+    let first = true;
+    body = body.replace(/<tr([^>]*)>([\s\S]*?)<\/tr>/gi, (rm, ra, rb) => {
+      if (first) { first = false; return `<tr class="mz-head"${ra}>${rb}</tr>`; }
+      let i = 0;
+      rb = rb.replace(/<(td|th)(\s[^>]*)?>/gi, (cm, ct, ca = "") => `<${ct}${ca} data-label="${labels[i++] || ""}">`);
+      return `<tr${ra}>${rb}</tr>`;
+    });
+    const ta = /\sclass=["']/i.test(tattrs) ? tattrs.replace(/\sclass=(["'])/i, " class=$1mz-cards ") : `${tattrs} class="mz-cards"`;
+    return `<table${ta}>${body}</table>`;
+  });
   // meta
   s = setMeta(s, "date", date);
   if (description) s = setMeta(s, "description", description);
