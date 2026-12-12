@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory</title>
+<meta name="category" content="build">
+<meta name="keywords" content="AI 工程知識地圖, Memory, Claude Code, AGENTS.md, Context Engineering, 長任務">
+<meta name="description" content="Memory 是寫給下一次對話的筆記：只記從程式碼和文件推不出來的事，用一份精簡的索引指向細節，過期了就改或刪。">
+<meta name="date" content="2026-11-01">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+pre.code-block {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre.code-block code { background: none; padding: 0; font-size: 0.9rem; }
+blockquote.quote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--mustard);
+}
+blockquote.quote p { margin: 0.3rem 0; font-style: italic; }
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+article table{font-size:14px;line-height:22px}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>Memory</h1>
+  <p class="meta meta-extra">寫於 2026-11-01</p>
+</header>
+<figure class="hero">
+  <img decoding="async" src="web/00-cover.webp" alt="Memory" width="1344" height="756">
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>Memory 是寫給下一次對話的筆記：只記從程式碼和文件推不出來的事，用一份精簡的索引指向細節，過期了就改或刪。</p>
+
+</aside>
+<h2>為什麼要讀</h2>
+<p>每次開一個新的 Claude Code 對話，它都從一片空白開始。上次花了十分鐘講清楚的偏好、上週才確定的專案決定、已經糾正過兩次的錯，這次全部要重來一遍。</p>
+<p>要讓 AI 記得，最直覺的想像是它像人一樣「記住」聊過的事。實際上，模型本身什麼都不會留下，每一次對話都是新的。那麼，跨對話的記憶到底存在哪裡？什麼該記、什麼不該記？</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/01-why-read.webp" alt="為什麼要讀：同一個解釋第二次講給一台空白表情的電腦聽，牆上日曆翻到新的一頁" width="1344" height="756">
+</figure>
+<h2>核心觀念</h2>
+<p>Memory 是讓偏好、進度和決策跨步驟、跨對話保留下來的機制，資訊過期時也要能更新。它屬於 <a class="wiki" href="../context-engineering/">Context Engineering</a>：記憶的作用，是在下一次對話開始時，把值得保留的資訊放回 Context。</p>
+<p>它常和 <a class="wiki" href="../rag/">RAG</a> 混在一起。RAG 解決「需要時去哪裡查」，面對的是一大批既有的資料；Memory 決定「哪些資訊值得一直保留」，內容是工作過程中慢慢累積出來的。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/02-memory-and-rag.webp" alt="Memory 和 RAG：左邊在大書庫翻找，標「RAG：需要時去哪裡查」；右邊把工作中學到的事寫進隨身筆記本，標「Memory：哪些值得一直留著」" width="1344" height="756">
+</figure>
+<p>模型沒有記憶，所以 Memory 一定存在模型以外的地方，最常見的就是檔案。每次對話開始時讀進來，工作中學到新東西時寫回去。</p>
+<h3>兩種記憶：人寫的指示，和 AI 自己記的筆記</h3>
+<p>Claude Code 用兩套機制跨對話保留資訊：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>專案指示檔（<code>AGENTS.md</code>、<code>CLAUDE.md</code>）</th>
+<th>自動記憶</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>誰寫</td>
+<td>人</td>
+<td>AI 自己</td>
+</tr>
+<tr>
+<td>內容</td>
+<td>指示和規則</td>
+<td>學到的事和模式</td>
+</tr>
+<tr>
+<td>範圍</td>
+<td>專案、個人或整個組織</td>
+<td>每個 repo 一份</td>
+</tr>
+<tr>
+<td>載入</td>
+<td>每次對話開始時整份載入</td>
+<td>每次對話開始時，只載入索引的前 200 行或 25KB</td>
+</tr>
+<tr>
+<td>適合放</td>
+<td>程式碼規範、工作流程、專案架構</td>
+<td>使用者的偏好、糾正過的錯、從程式碼看不出來的專案背景</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/03-two-kinds-of-memory.webp" alt="兩種記憶：左邊「專案指示檔」，人寫、指示和規則、每次整份載入；右邊「自動記憶」，AI 自己記、學到的事、只載入索引前 200 行" width="1344" height="756">
+</figure>
+<p>repo 裡只有 <code>AGENTS.md</code>、沒有 <code>CLAUDE.md</code> 時，Claude Code 會直接讀 <code>AGENTS.md</code>，所以同一份指示檔可以同時給好幾種 AI 工具用。</p>
+<p>自動記憶會記四種東西：使用者的角色和偏好、使用者給的糾正和確認過的做法、從程式碼和 git 紀錄看不出來的專案進度和決定，以及外部資源的位置。能從程式碼推出來的，例如架構、檔案路徑，它不記；指示檔已經寫過的，也不重複記。</p>
+<p>記憶的結構是一份索引加上很多小檔案：索引每一行指向一則記憶，每次對話都載入；細節放在個別的檔案裡，需要時才讀：</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/04-memory-loading-flow.webp" alt="記憶怎麼載入和累積：新的對話開始時載入專案指示檔和 MEMORY.md 索引，索引需要時才讀偏好、糾正過的錯、專案的決定；工作中學到的新東西寫成新的記憶檔，再登記回索引" width="1344" height="756">
+</figure>
+<p>這和 <a class="wiki" href="../context-engineering/">Context Engineering</a> 的「需要時再取」是同一個想法：每次只放一份小而穩定的入口，細節留著線索，用到時再讀。</p>
+<h3>什麼值得記</h3>
+<p>專案指示檔，是寫下「本來每次都要重講一遍的事」的地方。四個訊號代表該寫進去了：</p>
+<ul>
+<li>AI 第二次犯同樣的錯。</li>
+<li>code review 抓到一個 AI 應該知道、卻不知道的專案慣例。</li>
+<li>這次對話裡打的糾正，和上次打的一樣。</li>
+<li>新加入的同事也需要同樣的背景才能上手。</li>
+</ul>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/05-what-is-worth-remembering.webp" alt="什麼值得記：同樣的錯犯第二次、code review 抓到慣例、同樣的糾正打第二次、新同事也需要" width="1344" height="756">
+</figure>
+<p>寫的時候，要具體到可以驗證：「用 2 個空格縮排」，而不是「把格式弄整齊」；「commit 前先跑 <code>npm test</code>」，而不是「記得測試」。每份檔案盡量控制在 200 行以內，越長越佔 Context，AI 也越不容易照做。多步驟的作業程序，改寫成 <a class="wiki" href="../skills/">Skills</a>；只和某一部分程式碼有關的規則，放進只在處理那些檔案時才載入的規則檔。</p>
+<p>兩條指示互相矛盾時，AI 可能隨便挑一條照做，所以要定期檢查，刪掉過時或衝突的內容。</p>
+<h3>記憶不是強制</h3>
+<p>指示檔和記憶，對 AI 來說都是 Context，不是強制執行的設定。寫了「不要刪除這個資料夾」，它通常會照做，但不保證。一定要擋住的動作，要用系統機制擋，例如在工具執行前觸發的 hook，這屬於 <a class="wiki" href="../guardrails/">Guardrails</a> 的範圍。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/06-memory-not-enforced.webp" alt="記憶不是強制：門上貼著「不要刪除」的紙條只是 Context，真正擋住的是上鎖的閘門「hook」" width="1344" height="756">
+</figure>
+<h3>長任務的記憶</h3>
+<p>在 Agent 的長任務裡，記憶是應付中斷的機制。Anthropic 的記憶工具會在任務開始前先檢查記憶資料夾，工作中把進度、狀態和想法寫進去，並且預設「Context 隨時可能被重置」：沒寫進記憶的進度，就可能消失。</p>
+<p>記憶和 <a class="wiki" href="../context-compression/">Context Compression</a> 常一起用，但分工不同。壓縮會把舊的對話摘要起來，讓 Context 保持精簡；記憶則保存「一定要撐過摘要」的資訊。在 Claude Code 裡，用 <code>/compact</code> 壓縮之後，只在對話裡交代過的指示可能就不見了，寫進專案指示檔的則會被重新讀進來。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/07-compression-and-memory.webp" alt="壓縮和記憶：左邊長對話捲被壓成小摘要卡，標「壓縮：讓這次撐下去」；右邊把重點卡片放進對話外的檔案櫃，標「記憶：讓下一次接得上」" width="1344" height="756">
+</figure>
+<p>跨好幾個工作階段的軟體專案，可以刻意設計記憶檔：第一個階段先建立進度紀錄和功能清單，之後每個階段開工先讀、收工前更新。這和 <a class="wiki" href="../harness-engineering/">Harness Engineering</a> 裡長任務的接續方式是同一套做法。</p>
+<h3>記憶也要維護</h3>
+<p>記憶會累積，也會過期。自己打造記憶功能時，要處理的事包括：</p>
+<ul>
+<li><strong>過期</strong>：定期刪掉很久沒被讀過的記憶。Claude Code 會在記憶檔裡記下最後修改的時間，讓人和 AI 都看得出這則記憶有多新。</li>
+<li><strong>大小</strong>：限制每個檔案的大小，太長就分頁讀。</li>
+<li><strong>敏感資訊</strong>：AI 通常不會把敏感資料寫進記憶，但要更確定，就在寫入前另外過濾。</li>
+<li><strong>路徑</strong>：所有讀寫都限制在記憶資料夾裡，避免被誘導去讀寫資料夾外的檔案。</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>數字</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自動記憶的索引，每次載入的上限</td>
+<td>前 200 行或 25KB，取先到者</td>
+<td>Claude Code, How Claude remembers your project</td>
+</tr>
+<tr>
+<td>專案指示檔建議的長度</td>
+<td>每份 200 行以內</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>會被整份略過的指示檔</td>
+<td>超過 4 MiB</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2>哪裡不一樣</h2>
+<p>AI 的記憶，原本想像成像人一樣的記性：聊過的事，它就記得。</p>
+<p>拆開來看，記憶就是一組檔案，而且是刻意寫、刻意整理的檔案：一份精簡的索引、一則一個檔案、記下修改時間、過期就刪。這個結構，和用 Obsidian 整理筆記幾乎一樣，好的記憶系統和好的筆記系統，處理的是同一個問題。</p>
+<p>這也解開了總綱留下的一個疑問：摘要後保留下來的舊紀錄，算不算 Memory？比較清楚的分法是看目的。壓縮是為了讓這一次對話撐下去，摘要隨著對話結束而消失；記憶是為了讓下一次對話接得上，所以要寫進對話以外的地方，而且只留值得留的部分。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/08-whats-different.webp" alt="哪裡不一樣：一張索引表、很多張標了日期的小卡片，過期的卡片丟進回收桶" width="1344" height="756">
+</figure>
+<h2>怎麼用起來</h2>
+<ul>
+<li>同一個糾正打第二次時，把它寫進 <code>AGENTS.md</code>。</li>
+<li>寫指示時，寫到可以驗證的程度，例如具體的指令、路徑和數字。</li>
+<li><code>AGENTS.md</code> 超過 200 行時，把只在特定工作用到的部分拆成 Skill 或另一份規則檔。</li>
+<li>定期打開 <code>/memory</code>，看看自動記憶記了什麼，刪掉錯的和過時的。</li>
+<li>一定不能發生的動作，不要只寫在指示檔裡，改用 hook 這類機制擋下來。</li>
+<li>長任務做到一半要換對話時，先把進度和決定寫進檔案，再開新的對話。</li>
+</ul>
+<p>下一步可以試的：在 Claude Code 裡打開 <code>/memory</code>，讀一遍目前的自動記憶，找出一則已經過時或不正確的，改掉或刪掉。</p>
+<h2>邊界與疑問</h2>
+<p>記錯的記憶比沒有記憶更麻煩：一則錯誤的記憶，會在之後每一次對話裡被當成事實。所以記憶需要的不只是寫入，還有定期的檢查和刪除。</p>
+<p>Claude Code 的自動記憶只存在這台電腦上，不會同步到其他電腦或雲端環境。在不同裝置之間切換時，想要共用的記憶，要寫進專案指示檔或放在會同步的資料夾裡。</p>
+<aside class="callout question">
+<p>個人層級和專案層級的記憶，界線要怎麼劃？例如「回答用繁體中文」顯然是個人的，但「筆記的標題要直白簡潔」算個人偏好，還是這個筆記專案的規則？</p>
+
+</aside>
+
+<aside class="callout question">
+<p>自動記憶由 AI 自己決定記什麼。它記下來的，和人覺得重要的，落差會有多大？要多久檢查一次才夠？</p>
+
+</aside>
+<h2>連結</h2>
+<ul>
+<li><a class="wiki" href="../context-engineering/">Context Engineering</a>：Memory 負責在下一次對話開始時，把值得保留的資訊放回 Context</li>
+<li><a class="wiki" href="../how-to-make-ai-reliable/">怎麼讓 AI 可靠地完成工作？</a>：總綱，Memory 屬於第一階段「讓 AI 理解」</li>
+<li><a class="wiki" href="../rag/">RAG</a>：RAG 從一大批既有資料裡查，Memory 保留工作中累積出來的資訊</li>
+<li><a class="wiki" href="../context-compression/">Context Compression</a>：壓縮讓這次對話撐下去，記憶讓下一次對話接得上</li>
+<li><a class="wiki" href="../harness-engineering/">Harness Engineering</a>：長任務的進度紀錄和功能清單，就是刻意設計的記憶</li>
+<li><span class="wiki">Agent-first Repository</span>：決定寫進 repo，是讓整個專案擁有記憶</li>
+<li><a class="wiki" href="../skills/">Skills</a>：多步驟的作業程序不放在指示檔裡，改寫成需要時才載入的 Skill</li>
+<li><a class="wiki" href="../guardrails/">Guardrails</a>：記憶只是 Context，一定要擋住的動作交給系統機制</li>
+</ul>
+<p><strong>來源</strong>（2026-11-01 查閱）</p>
+<ul>
+<li><a href="https://code.claude.com/docs/en/memory">Claude Code — How Claude remembers your project</a>：專案指示檔和自動記憶的分工、<code>AGENTS.md</code> 的讀取方式、自動記憶的四種內容、索引和載入上限、什麼值得寫進指示檔、記憶不是強制設定、壓縮後指示的保留、記憶只存在本機</li>
+<li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool">Anthropic — Memory tool</a>：開工前先檢查記憶、預設隨時會中斷、和壓縮搭配、跨工作階段的設計方式、過期與大小限制、敏感資訊與路徑保護</li>
+<li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic — Effective Context Engineering for AI Agents</a>：結構化筆記作為 Agent 的記憶</li>
+<li>AI Engineering 知識地圖 v1.0：Memory 的定位、和 RAG 的分界、過期記憶要更新</li>
+</ul>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../mcp/"><small>← 上一篇</small>MCP</a><a class="next" href="../rag/"><small>下一篇 →</small>RAG</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 18 篇</a></nav>
+</article>
+</body>
+</html>
