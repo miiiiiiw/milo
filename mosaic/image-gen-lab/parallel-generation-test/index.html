@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一次送出多張：三種生圖引擎實測</title>
+<meta name="keywords" content="生圖實驗室, 生圖, Google Flow, Muse, Grok Bot 內建生圖, 同時送出, 文字準確度, Nano Banana">
+<meta name="description" content="同一組 5 張知識卡，Google Flow、Muse、Grok Bot 內建生圖各自一次同時送出：三家都全部成功，字最準的是 Flow（0 處錯字），內建生圖錯 7 處，Muse 錯 11 處。">
+<meta name="date" content="2026-12-12">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+pre.code-block {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre.code-block code { background: none; padding: 0; font-size: 0.9rem; }
+blockquote.quote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--mustard);
+}
+blockquote.quote p { margin: 0.3rem 0; font-style: italic; }
+
+/* —— 生圖實驗室：本篇追加 —— */
+.lead { font-size: 1.08rem; color: var(--ink); font-weight: 600; margin: 0.9rem 0 0.7rem; line-height: 1.7; }
+figure.article-fig { margin-top: 0.9rem; }
+figcaption { margin: 0.4rem 0 0; font-size: 0.82rem; color: var(--olive); letter-spacing: 0.02em; }
+details.more { margin: 0.8rem 0 1.4rem; border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; }
+details.more > summary { cursor: pointer; color: var(--olive); font-size: 0.88rem; letter-spacing: 0.06em; list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "＋ "; }
+details.more[open] > summary::before { content: "－ "; }
+details.more[open] > summary { margin-bottom: 0.4rem; }
+details.more p, details.more li { font-size: 0.93rem; }
+.ph { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #E1DDD2; border: 1px dashed var(--rule); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; color: var(--ink-soft); text-align: center; font-size: 0.85rem; border-radius: 2px; }
+.ph b { font-size: 1rem; color: var(--ink); }
+.bars { margin: 1rem 0 0.4rem; }
+.bar-row { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: 0.6rem; margin: 0.45rem 0; font-size: 0.9rem; }
+.bar-row .name { color: var(--ink); font-weight: 600; line-height: 1.3; }
+.bar-track { position: relative; background: var(--sand); height: 1.7rem; border-radius: 2px; }
+.bar { height: 100%; min-width: 3px; background: var(--rule); border-radius: 2px; display: flex; align-items: center; justify-content: flex-end; padding: 0 0.5rem; width: var(--w); color: var(--ink); font-size: 0.84rem; white-space: nowrap; }
+.bar.flow { background: var(--mustard); }
+.bar.muse { background: var(--dust); color: #fff; }
+.bar.builtin { background: var(--olive); color: #fff; }
+.bar.zero { background: transparent; justify-content: flex-start; padding-left: 0.4rem; border-left: 3px solid var(--mustard); }
+.bar-note { font-size: 0.8rem; color: var(--olive); margin: 0.2rem 0 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 1rem; padding: 0; list-style: none; }
+.chips li { margin: 0; padding: 0.3rem 0.7rem; background: var(--tip-bg); border: 1px solid var(--grid); border-radius: 999px; font-size: 0.86rem; color: var(--ink); }
+.typo-pair { margin: 0.9rem 0; }
+.timeline { list-style: none; margin: 1.4rem 0 1rem; padding: 0 0 0 1.3rem; border-left: 2px solid var(--rule); }
+.timeline > li { position: relative; margin: 0 0 1.35rem; padding: 0; }
+.timeline > li::before { content: ""; position: absolute; left: -1.77rem; top: 0.5rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--paper); border: 2px solid var(--mustard); }
+.timeline > li.final::before { background: var(--mustard); }
+.timeline .when { display: block; font-size: 0.78rem; color: var(--olive); letter-spacing: 0.08em; }
+.timeline .what { margin: 0.1rem 0 0; color: var(--ink); font-weight: 600; }
+.timeline details.more { margin: 0.3rem 0 0; }
+.unverified { color: #8A5A1A; font-weight: 600; }
+
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+article table{font-size:14px;line-height:22px}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · 生圖實驗室</p>
+  <h1>一次送出多張：三種生圖引擎實測</h1>
+  <p class="meta meta-extra">寫於 2026-12-12</p>
+</header>
+<figure class="hero">
+  <img decoding="async" src="web/00-cover.webp" alt="一次送出多張：三種生圖引擎實測，封面" width="1920" height="1080">
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>同一組 5 張卡，三個引擎各自一次同時送出，全部成功。差在字：Flow 約 1970 字 0 處錯，Grok Bot 內建生圖錯 7 處，Muse 錯 11 處，所以最後只讓 Flow 當主力。</p>
+</aside>
+
+<h2>1. 結論</h2>
+<p class="lead">三家都撐得住一次送出 5 張，字最準的是 Flow。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/01-three-cards.webp" alt="同一張總覽卡，由 Flow、Muse、Grok Bot 內建生圖各畫一次，版面都對，字的準確度不同" width="2384" height="1121">
+<figcaption>同一張總覽卡，三個引擎各畫一次。看起來都像樣，差別要靠放大逐字讀。</figcaption>
+</figure>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>三家都沒有失敗、被擋、限流，也沒有重試。</li>
+<li>錯字數以 5 張卡合計約 1970 字計算。樣本只有 5 張、各跑一次，只能當參考。</li>
+</ul>
+</details>
+
+<h2>2. 怎麼測</h2>
+<p class="lead">同樣 5 個提示詞，每個引擎都一次同時送出 5 張。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/02-race.webp" alt="三條跑道上的三位跑者站在同一條起跑線同時起跑，角色在一旁當裁判揮旗" width="1920" height="1080">
+<figcaption>三條跑道、同時起跑。</figcaption>
+</figure>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>題材是 5 張知識卡（總覽、四種模式、風格角色引擎、知識卡兩種用法、組合範例），3:4 直式，每張 300 到 450 字。這是我的生圖助手的使用說明，只當測試題材。</li>
+<li>提示詞原樣沒改，每次都附 3 張角色設定圖當參考。只量測，沒有因為錯字重畫。</li>
+<li>Flow 在瀏覽器裡操作，用 Nano Banana 3；Muse 是 OpenRouter 上的 meta/muse-image，5 個請求同時送出；Grok Bot 內建生圖也是 5 個請求同時送出。</li>
+<li>時間上，Flow 的 5 張是當天上午先跑的，Muse 和內建生圖是稍後的；比的是各自「一次同時送出 5 張」的表現，不是同一分鐘的競賽。</li>
+</ul>
+</details>
+
+<h2>3. 速度和花費</h2>
+<p class="lead">三家都在 2 分鐘內畫完 5 張，只有 Muse 要付錢，共 US$0.05。</p>
+<div class="bars" role="img" aria-label="5 張全部畫完的總時間：Muse 50 秒、Flow 約 90 秒內、Grok Bot 內建生圖 121 秒">
+  <div class="bar-row"><span class="name">Muse</span><div class="bar-track"><div class="bar muse" style="--w:41%">50 秒</div></div></div>
+  <div class="bar-row"><span class="name">Flow</span><div class="bar-track"><div class="bar flow" style="--w:74%">約 90 秒內</div></div></div>
+  <div class="bar-row"><span class="name">Grok Bot 內建生圖</span><div class="bar-track"><div class="bar builtin" style="--w:100%">121 秒</div></div></div>
+</div>
+<p class="bar-note">5 張全部畫完的總時間。</p>
+<ul class="chips">
+<li>Flow：0 點</li>
+<li>Muse：US$0.05</li>
+<li>Grok Bot 內建生圖：不花錢</li>
+</ul>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>每張耗時：Flow 都不到 40 秒；Muse 約 28 到 50 秒；內建生圖 39 到 121 秒，落差很大，最慢的是總覽卡。</li>
+<li>Flow 的總時間是從送出第一張到最後一張畫完，約 1.5 分鐘內；Flow 顯示每張用 0 點。</li>
+<li>Muse 每張 US$0.01，由回應裡的用量欄位讀出。內建生圖不花 API 或 OpenRouter 額度。</li>
+</ul>
+</details>
+
+<h2>4. 字準不準</h2>
+<p class="lead">約 1970 字裡，Flow 錯 0 處，Grok Bot 內建生圖錯 7 處，Muse 錯 11 處。</p>
+<div class="bars" role="img" aria-label="錯字處數：Flow 0、Grok Bot 內建生圖 7、Muse 11">
+  <div class="bar-row"><span class="name">Flow</span><div class="bar-track"><div class="bar flow zero" style="--w:2%">0</div></div></div>
+  <div class="bar-row"><span class="name">Grok Bot 內建生圖</span><div class="bar-track"><div class="bar builtin" style="--w:64%">7 處</div></div></div>
+  <div class="bar-row"><span class="name">Muse</span><div class="bar-track"><div class="bar muse" style="--w:100%">11 處</div></div></div>
+</div>
+<p>有些錯會直接改掉意思。Muse 把「丟給」畫成「去給」；內建生圖把「全文」畫成「全程」，只差一個字，意思就變了。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/04-typo-a-give.webp" alt="上方 Flow 畫的是「把下一篇文章丟給萬花筒」，下方 Muse 把「丟」畫成了「去」" width="1056" height="500">
+<figcaption>Muse：「丟給」變成「去給」。</figcaption>
+</figure>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/04-typo-b-fulltext.webp" alt="上方 Flow 畫的是「丟全文」，下方 Grok Bot 內建生圖畫成「丟全程」" width="1056" height="295">
+<figcaption>Grok Bot 內建生圖：「全文」變成「全程」。</figcaption>
+</figure>
+<details class="more">
+<summary>補充：其他三種錯法</summary>
+<ul>
+<li>缺字：Muse 的「挑一篇文章」少了「文」。</li>
+<li>標點錯：內建生圖把逗號畫成「；」和「・」。</li>
+<li>把排版符號印出來：Muse 把提示詞裡的換行記號「/」直接印在圖上。之後走 Muse，提示詞改寫「換行」。</li>
+<li>錯的組成：Muse 11 處是錯字 3、缺字 2、多字或多符號 5、符號錯 1；內建生圖 7 處是錯字 3、符號錯或多餘 4。</li>
+<li>Flow 的文字 0 錯，不代表完美：整張多了一圈細框線，角色指的是另一隻手，但不影響讀字。</li>
+</ul>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/04-typo-c-missing.webp" alt="上方 Flow 畫的是「挑一篇文章」，下方 Muse 少了「文」字" width="1056" height="548">
+<figcaption>Muse：少了「文」。</figcaption>
+</figure>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/04-typo-d-punct.webp" alt="上方 Flow 的標點正確，下方 Grok Bot 內建生圖把逗號畫成分號和圓點" width="1056" height="520">
+<figcaption>Grok Bot 內建生圖：標點變形。</figcaption>
+</figure>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/04-typo-e-slash.webp" alt="上方 Flow 畫的是「先選模式再視需要加」，下方 Muse 把換行記號斜線直接印在字中間" width="1056" height="576">
+<figcaption>Muse：換行記號「/」被印出來。</figcaption>
+</figure>
+</details>
+
+<h2>5. 清晰度</h2>
+<p class="lead">原圖像素 Flow 最多，內建生圖最少；放大看，字邊和線條的差別才出來。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/05-sharpness.webp" alt="同一個對話框，由上到下是 Flow、Muse、Grok Bot 內建生圖的原圖局部放大到同樣寬度，內建生圖的字邊較糊" width="816" height="1248">
+<figcaption>同一個對話框，裁自三家的原圖，放大成同樣寬度。</figcaption>
+</figure>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>原圖尺寸：Flow 1752×2336、Muse 1344×1792、Grok Bot 內建生圖 864×1152，比例都是 3:4。</li>
+<li>交件統一縮放成 1200×1600，內建生圖是放大，Flow 和 Muse 是縮小。</li>
+<li>在手機上直接看，差別不大；要放大看細節或印出來，才分得出來。</li>
+</ul>
+</details>
+
+<h2>6. 所以怎麼排順序</h2>
+<p class="lead">Flow 當主力，其他引擎依序接手。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/06-relay.webp" alt="接力賽交棒：第一棒跑得最快最穩，後面的棒次依序待命，角色在旁邊指揮" width="1920" height="1080">
+<figcaption>第一棒最穩，後面的棒次待命。</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+<thead><tr><th>引擎</th><th>適合</th><th>要注意</th></tr></thead>
+<tbody>
+<tr><td>Flow</td><td>字多、要準的圖，先交給它</td><td>要在瀏覽器裡操作；每天能畫幾張還不知道</td></tr>
+<tr><td>Muse</td><td>Flow 用不了時，要快、可以付一點錢</td><td>字要逐字核對，換行別用「/」</td></tr>
+<tr><td>Grok Bot 內建生圖</td><td>不花錢的最後一道</td><td>最慢、解析度最低，標點容易錯，交圖要標明</td></tr>
+</tbody>
+</table>
+</div>
+<details class="more">
+<summary>補充：目前的完整順序</summary>
+<ul>
+<li>2026-12-31 前：Flow（先用 Nano Banana 3，不行換 2.1）→ agy → Muse → Grok Bot 內建生圖。agy 是 Google 的 Antigravity CLI 生圖工具。</li>
+<li>2027-01-01 起：Gemini API 回到 Flow 之後，當第二層。</li>
+<li>Muse 和內建生圖也允許同一組同時送出，但不管哪個引擎，有字的圖都照樣逐字核對。</li>
+</ul>
+</details>
+
+<h2>7. 還沒解的事</h2>
+<p class="lead">這只是 5 張的小樣本，有幾件事還不知道。</p>
+<ul>
+<li>Flow 每天能畫幾張，還不知道。</li>
+<li>Muse 還沒接進自動化的生圖工具，現在要另外跑腳本。</li>
+<li>樣本只有 5 張、各跑一次，錯字數字會浮動，只能當參考。</li>
+</ul>
+
+<h2>8. 為什麼最後只用 Flow</h2>
+<p class="lead">這個選擇不是一次定的，是兩天裡一步一步試出來的。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/08-path.webp" alt="一條小路從左往右延伸，沿路八個路標依序是手冊、評估、單張比較、額度驚嚇、加一層備援、連發測試、五張試跑、今日實測；角色側身朝右，推開寫著 Flow 的門；路下方的岔路上有一間寫著 Gemini 網頁版的小屋，窗戶亮著" width="1920" height="1080">
+<figcaption>從手冊到今天的實測，一站一站走到 Flow 的門口；Gemini 網頁版留在岔路上，隨時可以回去用。</figcaption>
+</figure>
+<ol class="timeline">
+<li>
+<span class="when">12/11 · 起點</span>
+<p class="what">生圖額度很緊，我想試試手上的 Gemini Pro 會員。</p>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>當時 agy 的生圖額度很緊、常回 429（太多請求），Gemini API 也停用到 12/31。</li>
+<li>我是 Gemini Pro 會員，於是研究用 Gemini 網頁版和 Google Flow 生圖，寫成一份操作手冊。</li>
+<li>手冊的分工：系列圖、固定角色、多張變體走 Flow；單張發想、對話式修圖走網頁版。做法是讓 Mac 上的 agy 透過 BrowserMCP（一種 <a class="wiki" href="../../../mosaic/ai-engineering-map/mcp/">MCP</a> 工具）接管本機的 Chrome。</li>
+<li>手冊裡有兩個說法，到現在都<span class="unverified">尚未證實</span>：「網頁版每天 100 次」和「Flow 有獨立的每日配額」。</li>
+</ul>
+</details>
+</li>
+<li>
+<span class="when">12/11 16:57 · 評估</span>
+<p class="what">方向可行，但改成在共用雲端電腦的瀏覽器操作，不走 Mac。</p>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>走 Mac 的話，每一步都要按核准，Mac 也得一直開著。</li>
+<li>代價是點螢幕比較慢，也比較耗 Grok Bot 額度。</li>
+</ul>
+</details>
+</li>
+<li>
+<span class="when">12/11 17:37 · 單張對照</span>
+<p class="what">同一張卡兩邊都畫得一樣準，Flow 比較順，選 Flow。</p>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>同一張「四種模式」卡、同樣的提示詞、帶 3 張角色設定圖。網頁版和 Flow 都 0 錯字、1752×2336、沒有浮水印。</li>
+<li>Flow 約 35 秒，可以直接選 Nano Banana 3、2K、3:4，並標示「使用 0 點」。</li>
+<li>網頁版約 77 秒，「建立圖像」入口按送出沒反應，要在一般對話裡附圖、貼提示詞才會切成生圖。</li>
+<li>網頁版不是畫得差，是操作卡、速度慢；留作回頭路。</li>
+</ul>
+</details>
+</li>
+<li>
+<span class="when">12/11 21:11 · 差點降級</span>
+<p class="what">我看到週額度跳到 17%，一度想把 Flow 降成備用。</p>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>實際查過，那次測試不到週額度的 1 個百分點，主要的用量來自其他助手。</li>
+<li>所以維持 Flow 排在 agy 前面。</li>
+</ul>
+</details>
+</li>
+<li>
+<span class="when">12/11 21:19 · 加一層保險</span>
+<p class="what">Flow 的選單也有 Nano Banana 2.1，定成 3 不行就換 2.1。</p>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>順序是 Nano Banana 3，不行換 2.1，再不行才退到 agy。</li>
+<li>範圍先只限知識卡，穩了再擴大。</li>
+</ul>
+</details>
+</li>
+<li>
+<span class="when">12/12 08:25 · 小測試</span>
+<p class="what">定下用法：平常一次 1 張，重畫才開 2 張，整組連續送出。</p>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>數量可選 ×1 到 ×4，×2 一次出 2 張約 30 秒。</li>
+<li>第一張還在畫時可以送第二張，兩張同時畫；但每送一次，提示詞和素材都會清空，要重放。</li>
+<li>模型選單有 Nano Banana 2 Lite、2.1、3；思考程度分低、中、高，固定用中。</li>
+</ul>
+</details>
+</li>
+<li>
+<span class="when">12/12 11:01–11:13 · 5 張試跑</span>
+<p class="what">5 張同時送出全部成功，0 錯字，Flow 變成所有生圖的第一選擇。</p>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>每張不到 40 秒，顯示 0 點，約 1970 字 0 錯字。</li>
+<li>11:38 我的反應是「蠻穩的而且速度比想像中的快」，於是從知識卡擴大到所有生圖類型，都先走 Flow。</li>
+</ul>
+</details>
+</li>
+<li class="final">
+<span class="when">12/12 11:49–12:05 · 本篇實測</span>
+<p class="what">Muse 和內建生圖也同時送出同一組 5 張，三家都成功，字最準的還是 Flow。</p>
+<details class="more">
+<summary>補充</summary>
+<ul>
+<li>之後 Muse 和內建生圖也允許同一組同時送出，但都照樣逐字核對。</li>
+<li>網頁版沒有被淘汰，仍是一條回頭路。</li>
+</ul>
+</details>
+</li>
+</ol>
+<p class="mz-takeaway"><strong>Takeaway</strong>選 Flow 不是因為別家畫不出來，是同樣的題目下，它字最準、操作最順；其他的留作備援。</p>
+<nav class="mz-nav" aria-label="系列導覽"><a class="home" href="../"><small>系列目錄</small>生圖實驗室・共 1 篇</a></nav>
+</article>
+</body>
+</html>

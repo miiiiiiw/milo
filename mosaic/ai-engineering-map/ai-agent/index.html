@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Agent</title>
+<meta name="category" content="build">
+<meta name="keywords" content="AI 工程知識地圖, AI Agent, Agent Loop, Claude Code, 權限, Agent SDK">
+<meta name="description" content="Agent 是在迴圈裡自己決定下一步的模型：能力來自工具，可靠來自限制；步驟事先算得出來的工作，用固定流程就好。">
+<meta name="date" content="2026-11-01">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+pre.code-block {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre.code-block code { background: none; padding: 0; font-size: 0.9rem; }
+blockquote.quote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--mustard);
+}
+blockquote.quote p { margin: 0.3rem 0; font-style: italic; }
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+article table{font-size:14px;line-height:22px}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>AI Agent</h1>
+  <p class="meta meta-extra">寫於 2026-11-01</p>
+</header>
+<figure class="hero">
+  <img decoding="async" src="web/00-cover.webp" alt="AI Agent" width="1344" height="756">
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>Agent 是在迴圈裡自己決定下一步的模型：能力來自工具，可靠來自限制；步驟事先算得出來的工作，用固定流程就好。</p>
+
+</aside>
+<h2>為什麼要讀</h2>
+<p>「Agent」這個詞到處都是：聊天機器人叫 Agent，自動化流程叫 Agent，Claude Code 和 Codex 也叫 Agent。如果什麼都是 Agent，這個詞到底指什麼？</p>
+<p>用 Claude Code 時，它會自己跑測試、讀檔案、改程式，再跑一次測試。這和在聊天視窗裡問 AI 怎麼修 bug，差別在哪裡？是模型比較聰明，還是有別的東西在運作？</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/01-why-read.webp" alt="為什麼要讀：聊天視窗、自動化流程和 Claude Code 終端機各掛著一張「Agent」吊牌，角色在中間搔頭困惑" width="1344" height="756">
+</figure>
+<h2>核心觀念</h2>
+<p>AI Agent 是能自己決定下一步、呼叫工具、完成多步驟任務的 AI 系統。最精簡的說法是：在迴圈裡自主使用工具的模型。它是第二階段「讓 AI 執行」的主角：<a class="wiki" href="../harness-engineering/">Harness Engineering</a> 決定 Agent 在什麼條件下工作，<a class="wiki" href="../loop-engineering/">Loop Engineering</a> 決定它怎麼持續工作。</p>
+<h3>Agent 和固定流程的差別</h3>
+<p>關鍵在於誰決定下一步：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>固定流程</th>
+<th>Agent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>誰決定下一步</td>
+<td>寫好的程式碼，路徑事先排定</td>
+<td>模型自己，依每一步的結果判斷</td>
+</tr>
+<tr>
+<td>適合</td>
+<td>步驟固定、能事先拆清楚的任務</td>
+<td>開放式的問題，事先算不出需要幾步</td>
+</tr>
+<tr>
+<td>代價</td>
+<td>遇到沒想到的情況就卡住</td>
+<td>比較貴、比較慢，錯誤會一路累積</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/02-fixed-flow-vs-agent.webp" alt="固定流程 vs Agent：表格比較誰決定下一步（寫好的程式碼／模型自己）、適合（步驟固定的任務／開放式問題）、代價（遇到沒想到的就卡住／比較貴、比較慢、錯誤會累積）" width="1344" height="756">
+</figure>
+<p>兩者不是二選一，而是一條光譜：從完全固定的流程，到有分支的流程，到完全由模型決定。能用簡單的做法解決，就先不要用 Agent；確定加了自主性會讓結果變好，才往 Agent 那一端走。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/03-autonomy-spectrum.webp" alt="自主性光譜：一條由細到粗的箭頭，從「固定流程」經過「有分支的流程」到「模型決定」；角色旁的便條寫「能用簡單的，就先不要用 Agent」" width="1344" height="756">
+</figure>
+<h3>一個 Agent 怎麼跑</h3>
+<p>每一次 Agent 執行都是同一個循環：模型讀到 Prompt、系統提示詞、工具清單和對話紀錄，決定下一步；如果要用工具，系統就執行工具，把結果交回模型；模型再判斷下一步。直到模型回了一段不呼叫任何工具的文字，這次執行才結束。每繞一圈，叫做一個 turn。</p>
+<p>以「修好 auth.ts 裡失敗的測試」為例，一次執行大概是這樣：</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/04-how-an-agent-runs.webp" alt="一次 Agent 怎麼跑：上方「模型」和「工具」來回的迴圈；下方第 1 個 turn 執行 npm test（3 個測試失敗）、第 2 個 turn 讀取 auth.ts 和測試檔、第 3 個 turn 修改後再跑測試（全部通過）、第 4 個 turn 只回文字，出口「沒有工具呼叫就結束」" width="1344" height="756">
+</figure>
+<p>模型本身只會產生文字。讓它能讀檔、執行指令、改程式的，是工具。以 Claude Code 為例，內建的工具大致分成這幾類：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>類別</th>
+<th>工具</th>
+<th>做什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>檔案操作</td>
+<td>Read、Edit、Write</td>
+<td>讀取、修改、建立檔案</td>
+</tr>
+<tr>
+<td>搜尋</td>
+<td>Glob、Grep</td>
+<td>依檔名找檔案、依內容搜尋</td>
+</tr>
+<tr>
+<td>執行</td>
+<td>Bash</td>
+<td>執行指令、腳本、git 操作</td>
+</tr>
+<tr>
+<td>網路</td>
+<td>WebSearch、WebFetch</td>
+<td>搜尋網路、讀取網頁</td>
+</tr>
+<tr>
+<td>協調</td>
+<td>Agent、Skill、AskUserQuestion</td>
+<td>派出子 Agent、使用 Skill、詢問使用者</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/05-tools-give-hands.webp" alt="工具給它手腳：檔案操作 Read、Edit、Write；搜尋 Glob、Grep；執行 Bash；網路 WebSearch、WebFetch；協調 Agent、Skill、AskUserQuestion；虛線框「MCP 接外部服務」" width="1344" height="756">
+</figure>
+<p>這些之外，還可以用 <a class="wiki" href="../mcp/">MCP</a> 接上外部服務，或自己定義新的工具；工具背後的呼叫方式，是 <a class="wiki" href="../function-calling/">Function Calling</a>。</p>
+<p>Claude Code 本身就是一個 Agent。它的執行迴圈、工具和 Context 管理，也可以透過 Agent SDK 當成函式庫，放進自己的程式裡使用。</p>
+<h3>讓 Agent 停得下來</h3>
+<p>模型覺得做完了，就會停下來；但開放式的任務，例如「改善這個程式碼庫」，可能一直跑下去。所以實際使用時要加上限制：最多跑幾個 turn、最多花多少錢。碰到限制時，執行會停下來，並回報是正常完成、碰到 turn 上限、碰到預算上限，還是中途出錯。</p>
+<p>停止條件和回饋怎麼設計，是 <a class="wiki" href="../loop-engineering/">Loop Engineering</a> 的主題；這裡要記得的是：沒有限制的 Agent，只適合範圍很清楚的任務。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/06-make-agent-stop.webp" alt="讓 Agent 停得下來：迴圈上掛著「turn 上限」和「預算上限」兩個煞車，下方四種結束狀態：正常完成、碰到 turn 上限、碰到預算上限、中途出錯" width="1344" height="756">
+</figure>
+<h3>讓 Agent 受控</h3>
+<p>模型決定要用哪個工具，但工具能不能真的執行，由權限決定。Claude Code 的權限模式，從最謹慎到最放手大致是：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>行為</th>
+<th>適合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>plan</td>
+<td>只探索和規劃，不修改檔案</td>
+<td>先看它打算怎麼做，再決定要不要執行</td>
+</tr>
+<tr>
+<td>default</td>
+<td>需要核准的動作都會先問</td>
+<td>一般的互動使用</td>
+</tr>
+<tr>
+<td>acceptEdits</td>
+<td>自動核准檔案修改和常見的檔案指令，其他指令照規則</td>
+<td>信任它的修改、想加快速度，例如做原型</td>
+</tr>
+<tr>
+<td>auto</td>
+<td>用一個分類模型審查每個動作，決定放行或擋下</td>
+<td>想減少確認，又要保留安全防護</td>
+</tr>
+<tr>
+<td>bypassPermissions</td>
+<td>不問就執行</td>
+<td>只在隔離的環境裡用，例如容器或 CI</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/07-permission-modes.webp" alt="權限五種模式，由謹慎到放手的階梯：plan 只規劃不修改；default 要核准的先問；acceptEdits 自動核准改檔；auto 分類模型審查；bypassPermissions 不問就執行（只在隔離環境）" width="1344" height="756">
+</figure>
+<p>寫這個筆記系列時，auto 模式就擋下過一次：為了讀取一個被網站擋住的頁面，試著用指令偽裝成瀏覽器下載，被判定為繞過網站的機器人檢查而拒絕。後來改由使用者自己在瀏覽器存成 PDF。被擋下的那一刻，就是權限在發揮作用。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>項目</th>
+<th>數字</th>
+<th>來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>修好測試的例子，用掉的 turn</td>
+<td>4 個（3 個呼叫工具，1 個只回文字）</td>
+<td>Claude Code, How the agent loop works</td>
+</tr>
+<tr>
+<td>turn 上限和預算上限的預設值</td>
+<td>都沒有上限，需要自己設定</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2>哪裡不一樣</h2>
+<p>Agent 原本聽起來像「更聰明的聊天機器人」。</p>
+<p>拆開來看，讓 AI 變成 Agent 的，不是更聰明的模型，而是周圍的結構：一個會一直繞下去的迴圈、一組能動手的工具、一套決定哪些動作能執行的權限。同一個模型，放在聊天視窗裡只能建議怎麼修 bug，放進這套結構裡，就能自己跑測試、讀錯誤、改程式。</p>
+<p>「是不是 Agent」也不是有或沒有，而是一個程度的問題：下一步由誰決定。Claude Code 每一次在 plan 模式和 auto 模式之間切換，就是在調整這個程度。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/08-whats-different.webp" alt="哪裡不一樣：左邊聊天視窗裡的金黃色小球只能「只能建議怎麼修」；右邊同一顆小球在迴圈、工具、權限的結構裡「自己動手修」；角色在中間比較兩邊" width="1344" height="756">
+</figure>
+<h2>怎麼用起來</h2>
+<ul>
+<li>任務的步驟事先說不清楚時，交給 Agent；步驟固定、每次都一樣時，寫成 Skill 或固定流程。</li>
+<li>交給 Agent 的任務，給它驗證的方式，例如測試指令，讓它能自己判斷做完了沒。</li>
+<li>不確定 Agent 會怎麼做時，先用 plan 模式看它的計畫，再決定要不要執行。</li>
+<li>只在隔離的環境裡用完全不問的模式；在自己的電腦上，至少保留部署、刪除這類動作的確認。</li>
+<li>讓 Agent 長時間自己跑時，設定 turn 或預算的上限。</li>
+</ul>
+<p>下一步可以試的：在 Claude Code 裡交辦一個小任務，例如修一個簡單的 bug，留意它每一輪呼叫了什麼工具，數數總共繞了幾個 turn 才結束。</p>
+<h2>邊界與疑問</h2>
+<p>一個 Agent 能做什麼，取決於它的工具和權限；能不能做好，取決於它的回饋和停止條件。所以 Agent 不是一個獨立的主軸，而是 Harness 和 Loop 共同作用的對象。一個 Agent 不夠用、要拆成好幾個分工時，就進入 <span class="wiki">Multi-Agent</span> 和 <a class="wiki" href="../graph-engineering/">Graph Engineering</a> 的範圍。</p>
+<p>Agent 的代價也要算進去：比固定流程貴、慢，錯誤會累積。在可以隔離的環境裡充分測試，再搭配 <a class="wiki" href="../guardrails/">Guardrails</a> 和 <span class="wiki">Human-in-the-loop</span>，才適合交給它真正重要的工作。</p>
+<aside class="callout question">
+<p>個人使用時，auto 模式的分類模型可以信任到什麼程度？它擋下了一次不該做的事，但它沒擋下、卻不該做的事，要怎麼發現？初步的答案寫在 <a class="wiki" href="../guardrails/">Guardrails</a>：Anthropic 的測試裡，它擋下 89% 的危險指令，人只擋下 13.6%；但官方文件也說它不保證安全，一定要擋的寫成 deny 規則，敏感的操作還是要人看。</p>
+
+</aside>
+
+<aside class="callout question">
+<p>「步驟事先說得清楚」的界線在哪？很多任務一開始說不清，做過幾次之後就說得清了。那時候，是不是就該把它從 Agent 改寫成 Skill？</p>
+
+</aside>
+<h2>連結</h2>
+<ul>
+<li><a class="wiki" href="../harness-engineering/">Harness Engineering</a>：Harness 決定 Agent 在什麼條件下工作，工具和權限都屬於這一層</li>
+<li><a class="wiki" href="../how-to-make-ai-reliable/">怎麼讓 AI 可靠地完成工作？</a>：總綱，AI Agent 是第二階段「讓 AI 執行」的主角</li>
+<li><a class="wiki" href="../loop-engineering/">Loop Engineering</a>：Agent 的運作就是一個迴圈，停止條件和回饋怎麼設計寫在那篇</li>
+<li><a class="wiki" href="../function-calling/">Function Calling</a>：模型呼叫工具的方式，Agent 的每一次動手都靠它</li>
+<li><a class="wiki" href="../mcp/">MCP</a>：讓 Agent 接上外部服務的協定</li>
+<li><a class="wiki" href="../skills/">Skills</a>：步驟固定的工作，寫成 Skill 比交給 Agent 自由發揮更穩定</li>
+<li><span class="wiki">Multi-Agent</span>：一個 Agent 不夠用時，拆成多個分工</li>
+<li><a class="wiki" href="../guardrails/">Guardrails</a>：權限和 hook 讓 Agent 的動作受控</li>
+<li><span class="wiki">Human-in-the-loop</span>：關鍵的動作，保留給人確認</li>
+</ul>
+<p><strong>來源</strong>（2026-11-01 查閱）</p>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic — Building effective agents</a>（2024-12-19）：固定流程和 Agent 的差別、Agent 適合的任務、成本和錯誤累積、先用最簡單的做法</li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/agent-loop">Claude Code — How the agent loop works</a>：Agent 迴圈的步驟、turn 的定義、修好測試的例子、內建工具、權限模式、turn 和預算上限、結束狀態</li>
+<li><a href="https://code.claude.com/docs/en/agent-sdk/overview">Claude Code — Agent SDK overview</a>：Agent 的定義、Agent SDK 和 Claude Code 的關係</li>
+<li><a href="https://developers.openai.com/api/docs/guides/agents">OpenAI — Agents</a>：Agent 能規劃、用工具完成任務、和其他 Agent 合作、跨步驟保留 Context</li>
+<li>AI Engineering 知識地圖 v1.0：AI Agent 在第二階段的定位</li>
+</ul>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../ai-reliability/"><small>← 上一篇</small>AI 可靠性實務</a><a class="next" href="../context-compression/"><small>下一篇 →</small>Context Compression</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 18 篇</a></nav>
+</article>
+</body>
+</html>
