@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>生圖模型的選型總結</title>
+<meta name="keywords" content="生圖實驗室, 圖像模型, OpenRouter, Muse Image, Nano Banana, Seedream, Grok Bot 內建繪圖, 圖文, 選型">
+<meta name="description" content="前兩篇比過人物和圖裡的字。這一頁寫日常圖文怎麼分工：一篇一個主力，先把已經付的額度用完。">
+<meta name="date" content="2026-12-01">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+pre.code-block {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre.code-block code { background: none; padding: 0; font-size: 0.9rem; }
+blockquote.quote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--mustard);
+}
+blockquote.quote p { margin: 0.3rem 0; font-style: italic; }
+
+/* —— 生圖實驗室：本篇追加 —— */
+.lead { font-size: 1.08rem; color: var(--ink); font-weight: 600; margin: 0.9rem 0 0.7rem; line-height: 1.7; }
+figure.article-fig { margin-top: 0.9rem; }
+figcaption { margin: 0.4rem 0 0; font-size: 0.82rem; color: var(--olive); letter-spacing: 0.02em; }
+details.more { margin: 0.8rem 0 1.4rem; border-left: 2px solid var(--rule); padding: 0.1rem 0 0.1rem 0.9rem; }
+details.more > summary { cursor: pointer; color: var(--olive); font-size: 0.88rem; letter-spacing: 0.06em; list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: "＋ "; }
+details.more[open] > summary::before { content: "－ "; }
+details.more[open] > summary { margin-bottom: 0.4rem; }
+details.more p, details.more li { font-size: 0.93rem; }
+.ph { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #E1DDD2; border: 1px dashed var(--rule); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2rem; color: var(--ink-soft); text-align: center; font-size: 0.85rem; border-radius: 2px; }
+.ph b { font-size: 1rem; color: var(--ink); }
+.bars { margin: 1rem 0 0.4rem; }
+.bar-row { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: 0.6rem; margin: 0.45rem 0; font-size: 0.9rem; }
+.bar-row .name { color: var(--ink); font-weight: 600; line-height: 1.3; }
+.bar-track { position: relative; background: var(--sand); height: 1.7rem; border-radius: 2px; }
+.bar { height: 100%; min-width: 3px; background: var(--rule); border-radius: 2px; display: flex; align-items: center; justify-content: flex-end; padding: 0 0.5rem; width: var(--w); color: var(--ink); font-size: 0.84rem; white-space: nowrap; }
+.bar.flow { background: var(--mustard); }
+.bar.muse { background: var(--dust); color: #fff; }
+.bar.builtin { background: var(--olive); color: #fff; }
+.bar.zero { background: transparent; justify-content: flex-start; padding-left: 0.4rem; border-left: 3px solid var(--mustard); }
+.bar-note { font-size: 0.8rem; color: var(--olive); margin: 0.2rem 0 1rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 1rem; padding: 0; list-style: none; }
+.chips li { margin: 0; padding: 0.3rem 0.7rem; background: var(--tip-bg); border: 1px solid var(--grid); border-radius: 999px; font-size: 0.86rem; color: var(--ink); }
+.typo-pair { margin: 0.9rem 0; }
+.timeline { list-style: none; margin: 1.4rem 0 1rem; padding: 0 0 0 1.3rem; border-left: 2px solid var(--rule); }
+.timeline > li { position: relative; margin: 0 0 1.35rem; padding: 0; }
+.timeline > li::before { content: ""; position: absolute; left: -1.77rem; top: 0.5rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; background: var(--paper); border: 2px solid var(--mustard); }
+.timeline > li.final::before { background: var(--mustard); }
+.timeline .when { display: block; font-size: 0.78rem; color: var(--olive); letter-spacing: 0.08em; }
+.timeline .what { margin: 0.1rem 0 0; color: var(--ink); font-weight: 600; }
+.timeline details.more { margin: 0.3rem 0 0; }
+.unverified { color: #8A5A1A; font-weight: 600; }
+
+
+/* —— 生圖實驗室：搬自洞見的版型補充 —— */
+.sub { margin: 0 0 0.5rem; color: var(--olive); font-size: 0.95rem; }
+h2 .n { color: var(--mustard); font-size: 0.8rem; letter-spacing: 0.1em; margin-right: 0.55rem; font-weight: 600; vertical-align: 0.1em; }
+.card { margin: 0.9rem 0; padding: 0.7rem 1rem 0.8rem; background: #FBF8EE; border: 1px solid var(--grid); border-radius: 6px; }
+.card ul { margin-bottom: 0; }
+.note, p.note { color: var(--olive); font-size: 0.88rem; }
+ul.pm { padding-left: 1.35rem; }
+ul.pm li::marker { color: var(--mustard); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.6rem 0 1rem; padding: 0; list-style: none; }
+.chips span { display: inline-block; padding: 0.3rem 0.7rem; background: var(--tip-bg); border: 1px solid var(--grid); border-radius: 999px; font-size: 0.86rem; color: var(--ink); line-height: 1.4; }
+.tag { display: inline-block; font-size: 0.72rem; font-weight: 600; line-height: 1; padding: 0.25rem 0.5rem; border-radius: 4px; color: #fff; vertical-align: middle; margin-left: 0.4rem; }
+.t-b { background: #5E7D4E; } .t-s { background: #6B7F96; } .t-m { background: #A07A3A; } .t-a { background: #8A8178; } .t-g { background: #7A6A8C; }
+.grid { display: grid; gap: 0.7rem; margin: 1rem 0; }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+.g5 { grid-template-columns: repeat(5, 1fr); }
+.grid figure.article-fig { margin: 0; }
+.grid figcaption { font-size: 0.78rem; }
+@media (max-width: 700px) { .g5 { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 480px) { .g2 { grid-template-columns: 1fr; } }
+figure.narrow { max-width: 460px; }
+.table-wrap table { min-width: 0; }
+.table-wrap th { white-space: normal; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.score { font-weight: 700; font-variant-numeric: tabular-nums; }
+.hi, .ok { color: #5E7D4E; font-weight: 600; }
+.lo, .bad { color: #A2553A; font-weight: 600; }
+@media (max-width: 640px) { .table-wrap table.cols6 { min-width: 34rem; } .table-wrap table.cols5 { min-width: 28rem; } }
+table.cost td:first-child { white-space: nowrap; }
+pre.code-block { white-space: pre-wrap; word-break: break-word; font-size: 0.82rem; line-height: 1.6; }
+code { overflow-wrap: anywhere; }
+footer.foot { margin-top: 2.5rem; padding-top: 0.8rem; border-top: 1px solid var(--grid); color: var(--olive); font-size: 0.8rem; line-height: 1.7; }
+@media (max-width: 640px) { th, td { padding: 0.35rem 0.35rem; word-break: break-word; } table { font-size: 0.76rem; } .table-wrap table { min-width: 0; } }
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+article table{font-size:14px;line-height:22px}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · 生圖實驗室</p>
+  <h1>生圖模型的選型總結</h1>
+  <p class="sub">前兩篇比過人物和圖裡的字。這一頁只寫日常要怎麼用。</p>
+  <p class="meta meta-extra">寫於 2026-12-01</p>
+</header>
+<figure class="hero">
+  <img decoding="async" src="web/00-cover.webp" alt="角色坐在桌前，5 支蠟筆排成一列，伸手要拿其中一支" width="1600" height="900">
+<figcaption>5 個模型都在手邊，一篇只用一個。</figcaption>
+</figure>
+<aside class="callout">
+<span class="label">全文重點</span>
+<ul>
+<li>圖文講求一篇一個樣子，所以一篇定一個主力。真的要換，從下一張整段換，盡量放在章節交界；不要在同一張裡兩家輪流改。</li>
+<li>日常插畫、生活向的圖，整篇交給 Muse：一張 0.01 美元，參考圖不另外收費，帶角色也不會變貴。</li>
+<li>知識地圖這類資訊圖表，先把已經付過的額度用完：Gemini API，再用 agy，兩邊都用盡了，再換 Muse 頂上。字多、結構又緊的那一兩張，若 Muse 一直寫錯，就讓 Grok Bot 內建繪圖補。</li>
+<li>OpenRouter 上的 Banana 先不動：結構確實比較穩，可是貴了 5 到 6 倍，額度卻還沒用完。Seedream 只留給想走軟水墨、而且整篇都交給它的時候。</li>
+</ul>
+</aside>
+
+<h2>為什麼有這篇</h2>
+<p class="lead">兩輪比下來，剩下的是日常到底要怎麼用。</p>
+<p>前兩篇比過人物和圖裡的字：人物差得不太多，真正拉開的是字、結構，還有價錢。可是比完手上只有各家的優缺點，還沒有一套日常可以照著走的用法：額度從哪裡來、一篇真正要畫幾次、同一篇要不要全交給同一家。</p>
+<p>所以這篇不再重測，把前兩篇的結果，加上手上的額度和一篇實際的用量，整理成日常的選型。</p>
+
+
+<h2 id="view">自己的看法</h2>
+<p>前兩篇把五個模型放在同一份提示詞底下比過了：人物差得不太多，真正拉開的是字、結構，還有價錢。測驗寫在〈<a class="wiki" href="../image-model-comparison/">五個模型眼中的同一個人</a>〉和〈<a class="wiki" href="../image-model-text-test/">五個模型筆下的同一行字</a>〉，這一頁不再重做一次，只把日常要怎麼用寫下來。</p>
+<p>圖文會講求一篇一個樣子。同一篇裡換來換去，解析度和銳利度的差別會變成拼貼。所以一篇定一個主力。真的要換，從下一張整段換，盡量放在章節交界，看起來像刻意分段；不要在同一張裡兩家輪流改。</p>
+<p>日常插畫、生活向的圖，整篇交給 Muse。一張 0.01 美元，參考圖不另外收費，帶角色也不會變貴。知識地圖這類資訊圖表，先把已經付過的額度用完：Gemini API，再用 agy，兩邊都用盡了，再換 Muse 頂上。字多、結構又緊的那一兩張，若 Muse 一直寫錯，就讓 Grok Bot 內建繪圖補。OpenRouter 上的 Banana 先不動——結構確實比較穩，可是貴了 5 到 6 倍，額度卻還沒用完。</p>
+<p>Seedream 只留給想走軟水墨、而且整篇都交給它的時候。有字的圖先不用。</p>
+<p>這一頁的圖，全部由 Muse 畫。9 張一共叫了 11 次，花了 0.11 美元。這只是一篇的樣本，細節寫在最後一節。</p>
+
+
+<h2 id="s1"><span class="n">01</span>這次想弄清楚什麼</h2>
+<p>要比的已經比過。剩下的問題比較實際：一天若要產圖文，額度從哪裡來、一篇真正要畫幾次、同一篇要不要全交給同一家。</p>
+<p>基準先定在一篇大約 9 張，含封面，依內容往上或往下調。後面的花費，都按這個基準來算。</p>
+
+<h2 id="s2"><span class="n">02</span>看起來是 9 張</h2>
+<p>知識地圖這一系列實際產出的紀錄是：7 篇、64 張刊出，平均一篇約 9 張。可是每張圖大約畫了 2.3 個版本，一篇真正要生成的，大約是 21 次。有字的資訊圖，第一次檢查約有 1/3 會不過，這是重畫次數上得去的主因之一。</p>
+<p>所以不能只拿「刊出 9 張」來估價錢。帳要算在 21 次上。</p>
+<figure class="article-fig">
+  <img decoding="async" src="web/01-article-cost.webp" alt="左 9 張小圖卡寫刊出 9 張，右一疊厚稿寫實際畫 21 次，下方 3 格是 Muse、Banana 和內建的花費" width="1600" height="900" loading="lazy">
+<figcaption>刊出是 9 張，帳要算在 21 次上。</figcaption></figure>
+<p>還有一筆帳要分開算。前期 Gemini API 花得很快，是還沒正式配圖、到處試畫風和提示詞的階段，跟後來按篇出圖不是同一件事。〈<a class="wiki" href="../image-model-comparison/">五個模型眼中的同一個人</a>〉裡寫過，那段嘗試大約 117 張就碰到專案支出上限，正好說明試的時候可以吃得很快。正式做圖之後，不該把那一筆當成日常成本。</p>
+
+<h2 id="s3"><span class="n">03</span>額度從哪來、先用哪個</h2>
+<p>手上大概是 4 筆，性質不一樣。</p>
+<div class="card"><b>Gemini API。</b>每月約 10 美元的贈送額度，期限大約 1 年，不用也會過期，倒不如用完。按 token 計費，一張大約從 0.05 美元起跳，一篇大約 1.05 美元。10 美元大概夠做 8 到 9 篇，或更少——看返修多少，也看單張吃了多少 token。</div>
+<div class="card"><b>agy（Gemini 4 Neon）。</b>訂閱，不另計單張價。可是一天畫超過 1 篇就可能碰到 429。〈<a class="wiki" href="../image-model-comparison/">五個模型眼中的同一個人</a>〉裡寫過，連續 10 來到 20 張就可能要等，等待跟能畫的量不成比例。月費閒著不用也可惜，所以還是先用，只是不指望它當高產的主力。</div>
+<div class="card"><b>Grok Bot 內建繪圖。</b>費用含在方案內，沒有可以拿來並排比較的美元單價。方案之後也許會往較低的一檔調（大約 30 美元），所以用得保守。在目前方案實測：10 張大約只推進週額度 0.2 個百分點，換算一張大約 0.02%，一篇 21 次大約 0.4%。真正吃週額度的，是對話和日常請它做事，不是這幾張圖。若改成較低的方案，占比還不知道，先當珍貴的補位，不拿來整批出圖。</div>
+<div class="card"><b>OpenRouter。</b>要另外付費的點數。Muse 一張 0.01 美元，參考圖不加價；Banana 按 token 計費，大約是它的 5 到 6 倍；Seedream 本身已較貴，參考圖還要另收。這筆留給必須另付的時候。</div>
+<figure class="article-fig">
+  <img decoding="async" src="web/02-budget-flow.webp" alt="3 個水潭由上而下標著 Gemini API、agy、Muse，右側一支流寫字多時內建補" width="1600" height="900" loading="lazy">
+<figcaption>已經付過的先流完，再換成按張付的 Muse。</figcaption></figure>
+<p>先後很單純：已經付過的先用完，按張付的留給額度用盡之後。資訊圖表的接棒，下一節再寫。</p>
+
+<h2 id="s4"><span class="n">04</span>資訊圖表怎麼接棒</h2>
+<p>順序是：Gemini API，再用 agy，兩邊都用盡了，再換 Muse。</p>
+<p>不先接 OpenRouter 的 Banana。它和 Gemini API 是同一家，畫風確實最容易接上；可是走 OpenRouter 再叫一次，等於放棄還沒用完的額度，去付 5 到 6 倍的費用。agy 也還沒用完，更不該跳過它、改付較貴的那一檔。</p>
+<figure class="article-fig">
+  <img decoding="async" src="web/04-relay-order.webp" alt="由左到右 3 格：先 Gemini API、再 agy、再 Muse，旁邊虛線格寫字多的圖內建補" width="1600" height="900" loading="lazy">
+<figcaption>同一家比較好接，可是還沒用完的額度，不該為了接風去付較貴的那一檔。</figcaption></figure>
+<p>Muse 頂上之後，畫風會有一點差別。之前有一篇整篇用內建繪圖頂上，那種程度的差異，可以接受。要換的話，從「下一張」整段換，盡量放在章節交界，讓它看起來像分段，不像拼貼。不要同一張圖裡兩家輪流返修——那一張會變成兩種筆觸疊在一起。</p>
+<figure class="article-fig">
+  <img decoding="async" src="web/05-mixing-boundary.webp" alt="左頁在章節交界換筆觸，右頁同一段裡貼上一塊不同質感" width="1600" height="900" loading="lazy">
+<figcaption>換在章節交界，像分段；同一段裡兩家輪流改，像拼貼。</figcaption></figure>
+<p>字多、又有層次的結構圖，是 Muse 比較不穩的地方。〈<a class="wiki" href="../image-model-text-test/">五個模型筆下的同一行字</a>〉裡，它幾乎每次都自己改結構。這種圖若連改幾次還是寫錯或排亂，就讓 Grok Bot 內建繪圖補那一兩張。代價很低，在目前方案大約只是週額度的一個很小的零頭。它第二、三輪的字串全對，手寫大標也只有它畫得出來；結構偶爾會跑掉，補完還是要逐字看。</p>
+
+<h2 id="s5"><span class="n">05</span>插畫和生活向</h2>
+<p>這類圖文，整篇交給 Muse。角色要出場時，把三張設定圖附上即可，參考圖不另外收費。</p>
+<figure class="article-fig">
+  <img decoding="async" src="web/07-everyday-scene.webp" alt="角色坐在窗邊，桌上有咖啡和外頭的葉子，整張都是同一種蠟筆筆觸" width="1600" height="900" loading="lazy">
+<figcaption>生活向的圖，整篇交給同一家，看起來才像一套。這張第一版把風格說明裡的範例標題畫進畫面，加了一句「這是情境插畫」之後重畫。</figcaption></figure>
+<p>Seedream 的暈染和霧最有水墨味，適合想走軟水墨的時候。可是有字的圖不穩，同一份提示詞，好壞可以差很多，也有過整片變成簡體字。所以它只留給「整篇都給它、而且幾乎不靠圖裡的字」的那一篇，不跟別家混用。</p>
+
+<h2 id="s6"><span class="n">06</span>混用時怎麼還像一套</h2>
+<p>知識地圖這一系列裡，已經有 2 篇混過不同引擎。看出來的主要不是人物走樣，而是解析度和銳利度不一樣。要混，下面 4 件事要先固定：</p>
+<ul class="pm">
+<li>把風格說明放在每則提示詞的最前面，全篇同一份，不要各張自己發明一套。</li>
+<li>人物出場就附同樣三張角色設定圖，把臉、比例和顏色鎖住。</li>
+<li>能改圖就改，不要動一處小錯就整張重來，比較留得住原有的筆觸。</li>
+<li>有字的圖畫完逐字看一遍，尤其是頓號、換行和多出來的字。這一點前一篇已經寫過，不管用哪一家都一樣。</li>
+</ul>
+<figure class="article-fig">
+  <img decoding="async" src="web/06-four-habits.webp" alt="4 格手繪圖：風格說明、設定圖、改圖、逐字看" width="1600" height="900" loading="lazy">
+<figcaption>混用也不難看出破綻，這 4 件事要先固定；輸出尺寸也盡量對齊。</figcaption></figure>
+<p>另外，輸出尺寸盡量對齊。各家預設解析度本來就不一樣，混在同一篇裡，最先被看出來的往往是清晰程度，不是畫風本身。</p>
+
+<h2 id="s7"><span class="n">07</span>一篇要花多少</h2>
+<p>以下各家都按同一基準估：一篇刊出約 9 張，實際約生成 21 次。</p>
+<div class="table-wrap"><table class="cost">
+<tr><th>來源</th><th>一篇約 21 次</th></tr>
+<tr><td>Muse</td><td>大約 0.21 美元</td></tr>
+<tr><td>OpenRouter 的 Banana</td><td>大約 1.2 美元</td></tr>
+<tr><td>直連 Gemini API</td><td>大約 1.05 美元。每月 10 美元大概夠 8 到 9 篇，或更少</td></tr>
+<tr><td>agy</td><td>訂閱，不另計單張價；一篇 21 次也不另計費，限制在速度和等待</td></tr>
+<tr><td>Grok Bot 內建繪圖</td><td>21 次大約 0.4% 的週額度，沒有美元單價</td></tr>
+</table></div>
+<figure class="article-fig">
+  <img decoding="async" src="web/03-looking-at-bill.webp" alt="角色坐在桌前微微皺眉，看著一張短帳單，旁邊有一杯茶" width="1600" height="900" loading="lazy">
+<figcaption>先把一篇的帳看完再動筆。</figcaption></figure>
+<p>日常若以 Muse 為主力，一篇約 0.21 美元，負擔不大。貴的是把要另外付費的 Banana 當成預設。直連 Gemini API 一篇大約 1.05 美元，和它接近，但用的是已經付過的額度；每月 10 美元大概夠 8 到 9 篇，或更少。贈送額度和訂閱還在，就先用它們來畫資訊圖表；用盡了再回到 Muse，比較划算。</p>
+<p>上面是依系列平均估的。這一頁自己的帳，寫在最後一節。</p>
+
+<h2 id="s8"><span class="n">08</span>目前會怎麼用</h2>
+<div class="table-wrap"><table>
+<tr><th>要畫的</th><th>先用</th><th>為什麼</th></tr>
+<tr><td>日常插畫、生活向、簡單圖卡</td><td>Muse</td><td>最便宜，參考圖不加價，手繪感也好。簡單的文字圖它寫得準。</td></tr>
+<tr><td>知識地圖、資訊圖表</td><td>先 Gemini API，再用 agy，用盡了換 Muse</td><td>已經付過的先用完。Muse 頂上時，從下一張整段換。</td></tr>
+<tr><td>字多、又有層次的結構圖，Muse 連改仍不穩</td><td>Grok Bot 內建繪圖補那一兩張</td><td>字準，費用含在方案內，當補位剛剛好。</td></tr>
+<tr><td>想走最軟的水墨、而且整篇同一種味道</td><td>Seedream，整篇給它</td><td>不要混用；有字的圖仍先不用。</td></tr>
+<tr><td>OpenRouter 的 Banana</td><td>先不動</td><td>結構穩，可是比較貴，額度用盡以前不必另付。</td></tr>
+</table></div>
+<p>不管用哪一家，有字的圖畫完都要逐字看。</p>
+
+<h2 id="s9"><span class="n">09</span>這一頁的圖</h2>
+<p>全部由 Muse 畫，走 OpenRouter，一共叫了 11 次，每次 0.01 美元，合計 0.11 美元。原先按 21 次估的是大約 0.21 美元，這次少一些，主要是 5 張有字的圖第一次就寫對，沒有返修。</p>
+<p>4 張有角色的圖裡，封面和「看著帳單」一次過；另外 2 張各重畫了一次，原因不一樣。窗邊那張，第一版把風格說明裡的範例標題畫進畫面，變成一張資訊圖；提示詞加了一句「這是情境插畫」之後重畫，才回到喝咖啡的樣子。收尾那張，第一版桌上散紙太多，不夠收斂，才又畫了一次。</p>
+<p>這只是一篇的樣本。知識地圖那一系列平均每張約 2.3 個版本，有字的資訊圖第一次檢查約有 1/3 會不過。不能因為這一次比較順，就把基準改掉，也不代表 Muse 從此就能穩住複雜的結構圖——前一篇裡，它幾乎每次都自己改結構，那仍然算數。</p>
+<figure class="article-fig">
+  <img decoding="async" src="web/08-holding-one.webp" alt="角色坐在整齊的桌前，4 支蠟筆放下，手裡只握著一支" width="1600" height="900" loading="lazy">
+<figcaption>一篇定一個主力。真的要換，從下一張整段換。這張第一版桌上散紙太多，重畫了一張。</figcaption></figure>
+
+<footer class="foot">9 張圖都由 Muse 畫，16:9，縮成 1600px 放在旁邊，用相對路徑，沒有連到外面。角色出場的 4 張有附三張角色設定圖。一共叫了 11 次，合計 0.11 美元。</footer>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../image-model-text-test/"><small>← 上一篇</small>五個模型筆下的同一行字</a><a class="next" href="../parallel-generation-test/"><small>下一篇 →</small>一次送出多張：三種生圖引擎實測</a><a class="home" href="../"><small>系列目錄</small>生圖實驗室・共 5 篇</a></nav>
+</article>
+</body>
+</html>

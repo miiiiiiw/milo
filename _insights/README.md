@@ -39,12 +39,12 @@ Grok Bot ──寫入──▶ grokbot-inbox 的 insights/<slug>/（index.html�
 | `family` 家庭生活 | 生活、家庭相關的決策與整理 |
 
 - 對照表沒寫的新洞見先放 `tech`，同步會自動寫進 `dest-map.json`，報告標「⚠️ 尚未分類」。要改就在合併前改對照表、推到 main、重新觸發同步。
-- `reading`／`watching`／`mosaic` 有自己的同步流程，不放洞見。
+- `reading`／`watching`／`mosaic` 有自己的同步流程，不放洞見。**成系列、有前後脈絡的內容改交到乾貨拼圖（收件匣 `mosaic/`）**（2026-12-12 與使用者確認）。例如原本的「生圖模型選型」三篇已搬到 `mosaic/image-gen-lab/`，技術筆記裡的舊頁已刪除。
 - **已上線的位置鎖住**：之後改對照表不會自動搬移（分享出去的網址會失效），報告會提醒。真的要搬：手動移動頁面與圖片，並把 `sources.json` 的 `dest` 一起改。
 
 ## 網址
 
-`<資料夾>/<slug>.html` → `https://miiiiiiw.github.io/milo/<資料夾>/<slug>`，例如 `tech/image-model-comparison`。
+`<資料夾>/<slug>.html` → `https://miiiiiiw.github.io/milo/<資料夾>/<slug>`，例如 `tech/<slug>`。
 
 ## 轉換規則
 
