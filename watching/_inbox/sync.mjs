@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { extractInlineImages, pruneDir } from "../../scripts/inline-images.mjs";
 import { TABS_CSS, TABS_JS, FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS, TAGS_JS } from "../../scripts/page-enhance.mjs";
 
 const [inboxDir, reportPath] = process.argv.slice(2);
@@ -255,7 +256,6 @@ for (const f of files) {
   const errs = [];
   if (!SLUG_RE.test(slug)) errs.push("檔名只能用小寫英文、數字和 `-`（最多 5 個字），例如 `gary-chen-graph-engineering.html`");
   if (buf.length > MAX_BYTES) errs.push(`檔案 ${(buf.length / 1048576).toFixed(1)} MB，超過 5 MB 上限，請減少畫面張數或壓縮 WebP 品質`);
-  else if (buf.length > SOFT_BYTES) warnings.push(`檔案 ${(buf.length / 1048576).toFixed(1)} MB，超過建議的 1 MB，手機開啟會比較慢`);
   const html = buf.toString("utf8");
   const { errors, warnings, title } = check(html);
   errs.push(...errors);
@@ -274,11 +274,16 @@ for (const f of files) {
   // 更新既有頁面時保留原本的日期，網址與排序不變
   const keepDate = exists ? metaOf(fs.readFileSync(dst, "utf8"), "date") : null;
   const date = keepDate || inboxDate(src);
-  fs.writeFileSync(dst, transform(html, { kicker: metaOf(html, "kicker"), date, category }));
+  // 內嵌的 base64 圖片抽成 watching/img/<檔名>/ 底下的檔案，加上延後載入（WebP 原樣保存，不重新壓縮）
+  const imgDir = path.join(DST, "img", slug);
+  const img = await extractInlineImages(transform(html, { kicker: metaOf(html, "kicker"), date, category }), { dir: imgDir, urlBase: `img/${slug}/` });
+  pruneDir(imgDir, new Set(img.files.map((x) => x.name)));
+  fs.writeFileSync(dst, img.html);
+  if (Buffer.byteLength(img.html) > SOFT_BYTES) notes.push(`- \`${f}\`：抽出圖片後 HTML 仍有 ${(Buffer.byteLength(img.html) / 1048576).toFixed(1)} MB，超過建議的 1 MB，手機開啟會比較慢`);
   sources[slug] = { sha256: sha, v: VERSION, synced: taipeiDay(new Date()), ...(CAT_MAP[slug] ? { cat: CAT_MAP[slug] } : {}) };
   changed++;
   const kind = !exists ? "新增" : formatOnly ? "格式重新套用" : "內容更新";
-  rows.push(`| ✓ | \`${f}\` | ${title} | ${kind}（${date}） |`);
+  rows.push(`| ✓ | \`${f}\` | ${title} | ${kind}（${date}）${img.files.length ? `・圖片 ${img.files.length} 張抽成檔案` : ""} |`);
   for (const g of darkGaps(html)) notes.push(`- \`${f}\`：⚠️ ${g}。這些顏色不在交件規格的固定色票裡：請 Grok 改用色票重推，或由 Claude 補暗色對照表（不影響上線，但暗色模式下可能看不清楚）`);
   if (!category) notes.push(`- \`${f}\`：⚠️ 沒有標分類（\`<meta name="category">\`），網站上會放在「未分類」。請 Claude 補進 \`${CAT_MAP_FILE}\`，或請 Grok 補標後重推。`);
   else if (metaCat && category !== metaCat) notes.push(`- \`${f}\`：分類依對照表改為 \`${category}\`（頁面標的是 \`${metaCat}\`）。`);

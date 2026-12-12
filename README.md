@@ -15,6 +15,8 @@ push 任何 `.html` 後，GitHub Action「Build manifest」會執行 `scripts/bu
 | `index.html` | 導覽頁 |
 | `manifest.json` | 自動產生的頁面清單，不要手動編輯 |
 | `scripts/build-manifest.mjs` | 產生 manifest 的腳本 |
+| `scripts/inline-images.mjs` | 收件匣同步用的圖片處理：抽出內嵌圖片、JPG／PNG 轉 WebP、加延後載入 |
+| `package.json`、`package-lock.json` | 收件匣 workflow 用的相依套件（只有圖片處理的 sharp）。網站本身不需要建置 |
 | `.github/workflows/manifest.yml` | push 時自動執行上述腳本 |
 | `.nojekyll` | 讓 GitHub Pages 直接提供檔案，不要刪 |
 | `folders.json` | 資料夾的中文顯示名稱，需要手動編輯（見「命名規則」） |
@@ -244,3 +246,4 @@ push 任何 `.html` 後，GitHub Action「Build manifest」會執行 `scripts/bu
 - 2026-12-08：側欄只有在資料夾裡的頁面分屬兩種以上分類時才拆出分類子資料夾；整個資料夾同一分類（例如乾貨拼圖的「AI 工程知識地圖」全是「工程」）就不再多開一層。另移除 `category-map.json`：它替技術筆記、產品應用補的分類會把只有幾頁的資料夾拆成「工程」「設計」等子資料夾，反而更難找（`build-manifest.mjs` 仍支援這個檔案）。
 - 2026-12-10：修正 iOS Safari 預覽頁比例：iOS 會把 iframe 撐到內容寬度，改用 `width:1px; min-width:100%` 強制照容器寬度排版。
 - 2026-12-11：修正 iPhone 上點搜尋框後整頁被放大、要手動縮小：iOS 在字級小於 16px 的輸入框取得焦點時會自動放大，觸控裝置上的搜尋框、排序選單、收藏備註改為 16px。
+- 2026-12-12：圖片載入優化（步驟 2）：原文學習、影片學習的收件匣同步把內嵌圖片抽成獨立檔案並延後載入（WebP 原樣保存）；乾貨拼圖的 JPG／PNG 轉成 WebP（1600px、品質 88）。三個收件匣 workflow 改用 `npm ci` 安裝 sharp。既有頁面的轉換在步驟 3 處理。
