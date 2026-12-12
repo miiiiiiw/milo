@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>和 poteto 聊軟體工廠（A discussion on software factories with @poteto）</title><meta name="date" content="2026-12-12"><meta name="category" content="build">
+<meta name="description" content="matt palmer 與 Lauren Tan（poteto）對談軟體工廠：AI 代理寫程式時代，工程師如何靠品味與驗證放大影響力">
+<meta name="keywords" content="影片學習, AI 代理, 軟體工廠, 驗證, matt palmer, Lauren Tan">
+<meta name="kicker" content="matt palmer">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}
+.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}
+.meta p{margin:2px 0}
+.meta a{word-break:break-all}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}
+h2 .en{font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border-radius:10px;display:block;background:#111}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:0}
+a{color:#1d6fb8}
+li{margin:6px 0}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}
+#r-tk:checked~#panel-takeaways{display:block}
+#r-tk:checked~#panel-translation{display:none}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}
+.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li,.tk ul li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}
+.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+.tc{font-variant-numeric:tabular-nums;font-weight:600;color:#1d6fb8;text-decoration:none;margin-right:.45em;white-space:nowrap}
+.tc:hover{text-decoration:underline}
+.seg{margin:14px 0}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 暗色模式（影片學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .tc{color:#7db4e6}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#5b6b82" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5b6b82" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#7a8ba3" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#e8f2fa" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#f7fafc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7fafc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f7f7f7" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#555" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#555" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#888" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#888" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#eee" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#eee" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root:not([data-theme="light"]) svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root:not([data-theme="light"]) svg [fill="#2e7d32" i]{fill:#7fcf86}:root:not([data-theme="light"]) svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root:not([data-theme="light"]) svg [fill="#fdecea" i]{fill:#2e1d1a}:root:not([data-theme="light"]) svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#fafafa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafafa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#e5e5e5" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#f2f2f2" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#111" i]{fill:#0f0e0a}:root:not([data-theme="light"]) svg [stroke="#111" i]{stroke:#0f0e0a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .tc{color:#7db4e6}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#5b6b82" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5b6b82" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#7a8ba3" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#e8f2fa" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#f7fafc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7fafc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f7f7f7" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#555" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#555" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#888" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#888" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#eee" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#eee" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root[data-theme="dark"] svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root[data-theme="dark"] svg [fill="#2e7d32" i]{fill:#7fcf86}:root[data-theme="dark"] svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root[data-theme="dark"] svg [fill="#fdecea" i]{fill:#2e1d1a}:root[data-theme="dark"] svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#fafafa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafafa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#e5e5e5" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#f2f2f2" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#111" i]{fill:#0f0e0a}:root[data-theme="dark"] svg [stroke="#111" i]{stroke:#0f0e0a}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs.stuck{padding:6px 0}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}function set(on){if(on===t.classList.contains("stuck"))return;var n=nx(),Y=function(){return n.getBoundingClientRect().top+window.pageYOffset},a=n?Y():0;t.classList.toggle("stuck",on);t.style.marginBottom="";if(!on||!n)return;var m=base;for(var i=0;i<3;i++){var d=a-Y();if(Math.abs(d)<.5)break;m+=d;t.style.marginBottom=m+"px"}}new IntersectionObserver(function(e){var r=e[0];set(!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-t.offsetHeight-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body><main>
+<p class="eyebrow page-kicker">影片學習 · matt palmer</p><h1>和 poteto 聊軟體工廠</h1>
+<p class="en-title">A discussion on software factories with @poteto</p>
+<div class="meta">
+<p><strong>頻道／作者：</strong>matt palmer（@mattyp），來賓 Lauren Tan（@poteto）</p>
+<p><strong>原片：</strong><a href="https://x.com/mattyp/status/2131403649116979420">https://x.com/mattyp/status/2131403649116979420</a>（直播日 2026-12-09）</p>
+<p><strong>日期：</strong>2026-12-11</p>
+<p><strong>片長：</strong>92 分 41 秒</p>
+<p><strong>逐字稿來源：</strong>語音辨識（faster-whisper large-v3，已對照畫面校對）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。原片為英文直播對談，逐句譯為台灣用語繁體中文；X 沒有平台字幕，畫面也沒有燒錄字幕，以全片語音辨識（faster-whisper large-v3）為底稿，對照畫面上的投影片、貼文與講者名牌校對。原片音訊左右聲道不同步，各段分別採用單聲道或單一聲道中較清楚的辨識結果；仍聽不清的片段在譯文中註明「辨識不清」，未臆測補寫。認不出說話者的段落標「說話者 A／B」。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<div class="tabs">
+<label for="r-tl" class="tl">逐字稿翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</div>
+<div id="panel-translation">
+<h2>開場 <span class="en">Intro</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">00:00</a><strong>Matt：</strong>好，我們上線了。哈囉，聊天室，大家好嗎？謝謝大家來。已經隔了幾個禮拜了吧。……（00:09–00:30 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">00:30</a><strong>Lauren：</strong>這絕對是個吵得很兇的熱門話題。我可能也為這場爭論添了點柴火。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">00:35</a><strong>Matt：</strong>我記得你說它是個「閃爍其詞的字眼（weasel word）」？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">00:37</a><strong>Lauren：</strong>我確實說它是閃爍其詞的字眼。現在回頭看，這個說法可能有點太重了。但我的意思比較是，「工廠」這個詞、「軟體工廠（software factory）」這個詞，我覺得非常模稜兩可，而且廣到你真的可以把它扭成任何意思。我覺得這會營造出一種神祕感，讓人會想：「我要怎麼蓋一座工廠？要跟別人買嗎？」我發的很多內容、在演講裡也講過，基本上你可以自己做一個。你要叫它工廠也可以，但我就是覺得這個詞很模糊，可以取得更好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">01:26</a><strong>Matt：</strong>我同意。我也看到聊天室有人在問「什麼是軟體工廠？」我們會講到。這其實就是最對的反應，也正是我們想說的：講到軟體工廠，感覺非常玄，像是「那到底是什麼？」我也不知道。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">01:38</a><strong>Matt：</strong>另外要跟聊天室的幾位朋友說聲，我換了一台比較大的筆電。上次被酸得很慘。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">01:54</a><strong>Matt：</strong>上次聊天室還聊到雞飯。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">02:00</a><strong>Lauren：</strong>對，雞飯。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">02:01</a><strong>Matt：</strong>我們晚餐吃了雞飯。這快變成我們開播前的固定儀式了。所以：雞飯、更大的筆電，現在我們要來聊軟體工廠。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">02:10</a><strong>Lauren：</strong>對，筆電最大化（laptop maxing）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">02:11</a><strong>Matt：</strong>那我們就切過去吧，我們有一個小小的瀏覽器畫面。Lauren，你有東西想先……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">02:17</a><strong>Lauren：</strong>對，開始之前，我想先感謝 World Labs 團隊。我今天去了他們那邊聊聊，他們幫我做了這個很酷的東西，不知道你們看不看得到，是個毛利地瓜（音譯，未確認），他們用 3D 列印做的，很酷，是聖誕樹吊飾。所以大大感謝 World Labs。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">02:38</a><strong>Matt：</strong>聊天室有人問：「可以給我那個雞飯的食譜嗎？」感謝舊金山的 Rooster Rice。我們應該不能在節目上幫公司背書，但真的是很好吃的雞飯。看我的 DoorDash 紀錄，全都是雞飯、雞飯、雞飯。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">02:52</a><strong>Lauren：</strong>真的很好吃。</p>
+<h2>工程的未來 <span class="en">The Future of Engineering</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">02:54</a><strong>Matt：</strong>好，我想這個已經準備好了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">02:57</a><strong>Matt：</strong>在聊工廠之前，這是：「我正在想一種新的方式，來描述軟體工程師的工作怎麼改變、或者說怎麼演進。這引起你的共鳴嗎？」Lauren，很想聽你講講這張圖，跟我們說說這個想法。</p>
+<figure><img decoding="async" width="1280" height="720" src="img/mattyp-software-factories/c7e0e7ca3f78.webp" alt="影片畫面"><figcaption>Lauren 的推文：「我正在想一種新的方式，來描述軟體工程師的工作怎麼改變／演進，這引起你的共鳴嗎？這也是我在做一個新程式語言的原因：你選的語言就是一種 AI 代理的運作框架（harness）。」附圖由上而下：語言設計者（language designer）→ 函式庫維護者（library maintainer）→ 框架作者（framework author）→ 產品工程師（product engineer）→ 有品味的消費者（consumer with taste），每層「使用上一層的東西」（uses stuff from）；右側註記「軟體工程師需要往上移到這裡，才有更大的槓桿／影響力」，以及「任何人都能做（產品），這兩層正在合併」（07:00）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">03:15</a><strong>Lauren：</strong>我還在琢磨怎麼把這個講清楚，老實說我也不確定它是不是個很有用的框架，但在我腦子裡是說得通的。這個想法在我腦中打轉一陣子了，直到今天早上，xQc 在直播，他基本上是在直播上做一個 Roblox 遊戲。這讓我開始思考：隨著模型越來越強，軟體和遊戲的未來會是什麼樣子。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">03:50</a><strong>Lauren：</strong>……做產品工程的人，也就是做你身為消費者會用到的 UI 和應用程式的那些人。我覺得有了 AI，很多以前只有產品工程師做得到的工作，正在變得更普及（democratized），因為現在像 xQc 這種玩過很多電玩的人，可以把他的點子實現出來，而且品質其實還不錯，因為它是建在 Roblox 那一整套東西上：他們有自己的語言、自己的函式庫和框架，他也不太需要擔心效能，那由 Roblox 遊戲引擎處理了。所以他只要專心在內容上就好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">04:52</a><strong>Lauren：</strong>這也讓我開始思考我們自己的職業，也就是我們的工作，那些專注在產品工程的人。我不是說有品味的消費者一定會比產品工程師強，而是競爭的場地好像慢慢被拉平了。我不會意外，也許一年內、也許明年，我們會開始看到越來越多有趣的軟體，是從來沒寫過程式的人做出來的。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">05:30</a><strong>Lauren：</strong>所以對工程師來說，當你在想自己的職涯、想怎麼跟團隊裡的其他人合作，我覺得槓桿點，也就是你能發揮的影響力，其實正往框架、函式庫和語言這幾層移動。在那裡，你基本上是在為別人打造平台：當然有工程師，但也有設計師、PM，甚至不在科技業工作的非技術人員。你是在賦予他們打造高品質軟體的能力。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">06:12</a><strong>Lauren：</strong>做法就是打造很棒的框架、很棒的函式庫、很棒的程式語言，讓這件事預設就做得到。這樣身為消費者，我就不太需要在意技術細節，可以真的專心在我想做的內容上。對，這個我還在琢磨。我很好奇聊天室裡看過這張圖的人……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">06:36</a><strong>Lauren：</strong>……引起你的共鳴，或是引出更多問題，或讓你覺得困惑，很想看看大家怎麼說。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">06:43</a><strong>Matt：</strong>這對我來說其實很有意思，因為我覺得現在很多工程師覺得自己和程式碼脫節了。他們覺得：「我再也不能寫程式了，我在處理更高層次的概念。」但對我來說，這張圖幾乎是在說：你其實需要往更底層想，你需要更從框架的層次去想。你怎麼看這個差別？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">07:04</a><strong>Lauren：</strong>你是說往底層想？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">07:06</a><strong>Matt：</strong>對，我是說，你這裡講的是設計程式語言。我覺得大概大多數人是產品工程師，他們想的是「我在這裡沒那麼常寫程式了」。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">07:12</a><strong>Lauren：</strong>對，我覺得這又回到我在 AI 演講裡提過的一件事，其實 Theo 也這麼說過：工程師的工作變得有點像園藝。你是在打造環境，讓 AI 代理寫出好的程式碼，讓你可以對它們產出的東西有更多信任和信心。但這不只適用於你自己的 AI 代理，也適用於其他人。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">07:42</a><strong>Lauren：</strong>以 Grok Bot 團隊為例，我們的程式碼庫非常……我們為 Grok Bot 做了一個框架，我們叫它 Dune。框架本身沒那麼有趣，但它把我們很多工程品味編進了框架裡，讓就算是沒怎麼寫過程式的設計師或 PM，只要他們對想做的東西有願景，就能很有信心地自己去做，端到端做出一個正式環境品質的功能並出貨，不用擔心會造成服務中斷，或做出一個很爛的功能。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">08:17</a><strong>Lauren：</strong>這也是為什麼我覺得，就算你不是在做自己的東西，而是在團隊裡工作，只要往上移，透過定義你自己的建構方式、定義給別人用的工具，你就能對最後的程式碼品質有更多槓桿和掌控。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">08:36</a><strong>Matt：</strong>我完全同意。站在另一邊，身為很多別人做的產品的「消費者」，不管是我跳進一個新專案想動手，只要開發者體驗（developer experience）很好、AI 代理感覺就是懂這些東西，真的會讓人眼睛一亮。所以就像你說的，這裡有很多槓桿，特別是在團隊裡。我也要說，你一開始講的那個感覺我很有共鳴：好像你可以跳進任何東西，就算你從沒寫過那個語言、從沒用過某個技術，也能用它來做東西。這真的很令人興奮，也很好玩。所以我很好奇，當「任何人」都能做這些工具時，會代表什麼。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">09:30</a><strong>Lauren：</strong>對，我覺得同樣的道理也適用在……因為我在這張圖裡寫說，有品味的消費者和產品工程師某種程度上正在合併。但你也可以這樣想：軟體工程師可以很輕鬆地在技術堆疊上往上或往下移動，看你怎麼看，因為只要你有品味，AI 代理就讓這一切簡單太多了。身為軟體工程師，也許你從沒做過自己的程式語言，但你用過很多語言，對什麼是好語言有一些品味。沒有什麼能阻止你直接下一個提示詞，去設計你自己的語言。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">10:06</a><strong>Lauren：</strong>所有前沿模型都能把它生出來，它們寫程式強到只要你有好品味，我覺得你就能很快學會在技術堆疊上往上或往下移動，或者說往下移：做你自己的框架、自己的函式庫、自己的程式語言。更別說這也很好玩，因為你可以真的決定你的語言或框架要有哪些關鍵字、什麼語法、什麼語意。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">10:40</a><strong>Matt：</strong>我覺得這裡有一些很重要的東西，像是後設模式（meta pattern）。我也要說，對我來說這是 AI 最大的「白色藥丸（white pill）」，也就是最讓人樂觀的地方。很多人會說：「我是應屆畢業生，正要進就業市場，感覺對我來說更難了。」這也許是真的，某些事情確實變了，但我要說，你現在也能學得快很多。就像你剛說的，你可以在這個階梯上快速上下移動，因為取得知識的延遲幾乎是零。你想知道什麼，隨時都能知道，因為這些模型就是這樣運作的。所以如果你……</p>
+<h2>品味（抱歉） <span class="en">Taste (Sorry)</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">11:14</a><strong>Matt：</strong>……這是你剛說的第二件事：你覺得它好玩。我覺得這決定了你的成功，因為如果你覺得一件事好玩，你就會投入時間，純粹出於內在動機去做。所以如果你想學 TypeScript、Python 或任何這些東西是怎麼運作的，並且培養出理解「打造一個語言是什麼意思」的品味，幾乎任何人都做得到，你懂嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">11:45</a><strong>Lauren：</strong>對、對，我完全同意。我覺得 AI 真的把幾乎每個領域的競爭場地都拉平了。就像 YouTube，過去你想學什麼都學得到：怎麼打領帶？怎麼做這個？怎麼包禮物？上 YouTube 看支影片就好。現在有了 AI 代理也是一樣……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">12:15</a><strong>Lauren：</strong>……所以我也很有這個想法：任何對科技有興趣的人，你都不用再覺得無助了，因為 AI 代理就在那裡。它可以很有耐心地用任何你想要的方式解釋任何概念給你聽。你可以叫它像對五歲小孩那樣解釋，可以叫它畫成漫畫來解釋。不管你的大腦怎麼處理、怎麼學新東西，你都可以叫 AI 代理照那樣做，教你編譯器怎麼運作、React 底層怎麼運作。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">12:50</a><strong>Lauren：</strong>這可能會讓你有一些洞見，像是「喔，我從來不知道 React 是這樣運作的」。當你替自己揭開這些概念的神祕面紗，你就會發現，在 React、某個函式庫或某個程式語言工作的人，並不是什麼程式之神。我是說，對，有些人確實是真的超強，但很多東西都是你也學得會的概念。我記得有一則推文，不記得確切說什麼，大意是：以數學為例，不是你數學不好，而是你缺少先備知識。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">13:34</a><strong>Matt：</strong>我喜歡這句。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">13:35</a><strong>Lauren：</strong>對。所以 AI 代理真的能幫你學會那些你上課可能從沒注意過的東西。也許你從沒念過資工，你念的是別的，你還是可以自學很多東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">13:53</a><strong>Matt：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">13:53</a><strong>Lauren：</strong>這又回到我稍早講的：這裡有一個品味的要素，我覺得非常有用。對程式語言該長什麼樣子的品味、對框架的品味，或者單純身為產品工程師的品味。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">14:06</a><strong>Lauren：</strong>……品味正變得越來越能拉開差距。……（14:13–14:37 辨識不清）……描述願景，但再說一次，你的 AI 代理可以教你這些。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">14:43</a><strong>Matt：</strong>對。你講了很多東西，而且我覺得它們正在匯流，不只是軟體工程。我保證我們很快就會開始聊軟體工廠，但這其實適用於學習、適用於把幾乎任何事做好。軟體工程跟其他事情一樣，是一種技能。但如果你想創業、想學一項新技能，或者想開始上健身房，你只要拿別人已經知道的東西，去問 AI 代理這些共同的知識，建立詞彙、理解目標是什麼，然後從第一原理（first principles）去追求那個目標。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">15:19</a><strong>Matt：</strong>我以前、我很喜歡做前端，很喜歡做設計，這讓我們真正的設計師很頭痛，他們會說：「Matt，不要再設計東西了。」但如果你知道 border radius（圓角半徑）是什麼，AI 代理大概會更懂你一點；如果你說「我想要一個讓我想到 Apple 設計規範的 border radius」，你基本上就是在用共同經驗和 AI 代理溝通。你自己是不是也學了一些這類詞彙？因為你最近做了很多影片剪輯。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">15:47</a><strong>Lauren：</strong>對，那裡也有一大堆術語，能幫你描述你的願景。沒錯，像是描述剪接，很常見的一個是「我想在這裡跳接（jump cut）」，還有很多不同的剪接術語、用分鏡腳本之類的。一樣，邊做你就會開始想：「這個叫什麼？我這種版面配置叫什麼？」如果你好奇，直接問 AI 代理，它就會講給你聽，然後你就學會這些詞，可以快速迭代。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">16:23</a><strong>Matt：</strong>Lauren，我聽到你的聲音有點小，也許可以把麥克風調近一點。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">16:29</a><strong>Lauren：</strong>好，抱歉。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">16:30</a><strong>Matt：</strong>謝謝。謝謝聊天室的回饋。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">16:33</a><strong>Lauren：</strong>對。我想感謝聊天室的 Chris，他說「品味就是不犯錯」。我想補充一點，也許另一個有趣的角度是：我覺得培養品味就是犯很多錯。至少對我來說，學一項新技能時，犯很多錯其實是很有幫助的學習方式，因為每犯一次錯，你就更了解自己想要什麼。不管是什麼，就像你自己做影片，做得越多，你就開始建立自己的設計風格、自己對高品質影片的偏好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">17:17</a><strong>Lauren：</strong>我覺得我是那種邊做、邊產出東西才學得最好的人。我好像也在 X 上說過：想學任何東西，就把它做一千次。因為做的過程會幫你累積大量的品味和判斷力，知道在那個領域裡什麼才叫品質。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">17:44</a><strong>Matt：</strong>對，再說一次，這些原則不只適用於軟體工程，而是適用於把任何事做好。這跟你剛說的很像：你看著那些你崇拜的人，也許是 AI 出現前那些 React 的核心貢獻者，你會想：「哇，他們怎麼做到的？他們大概從不犯錯，他們是另一個層次的人。」但事實是，每個人都犯過錯，每個人都是從某個地方起步的。我做很多影片，我最早的影片真的很爛，現在我只是努力讓影片沒那麼爛，最後它們會到一個你相當引以為傲的地步。但那要花好幾年，好幾年的嘗試、反省什麼沒用、思考為什麼沒用，再想「我要怎麼讓這個東西好 1%？」身為工程師有意識地這樣做，會讓你有所成就；身為影片創作者這樣做，也會讓你有所成就。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">18:37</a><strong>Matt：</strong>聊天室在幹嘛，Lauren？我講品味的時候，你好像在旁邊笑我。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">18:41</a><strong>Lauren：</strong>我只是在回聊天室的一些人。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">18:46</a><strong>Matt：</strong>也謝謝聊天室的大家這麼投入、這麼熱烈互動，希望你們有個愉快的星期三晚上。</p>
+<h2>什麼是軟體工廠？ <span class="en">What Is a Software Factory?</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">18:53</a><strong>Lauren：</strong>對，星期三快樂。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">18:54</a><strong>Matt：</strong>我們在這裡聊軟體工廠。你要開始聊軟體工廠了嗎？這可是這場直播的標題。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">19:01</a><strong>Lauren：</strong>好，我們該聊了。我想也許可以先……我覺得我們甚至還不該談軟體工廠的定義，也許比較該談的是「為什麼」：為什麼工廠這個概念這麼吸引人？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">19:18</a><strong>Lauren：</strong>好吧，也許我們還是得先定義一下。我覺得對有些人來說，軟體工廠這個想法幾乎是來自一種渴望，怎麼說呢，顯然它的重點就是自動化，因為「工廠」這個詞暗示有某件事在沒有人參與的情況下發生，也許人只負責設計工廠怎麼運作，之後工廠就自己運轉，你不用太費心。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">19:54</a><strong>Lauren：</strong>我覺得這個框架的問題是，有些人把它，我認為是錯誤地，當成某種萬靈丹（silver bullet）：「要是我有一座軟體工廠、要是我做了一座軟體工廠，我就連提示詞都不用下了，可以去海灘上啜飲雞尾酒。」但我不認為這是真的，因為這又回到品味那件事：說到底，有品味的是人。只要你做的軟體是給其他人用的，我確實覺得這裡有人類品味的要素：我們就是懂別人怎麼想，我們有自己的信念和願景，想把願景實現出來；相較之下，如果只跟 AI 代理說「隨便你想做什麼就做」，那做出來不會好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">20:52</a><strong>Matt：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">20:53</a><strong>Lauren：</strong>或者就算做得好，也許也不實用。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">20:54</a><strong>Matt：</strong>好，我們來講實際的。我想做的是談談你那則貼文，我覺得它引起了很多爭議。但在那之前，我們可以先清楚定義一下這個……就算它是個有瑕疵的詞：什麼是軟體工廠？大家為什麼該在意？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:14</a><strong>Lauren：</strong>你可以幫我把這個移過來嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:16</a><strong>Matt：</strong>你是說我們有東西要放？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:18</a><strong>Lauren：</strong>我們有一張我畫的圖。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:19</a><strong>Matt：</strong>這是我們超高科技的設備。感謝 tldraw。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:23</a><strong>Lauren：</strong>對，我超愛 tldraw。感謝 Steve。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:27</a><strong>Matt：</strong>這是我們那張「不要把壞的迴圈自動化」的截圖。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/mattyp-software-factories/ccc39de2a57b.webp" alt="影片畫面"><figcaption>「不要把壞的迴圈自動化」（don't automate a bad loop）：低信任（low trust，大多數人卡在這裡：AI 代理寫出濫作程式碼〔slop〕、由人工驗證、發現問題）→ 高信任（high trust，走過 poteto 金字塔之後：AI 代理寫出好程式碼、由 AI 代理自己驗證）→「工廠」（"factory"，信任讓規模化成為可能：加上自動觸發〔automated trigger〕）；底部寫著「先改善迴圈，再談自動化」（21:40）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:31</a><strong>Matt：</strong>Lauren，也許你可以帶我們走一遍。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:32</a><strong>Lauren：</strong>我想你得先把我們移開一下，我們擋到圖了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:37</a><strong>Matt：</strong>我其實可以先暫時把我們藏起來。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">21:39</a><strong>Lauren：</strong>對，藏個一分鐘就好。對我來說，工廠……我不太喜歡用這個詞的原因，也是因為它讓事情聽起來比實際上更高級。好，也許我從左邊第一個迴圈（loop）開始，就是低信任那個。我拿一下我的小指標。我們現在在講這個，我用紅色標一下。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">22:04</a><strong>Lauren：</strong>我指的這個紅色箭頭，大概就是我覺得很多人會卡住的地方：你的 AI 代理寫出不好的程式碼，然後也許你這個人類……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">22:20</a><strong>Lauren：</strong>……需要去驗證它，也許你得跑應用程式、到處點點看，基本上得自己審查成果，可能是程式碼審查（code review），可能是到處點，或其他方式。然後在你發現實作上的任何問題之後……（22:31–22:51 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">22:51</a><strong>Lauren：</strong>……在你開始想工廠之前，因為工廠就是自動化。如果你還處在 AI 代理寫不出好品質程式碼、你自己成了瓶頸的迴圈（loop）裡，你連那個都……如果你只是把寫程式的那部分自動化，你做的只是……（23:07–23:10 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">23:10</a><strong>Lauren：</strong>……你等於替自己製造了一個新問題：你現在得審一千個全是垃圾的拉取請求（pull request）。不只這樣，你還浪費了一堆 token，而且現在人類得去審查，確認它們真的沒問題。所以我很多建議其實根本不是在講……我覺得有些人會誤解我，以為我很反工廠。我不是反對這個概念，我反對的是這個詞。我很多內容其實是想推你一把，幫你走到高信任的迴圈（loop）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">23:43</a><strong>Lauren：</strong>也許我可以把……或許你可以邊聽我講邊幫我找出來：那個「poteto 金字塔（the poteto pyramid）」。如果你看過的話，它是個倒過來的金字塔，我在裡面講你怎麼從低信任的環境走到高信任的環境。跟我們一開始講語言、框架那些東西很像，重點是把檢查往上推，推到比較確定性（deterministic）的東西裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">24:22</a><strong>Lauren：</strong>像程式碼庫（codebase）本身顯然就是確定性的：如果你重構一個充滿地雷（foot gun）的 API，那個問題基本上就解決了，你不用再在程式碼審查（code review）裡抓它。你也可以用靜態分析（static analysis）工具，像 linter、編譯器、CI 和測試，自動幫你找出這些問題。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">24:48</a><strong>Lauren：</strong>這樣做的 token 效率高太多了，對吧？因為是你的程式碼在幫你檢查。舉例來說，想像一下，你能為影片剪輯寫一條 lint 規則（lint rule），因為每次你糾正你的 AI 代理，背後都是同一個心智模型，例如「我不要你在我的影片上加一堆字，因為我比較想用畫面呈現，而不是用文字說明（show, not tell）」。如果你能把它變成一條 lint 規則，那你就少一件要擔心的事，不用再檢查了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">25:16</a><strong>Lauren：</strong>程式碼也是同樣的原則。不管是 bug、效能退化（performance regression），還是反模式（anti-pattern），只要加上靜態分析（static analysis）或重構，我就把這個問題從「需要人工審查」的清單裡拿掉了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">25:33</a><strong>Lauren：</strong>這個金字塔刻意畫成這樣，是因為文字說明（prose），也就是規則和技能（skill），以及人工審查，是 AI 代理迴圈（loop）裡最貴的部分。所以你要往上移。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">25:46</a><strong>Lauren：</strong>……然後可以往這邊移嗎？想刪掉也可以。如果你在這上面投資夠多，就能走到這一步。其實那個版本的金字塔少了一層，就是驗證（verification）。總之，當你走到 AI 代理能寫出好程式碼，而且有能力驗證自己的成果，不管是用形式化方法還是在執行期，你就會看到「發現問題」這一步不再需要你來做，AI 代理自己就做得到。走到這一步，你才能真正開始思考自動化。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">26:19</a><strong>Lauren：</strong>再說一次，你不會想把一個產出濫作（slop）的迴圈（loop）直接自動化。想想真正的工廠，是同一個概念：如果你有一座工廠，做出來的東西……（26:30–26:43 辨識不清）……所以你先處理這個，甚至還沒想到產量（throughput），你先想品質；有了品質，才開始想：「好，現在我可以把這個好的迴圈（loop）自動化了。」這就是大家說的工廠。但我覺得「工廠」這個詞也太模糊了，到底是什麼意思？所以我比較想直接叫它本來的名字：自動化。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">27:04</a><strong>Lauren：</strong>具體來說，例如你用 Grok Bot 或 Grok Build（前身是 Cursor），我們有所謂的觸發條件（trigger）或例行任務（routine）。在 Grok Bot 裡你可以很輕鬆建立一個例行任務（routine），例如每次我收到一封信、每次有人在 Slack 發文，甚至可以做 cron 排程，像是每天執行。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">27:27</a><strong>Matt：</strong>這就是我想聽的，這是好料。這是個辛辣觀點（hot take）：工廠不過就是一個自動化，對吧？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">27:32</a><strong>Lauren：</strong>對，完全正確。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">27:36</a><strong>Matt：</strong>我一直把它想成回饋迴圈（feedback loop）。Lauren，我們畫的圖裡有很多迴圈（loop），但說穿了就是你想在某個事件發生時，把脈絡（context）持續餵給一個 AI 代理。所以你講的這些例行任務（routine）可以是 cron 排程；或者舉個例子：我之前在做一個 iOS app，結果發現你可以接上 iOS 的當機事件。因為我們在 Grok Build 裡有 webhook，所以當我的 iOS app 當掉，我就把紀錄檔餵給我的 AI 代理，它有針對這個 app 的除錯技能（skill），於是你就有一個不錯的小回饋迴圈（feedback loop）：理論上，這些當機現在會自己修好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">28:19</a><strong>Matt：</strong>但前提是這是個高信任的系統。如果是低信任的系統，bug 就不會被修好。我們回到瀏覽器這邊：如果我有一個 webhook 把脈絡（context）餵進我的 AI 代理，而我的 AI 代理很爛，一直寫出濫作程式碼（slop），那什麼都不會變好。但如果我的 AI 代理寫的是好程式碼，而且程式碼建立在你跟我們分享的那個金字塔的原則上，AI 代理自己驗證，那你就有一個正向回饋迴圈（feedback loop），你的軟體理論上就會越來越好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">28:52</a><strong>Lauren：</strong>沒錯。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">28:52</a><strong>Matt：</strong>那這算工廠嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">28:54</a><strong>Lauren：</strong>對，就是這樣。如果你想要，你可以直接用 Grok Bot，跟它說：「每次我收到一封信，就去啟動一個雲端 AI 代理」，我們在 Grok Bot 裡就有，然後直接修掉使用者回報的 bug。而且，取決於我說的內層迴圈（inner loop），也就是 AI 代理實際寫程式和驗證成果的那部分，你可能會、也可能不會想一下子自動化太多。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">29:25</a><strong>Lauren：</strong>我覺得說到底，一切都回到信任。如果你已經能一次做對（one-shot），你在程式碼庫、規則、技能（skill）、整個系統上投資得夠多，讓你做的每個專案都只需要很少的介入，稍微下個提示詞就能走開，AI 代理自己就能合併它的拉取請求（pull request），那就是一個訊號：好，我的迴圈（loop）品質真的很高。而且它是高信任的，因為我不用全程盯著它。只有到了那個時候，你才該開始引進這些觸發條件（trigger）。這樣才合理。想想真正的工廠，我一直回到真正工廠的例子：如果我的工廠做出來的 T 恤品質很差，我不會想去研究產量（throughput），那不是現在的問題，先把品質搞定。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">30:18</a><strong>Matt：</strong>對，我有時候喜歡把這些拉回人類的例子：建立一個團隊是什麼意思？其實你做的就是建立一個非常有效率的團隊。如果我在組一個人類團隊，卻沒有任何說明事情怎麼運作的團隊指南、沒有文件，那這個團隊的運作就會相當隨便、不一致；但如果你能把這個迴圈（loop）收緊，得到一致的產出，一切都會更好。我很喜歡你一直說的一句話：你不是濫作（slop）的受害者，你可以做點什麼。這又回到一個非常經典的原則：不留破窗（no broken windows）。如果有東西不能用，或產出不一致，不要頭痛醫頭，要想想持久的解法長什麼樣子，而那通常就是技能（skill）、驗證，就是你講的那一切。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">31:03</a><strong>Lauren：</strong>對。在我那則推文，也就是這件事背後那則比較辛辣的推文裡，我也談到這個：我列了一份很長、但不完整的清單，是從我的演講裡整理出來的。我不喜歡「工廠」這個詞，還有一個原因：它聽起來就像你得跟別人買的東西。首先我要說，我不是在酸那些在賣工廠產品的人，我的意思是你不一定要買，你懂我意思。我覺得工程師天生好奇，我們想知道東西怎麼運作。所以我希望藉由把這個詞的神祕感拿掉，開啟更多關於實際有用技巧的討論，這些技巧本來就是做工廠的先決條件。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/mattyp-software-factories/5138a9e6acdd.webp" alt="影片畫面"><figcaption>Lauren 推文中的清單（節錄）：1. 程式碼庫的形狀（對的事就是容易的事）：型別系統讓不合法的狀態無法表示、重構與深模組、codemod 做全 repo 修改、刪掉死碼和舊 API；2. 靜態分析（static analysis）：型別檢查、自訂 lint 規則、格式化工具、架構與匯入邊界檢查、死碼偵測；3. 測試（31:40）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">32:04</a><strong>Matt：</strong>對，我很喜歡這點，因為很多人覺得這是件很嚇人的大事，連從哪裡開始都不知道。再說一次：你到 Grok Build 設一個 webhook 觸發條件（trigger），或到 Grok Bot 設一個例行任務（routine），讓它啟動一個雲端 AI 代理，好，你就算有一座軟體工廠了，對吧？</p>
+<h2>規模化的驗證 <span class="en">Verification at Scale</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">32:28</a><strong>Lauren：</strong>……往下捲一點，有型別系統、靜態分析（static analysis），還有一堆測試，不管是屬性測試（property-based testing），或是這上面列的快照測試（snapshot testing）、變異測試（mutation testing）、架構檢查。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">32:44</a><strong>Matt：</strong>我擔心的是，這裡面有些東西對從來沒聽過的人來說可能有點嚇人。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">32:57</a><strong>Lauren：</strong>一個非常極簡、很入門的做法是：模糊測試（fuzzing）就是去使用你的應用程式……（33:03–34:00 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">34:02</a><strong>Lauren：</strong>……直接複製貼上，或是把我那則貼文的連結丟給你的 bot，跟它說：「嘿，像對五歲小孩那樣跟我解釋這一切。」你就能學會這是什麼意思，你就有了專業級的技能。這不是魔法，真的就只是軟體工程。這些工具很多只是幫你建立信心，讓你相信你的 AI 代理預設就會做對的事。這些都是確定性的檢查，取代你手動審查。因為在工廠裡，你不會想出貨一個你其實不相信是好的東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">34:40</a><strong>Lauren：</strong>那你怎麼真的相信它是好的？就靠這些技巧。而且速度越快，程式碼和 PR 就越多。所以我很喜歡依靠輸入和輸出的這個想法：狀態是什麼？這也是我很喜歡這些東西的原因。當你說「你可以對你的問題更有野心，去把這個東西變快一百倍」，有些人可能會覺得：「Lauren，你瘋了吧。」但是，如果你說：「好，我要你把延遲降低十倍」，AI 代理就能量測起點和終點，有一個目標可以努力，這會有效得多，給你一個具體的結果。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">35:26</a><strong>Lauren：</strong>如果一個 AI 代理回來跟我說：「嘿，資料庫延遲原本是 100 毫秒，現在是 10 毫秒，這是我做的事。」我驗證它的方式，就跟一個工程師來找我說「我把資料庫延遲降下來了」時一樣，我還不用去問他程式碼怎麼運作。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">35:43</a><strong>Matt：</strong>對，沒錯。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">35:44</a><strong>Lauren：</strong>我覺得這些東西另一個美妙之處是，它能測得比你自己測更徹底。就像模糊測試（fuzzing），一個模糊測試的 AI 代理（agent fuzzer），意思是 AI 代理真的在使用這個 app。但這也代表它不可能窮盡測試每一個邊界情況（edge case）。這時候屬性測試（property-based testing）就派上用場了：你可以定義測試，針對一個函式或某個程式，給它某種輸入，然後斷言不管輸入是什麼，輸出都一定合理。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">36:27</a><strong>Lauren：</strong>在寫程式的情境裡，舉個簡單例子：你有一個函式，吃一個字串、回傳一個字串，你想確保不管是什麼字串，它都一定回傳字串，不會丟出錯誤、不會當掉或陷入無窮迴圈。屬性測試（property-based testing）就讓你能寫這樣的程式或測試，它基本上會跑過幾千、甚至幾百萬種不同的字串，給你非常大的信心：這個函式永遠會回傳字串。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">37:00</a><strong>Lauren：</strong>再把它套用到 UI 上，就是 UI 的屬性測試（property-based testing）。感謝我們那些名字我老是唸不好的朋友：Antithesis。他們有一個很酷的函式庫叫 Bombadil，B-O-M-B-A-D-I-L，感謝在做這個的 Oscar。它很酷，因為它讓你能做 UI 的屬性測試（property-based testing），你可以寫一個測試，而且這其實不是 AI 代理，是這個測試有它自己的執行器……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">37:25</a><strong>Lauren：</strong>……它會亂點一通，以非常、非常快的速度打一堆隨機的字，會到處點，會試遍每一個鍵盤快捷鍵，給你非常大的信心，相信你已經處理好所有不同的邊界情況（edge case）。所以它比你自己、甚至比你的 AI 代理去對 app 做模糊測試（fuzzing）有效得多，因為它……（37:50–37:54 辨識不清）……可以去修好它。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">37:54</a><strong>Matt：</strong>這讓我想到一句講開源軟體的話，我得查一下這個人的名字。大概是在替開源辯護，說：「只要有夠多雙眼睛，所有的 bug 都很淺（given enough eyes, all bugs are shallow）。」不知道你有沒有聽過。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">38:08</a><strong>Lauren：</strong>沒有，沒聽過。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">38:09</a><strong>Matt：</strong>我很喜歡這句。我一直在想：「只要有夠多 token，所有的 bug 都很淺。」因為如果你能……當然這也需要聰明、需要懂軟體工程，但如果你能有效地用 token 去用這些工具，你就能創造出讓你更有信心的情境，比讓人類 QA 測試員一路測你的軟體還更有信心。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">38:46</a><strong>Lauren：</strong>我覺得這超有意思。其實等一下，我想再把我的金字塔叫出來。你可以把瀏覽器放回來嗎？還是你要用？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">38:52</a><strong>Matt：</strong>好，我們把瀏覽器放回來。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">38:55</a>說話者 A：那個人是 Eric S. Raymond。感謝 Eric S. Raymond。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">38:57</a>說話者 B：喔，Eric S. Raymond，等等，他是傳奇人物。他最近也因為一些別的原因很紅。但沒錯，絕對是傳奇程式設計師。引言出處：「所有的 bug 都很淺。」</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:07</a><strong>Lauren：</strong>對。等一下，為什麼……我們在除錯。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:13</a><strong>Matt：</strong>喔，你知道為什麼嗎？因為那個框在下面，對吧？我看不到那個框了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:17</a><strong>Lauren：</strong>喔，好。那就刪掉這個。是那個嗎？好了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:19</a><strong>Matt：</strong>這就是我們超高科技的螢幕分享設備。</p>
+<h2>poteto 金字塔 v2 <span class="en">The poteto Pyramid v2</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:26</a><strong>Lauren：</strong>對，這就是真正的 poteto 金字塔 v2，更新版。我想把它拿出來的另一個原因，其實是這個部分，看得到我的游標嗎？</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/mattyp-software-factories/4e8bdb24155b.webp" alt="影片畫面"><figcaption>poteto 金字塔 v2「我要怎麼更信任我的 AI 代理？」（how do i trust my agents more?）：由上而下依序是程式碼庫（codebase：好的 API 設計、架構、重構）、靜態分析（static analysis：lint、型別、編譯器、測試、CI）、驗證（verification：形式化方法、執行期檢查）、文字說明（prose：規則、技能、AGENTS.md）、人工審查（human review）；左側箭頭標示成本（cost）由上往下遞增（40:00）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:38</a><strong>Matt：</strong>看得到，有點小，但可以。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:41</a><strong>Lauren：</strong>我來弄一下。我指的就是這裡。我覺得這是大家可能會忘記的部分。當你開始想做自己的工廠，我覺得大多數人對工廠的想像是：「我得做一堆技能（skill），得跑一些 eval，訂一些規則之類的。」但沒有人告訴你的是，這貴得要命。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/mattyp-software-factories/3b7f0a6215f4.webp" alt="影片畫面"><figcaption>同一張金字塔，紅色箭頭指向文字說明（prose）一層，旁註「貴得要命」（hella expensive）（42:40）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">40:05</a><strong>Lauren：</strong>我來說明一下做這件事實際上有多貴。首先，很明顯，如果你有一個 agents.md，它會消耗 token。因為運作框架（harness）的運作方式是：你開始一段對話時，運作框架（harness）會替你注入一些 token，可能是你的 agents.md，叫它先讀 agents.md；或者你有一堆技能（skill），所有技能的描述會被串成一個很長的字串，注入到運作框架（harness）或系統提示詞（system prompt）裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">40:45</a><strong>Lauren：</strong>這代表如果你有一千個技能（skill），也許運作框架（harness）會在某個地方截斷，但現在每一段對話都要付這筆讀完所有描述的 token 成本。你才剛開始對話就想：「為什麼我已經用掉 10% 的脈絡視窗（context window）了？」原因就在這裡：你有太多沒用的規則和技能（skill），你連檢查都沒檢查，它們就是在浪費你所有的 token。這件事沒人告訴你，但它絕對會燒掉一大堆 token，而且不只你，所有在你程式碼庫裡工作的人都在浪費 token。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">41:20</a><strong>Lauren：</strong>所以我把金字塔畫成這樣，是因為我想幫你省錢。你看，把能用機械方式檢查和強制執行的東西往上移，移進你的程式碼庫、移進靜態分析（static analysis），這些都不需要 token。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">41:30</a><strong>Lauren：</strong>……那是由你的程式碼庫在 CI 的時候自動幫你檢查的。光是這個理由，把更多東西從文字說明（prose）這一層移出去，就已經能幫你省下一堆 token。舉個具體的例子：假設我請 AI 代理設計某個東西，我發現為了讓它設計得一致，我得寫一個技能（skill），但後來發現我很常這麼做，那也許我就把它移進某種工具、某種腳本或某段程式碼，讓它幫我一再重複做這件事。我知道這不算驗證，但它是把東西從文字說明（prose）移出去……（42:10–42:37 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">42:37</a><strong>Lauren：</strong>……token，因為 AI 代理不用跑一堆工具呼叫（tool call）、寫一堆程式碼來產出那個成品，它只要跑你已經寫好的腳本，腳本就會幫你產生範本。這也是大家沒意識到的另一件事：這對一般的知識工作其實也很有幫助。例如你在準備一份簡報，有一個你應該要用的特定範本，必須用某種格式排版，也許你還得檢查特定的用詞。這些都是你可以自己寫、或請 AI 代理幫你寫腳本的東西，讓那個流程更確定，也就是一致、永遠可重複。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">43:22</a><strong>Lauren：</strong>而不是做一個技能（skill），結果隨著時間過去，你可能會發現模型會變：你可能換了用的模型，或是出了新模型你改用它。這也是這一層這麼貴的原因：如果你真的想知道這條規則、這個技能（skill）或這份 agents.md 有沒有效，你得跑一種叫評測（eval）的東西。如果你不知道評測（eval）是什麼，可以把它想成是對規則、技能（skill）或 agents.md 做的測試。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">43:55</a><strong>Lauren：</strong>做法有很多種，最流行的方法之一叫「以 LLM 當評審（LLM-as-a-judge）」：基本上就是讓一個 AI 代理執行例如某個技能（skill），再讓另一個 AI 代理去審查被評測那個 AI 代理的對話紀錄或輸出，然後讓評審依照某個評分規準（rubric）打分數。做得夠多次之後，你就能判斷：這個技能（skill）到底是在幫忙、在扯後腿，還是根本沒作用。如果沒作用，你就只是在某個地方浪費 token，因為這個技能（skill）一直都……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">44:31</a><strong>Lauren：</strong>……注入在你的系統提示詞（system prompt）裡。……（44:37–45:00 辨識不清）……再跑一次評測（eval）。你猜怎樣？那又會花你更多 token。所以我畫這個成本箭頭是有原因的：越往下越貴。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">45:05</a><strong>Lauren：</strong>然後別忘了，還有誰也貴得要命？人工審查也貴得要命。想像一下工程師的薪水：把他們的年薪除以一年的工作時數，如果你要花一小時才能徹底審完一個拉取請求（pull request），那就是那次審查的成本，而且這很可能比一堆 token 貴得多。所以這兩樣東西其實都貴得要命。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">45:41</a><strong>Lauren：</strong>這也是我常被批評的一點，因為我們在 SpaceX SI（依 matt palmer 簡介 @spacexsi）工作，有無限的 token。所以大家常跟我抱怨：「可是你所有的建議都來自……」甚至有人叫我「token 公主（token princess）」之類的，我覺得滿好笑的。我完全理解，我們顯然處在很有優勢的位置，但這是我常思考的事。這也是為什麼我其實想幫大家省錢：把這份力量還給大家，揭開工廠的神祕面紗，教你怎麼把更多東西移到確定性的那一邊，那是不花 token 的。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">46:21</a><strong>Lauren：</strong>而且當你把更多東西移過去，它不只更能被強制執行，因為 AI 代理不會忘記去讀某條規則或技能（skill），它永遠都會套用。就算有別的同事對我的 repo 開了 PR，我也不用擔心他們沒用對的技能（skill）……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">46:47</a><strong>Lauren：</strong>……CI 就會抓到，我也不用再審了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">46:50</a><strong>Matt：</strong>我正想說，我覺得一定會有「技能疲勞（skill fatigue）」，就是多到讓人招架不住，如果你不靠這些比較正式的驗證方法，根本不知道那一堆技能（skill）裡寫了什麼。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">47:05</a><strong>Matt：</strong>哇，這是怎麼了？好了，看起來沒問題。好怪，它一直從中間開始。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">47:18</a><strong>Lauren：</strong>我不知道，我不知道 tldraw 為什麼這樣。嘿，Steve，你們有 bug 喔。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">47:22</a><strong>Matt：</strong>我們在用你的軟體耶。箭頭到底怎麼了？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">47:24</a><strong>Lauren：</strong>大概是我們自己操作的問題吧。……（47:31–47:49 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">47:49</a><strong>Matt：</strong>也許把這張再叫出來？你要把它放上去嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">47:53</a><strong>Lauren：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">47:54</a><strong>Matt：</strong>點住拖過去就好。好了。喔不，它跑到後面去了。沒關係。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:00</a><strong>Lauren：</strong>好了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:02</a><strong>Matt：</strong>如果你剛加入：我們到底在講什麼？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:06</a><strong>Lauren：</strong>我們在講軟體工廠。說穿了，它真的就只是一個自動觸發（automated trigger），去啟動某種迴圈（loop）。如果你的迴圈（loop）不好，就應該先修好，再開始自動化。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:22</a><strong>Lauren：</strong>就這樣，這就是工廠。它就只是一個觸發條件（trigger）。工廠就是一個觸發條件（trigger）加一個迴圈（loop）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:28</a><strong>Matt：</strong>各位是在這裡第一次聽到的。如果你想用最快的方式做出觸發條件加迴圈，你可以用 Grok Build 的自動化和 webhook，也可以用 Grok Bot 的例行任務（routine），搭配這些觸發條件和排程工作，去思考我們怎麼餵那個迴圈：「嘿，如果我的 app 當掉，我要你去跑一個程式代理（coding agent）。」你得像照顧花園一樣把這座工廠建好、持續維護，在這個維護良好的環境裡跑程式代理（coding agent），去改某個東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:57</a><strong>Matt：</strong>還有一個，我不說是哪個專案在用，但我覺得滿得意的，覺得自己有點小聰明。我設了一些 Cloudflare 規則，去盯 app 上的敏感路徑，如果出現奇怪的狀況，例如有機器人去打某些端點（endpoint），就會觸發一個雲端 AI 代理去調查可觀測性（observability）的紀錄檔，並確認有沒有涵蓋到。我不會說是哪個專案，因為我覺得說了等於替自己招來厄運。就是像這樣的東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">49:36</a><strong>Lauren：</strong>對。我覺得你剛剛點出了在系統裡擁有可觀測性（observability）的重要。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">49:44</a><strong>Matt：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">49:45</a><strong>Lauren：</strong>這真的很重要。我其實也寫過這個，我有一篇 X 長文叫〈Automate Anything with Grok Bot〉（用 Grok Bot 自動化任何事）。也許我可以截個圖放上來。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">49:58</a><strong>Matt：</strong>我來放。其實我不能在聊天室貼連結，但我們會想辦法放上去。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">50:03</a><strong>Lauren：</strong>對，這是我們的低科技做法。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">50:06</a><strong>Matt：</strong>老實說，我喜歡。夠大嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">50:08</a><strong>Lauren：</strong>夠。我在這篇文章裡也談到這個。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/mattyp-software-factories/2a404560880c.webp" alt="影片畫面"><figcaption>Lauren（@poteto）的貼文：「我覺得很多人沒有把 Grok Bot 用到淋漓盡致，因為懂得怎麼把事情自動化，其實是一項相當難學的技能。我寫了這篇文章，拆解我怎麼用 Grok Bot 自動化任何事！」下方是長文〈Automate Anything with Grok Bot〉（用 Grok Bot 自動化任何事）的封面（50:10）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">50:14</a><strong>Matt：</strong>看起來不太好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">50:16</a><strong>Lauren：</strong>看起來很棒。好，我剛剛講到哪？我在這篇文章裡稍微談到這個：可觀測性（observability）。因為可觀測性聽起來像個很炫的詞，但其實就是監控或警示。在工程的情境裡這樣想：你有 Sentry、Datadog 或任何這類服務，去盯某個東西，當某個數值高於或低於某個門檻時……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">50:42</a><strong>Lauren：</strong>……你可能就要發出某種警示。舉例來說，你剛推出產品，結果發現大約 10% 的使用者 app 一直當掉，當機數量升高。這其實就是一種觸發條件（trigger）。你其實可以用 Grok Bot 來做，讓 Grok Bot 幫你監控這類東西，一旦發現問題，就啟動一些 AI 代理去調查。如果你的迴圈（loop）夠好，它們就會真的去重現問題、修好它，再由值班（on-call）的人去審查拉取請求（pull request）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">51:33</a><strong>Lauren：</strong>但我覺得這對一般用途其實也很有用。重點不在警示，而是一種思維。假設我是老闆。大家會說「資料是新的石油」之類的，有理由的，不知道你有沒有聽過這說法。這真的很對：如果我經營一門生意，卻看不到各種營運指標，我就沒有可觀測性（observability），不知道什麼有效、什麼沒效，那我做決策的時候就沒有資料可以依據。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">52:14</a><strong>Lauren：</strong>舉例來說，如果你開一家汽車維修廠，你可以考慮開始衡量一個人走完整個流程要多久。如果你真的想非常數據導向，可以這樣做：客人走進門，也許你做了一個感測器，記錄進門時間，接著記錄他們要多久才能跟櫃檯人員說到話，實際要等多久；再來，他們說明問題、問題被診斷出來、問題被修好，各要多久。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">53:01</a><strong>Lauren：</strong>有了這些數字，你就有可觀測性（observability），知道哪些環節表現不好。如果這些也都電腦化了，就像我在文章裡講的，那你的 Grok Bot 幾乎就有了超能力。想像你為服務人員做了一個 app，每次和客人互動，他們就用 app 記下時間資訊。這樣你的 bot 就能即時除錯，幫你做一個儀表板（dashboard），每天提醒你。你會看到一份儀表板寫著：「今天不知道發生什麼事，所有客人都多等了 10 分鐘，才等到有空的服務人員。」然後你就能去查原因。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">53:50</a><strong>Lauren：</strong>有了這種程度的可觀測性（observability），真的很強大。這又回到回饋迴圈（feedback loop），也連到我很想在這裡講、我非常熱衷的一件事。我講很多了，</p>
+<h2>開發者體驗 <span class="en">DevEx</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">54:00</a><strong>Matt：</strong>……換你講吧，就是開發者體驗（developer experience）。一切都是開發者體驗（developer experience），這是我今晚的辛辣觀點（hot take）。如果你讀過一些講軟體開發、很宅的開發者體驗文章，它們可能會說：開發者體驗就是心流狀態（flow state）、回饋迴圈（feedback loop）和認知負荷（cognitive load）。但那是在 AI 代理出現之前的世界寫的，對吧？那現在是什麼意思？</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/mattyp-software-factories/ffd20eff9e86.webp" alt="影片畫面"><figcaption>〈圖 1：開發者體驗的三個核心面向〉（Figure 1. Three Core Dimensions of Developer Experience）：三角形三個角分別是心流狀態（Flow State）、回饋迴圈（Feedback Loops）、認知負荷（Cognitive Load），中間寫 DevEx（55:00）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">54:22</a><strong>Matt：</strong>嗯，我希望能長時間做有意義的工作。如果你處在心流狀態（flow state），會比一直被拉出工作狀態的時候更有進展。你要讓你的 AI 代理也能這樣。怎麼替 AI 代理做到？給它跟你一樣的工具，可能是紀錄檔（log）。如果我希望 AI 代理不必找我幫忙就能推進，poteto 的 pstack 裡有個原則：永遠不要卡住人類（never block the human）。我們要讓 AI 代理替我們做事。我給它我的 Cloudflare 紀錄檔，給它我的 PlanetScale Insights，感謝 PlanetScale 團隊。我給它做事需要的所有工具。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">54:59</a><strong>Matt：</strong>我想縮短回饋迴圈（feedback loop）。我給它形式化驗證（formal verification）的方法、跑測試的方法、更快迭代的方法。認知負荷（cognitive load）的話，我想大概還是適用，但比較是針對人類：我不想切換分頁。Grok Bot 其實是降低認知負荷（cognitive load）的好方法，因為你可以一直待在 Grok Bot 裡，跟它說：「嘿，幫我調一下行事曆、回這幾則 Slack 訊息」之類的，我不用去想那些。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">55:24</a><strong>Matt：</strong>但其實你可以想想怎麼優化任何流程。就像你剛舉的例子：挑一個要專注的指標，也就是你想做得更好的地方，然後盡可能……我要感謝 Brian Joseph（音譯，未確認），他以前是實習生，現在是 SpaceX 的正職員工。感謝 Brian，他等一下可能會上線。我要在這裡感謝 Brian，因為我把 Brian 電得很慘，覺得有點過意不去。基本上，我們當時在一場卡布奇諾……（56:00–56:24 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">56:24</a><strong>Lauren：</strong>……人是怎麼學習的？也許最好的例子是：對很多有運動天分、不是運動白癡的人來說，學騎腳踏車沒那麼難，大概幾天就學會了。但拿它跟在大學學一門科目比，回饋迴圈（feedback loop）就慢多了：你學了一樣東西，也許兩、三個月後才考試，然後才發現「我對這個主題一無所知」，因為拿了 D。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">57:22</a><strong>Matt：</strong>你做練習題的時候，對吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">57:23</a><strong>Lauren：</strong>沒錯，就是這樣。所以某種程度上，當你能縮短回饋迴圈（feedback loop），就是你學得最快的時候。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">57:32</a><strong>Matt：</strong>對，我很喜歡這個例子，它適用於人生的每件事。完全同意。我很推崇初學者心態（beginner's mind）。我喜歡學習，喜歡嘗試新事物。重點是，如果你能把回饋迴圈（feedback loop）收緊，搞懂應該朝哪些指標前進、搞懂「好」長什麼樣子，再分析輸入和輸出，這就是把任何事做好的方法。……（57:57–58:07 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">58:07</a><strong>Lauren：</strong>……回饋迴圈（feedback loop），變得更擅長某件事，你本來可以有更多進展。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">58:12</a><strong>Matt：</strong>沒錯。我覺得我們談了很多「變厲害」是什麼意思：就是週期時間（cycle time）和回饋迴圈（feedback loop）。我覺得我們講的每件事都好相關，因為稍早聊天室的 Chris 說了「品味」之類的，我糾正他說，我的想法是品味就是一個回饋迴圈（feedback loop）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">58:34</a><strong>Lauren：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">58:35</a><strong>Matt：</strong>對，一切都回到回饋。關於品味，大家已經講太多了，我們最不需要的就是一群拿著 Podcast 麥克風的人在星期三晚上大談品味。但我要說的是那個回饋迴圈（feedback loop）：在一個社群裡和很多高品味的人互動、交流判斷。對我來說，就是先理解美長什麼樣子，才能……</p>
+<h2>Ira Glass 與〈The Gap〉 <span class="en">Ira Glass</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">58:58</a><strong>Matt：</strong>……理解美長什麼樣子，才能判定「我沒達到那個標準」，然後去改變自己、達到那個標準。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">59:04</a><strong>Lauren：</strong>對、對、對。天啊，抱歉又要多講品味，但這勾起好多回憶和經驗。如果有人做過藝術創作，不管是畫圖、畫畫、音樂，或是做影片……（59:10–59:27 辨識不清）有一句非常、非常棒的話，也許你可以幫我查一下，是一個叫 Ira Glass 的人說的，I-R-A Glass。我想那句話大概是在講品味。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">59:47</a><strong>Matt：</strong>〈The Gap〉（落差）？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">59:48</a><strong>Lauren：</strong>對，〈The Gap〉，沒錯。如果你能在瀏覽器上叫出來就太好了。他談的基本上就是這個「落差」的概念，那是他的話，滿長的。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:00:00</a><strong>Matt：</strong>這是什麼東西？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:00:02</a><strong>Lauren：</strong>很長，但也許你現在把它放到畫面上，我來唸相關的部分。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:00:09</a><strong>Matt：</strong>我們把〈The Gap〉的瀏覽器畫面叫出來。Lauren，幫我調一下大小。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:00:20</a><strong>Lauren：</strong>這樣可以。可以了。讓我來唸，因為我知道哪一段真的很好。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/mattyp-software-factories/8eaa82c9b517.webp" alt="影片畫面"><figcaption>Ira Glass〈The Gap〉的逐字稿畫面，開頭是：「沒有人跟初學者說這件事，我真希望當年有人告訴我。我們這些做創意工作的人，之所以入行，是因為我們有好品味。但這中間有一段落差……」（60:30）</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:00:26</a><strong>Lauren：</strong>Ira 說：「沒有人跟初學者說這件事，我真希望當年有人告訴我。我們這些做創意工作的人，之所以入行，是因為我們有好品味。」你看很多內容，你對自己喜歡什麼、不喜歡什麼有偏好。「但這中間有一段落差。頭幾年你做出來的東西，就是不夠好。它努力想變好，它有潛力，但就是不好。可是你的品味，也就是讓你入行的那個東西，依然一流，而你的品味正是讓你對自己的作品失望的原因。很多人永遠過不了這個階段，他們放棄了。但我認識的大多數做有趣、有創意工作的人，都經歷過好幾年這樣的階段。我們知道自己的作品沒有我們想要的那種特別之處。我們都經歷過。如果你剛起步，或還在這個階段，你要知道這很正常，而你能做的最重要的事，就是大量地做。」</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:01:16</a><strong>Lauren：</strong>這就是我喜歡的部分。一樣，這說到底全都是回饋迴圈（feedback loop）。不管是把工作自動化、做影片、學軟體工程或任何事，我覺得越來越值得留意的是：你要怎麼用那份品味，引導你去學你有興趣的東西，不管是影片製作、音樂……對，真的很有意思，全部都是。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:01:53</a><strong>Matt：</strong>我很喜歡那段話，謝謝你分享。我也很喜歡「在某些事情上很爛」這個想法，聽起來可能很傻，但……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:02:05</a><strong>Matt：</strong>……對我來說改變最大的事情之一。我以前非常在意別人的眼光，也許因為我一直在鏡頭前，看起來不像。但直到我真的開始不在乎別人怎麼想，允許自己在某些事情上很爛、很尷尬，情況才改變。如果你想上台演講、想拍自己的影片放上網，你多半得接受「沒關係」。只有當你允許自己接受這件事，你才會開始進步。我很常用健身來比喻，因為那是我的一大嗜好：如果你對出現、去做某件事感到不自在或很在意，你得認清每個人都是從某個地方起步的，你一開始不會完美。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:02:48</a><strong>Matt：</strong>我最喜歡的書之一，我覺得老實說跟這個有關，是我去年生日收到的禮物：《The Artist's Way》（創作，是心靈療癒的旅程）。我得說，喔，我剛剛撞到麥克風了，有點瘋狂，星期三晚上這裡越來越狂野了。我幾乎一輩子都非常偏重 STEM，最近才開始做影片、做更多我會稱為創意的事情。我以前總覺得：「喔，藝術，那不是科學，有點太飄了。」但其實不是。好的藝術就像你剛描述的那樣嚴謹，重點在練習。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:03:32</a><strong>Matt：</strong>而且我覺得，特別是有了 AI 代理之後，好的軟體工程師就是藝術家，好的打造者就是藝術家，你在創造東西。創造需要的是有意識的努力、需要反省，我覺得把一件事做好、擁有高品味和創作藝術，需要的特質很多都很相似。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:03:56</a><strong>Lauren：</strong>對，我覺得這些很多都非常普遍，真的適用於你個人和職業生活的一切。不管你是想把工作做好，還是想精通某項技能，這個回饋迴圈（feedback loop）都非常重要。所以我覺得品味其實就是犯很多錯，隨著時間累積起來，不怕犯錯。就算在思考工廠，也是同一回事：你觀察你的工廠、你的 AI 代理犯了哪些錯，然後從中學習。你遇到的錯越多，就能做出越好的工廠。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:04:38</a><strong>Matt：</strong>我喜歡這個說法。而且它不必完美，你可以從一個不能用的東西開始，再讓它能用，那就有價值，事情就是這樣開始的。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:04:47</a><strong>Lauren：</strong>沒錯。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:04:48</a><strong>Matt：</strong>我也要感謝聊天室的 John，他是我朋友，他傳簡訊給我說：「我正在收看你的 Podcast 直播。」我就說：「好耶，衝啊。」我也想讓這場在聊天室裡很實用。Evan 問：「Matt，你做影片有什麼訣竅嗎？我想替我的公司做類似的影片，介紹我們推出的新功能。」</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:05:09</a><strong>Matt：</strong>有。三年前，我打開 MacBook 的相機，用最基本的錄影應用程式，然後讓我的影片稍微變好一點。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:05:25</a><strong>Matt：</strong>……我每週都這麼做，持續了三年，現在我的影片稍微好一點了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:05:29</a><strong>Lauren：</strong>你的影片超棒，我很喜歡。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:05:31</a><strong>Matt：</strong>所以，對，我最早的影片是用 MacBook 加上很爛的收音拍的。就像我們聊的每件事，就像剛剛唸的那段話，你就是先開始，也許還不是你想要的樣子。但你也可以拿 AI 去參考前人的作品（prior art），把任何東西逆向拆解。只要有好的參考，你就能從一個很好的起點出發。這方面我就說到這裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:05:53</a><strong>Lauren：</strong>我很喜歡這場聊天，因為我越聊越興奮，腦中冒出好多點子。像你剛提到做影片一開始只用最基本的設備，你的 MacBook、網路攝影機和麥克風，我覺得這是很棒的比喻，甚至跟工廠這件事有關。有個說法，其實幾乎是用來罵這種人的：你有沒有過這種朋友？他剛開始學一項新運動，例如網球，結果一出現就帶著最貴的裝備，五千美元的球拍、全套網球裝備，每顆網球都要 50 美元。他們對裝備之類的東西很著迷……</p>
+<h2>Buyhards <span class="en">Buyhards</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:06:09</a><strong>Matt：</strong>對工廠著迷。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:06:10</a><strong>Lauren：</strong>對。他們沒有真正去想成為好網球選手需要的真正技藝、真正技巧。所以這幾乎是一種新手陷阱（beginner trap），我覺得想要工廠的人也是一樣。某種程度上，那些也許工程沒那麼強、卻想要工廠的人，跟那個想用錢買進網球圈的朋友，掉進的是同一個新手陷阱。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:06:37</a><strong>Matt：</strong>你什麼都還沒出貨，就想要一座軟體工廠。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:06:41</a><strong>Lauren：</strong>沒錯。你的工廠生產什麼？什麼都沒有，沒有任何有價值的東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:06:44</a><strong>Matt：</strong>對，我在很多人身上看到這個。他們會問我：「你用什麼器材？我該買什麼才能入門？」我懂。做內容其實是最好的試金石之一，因為唯一變厲害的方法就是每週都做，就算……喔天啊，聊天室說我們的左右聲道終於同步了，我喜歡大家的留言，也許下次我們就用單聲道，不要立體聲了。感謝聊天室裡戴耳機的朋友。總之，我覺得做內容是很好的試金石，因為你真的就是得想辦法每週都做。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:08:02</a><strong>Matt：</strong>這就像用牙線，這是我對這些事情的比喻，不管是把網球練好還是其他事：你不能兩年都不用牙線，然後想在一天之內補回來，你得每天做。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:08:12</a><strong>Matt：</strong>「買裝備派（buy hard）」就是……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:08:15</a><strong>Lauren：</strong>喔天啊，對，我好喜歡這個詞，正中紅心。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:08:17</a><strong>Matt：</strong>對，buy hard，所以你不會想當一個 buy hard。再次感謝 Chris 提供這個詞。老實說，最強的炫耀莫過於用最基本的裝備把人電爆。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:08:33</a><strong>Lauren：</strong>對，沒錯，網球世界冠軍拿一支十美元的球拍也能打敗你。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:08:39</a><strong>Matt：</strong>如果你走進健身房，深蹲 400 磅，腳上穿的是 Vans，就是穿著滑板鞋，那真的是加分。所以，對，這絕對……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:08:53</a><strong>Lauren：</strong>……一條「中庸之道曲線（midwit curve）」，對吧？沒錯，你什麼都沒有，卻以為裝備就是解答，但裝備不是解答。我覺得這同樣適用於和 AI 代理一起打造東西、一起工作：你可能太陷入工作流程、太陷入設定，結果忘了你其實是想產出某個成果。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:09:16</a><strong>Lauren：</strong>老實說，AI 代理在這方面是最糟的。以前我會在生產力工具上這樣，每年都在 Obsidian 和 Notion 之間換來換去，覺得「我需要換一個不同的筆記工具」。順便感謝 Notion，很棒的產品，Obsidian 也很棒，我知道 Kepano（音譯，未確認）在聊天室裡，兩個都是很棒的軟體。但重點應該在寫作，不在工具。同樣地，重點應該在打造大家會用的東西，而不是軟體工廠。軟體工廠是你在改善所創造的東西時的副產品，但它不是產品，不是產品，除非你在工廠工作……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:09:53</a><strong>Matt：</strong>……除非你在一家做 AI 代理寫程式工具（agentic coding tool）的新創公司上班。不過我很喜歡這個框架：大家得到什麼？我在為世界創造什麼？我給了人們什麼？如果答案是「我在做有用的東西」，那我就需要工具、需要手段來達成；但如果我想的比較是我自己……我就是很喜歡「我要怎麼為人們創造東西」這個想法，其他的自然就會跟上。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:10:20</a><strong>Lauren：</strong>對，我覺得不管做什麼，你都得出於熱愛去做（for the love of the game）。而且你憑直覺就會發現，做一件讓你開心的事時，你就是停不下來一直想它。以我來說，我其實有點強迫型的個性，一迷上什麼就停不下來，不管是追劇，一天狂看 12 小時，我就是這麼瘋；或是 AI 代理寫程式（agentic coding）也是。……（71:00–71:11 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:11:11</a><strong>Lauren：</strong>……一個戀愛實境節目。在韓國，他們叫這種人什麼？我一時想不起來，我不是韓國人。英文叫「永遠的單身（eternal solo）」，指的是一輩子沒談過戀愛的成年人，基本上從出生到現在都單身。韓國有個節目就在講這個……所以感謝 Netflix 做出讓人停不下來的節目。我剛剛講到哪了？我也不知道，抱歉。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:11:50</a><strong>Matt：</strong>你在講你的強迫型個性。……（71:52–72:10 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:12:10</a><strong>Lauren：</strong>……有些人太陷入工廠這件事，它就變成他們的執念。然後你把所有 token 都花在「我得先做一個東西，把我要做的那件事自動化」，結果你根本沒在原本想做的那件事上有任何進展，因為你被你的工廠岔開了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:12:38</a>說話者 A：就像「也許我來研究一堆麥克風」，然後就花了一個禮拜。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:12:42</a>說話者 B：那是假工作（fake work）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:12:43</a>說話者 A：對、對，沒錯。你花了一堆錢和時間研究麥克風，等你真的開始做了，才發現麥克風對內容品質根本沒什麼差別。</p>
+<h2>做到 85% 就出貨 <span class="en">Ship at 85%</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:13:04</a>說話者 B：我是說，我正在看新的麥克風啦。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:13:07</a>說話者 A：對，我覺得有兩件事，一是你分享的速度。我在職涯早期很逼自己做的一件事是……（73:14–73:21 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:13:21</a>說話者 B：我覺得你在這方面很厲害，你會在 X 上分享半成熟的想法。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:13:24</a>說話者 A：我做的很多東西都沒有分享出來，但我真的努力讓自己進入一種心態：做到 85% 就夠好了，可以放到世界上。我做的任何東西，都要是可以和人分享的成品。這樣我就不會把時間花在做「做事用的工具」上，我會確保自己有可以出貨（ship）的成果。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:14:16</a>說話者 B：沒有人知道你是誰……（74:16–74:40 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:14:40</a><strong>Lauren：</strong>……例如用 Grok Bot 來創業，也是同一回事。大家都會跟新創創辦人說：「如果你第一次發表時不覺得丟臉，那你就等太久了。」還有一句很有名的話，我想是 Paul Graham 說的：「去做無法規模化的事（do things that don't scale）。」我覺得這也適用：如果你在想「我需要工廠嗎？我該做一座工廠嗎？」假裝你連產品都還沒有，那就先把產品做出來，去做無法規模化的事。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:15:11</a><strong>Lauren：</strong>既然聊天室有人問「實際上要怎麼開始」，我會說：去做無法規模化的事。誰管你的 AI 代理工作流程有沒有完全自動化？先專心做出你能做的最好的產品。等你真的有了產品，開始收到真實使用者的 bug 回報，再來想工廠。當你真的被回饋淹沒的時候。但如果你連這個都沒有，工廠是要做什麼用的？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:15:43</a><strong>Matt：</strong>對，這座工廠是為了什麼服務？我跟好幾個做新創的朋友聊過，他們在做很棒的軟體。然後問題就變成：把使用者做起來。你有多少使用者？你在幫誰？這些才是更大的問題。有點像「樹在森林裡倒下，卻沒有人聽到」那種情況，你懂我意思。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:16:05</a><strong>Lauren：</strong>完全同意。看這則留言：「如果你一直等、一直等，等到東西完美，你永遠都推不出去。」有在聽的人都懂。感謝 Lily，說得好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:16:16</a><strong>Lauren：</strong>這裡還有一個好問題，有人問：「可以談談怎麼平衡工廠和產品嗎？兩者要怎麼一起進步？」</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:16:26</a><strong>Matt：</strong>我覺得如果工廠是在做產品的過程中自然長出來的，兩者一起變好就很自然。舉個例子：假設我在做一個產品，大家寄信給我提供回饋。我做的就是拿這些回饋去找我的程式代理（coding agent），下提示詞，請它依回饋做出功能或修 bug，然後推上正式環境。這就是非常、非常好的工廠用例，因為你可以把它自動化：收到回饋時，不管是一封信還是一個 webhook，就送進 Grok Build，接著開一個 PR，然後你直接出貨就好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:17:02</a><strong>Matt：</strong>而在你把這個迴圈（loop）自動化的過程中，時間久了你會發現：「這裡可以更有效率一點，那裡可以再改好一點。」這也就是我們一直在講的：與其先做工廠，與其在還沒有產品之前先建好回饋迴圈（feedback loop），不如先把產品推出去，再建回饋迴圈（feedback loop），再改善回饋迴圈（feedback loop）。這就是我對平衡的看法：先真的把東西做出來，再隨著時間優化小細節。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:17:35</a><strong>Lauren：</strong>我同意。如果你還在做產品，我會說根本不要想工廠，工廠會讓你分心。你不該去想、甚至不該去做工廠，真的就專心做產品。你能投入在自動化的部分，應該是用來優化你的回饋迴圈（feedback loop）。就像學騎腳踏車一樣：做產品的時候，你是在學習你的潛在客戶，他們願意用什麼、願意付錢買什麼。最好的方法就是讓回饋迴圈（feedback loop）很短：早點推出，也許有些地方你自己很喜歡，但你會拿到回饋，即使很嚴厲。事實上，最嚴厲的回饋通常最好，那是潛在客戶送你的禮物，因為他們在告訴你「我不喜歡這個」。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:18:30</a><strong>Matt：</strong>最糟的是沒有回饋。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:18:31</a><strong>Lauren：</strong>對，沒錯。拿到回饋，你就能回去修你的東西。這樣想的話，某種程度上你就是那座工廠：我現在手動去找客戶要回饋，他們給我回饋後，我回到電腦前跟我的 AI 代理說，AI 代理去把它修好。所以它還不是真正自動化的工廠，但……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:18:50</a><strong>Lauren：</strong>……你算是一座工廠，對吧？你現在有一座產品工廠，只是非常手動，但它還是一座工廠。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:19:00</a><strong>Matt：</strong>我會說，對……（78:58–79:16 辨識不清）……讓你的產品更好。等你真的進入很好的節奏，開始有一點產品市場契合度（product market fit）、有一點起色，再開始研究自動化的部分。當你真的進入節奏，發現自己可能卡在速度上，那也許就該開始想：「好，我已經走到可能該優化我的設定的地步了。」但我會說，把「工廠」這個詞靜音。如果你在做你的產品，就把「軟體工廠」這個詞靜音，事實上直接靜音、完全忽略它，專心在你的客戶身上。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:19:50</a><strong>Lauren：</strong>對……（79:50–80:00 辨識不清）……至少有一種共同的脈絡，所以我們可以用那種方式來談它。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:20:05</a><strong>Matt：</strong>對。不過，工廠很酷。聊天室有人說，工廠是工程師覺得無聊時會去做的東西，因為很好玩，做起來也很好玩。我想做的是：我做的每個 app 都接到我的看板（Kanban board）上，裡面有我的回饋，我可以啟動雲端 AI 代理，一條龍做完；我想做出所有的 webhook……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:20:24</a><strong>Lauren：</strong>對、對。所以希望今天這場直播，能提醒每個有「工廠精神病（factory psychosis）」的人醒一醒，從那些讓你醉醺醺的工廠東西裡清醒過來，真正專注在你想做的東西上。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:20:47</a><strong>Matt：</strong>百分之百，理想上那是在幫助別人，或以某種方式幫助你自己。所以，我覺得這是個收尾的好地方，我們好像已經聊了 90 分鐘左右了。</p>
+<h2>問答 <span class="en">Q&amp;A</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:21:00</a><strong>Lauren：</strong>好啊。或者我們也可以，不知道你想不想，再做一點問答。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:21:04</a><strong>Matt：</strong>我們可以做一些問答。這場直播我排了一個半小時，但我們可以留下來做點問答，大概 15 分鐘。所以聊天室的大家，隨便問我們什麼都可以。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:21:14</a><strong>Matt：</strong>不管是關於工廠、Grok Bot 還是什麼都行。對，工廠、Grok Bot，我們會留下來回答，做一點問答，一個小小的星期三晚上直播。「推薦三本書」，好，趁還有更多問題進來。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:21:35</a><strong>Matt：</strong>喔，這個好難。我最近幾乎只讀科幻小說，現在在讀《Hyperion》（海柏利昂），大概是我最喜歡的系列之一，真的很棒，而且有很瘋狂的 AI 意涵，很值得聊。你讀過《Hyperion》嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:21:51</a><strong>Lauren：</strong>提醒我一下它在講什麼，我可能讀過但忘了書名。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:21:53</a><strong>Matt：</strong>不劇透的話，它一開始像是一個星際物種的……開場是一個推理故事，八個人在一艘船上，要前往 Hyperion 這顆行星，那裡有一個叫「伯勞（Shrike）」的神祕生物。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:22:07</a><strong>Lauren：</strong>我好像沒讀過，我想我的 Kindle 書庫裡有，但還沒真的……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:22:13</a><strong>Matt：</strong>大力推薦。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:22:14</a><strong>Lauren：</strong>因為我讀完《三體》之後有一陣子很迷科幻，買了一堆書，結果從來沒讀完。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:22:20</a><strong>Matt：</strong>對我來說，《Hyperion》、《Red Rising》（紅色覺醒）、《三體》，大概是我現在的科幻前三名。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:22:25</a>說話者 B：說到科幻，有一篇很老的短篇我很喜歡，是 Isaac Asimov 的〈The Last Question〉（最後的問題）。你有讀過嗎？是很酷的短篇，我不劇透，真的很好看，而且也跟 AI 有點關係。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:22:42</a>說話者 A：我會請你把它傳給我，我會讀，一定會讀。然後我覺得這個問題也許是在問「有沒有比較實用的書」？不，我只是隨便聊聊。我一時想不起來有哪本改變我人生的書。改變我人生的書……《The Artist's Way》最近算一本。喚醒一下我的記憶，我讀過哪些書？我都不記得了，我好像不會讀書（笑）。有一些很好的寫作書，我得再翻找一下。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:23:17</a><strong>Lauren：</strong>我確實讀過一堆很雜的書，因為我大學讀的是財務，不是資工。在那裡，又因為我強迫型的個性，讀了很多財務的書，其中我覺得滿有意思的一本，是講行為經濟學的書。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:23:39</a><strong>Matt：</strong>我超愛行為經濟學。其實我也讀過經濟學。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:23:43</a><strong>Lauren：</strong>喔，不錯，酷。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:23:44</a><strong>Matt：</strong>還有物理。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:23:45</a><strong>Lauren：</strong>很酷。不過就是這樣。我覺得學那些東西某種程度上改變了我的人生，因為它讓我開始更去思考人類心理，像是我們怎麼做決定。裡面有很多有趣的概念，損失規避（loss aversion）就是一個例子：如果你問別人……我不記得確切的設定了，大概是「你寧可得到某筆錢，還是失去 10 美元」，他們做了很多問卷和實驗，發現失去 10 美元的痛苦，比得到例如 20 美元的快樂還大，即使那是更大的金額。不知為何，人就是不喜歡失去東西。我覺得這改變了我的想法，甚至我思考打造軟體和產品的方式也有一部分受到影響，就是會去想心理學。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:24:47</a><strong>Matt：</strong>那是很迷人的主題，很有意思。行為經濟學也是我大學最喜歡的課之一。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:24:54</a><strong>Matt：</strong>我看到有些好問題進來了。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:24:56</a><strong>Lauren：</strong>喔，不錯。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:24:56</a><strong>Matt：</strong>我喜歡 Dalton 這個問題：「所有東西都是透過雲端 AI 代理在跑嗎？你的 bot 的電腦負載有多重？」第二部分我不太確定，但我想說的是：我盡可能把所有東西都放在雲端跑。原因是，當你建立好 Lauren 講的那些好模式，就能有一個 AI 代理整晚工作，你早上醒來就有有意義的成果，某種程度上就是免費的進度，這很神奇。而且如果我得闔上筆電去吃午餐，或得帶著筆電走，它還是一直在工作。所以你得到更多運算週期，因為你能做更多工作。AI 代理可以成群運作，你不會被電池限制，也不會被外部的東西限制。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:25:41</a><strong>Matt：</strong>所以我覺得你越能把那些回饋迴圈（feedback loop）設在雲端越好。我每個專案做的第一件事……（85:45–86:10 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:26:10</a><strong>Lauren：</strong>……它有自己的電腦，有自己的瀏覽器，可以到處點、像你一樣使用網站。這也代表我們可以有這些永遠在線的 bot：不管你在電腦前還是在手機上，隨時隨地都能跟你的 bot 說話，bot 可以整晚持續工作，不管你在哪裡都能幫你盯信箱。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:26:36</a><strong>Lauren：</strong>有個好笑的故事：我在這裡工作很長一段時間，其實大多用本機 AI 代理，在 Cursor 工作的頭幾個月我都用本機的。不知道為什麼，我就是比較喜歡，我莫名其妙地害怕雲端 AI 代理，以為它們不會好用。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:26:58</a><strong>Matt：</strong>我以前也是。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:27:00</a><strong>Lauren：</strong>然後我想：好，我得信任這個東西，所以得讓它在我的電腦上跑，上面有我要用的所有東西。直到最近幾個月，我才真正被雲端 AI 代理收服，從那之後就全押了，我現在本機 AI 代理是零。就是因為你剛說的那些：我可以在雲端管理它們全部，不用擔心電腦過熱，或因為 worktree 把硬碟塞滿，真的是最好的。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:27:30</a><strong>Matt：</strong>結果我會發生的狀況是：我會想「喔，這個我就在本機跑一下」，不管什麼原因，然後我就得了「雲端錯失恐懼症（Cloud FOMO）」：它在我的本機上，我沒辦法存取，也沒辦法讓它一直跑，這讓我很難過。所以不要難過，全部放雲端跑。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:27:51</a><strong>Lauren：</strong>有個問題我想快速回答，來自 Moski（音譯，未確認），不知道你的名字怎麼唸，抱歉。「你怎麼想出新的 AI 架構思路？例如想創造一個更適合 AI 代理、人類也讀得懂的新語言。」我覺得這又回到 Chris 提到的品味：我這輩子寫程式、用 AI 代理犯過很多錯，每次看到錯誤，我就多學一點。以創造新語言為例，我一直在想：仔細想想，程式語言有點像一個 AI 代理的運作框架（harness）……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:28:37</a><strong>Lauren：</strong>……因為語言某種程度上決定了 AI 代理能做什麼。例如在 Rust 裡，語言強迫 AI 代理寫出記憶體安全的程式碼。同樣的道理，我可以寫一個語言。理論上，舉例來說，也許我在做產生音樂的軟體，我可以做一個專門產生音樂的自訂程式語言，讓它做出好音樂之類的，因為我對這個語言裡有哪些名詞、哪些動詞有很高的掌控權。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:29:15</a><strong>Lauren：</strong>所以我其實也對人類語言很有興趣，我覺得它們非常迷人。因為我還有另一個理論：你主要說、主要用來思考的語言，其實會深深塑造你這個人。你在雙語者身上很常看到這點，例如亞裔美國人，也許不是在當地出生，而是第一代移民……（89:44–89:57 辨識不清）……有人跟我說：「對，我說某種語言的時候，會外向很多。」人類語言和程式語言之間有某種東西，真的很迷人。所以，感謝語言。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:30:13</a><strong>Matt：</strong>我會說英文，這說明了我什麼？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:30:17</a><strong>Lauren：</strong>（笑）……</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:30:19</a><strong>Matt：</strong>對，感謝語言，很有意思。還有其他好問題嗎？也許我們就做最後一個……（90:27–91:06 辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:31:06</a>說話者 A：喔，這個我得想一下。好，幾張 SQL 資料表走進一家……我講錯了，沒關係、沒關係。我再試一次：幾張 SQL 資料表走進一家酒吧，酒保說：「抱歉，這裡沒有桌子（tables）。」</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:31:29</a>說話者 B：這是即興想的。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:31:34</a>說話者 A：掌聲鼓勵。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:31:37</a>說話者 B：還有，衝浪客最喜歡哪一種鷹嘴豆泥？衝浪客最喜歡哪一種鷹嘴豆泥？</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:31:45</a>說話者 A：我不知道。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:31:47</a>說話者 B：喔天啊。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:31:51</a><strong>Matt：</strong>好，這大概就是該下線的訊號了。我們得用這個爛笑話收尾。好，各位，非常感謝大家留到最後。我們聊了一點軟體工廠，其實聊了很多心態，有點後設。我很喜歡這樣，因為我覺得怎麼打造東西，說到底全都是心態。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:32:15</a><strong>Lauren：</strong>完全同意。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:32:16</a><strong>Matt：</strong>好，我想就到這裡吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:32:23</a><strong>Lauren：</strong>好。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:32:23</a><strong>Matt：</strong>謝謝大家，謝謝聊天室在星期三晚上陪我們。祝你們這週剩下的日子順利，我們 X 上見。保重，很快再見，掰。</p>
+</div>
+<div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
+<h2>這支影片在說什麼</h2>
+<p>matt palmer 和 Lauren Tan（poteto）都在 SpaceX SI 做 Grok Bot。這集直播，兩人想拆解近來爭議很大的「軟體工廠（software factory）」。Lauren 的結論很直接：工廠不是什麼神祕產品，就是「一個自動觸發條件（trigger）＋一個迴圈（loop）」。真正難的，是先讓那個迴圈值得信任。</p>
+<h2>為什麼值得學</h2>
+<p>不管你寫不寫程式，只要開始讓 AI 代理替你做事，就會遇到同一個問題：它做的東西我敢不敢直接用？這集給的不是工具清單，而是一套判斷順序：先求品質、再談自動化；能用規則或程式自動檢查的，就不要每次靠人或靠一長串提示詞盯著。</p>
+<h2>你可以帶走的重點</h2>
+<h3>1. 工廠＝觸發條件＋迴圈 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:02</a></h3>
+<p>「觸發條件」是讓事情自動開始的那個事件，例如收到一封信、app 當掉、每天早上八點。「迴圈」是 AI 代理做事、檢查、發現問題、再修正的那一圈。兩個接在一起，就是大家說的工廠。用 Grok Bot 設一個例行任務（routine），讓它在某件事發生時啟動 AI 代理，你就已經有一座小工廠了。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 170" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
+<title id="t-lt1">軟體工廠的組成</title>
+<desc id="d-lt1">自動觸發條件啟動一個由 AI 代理做事與檢查構成的迴圈</desc>
+<rect x="4" y="4" width="332" height="162" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="10" y="60" width="100" height="50" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="60" y="82" text-anchor="middle" font-size="14" fill="#1d6fb8">觸發條件</text>
+<text x="60" y="100" text-anchor="middle" font-size="12" fill="#5b6b82">信件、當機、排程</text>
+<path d="M110 85 H150" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah1)"/>
+<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="160" y="20" width="110" height="40" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="215" y="45" text-anchor="middle" font-size="13" fill="#2d3142">AI 代理做事</text>
+<rect x="160" y="110" width="110" height="40" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="215" y="135" text-anchor="middle" font-size="13" fill="#2d3142">檢查、找出問題</text>
+<path d="M270 40 H300 V130 H275" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah1)"/>
+<path d="M160 130 H140 V40 H155" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah1)"/>
+<text x="318" y="90" text-anchor="middle" font-size="12" fill="#7a8ba3">迴圈</text>
+
+</svg></div><figcaption>觸發條件只負責「開始」，品質全看迴圈。</figcaption></figure>
+
+<h3>2. 不要把壞的迴圈自動化 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">26:16</a></h3>
+<p>如果 AI 代理產出的東西還要你一一檢查、常常出錯，把它自動化只會讓你一次收到一千份爛成品，還浪費一堆 token。Lauren 用 T 恤工廠比喻：工廠做出來的 T 恤很爛時，該先解決品質，而不是產量。等 AI 代理能自己驗證、你不必全程盯著，才是加上自動觸發的時候。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
+<title id="t-lt2">從低信任到工廠</title>
+<desc id="d-lt2">三個階段：人工驗證的低信任迴圈、AI 代理自己驗證的高信任迴圈、加上自動觸發的工廠</desc>
+<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="10" y="30" width="100" height="70" rx="6" fill="#fdecea" stroke="#c0392b"/>
+<text x="60" y="58" text-anchor="middle" font-size="14" fill="#c0392b">低信任</text>
+<text x="60" y="78" text-anchor="middle" font-size="12" fill="#5b6b82">人工逐一檢查</text>
+<rect x="120" y="30" width="100" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+<text x="170" y="58" text-anchor="middle" font-size="14" fill="#2e7d32">高信任</text>
+<text x="170" y="78" text-anchor="middle" font-size="12" fill="#5b6b82">AI 代理自己驗證</text>
+<rect x="230" y="30" width="100" height="70" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="280" y="58" text-anchor="middle" font-size="14" fill="#1d6fb8">工廠</text>
+<text x="280" y="78" text-anchor="middle" font-size="12" fill="#5b6b82">加上自動觸發</text>
+<path d="M60 100 V130 H160" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah2)"/>
+<path d="M170 100 V150 H270" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah2)"/>
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<text x="110" y="124" text-anchor="middle" font-size="12" fill="#7a8ba3">先改善迴圈</text>
+<text x="220" y="170" text-anchor="middle" font-size="12" fill="#7a8ba3">信任夠了才自動化</text>
+
+</svg></div><figcaption>大多數人卡在第一階段；跳過第二階段直接自動化，只會放大問題。</figcaption></figure>
+
+<h3>3. poteto 金字塔：檢查越往上越便宜 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:26</a></h3>
+<p>Lauren 把讓 AI 代理更可信的方法排成倒金字塔：最上面是把程式碼本身設計好，接著是 lint、型別、測試這類自動檢查，再來是驗證，然後才是寫給 AI 代理看的規則與技能（skill），最下面是人工審查。越往下越貴：每條規則每次對話都要花 token，人工審查則要付工程師的時薪。所以能交給程式自動檢查的，就往上移。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 230" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
+<title id="t-lt3">poteto 金字塔的成本</title>
+<desc id="d-lt3">五層方法由上而下成本遞增：程式碼庫、靜態分析、驗證、文字說明、人工審查</desc>
+<rect x="4" y="4" width="332" height="222" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="20" y="10" width="300" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="170" y="32" text-anchor="middle" font-size="13" fill="#1d6fb8">程式碼庫（好的設計、重構）</text>
+<rect x="45" y="52" width="250" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="170" y="74" text-anchor="middle" font-size="13" fill="#1d6fb8">靜態分析（lint、型別、測試）</text>
+<rect x="70" y="94" width="200" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="170" y="116" text-anchor="middle" font-size="13" fill="#1d6fb8">驗證</text>
+<rect x="95" y="136" width="150" height="34" rx="6" fill="#fdecea" stroke="#c0392b"/>
+<text x="170" y="158" text-anchor="middle" font-size="13" fill="#c0392b">規則、技能</text>
+<rect x="120" y="178" width="100" height="34" rx="6" fill="#fdecea" stroke="#c0392b"/>
+<text x="170" y="200" text-anchor="middle" font-size="13" fill="#c0392b">人工審查</text>
+<path d="M10 20 V205" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<text x="20" y="225" font-size="12" fill="#7a8ba3">成本越來越高</text>
+
+</svg></div><figcaption>上面三層不花 token；下面兩層「貴得要命」。</figcaption></figure>
+
+<h3>4. 量得到，才改得好 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">51:33</a></h3>
+<p>Lauren 舉修車廠為例：記下客人進門、跟櫃檯說到話、問題被診斷、車修好各花多久。有了這些數字，就知道哪個環節卡住，也能讓 Grok Bot 每天給你一份儀表板，發現「今天客人平均多等了 10 分鐘」。這就是可觀測性（observability）：自動化之前，先讓問題看得見。</p>
+<h3>5. 回饋越快，學得越快 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">56:24</a></h3>
+<p>學騎腳踏車幾天就會，因為一摔就知道哪裡錯；大學考試要兩、三個月後才知道自己不會。Matt 認為「品味」也是一種回饋迴圈（feedback loop）：多和品味好的人交流、看清楚好的樣子，再對照自己的輸入與輸出。讓 AI 代理像對五歲小孩那樣解釋任何概念，也是在縮短這個迴圈。</p>
+<h3>6. 先做產品，別先蓋工廠 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:14:40</a></h3>
+<p>兩人都說：產品還沒做出來，就不要想工廠，工廠只會讓你分心，就像花一個禮拜研究麥克風，最後發現內容品質根本沒差。引用 Paul Graham 的「去做無法規模化的事」：先手動回應每一則使用者回饋，等回饋多到處理不完，再把那條流程自動化。做到大約 85% 就分享出去，比追求完美更重要。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
+<title id="t-lt4">產品與工廠的順序</title>
+<desc id="d-lt4">先推出產品取得回饋，回饋多了再自動化回饋迴圈</desc>
+<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="10" y="50" width="90" height="50" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="55" y="80" text-anchor="middle" font-size="13" fill="#1d6fb8">推出產品</text>
+<rect x="125" y="50" width="90" height="50" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="170" y="80" text-anchor="middle" font-size="13" fill="#2d3142">手動處理回饋</text>
+<rect x="240" y="50" width="90" height="50" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="285" y="80" text-anchor="middle" font-size="13" fill="#2d3142">再自動化</text>
+<path d="M100 75 H120" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah4)"/>
+<path d="M215 75 H235" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah4)"/>
+<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<text x="170" y="130" text-anchor="middle" font-size="12" fill="#7a8ba3">回饋多到處理不完，才需要工廠</text>
+
+</svg></div><figcaption>工廠是為產品服務的；沒有使用者回饋，工廠也無事可做。</figcaption></figure>
+
+<h2>怎麼開始</h2>
+<ul>
+<li>挑一件你每週都請 AI 代理做的事，先手動做幾次，記下它最常出錯的地方。</li>
+<li>把最常出錯的那一點，改寫成一個可以自動檢查的規則或腳本，例如固定範本、固定格式檢查，不要只靠一長段提示詞提醒。</li>
+<li>等連續幾次都不用你修，再到 Grok Bot 設一個例行任務（routine），讓它在固定時間或某個事件發生時自動跑。</li>
+<li>替這件事找一個數字（花多久、錯幾次），每週看一次，數字變好再往下一件事走。</li>
+</ul>
+
+</div>
+<footer>繁體中文翻譯，僅供個人閱讀。原片：matt palmer（@mattyp），來賓 Lauren Tan（@poteto）〈A discussion on software factories with @poteto〉。</footer>
+</main></body></html>
