@@ -566,7 +566,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 </table>
 </div>
 <h3>一整個專案：讓 repo 適合 Agent 工作</h3>
-<p>當專案裡幾乎所有程式碼都由 Agent 產生，Harness 就從「服務一個任務」放大到「設計整個 repo」：<code>AGENTS.md</code> 寫成約 100 行的目錄，真正的知識放進結構化的 <code>docs/</code>；Agent 讀不到的決定，等於不存在；重要的規則寫成 lint 和結構測試，由機器檢查；背景 Agent 持續清理偏差，不等累積成大掃除。做到這一步，一個 Prompt 就能讓 Agent 從重現錯誤一路推進到合併 PR。完整的做法寫在 <span class="wiki">Agent-first Repository</span>。</p>
+<p>當專案裡幾乎所有程式碼都由 Agent 產生，Harness 就從「服務一個任務」放大到「設計整個 repo」：<code>AGENTS.md</code> 寫成約 100 行的目錄，真正的知識放進結構化的 <code>docs/</code>；Agent 讀不到的決定，等於不存在；重要的規則寫成 lint 和結構測試，由機器檢查；背景 Agent 持續清理偏差，不等累積成大掃除。做到這一步，一個 Prompt 就能讓 Agent 從重現錯誤一路推進到合併 PR。完整的做法寫在 <a class="wiki" href="../agent-first-repository/">Agent-first Repository</a>。</p>
 <h3>Harness 會過期</h3>
 <p>Harness 的每個組件都隱含一個假設：模型自己做不到這件事。模型變強之後，假設可能就不成立了。</p>
 <p>Sonnet 4.5 察覺 Context 快用完時，會提早收尾，所以 Harness 加上了 context reset：定期清空 Context，換一個新的 Agent 帶著交接資料接手。換成 Opus 4.5 之後，這個行為消失了，reset 反而成了多餘的負擔。規劃、開發、評估那套架構換到 Opus 4.6 時，也逐一重新檢查過：</p>
@@ -634,7 +634,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 </figure>
 <h2>邊界與疑問</h2>
 <p>Harness 管的是「在什麼條件下工作」。要求沒講清楚，屬於 <a class="wiki" href="../prompt-engineering/">Prompt Engineering</a>；資訊給錯或給太多，屬於 <a class="wiki" href="../context-engineering/">Context Engineering</a>；行動之後怎麼根據結果修正、什麼時候停，則是 <a class="wiki" href="../loop-engineering/">Loop Engineering</a> 的範圍。Harness 和 Loop 最容易混在一起：工具和權限是 Harness，「做、看結果、再做」的節奏是 Loop。</p>
-<p>專案尺度的做法有規模上的前提，個人專案能借的大概是想法而不是規模，細節見 <span class="wiki">Agent-first Repository</span>。</p>
+<p>專案尺度的做法有規模上的前提，個人專案能借的大概是想法而不是規模，細節見 <a class="wiki" href="../agent-first-repository/">Agent-first Repository</a>。</p>
 <p>這些做法也大多來自寫程式的場景。換到研究或財務分析這類工作，大概也需要對應的「清單、紀錄、檢查和清理」，只是形式會不一樣。</p>
 <aside class="callout question">
 <p>長任務交給一個通用的 Agent 比較好，還是拆成負責測試、品質檢查、整理程式碼的專門 Agent？獨立的評估 Agent 已經證明在接近能力邊界的任務上有用，但其他角色要不要各自獨立，還沒有定論。初步的答案寫在 <a class="wiki" href="../multi-agent/">Multi-Agent</a>：專門的角色適合和主線互不干擾的工作，主線的實作交給一個 Agent 比較穩。</p>
@@ -652,7 +652,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 </li>
 <li><a class="wiki" href="../skills/">Skills</a>：打包好的作業程序，需要時才載入
 </li>
-<li><span class="wiki">Agent-first Repository</span>：專案尺度的 Harness，讓整個 repo 適合 Agent 工作
+<li><a class="wiki" href="../agent-first-repository/">Agent-first Repository</a>：專案尺度的 Harness，讓整個 repo 適合 Agent 工作
 </li>
 </ul>
 
@@ -665,7 +665,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 </li>
 <li><a class="wiki" href="../guardrails/">Guardrails</a>：權限邊界、核准要求和機器強制的架構規則，延伸到第四階段就是由系統強制執行的限制
 </li>
-<li><span class="wiki">Human-in-the-loop</span>：部署、刪除這類關鍵步驟留給人確認
+<li><a class="wiki" href="../human-in-the-loop/">Human-in-the-loop</a>：部署、刪除這類關鍵步驟留給人確認
 </li>
 <li><a class="wiki" href="../tracing/">Tracing</a>：讓 Agent 讀得到日誌、指標和追蹤資料，也是第四階段追查錯誤的基礎
 </li>
@@ -693,7 +693,7 @@ p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid curre
 <li><a href="https://openai.com/index/harness-engineering/">OpenAI — Harness engineering: leveraging Codex in an agent-first world</a>（Ryan Lopopolo，2026-02-11，繁體中文版）：兩種尺度中的專案尺度、讓 Agent 讀得到畫面、日誌和指標、每個任務一個獨立環境、遇到失敗先找缺少的能力、Chrome DevTools 驗證流程圖和可觀測性架構圖
 </li>
 </ul>
-<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../context-engineering/"><small>← 上一篇</small>Context Engineering</a><a class="next" href="../loop-engineering/"><small>下一篇 →</small>Loop Engineering</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 19 篇</a></nav>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../context-engineering/"><small>← 上一篇</small>Context Engineering</a><a class="next" href="../loop-engineering/"><small>下一篇 →</small>Loop Engineering</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 22 篇</a></nav>
 </article>
 </body>
 </html>

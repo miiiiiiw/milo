@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knowledge Graph</title>
+<meta name="category" content="build">
+<meta name="keywords" content="AI 工程知識地圖, Knowledge Graph, 知識圖譜, 屬性圖, RDF, Agent 記憶">
+<meta name="description" content="知識圖譜把知識存成「實體—關係—實體」，關係本身就是資料；答案要沿著關係走好幾步才找得到時，它比一堆文件片段好用。">
+<meta name="date" content="2026-11-02">
+  <meta name="aliases" content="知識圖譜">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+pre.code-block {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre.code-block code { background: none; padding: 0; font-size: 0.9rem; }
+blockquote.quote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--mustard);
+}
+blockquote.quote p { margin: 0.3rem 0; font-style: italic; }
+figcaption {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  color: var(--olive);
+  letter-spacing: 0.02em;
+}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+article table{font-size:14px;line-height:22px}
+.table-wrap,.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),transparent) right/12px 100% no-repeat scroll}
+.table-wrap table,.tblwrap table{min-width:100%;width:100%}
+article td,article th{overflow-wrap:anywhere}article td code{word-break:break-all}
+article td.mz-xs{white-space:nowrap}
+@media (min-width:641px){article td.mz-long{min-width:12em}article td.mz-mid{min-width:6em}}
+table.mz-wide th{white-space:normal;word-break:keep-all;overflow-wrap:normal}table.mz-wide th,table.mz-wide td{padding:.45rem .5rem}
+@media (max-width:640px){table.mz-wide{width:auto;min-width:100%}table.mz-wide td.mz-nw{white-space:nowrap}table.mz-wide td.mz-long{min-width:16em;width:16em}table.mz-wide td.mz-mid{min-width:8em}}
+.table-wrap tr>:first-child,.tblwrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--grid)}
+.table-wrap tr>th:first-child,.tblwrap tr>th:first-child{background:var(--sand)}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}:root:not([data-theme="light"]) .card{background:#211f19}:root:not([data-theme="light"]) .ph{background:#2a2720}:root:not([data-theme="light"]) .unverified{color:#e0a55a}:root:not([data-theme="light"]) .hi,:root:not([data-theme="light"]) .ok{color:#a3c98f}:root:not([data-theme="light"]) .lo,:root:not([data-theme="light"]) .bad{color:#e3907a}:root:not([data-theme="light"]) .table-wrap,:root:not([data-theme="light"]) .tblwrap{background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(255,255,255,.22),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(255,255,255,.22),transparent) right/12px 100% no-repeat scroll}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}:root[data-theme="dark"] .card{background:#211f19}:root[data-theme="dark"] .ph{background:#2a2720}:root[data-theme="dark"] .unverified{color:#e0a55a}:root[data-theme="dark"] .hi,:root[data-theme="dark"] .ok{color:#a3c98f}:root[data-theme="dark"] .lo,:root[data-theme="dark"] .bad{color:#e3907a}:root[data-theme="dark"] .table-wrap,:root[data-theme="dark"] .tblwrap{background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(255,255,255,.22),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(255,255,255,.22),transparent) right/12px 100% no-repeat scroll}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>Knowledge Graph</h1>
+  <p class="meta meta-extra">寫於 2026-11-02</p>
+</header>
+<figure class="hero">
+  <img decoding="async" src="web/00-cover.webp" alt="Knowledge Graph，封面：角色站在一張節點網前，用筆指向從 Knowledge Graph 連到 Graph Engineering、標著「延伸自」的箭頭" width="1920" height="1080">
+  <figcaption>節點之間的箭頭寫出它們是什麼關係。</figcaption>
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>知識圖譜把知識存成「實體—關係—實體」，關係本身就是資料；答案要沿著關係走好幾步才找得到時，它比一堆文件片段好用。</p>
+</aside>
+<h2>為什麼要讀</h2>
+<p>這個系列寫到現在，17 篇筆記之間拉了 300 多條 <code>[[連結]]</code>。想知道「哪些筆記和 Harness 有關，它們又各自連到哪裡」，只能一篇一篇點開看；搜尋「Graph」，Graph Engineering 和 Knowledge Graph 會一起跑出來，雖然講的是兩件事。</p>
+<p>這些連結算不算一種知識圖譜？知識圖譜到底比一堆互相連結的文件多了什麼，在 AI 工程裡又用在哪裡？</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/01-why-read.webp" alt="為什麼要讀：角色坐在筆電前托著臉、神情困惑，頭上一個問號；右邊放大的畫面裡搜尋 Graph，出現 Graph Engineering 和 Knowledge Graph 兩張卡片，下方是許多筆記卡片被交錯的線纏成一團" width="1920" height="1080">
+  <figcaption>搜尋 Graph 會同時跳出兩篇講不同事情的筆記，筆記之間的連結也纏成一團。</figcaption>
+</figure>
+<h2>核心觀念</h2>
+<p>Knowledge Graph（知識圖譜）是用圖來累積和傳達真實世界知識的資料：節點是實體，例如人、地點、事件、概念；邊是實體之間的關係。它和 <a class="wiki" href="../graph-engineering/">Graph Engineering</a> 裡的 Workflow Graph 都叫「Graph」，但一個表示知識，一個組織任務。</p>
+<p>這個詞在 1972 年就出現在文獻裡，真正流行起來，是 2012 年 Google 把它用在搜尋上。當時的口號是「things, not strings」：搜尋不再只是比對字串，而是理解字串指的是哪個東西。搜「Taj Mahal」，可能是印度的陵墓，也可能是一位得過葛萊美獎的音樂人；對舊的搜尋來說，它只是兩個字。知識圖譜把它們當成不同的實體，搜尋結果就能讓人選定是哪一個，再顯示那個實體的關鍵事實，例如搜居禮夫人，就列出生卒年、學歷和她的發現。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/02-things-not-strings.webp" alt="things, not strings：左邊舊搜尋只看到 Taj Mahal 這串字；中間角色拿著手機、伸手往右說明；右邊知識圖譜把 Taj Mahal 分成陵墓和音樂人兩個實體" width="1920" height="1080">
+  <figcaption>同一個名字，舊搜尋只看到字，知識圖譜把它分成兩個不同的東西。</figcaption>
+</figure>
+<h3>實體、關係、屬性</h3>
+<p>拿這個系列自己當例子，畫成知識圖譜大概是這樣：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th class="mz-nw mz-xs">元素</th>
+<th class="mz-nw mz-xs">是什麼</th>
+<th class="mz-nw">在上圖裡的樣子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-nw mz-xs">實體（節點）</td>
+<td class="mz-mid">一個具體的東西，有自己的名字和類型</td>
+<td class="mz-mid"><code>Multi-Agent</code>，類型是「延伸筆記」</td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">關係（邊）</td>
+<td class="mz-mid">兩個實體之間有方向、有類型的連結</td>
+<td class="mz-mid"><code>Multi-Agent</code> —是一種實作→ <code>Graph Engineering</code></td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">屬性</td>
+<td class="mz-nw">附在實體或關係上的事實</td>
+<td class="mz-mid"><code>Multi-Agent</code> 的建立日期是 2026-11-02</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/03-entities-relations-properties.webp" alt="實體、關係、屬性：系列筆記的知識圖譜片段，節點之間的箭頭標著是一種實作、延伸自、用到、是一種、屬於，並標出節點、邊、屬性三種元素，Multi-Agent 旁掛著建立日期 2026-11-02；左邊角色拿筆指向圖" width="1920" height="1080">
+  <figcaption>每條箭頭都寫出關係的類型，圖上標出節點、邊和屬性。</figcaption>
+</figure>
+<p>關係有方向，也有類型，這是它和一般連結最大的不同。「A 連到 B」只說兩者有關；「A 延伸自 B」才說清楚是怎麼有關。</p>
+<h3>兩種存法</h3>
+<p>圖的資料模型主要有兩種，差別在關係上能不能直接放屬性：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th class="mz-nw mz-xs">模型</th>
+<th class="mz-nw mz-xs">長什麼樣子</th>
+<th class="mz-nw mz-xs">代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-nw">有標籤的有向圖</td>
+<td class="mz-mid">只有節點和帶標籤的有向邊，每條邊就是一句「主詞—關係—受詞」</td>
+<td class="mz-nw">RDF（三元組）</td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">屬性圖</td>
+<td class="mz-mid">節點和邊都能帶標籤，也都能帶「屬性—值」</td>
+<td class="mz-nw mz-xs">Neo4j</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>以記錄「哪家航空公司飛 Santiago 到 Arica 的航班」為例：</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/04-two-ways-to-store.webp" alt="兩種存法：左邊有標籤的有向圖，航班節點分別連到 Santiago、Arica 和某航空；右邊屬性圖，Santiago 一條箭頭指向 Arica，箭頭上寫航班和營運公司：某航空；營運公司兩邊都用芥末色標出；中間角色雙手攤開比較" width="1920" height="1080">
+  <figcaption>同一筆航班資料，左邊要多一個節點才放得下公司，右邊直接寫在箭頭上。</figcaption>
+</figure>
+<p>Neo4j 主張屬性圖比較好用，因為 RDF 的關係上不能直接放屬性；不過這是資料庫廠商的立場。從研究的角度看，兩種模型可以互相轉換、不會遺失資訊，差別比較像寫法的方便程度，選哪一種大概看手邊的工具。</p>
+<h3>比表格多了什麼</h3>
+<p>同樣的資料，放進關聯式資料庫的表格也可以，但有三個地方不順：</p>
+<ul>
+<li><strong>多值</strong>：一個活動可能有好幾個名稱、場地、類型，表格只好拆成好幾張表，再用編號接起來；圖裡直接多拉幾條邊。</li>
+<li><strong>缺資料</strong>：還沒公布日期的活動，表格得填空值；圖裡省略那條邊就好。</li>
+<li><strong>找關係</strong>：表格不存關係，每次都要在查詢時用 join 組出來；圖把關係直接存下來，查詢時順著邊走，關係走越多層，差別越明顯。</li>
+</ul>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/05-more-than-tables.webp" alt="比表格多了什麼：左邊四張拆開的小表格用虛線接起來，右邊是一個中心節點往外連出許多節點的圖；下方三張卡片寫多值、缺資料、找關係；左邊角色雙手攤開" width="1920" height="1080">
+  <figcaption>表格要拆成好幾張再接起來，圖裡只要多拉幾條邊。</figcaption>
+</figure>
+<h3>名字、範圍和規則</h3>
+<p>圖畫起來不難，難的是讓圖裡的知識前後一致。主要有三個問題：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th class="mz-nw mz-xs">問題</th>
+<th class="mz-nw mz-xs">要處理什麼</th>
+<th class="mz-nw mz-xs">例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-nw">Schema（結構）</td>
+<td class="mz-mid">定義有哪些類別，以及類別之間的上下關係</td>
+<td>「美食節」是「節慶」的一種</td>
+</tr>
+<tr>
+<td class="mz-nw">Identity（身分）</td>
+<td class="mz-mid">同名的是不是同一個實體，不同名的是不是其實一樣</td>
+<td class="mz-mid">「Santiago」可能是智利、古巴或西班牙的城市</td>
+</tr>
+<tr>
+<td>Context（成立範圍）</td>
+<td class="mz-mid">一筆資料在什麼時間、地點、來源下才成立</td>
+<td class="mz-long">Santiago 的航班從 1956 年開始；某筆資料抓自 2020 年 1 月 4 日的網頁</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/06-names-scope-and-rules.webp" alt="名字、範圍和規則：世界地圖上標出三個 Santiago，分別在西班牙、古巴、智利；角色拿放大鏡比對；右邊三張卡片寫 Schema（結構）、Identity（身分）、Context（成立範圍）" width="1920" height="1080">
+  <figcaption>地圖上三個同名的 Santiago，要先分清楚指的是哪一個。</figcaption>
+</figure>
+<p>把類別和規則定義得更嚴謹，就進入 <span class="wiki">Ontology</span> 的範圍：替一個領域的概念和關係訂出語意規則，讓機器能據此推理。</p>
+<h3>從圖裡得到新知識</h3>
+<p>圖不只存已知的事，也能推出沒寫下來的事，方法有兩種：</p>
+<div class="table-wrap">
+<table class="mz-wide">
+<thead>
+<tr>
+<th class="mz-nw mz-xs">方法</th>
+<th class="mz-nw mz-xs">怎麼做</th>
+<th class="mz-nw mz-xs">例子</th>
+<th class="mz-nw mz-xs">結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-nw mz-xs">演繹</td>
+<td class="mz-mid">套用規則和本體，推出必然成立的結論</td>
+<td class="mz-mid">查「Santiago 的節慶」，因為美食節是節慶的一種，也會找到美食節</td>
+<td class="mz-nw mz-xs">一定成立</td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">歸納</td>
+<td>從圖裡的模式找規律，做出預測</td>
+<td class="mz-mid">195 個首都裡有 187 個有國際機場，推測沒標註的首都大概也有</td>
+<td class="mz-mid">帶信心度，這個例子是 0.959</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>歸納的另一種做法，是把節點和關係轉成向量（KG embedding），用向量運算估計一條還不存在的邊有多合理，例如用「城市」加上「在西邊」，找出最近的西邊城市。</p>
+<h3>和 AI 的兩個接點</h3>
+<p><strong>讓回答有根據。</strong> 把知識圖譜接給 LLM 當參考資料，就是 <span class="wiki">GraphRAG</span> 的做法。和只給文件片段的 <a class="wiki" href="../rag/">RAG</a> 相比，關係本身提供了脈絡，回答可以說清楚「為什麼這兩件事有關」，也比較容易追查依據。</p>
+<p><strong>當 Agent 的記憶。</strong> MCP 官方的記憶伺服器，就是把記憶存成一個小型的知識圖譜：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th class="mz-nw mz-xs">元素</th>
+<th class="mz-nw mz-xs">規則</th>
+<th class="mz-nw mz-xs">例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-nw mz-xs">實體</td>
+<td>唯一的名字、一個類型、一串觀察</td>
+<td class="mz-mid"><code>John_Smith</code>，類型 <code>person</code></td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">關係</td>
+<td class="mz-mid">兩個實體之間有方向的連結，用主動語態描述</td>
+<td class="mz-mid"><code>John_Smith</code> —<code>works_at</code>→ <code>Anthropic</code></td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">觀察</td>
+<td class="mz-mid">附在實體上的單一事實，一條只寫一件事，可以各自新增或刪除</td>
+<td class="mz-mid">「說一口流利的西班牙語」「偏好早上開會」</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/07-agent-memory.webp" alt="當 Agent 的記憶：角色坐在筆電前拿著一張便條；右邊 MCP 記憶伺服器裡，John_Smith（person）用 works_at 箭頭連到 Anthropic，旁邊掛著兩張觀察便條" width="1920" height="1080">
+  <figcaption>一個人、一間公司和一條關係，旁邊掛著一條只寫一件事的觀察便條。</figcaption>
+</figure>
+<p>Agent 透過 <code>create_entities</code>、<code>create_relations</code>、<code>add_observations</code> 寫入，用 <code>search_nodes</code>、<code>open_nodes</code> 查詢，資料存在本機的一個 JSONL 檔。比起把記憶寫成一段段文字，這種存法更新時只改一條觀察，查詢時可以順著關係找到相關的人和專案。跨對話記憶的其他做法寫在 <a class="wiki" href="../memory/">Memory</a>。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th class="mz-nw mz-xs">項目</th>
+<th class="mz-nw mz-xs">數字</th>
+<th class="mz-nw mz-xs">來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-mid">「knowledge graph」一詞首次出現在文獻</td>
+<td class="mz-nw mz-xs">1972 年</td>
+<td class="mz-mid">Hogan et al., Knowledge Graphs</td>
+</tr>
+<tr>
+<td>Google 知識圖譜發表</td>
+<td class="mz-nw">2012-05-16</td>
+<td class="mz-mid">Google, Introducing the Knowledge Graph</td>
+</tr>
+<tr>
+<td>Google 知識圖譜的實體數</td>
+<td class="mz-nw">超過 5 億個</td>
+<td class="mz-nw mz-xs">同上</td>
+</tr>
+<tr>
+<td class="mz-mid">Google 知識圖譜的事實與關係數</td>
+<td class="mz-nw">超過 35 億筆</td>
+<td class="mz-nw mz-xs">同上</td>
+</tr>
+<tr>
+<td class="mz-mid">湯姆·克魯斯的知識面板能回答的後續查詢</td>
+<td class="mz-nw mz-xs">37%</td>
+<td class="mz-nw mz-xs">同上</td>
+</tr>
+<tr>
+<td>有國際機場的首都（歸納的例子）</td>
+<td class="mz-mid">195 個中有 187 個，信心度 0.959</td>
+<td class="mz-mid">Hogan et al., Knowledge Graphs</td>
+</tr>
+<tr>
+<td class="mz-mid">KG embedding 常見的向量維度</td>
+<td class="mz-nw">50–1,000 維</td>
+<td class="mz-nw mz-xs">同上</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2>哪裡不一樣</h2>
+<p>一提到知識圖譜，想到的是 Google、Wikidata 那種上億個實體的工程。</p>
+<p>規模其實不是重點。只服務一個窄用例的小圖，也能解決問題；真正的分界在於關係有沒有被當成資料存下來。回到開頭的問題：這個系列的 <code>[[連結]]</code> 算半個知識圖譜。節點有了，邊也有了，但邊沒有類型，看不出是「延伸自」、「是一種」還是「相反」。每篇 <code>## 連結</code> 在連結後面附的那句說明，其實就是在補關係類型，只是寫成給人讀的句子；frontmatter 的 <code>parent</code> 則已經是一條有類型的邊。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/08-whats-different.webp" alt="哪裡不一樣：左邊筆記卡片之間只有連線、沒有標籤；右邊四張卡片用三條箭頭相連，分別標著延伸自、是一種、反駁；右邊角色拿筆站在圖旁" width="1920" height="1080">
+  <figcaption>左邊的線看不出是什麼關係，右邊每條線都寫出關係。</figcaption>
+</figure>
+<p>「things, not strings」也讓 <a class="wiki" href="../rag/">RAG</a> 的限制更清楚。RAG 找的是「和問題相似的字串」，知識圖譜找的是「問題提到的那個東西，以及和它有關的東西」。問題需要沿著關係走好幾步時，例如「這個功能依賴的服務是誰負責的」，片段怎麼切都很難一次湊齊，圖卻可以一步步走過去。</p>
+<h2>怎麼用起來</h2>
+<ul>
+<li>問題要跨好幾層關係才答得出來時，把關係整理成圖，而不是只丟更多文件片段給 AI。</li>
+<li>想建知識圖譜時，從一個窄的用例開始，先在紙上畫出有哪些實體和關係，再挑工具。</li>
+<li>寫筆記連結時，順手寫出關係，例如延伸自、是一種、反駁、例子，之後要轉成圖會容易很多。</li>
+<li>同名的東西可能不只一個時，替實體取唯一的名字，例如 <code>Santiago_Chile</code>。</li>
+<li>會過期的事實，記下它成立的時間和來源。</li>
+<li>想讓 Claude 跨對話記住人和專案之間的關係時，試試 MCP 的記憶伺服器，每條觀察只寫一件事。</li>
+</ul>
+<p>下一步可以試的：在 Claude Code 執行 <code>claude mcp add memory -- npx -y @modelcontextprotocol/server-memory</code>，請它把這個系列的主題、階段和延伸關係記成實體和關係，再問「哪些筆記和 Harness 有關、各自是什麼關係」，看看答得比全文搜尋好多少。</p>
+<h2>邊界與疑問</h2>
+<p>Knowledge Graph 管的是「知識怎麼表示」。任務怎麼分工、流程怎麼走，是 <a class="wiki" href="../graph-engineering/">Graph Engineering</a> 的 Workflow Graph；用圖來支援檢索和回答，是 <span class="wiki">GraphRAG</span>；概念和規則的嚴謹定義，是 <span class="wiki">Ontology</span>。</p>
+<p>建一張知識圖譜的成本不低：實體要抽出來、身分要對齊、關係要維護，資料一變，圖也要跟著改。問題只需要找到相關的段落時，<a class="wiki" href="../rag/">RAG</a> 就夠了，不必為此建圖。</p>
+<aside class="callout question">
+<p>讓 LLM 自動從筆記或文件裡抽出實體和關係，速度快，但抽錯了、把兩個 Santiago 當成同一個，誰會發現？留到寫 <span class="wiki">GraphRAG</span> 時再看。</p>
+</aside>
+<aside class="callout question">
+<p>MCP 的記憶伺服器把記憶存成圖，Claude Code 自己的記憶則是一份份 Markdown 檔。什麼樣的記憶適合存成圖，什麼樣的寫成文字就好？</p>
+</aside>
+<h2>連結</h2>
+<ul>
+<li><a class="wiki" href="../graph-engineering/">Graph Engineering</a>：上層主題；Graph 的另一種意思，Workflow Graph 組織任務，Knowledge Graph 表示知識</li>
+<li><span class="wiki">Ontology</span>：替知識圖譜的類別和關係訂出語意規則，讓機器能推理</li>
+<li><span class="wiki">GraphRAG</span>：用知識圖譜支援檢索和回答</li>
+<li><a class="wiki" href="../rag/">RAG</a>：找相似的文件片段；問題需要跨越多層關係時，知識圖譜補上片段找不到的連結</li>
+<li><a class="wiki" href="../memory/">Memory</a>：MCP 的記憶伺服器把 Agent 的記憶存成小型知識圖譜</li>
+<li><a class="wiki" href="../mcp/">MCP</a>：記憶伺服器透過 MCP 接到 Claude 和其他 AI 工具</li>
+<li><a class="wiki" href="../context-engineering/">Context Engineering</a>：給 AI 一張關係圖，也是決定讓它依據什麼資訊工作的一種方式</li>
+</ul>
+<p><strong>來源</strong>（2026-11-02 查閱）</p>
+<ul>
+<li>AI Engineering 知識地圖 v1.0：主題定位，Knowledge Graph 和 Workflow Graph 的區分</li>
+<li><a href="https://blog.google/products/search/introducing-knowledge-graph-things-not/">Google — Introducing the Knowledge Graph: things, not strings</a>（Amit Singhal，2012-05-16）：things, not strings、Taj Mahal 的歧義、關鍵事實摘要、規模數字</li>
+<li><a href="https://arxiv.org/abs/2003.02320">Hogan et al. — Knowledge Graphs</a>（ACM Computing Surveys，2021）：定義、兩種資料模型與航班的例子、表格的限制、schema／identity／context、演繹與歸納、KG embedding。沒讀到驗證型 schema 和開放／企業知識圖譜比較的章節</li>
+<li><a href="https://neo4j.com/blog/knowledge-graph/what-is-knowledge-graph/">Neo4j — What is a knowledge graph?</a>（2024-07-22，2026-09-17 更新）：組成元素、不必很大、關係直接存下來、屬性圖和 RDF 的比較、GraphRAG 提升準確度和可解釋性</li>
+<li><a href="https://github.com/modelcontextprotocol/servers/tree/main/src/memory">Model Context Protocol — Knowledge Graph Memory Server</a>：實體、關係、觀察的定義和例子、工具、JSONL 儲存</li>
+</ul>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../human-in-the-loop/"><small>← 上一篇</small>Human-in-the-loop</a><a class="next" href="../multi-agent/"><small>下一篇 →</small>Multi-Agent</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 22 篇</a></nav>
+</article>
+</body>
+</html>

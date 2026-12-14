@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Human-in-the-loop</title>
+<meta name="category" content="build">
+<meta name="keywords" content="AI 工程知識地圖, Human-in-the-loop, 人工核准, 自動化的反諷, plan mode, checkpoint">
+<meta name="description" content="人工介入不是讓人核准每一步，而是讓人在關鍵時刻插得上手：動手前審計畫、執行中隨時打斷、收不回來的動作才停下來等；越少需要人的系統，越要刻意讓人保持熟悉。">
+<meta name="date" content="2026-11-02">
+  <meta name="aliases" content="人工介入">
+  <style>
+:root {
+  --paper: #F3EFE4;
+  --ink: #3D342C;
+  --ink-soft: #4A3F35;
+  --grid: #D8CDBA;
+  --rule: #C4B8A4;
+  --mustard: #C9A227;
+  --dust: #5B7C99;
+  --olive: #6B6B4E;
+  --sand: #E4D9C5;
+  --tip-bg: #EFE6D2;
+  --q-bg: #E7E4D8;
+}
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Han Sans TC", "Noto Sans TC", "PingFang TC",
+    "Hiragino Sans CNS", "Microsoft JhengHei", "Heiti TC",
+    "Source Han Sans", "Noto Sans CJK TC", sans-serif;
+  font-size: 17px;
+  line-height: 1.75;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+article {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.75rem 1.2rem 4.5rem;
+}
+.kicker {
+  margin: 0 0 0.35rem;
+  color: var(--olive);
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+header h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.55rem, 4.6vw, 2.05rem);
+  line-height: 1.35;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.meta {
+  margin: 0 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+}
+h2, h3 {
+  color: var(--ink);
+  line-height: 1.4;
+  font-weight: 700;
+  margin: 2.1rem 0 0.7rem;
+}
+h2 {
+  font-size: 1.32rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--grid);
+}
+h3 { font-size: 1.12rem; margin-top: 1.7rem; }
+p { margin: 0.85rem 0; color: var(--ink-soft); }
+li { color: var(--ink-soft); margin: 0.28rem 0; }
+ul, ol { padding-left: 1.35rem; margin: 0.55rem 0 0.9rem; }
+ul ul, ol ul, ul ol, ol ol { margin: 0.2rem 0 0.3rem; }
+strong { color: var(--ink); font-weight: 650; }
+a { color: var(--dust); text-underline-offset: 0.18em; }
+a:hover { color: var(--ink); }
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  background: var(--sand);
+  color: var(--ink);
+  padding: 0.08em 0.35em;
+  border-radius: 3px;
+}
+.wiki {
+  color: var(--ink);
+  border-bottom: 1px dotted var(--dust);
+  text-decoration: none;
+}
+figure.hero, figure.article-fig {
+  margin: 1.1rem -0.2rem 1.25rem;
+}
+figure.hero img, figure.article-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--grid);
+  border-radius: 2px;
+  background: var(--sand);
+}
+.src-notes {
+  margin: -0.55rem 0 1.35rem;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.src-notes summary {
+  cursor: pointer;
+  color: var(--olive);
+}
+.src-notes pre {
+  overflow-x: auto;
+  background: #EBE4D4;
+  color: var(--ink-soft);
+  border: 1px solid var(--grid);
+  padding: 0.75rem 0.85rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.callout {
+  margin: 1rem 0 1.25rem;
+  padding: 0.75rem 1rem 0.85rem;
+  border-left: 4px solid var(--mustard);
+  background: var(--tip-bg);
+  border-radius: 0 4px 4px 0;
+}
+.callout.question {
+  border-left-color: var(--dust);
+  background: var(--q-bg);
+}
+.callout .label {
+  display: block;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+  font-size: 0.92rem;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout p:first-child { margin-top: 0; }
+.table-wrap {
+  margin: 0.9rem 0 1.2rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 28rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+th, td {
+  border: 1px solid var(--grid);
+  padding: 0.5rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+  color: var(--ink-soft);
+}
+th {
+  background: #E8E0CE;
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  article { padding: 1.2rem 0.9rem 3.5rem; }
+  figure.hero, figure.article-fig { margin-left: -0.15rem; margin-right: -0.15rem; }
+  table { min-width: 32rem; font-size: 0.9rem; }
+}
+pre.code-block {
+  margin: 1rem 0;
+  padding: 0.8rem 1rem;
+  background: var(--sand);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  overflow-x: auto;
+}
+pre.code-block code { background: none; padding: 0; font-size: 0.9rem; }
+blockquote.quote {
+  margin: 1.2rem 0;
+  padding: 0.2rem 0 0.2rem 1rem;
+  border-left: 3px solid var(--mustard);
+}
+blockquote.quote p { margin: 0.3rem 0; font-style: italic; }
+figcaption {
+  margin: 0.4rem 0 0;
+  font-size: 0.82rem;
+  color: var(--olive);
+  letter-spacing: 0.02em;
+}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo：乾貨拼圖收件匣同步自動加入，請勿手改 ── */
+article{padding-top:56px}@media (max-width:560px){article{padding-top:32px}}
+article table{font-size:14px;line-height:22px}
+.table-wrap,.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.2),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.2),transparent) right/12px 100% no-repeat scroll}
+.table-wrap table,.tblwrap table{min-width:100%;width:100%}
+article td,article th{overflow-wrap:anywhere}article td code{word-break:break-all}
+article td.mz-xs{white-space:nowrap}
+@media (min-width:641px){article td.mz-long{min-width:12em}article td.mz-mid{min-width:6em}}
+table.mz-wide th{white-space:normal;word-break:keep-all;overflow-wrap:normal}table.mz-wide th,table.mz-wide td{padding:.45rem .5rem}
+@media (max-width:640px){table.mz-wide{width:auto;min-width:100%}table.mz-wide td.mz-nw{white-space:nowrap}table.mz-wide td.mz-long{min-width:16em;width:16em}table.mz-wide td.mz-mid{min-width:8em}}
+.table-wrap tr>:first-child,.tblwrap tr>:first-child{position:sticky;left:0;z-index:1;background:var(--paper);box-shadow:1px 0 0 var(--grid)}
+.table-wrap tr>th:first-child,.tblwrap tr>th:first-child{background:var(--sand)}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+.eyebrow{color:var(--olive)}
+a.wiki{color:var(--ink);border-bottom:1px solid var(--dust);text-decoration:none}a.wiki:hover{color:var(--dust)}
+span.wiki{color:inherit;border-bottom:0}
+aside.callout{padding:1rem 1.15rem 1.1rem;border-left-width:5px;margin:1.4rem 0 1.8rem}
+aside.callout .label{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--olive);margin-bottom:.35rem}
+aside.callout p{font-size:1.1rem;line-height:1.7;font-weight:700;color:var(--ink)}
+p.mz-takeaway{margin:1.4rem 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:2px solid var(--mustard);color:var(--ink);font-weight:500;line-height:1.7}
+p.mz-takeaway>strong:first-child{display:block;margin-bottom:.1rem;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--olive)}
+p.mz-next{margin:.4rem 0 2.4rem;padding:0 0 0 .9rem;font-size:.9rem;line-height:1.65;color:var(--ink-soft)}
+p.mz-next>strong:first-child{font-size:.72rem;font-weight:700;letter-spacing:.14em;color:var(--dust);margin-right:.35rem;white-space:nowrap}
+p.mz-next>strong:first-child::after{content:" →"}
+p.mz-next a.wiki{color:var(--dust);font-weight:600;border-bottom:1px solid currentColor}
+.mz-nav{margin:3rem 0 0;padding-top:1.1rem;border-top:1px solid var(--grid);display:grid;grid-template-columns:1fr 1fr;gap:.75rem;font-size:.92rem}
+.mz-nav a{display:block;padding:.7rem .85rem;border:1px solid var(--grid);border-radius:4px;color:var(--ink);text-decoration:none;background:var(--sand)}
+.mz-nav a:hover{border-color:var(--dust)}
+.mz-nav small{display:block;color:var(--olive);font-size:.78rem;letter-spacing:.06em;margin-bottom:.15rem}
+.mz-nav .next{text-align:right;grid-column:2}.mz-nav .home{grid-column:1/-1;text-align:center;background:none}
+@media (max-width:560px){.mz-nav{grid-template-columns:1fr}.mz-nav .next{grid-column:1;text-align:left}}
+
+/* ── milo 暗色模式（乾貨拼圖收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root:not([data-theme="light"]) th{background:#2c2921}:root:not([data-theme="light"]) .src-notes pre{background:#1e1c16}:root:not([data-theme="light"]) figure.hero img,:root:not([data-theme="light"]) figure.article-fig img{filter:brightness(.88)}:root:not([data-theme="light"]) .mz-card img{filter:brightness(.88)}:root:not([data-theme="light"]) .card{background:#211f19}:root:not([data-theme="light"]) .ph{background:#2a2720}:root:not([data-theme="light"]) .unverified{color:#e0a55a}:root:not([data-theme="light"]) .hi,:root:not([data-theme="light"]) .ok{color:#a3c98f}:root:not([data-theme="light"]) .lo,:root:not([data-theme="light"]) .bad{color:#e3907a}:root:not([data-theme="light"]) .table-wrap,:root:not([data-theme="light"]) .tblwrap{background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(255,255,255,.22),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(255,255,255,.22),transparent) right/12px 100% no-repeat scroll}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--paper:#16150f;--ink:#ece6d8;--ink-soft:#d4cdbd;--grid:#3a362b;--rule:#4a4536;--mustard:#d9b443;--dust:#8fb3d3;--olive:#b5b48f;--sand:#26231c;--tip-bg:#2a2617;--q-bg:#20242a}:root[data-theme="dark"] th{background:#2c2921}:root[data-theme="dark"] .src-notes pre{background:#1e1c16}:root[data-theme="dark"] figure.hero img,:root[data-theme="dark"] figure.article-fig img{filter:brightness(.88)}:root[data-theme="dark"] .mz-card img{filter:brightness(.88)}:root[data-theme="dark"] .card{background:#211f19}:root[data-theme="dark"] .ph{background:#2a2720}:root[data-theme="dark"] .unverified{color:#e0a55a}:root[data-theme="dark"] .hi,:root[data-theme="dark"] .ok{color:#a3c98f}:root[data-theme="dark"] .lo,:root[data-theme="dark"] .bad{color:#e3907a}:root[data-theme="dark"] .table-wrap,:root[data-theme="dark"] .tblwrap{background:linear-gradient(90deg,var(--paper) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(270deg,var(--paper) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(255,255,255,.22),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(255,255,255,.22),transparent) right/12px 100% no-repeat scroll}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（乾貨拼圖版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector("header .meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+<header>
+  <p class="eyebrow page-kicker">乾貨拼圖 · AI 工程知識地圖</p>
+  <h1>Human-in-the-loop</h1>
+  <p class="meta meta-extra">寫於 2026-11-02</p>
+</header>
+<figure class="hero">
+  <img decoding="async" src="web/00-cover.webp" alt="Human-in-the-loop，封面：大標 Human-in-the-loop，副標「在關鍵時刻插得上手」；角色端著咖啡杯坐在小桌前，看著右邊一排由暫停圖示和方塊串成、自己往前跑的流程，暫停圖示在他旁邊" width="1920" height="1080">
+  <figcaption>角色端著咖啡坐在旁邊看流程自己跑，暫停鍵就在他手邊。</figcaption>
+</figure>
+
+<aside class="callout">
+<span class="label">Takeaway</span>
+<p>人工介入不是讓人核准每一步，而是讓人在關鍵時刻插得上手：動手前審計畫、執行中隨時打斷、收不回來的動作才停下來等；越少需要人的系統，越要刻意讓人保持熟悉。</p>
+</aside>
+<h2>為什麼要讀</h2>
+<p>剛開始用 Claude Code，每一個指令都仔細看過才按同意。幾個月後，換成 auto mode，偶爾瞄一眼它在做什麼，大部分時間在做別的事。<a class="wiki" href="../guardrails/">Guardrails</a> 裡的數字也說，人看了五十次確認之後，只擋得下約 5% 的危險指令。</p>
+<p>這樣看來，人在迴路裡還剩下什麼角色？更讓人在意的是另一件事：親手做得越少，還看得出它哪裡做錯嗎？</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/01-why-read.webp" alt="為什麼要讀：左邊筆電寫「一步一步按同意」，清單每一列都打勾；中間角色戴眼鏡、雙手攤開比較；右邊筆電寫「auto mode 偶爾瞄一眼」，畫面是一張流程圖；下方橫幅「親手做得越少，還看得出錯嗎？」" width="1920" height="1080">
+  <figcaption>左邊每個指令都看過才同意，右邊換成自動模式只偶爾瞄一眼。</figcaption>
+</figure>
+<h2>核心觀念</h2>
+<p>Human-in-the-loop 是在 AI 的工作流程裡，保留人判斷和介入的位置。收不回來的步驟要等人核准、核准不能變成例行公事，寫在 <a class="wiki" href="../ai-reliability/">AI 可靠性實務</a>；人工審核在流程圖裡是暫停節點，寫在 <a class="wiki" href="../graph-engineering/">Graph Engineering</a>。這裡往下挖四件事：人監督自動化為什麼本來就難、實際上大家怎麼監督 Agent、除了按同意還有哪些介入方式，以及工程上容易踩的坑。</p>
+<h3>自動化的反諷</h3>
+<p>1983 年，心理學家 Lisanne Bainbridge 寫了一篇討論工廠自動控制的論文，指出自動化有兩個反諷。第一，設計者認為人不可靠、效率低，想把人從系統裡拿掉，卻又要人監督系統、在出問題時接手。第二，能自動化的都交給機器，留給人的是設計者想不出怎麼自動化的部分，一堆零散又最難的任務。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/02-ironies-of-automation.webp" alt="自動化的反諷：左邊角色指向右邊兩張卡。反諷一：機器把人送出去、下面又有人在操作機器，寫「想把人拿掉，卻又要人監督和接手」；反諷二：機器送出一整箱、地上散著零碎小塊，寫「留給人的是最難、最零碎的任務」" width="1920" height="1080">
+  <figcaption>一張卡畫想把人拿掉卻又要人接手，另一張畫留給人的是零碎的小塊。</figcaption>
+</figure>
+<p>留給人的兩種任務，都比看起來難：</p>
+<ul>
+<li><strong>監控</strong>：心理學的警覺研究早就發現，就算動機再強，人也沒辦法對一個幾乎沒事發生的畫面維持有效的注意力超過大約半小時。電腦做決定又比人快、考慮的面向更多，人沒辦法即時檢查它每一步對不對，只能判斷結果「看起來可不可以接受」。如果正是因為人的判斷不夠用才交給電腦，人又要憑什麼判斷？</li>
+<li><strong>接手</strong>：技能不用就會退化。一個原本很熟練的操作員，監控自動化一陣子之後，可能就變回新手；真的要接手時，反而會把系統弄得更亂。</li>
+</ul>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/03-monitoring-and-takeover.webp" alt="監控與接手：左邊「監控」，角色戴眼鏡托著臉坐在筆電前，旁邊時鐘標「大約半小時」，下方寫「盯著沒事發生的畫面 注意力撐不住」；右邊「接手」，熟手站在台階頂端，箭頭往下指向底層的新手，下方寫「技能不用就退化 熟手變回新手」" width="1920" height="1080">
+  <figcaption>左邊盯著平靜的畫面撐不過半小時，右邊熟手沿著台階退回新手。</figcaption>
+</figure>
+<blockquote class="quote">
+<p>The human monitor has been given an impossible task.<br>
+— Lisanne Bainbridge, Ironies of Automation (1983)</p>
+</blockquote>
+<p>論文最後的反諷是：越成功、越少需要人介入的自動化系統，越需要在人的訓練上投資。</p>
+<p>她提的對策，放到今天大概也適用：每一班都讓操作員親手操作一小段時間，做不到就用模擬器練習；自動系統出問題時，要明顯地失敗，不要安靜地掩蓋；人要知道電腦在做什麼、怎麼做。這篇談的是工廠的控制系統，放到 AI Agent 上是推論，但情境很像：Agent 寫程式比人快得多，人只能看結果「像不像對的」，而親手寫的機會越來越少。</p>
+<h3>實際上，人怎麼監督 Agent</h3>
+<p>Anthropic 分析了 Claude Code 的大量使用紀錄，看人實際上怎麼監督 Agent。最明顯的變化，是經驗增加之後，放手和打斷同時變多：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th class="mz-nw mz-xs"></th>
+<th class="mz-nw mz-xs">新手</th>
+<th class="mz-nw mz-xs">有經驗的人</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-nw">整段工作都自動核准的比例</td>
+<td class="mz-mid">約 20%（少於 50 次使用）</td>
+<td class="mz-mid">超過 40%（約 750 次使用之後）</td>
+</tr>
+<tr>
+<td class="mz-nw">中途打斷的比例</td>
+<td class="mz-nw">約 5% 的回合</td>
+<td class="mz-nw">約 9% 的回合</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/04-how-people-supervise.webp" alt="人怎麼監督 Agent：左邊角色拿觸控筆指向長條圖。「整段自動核准」：新手約 20%（少於 50 次使用），有經驗的人超過 40%（約 750 次使用後）；「中途打斷」：新手約 5% 的回合，有經驗的人約 9% 的回合" width="1920" height="1080">
+  <figcaption>經驗變多後，整段自動核准和中途打斷的長條都變長了。</figcaption>
+</figure>
+<p>新手一步一步核准，很少需要打斷；有經驗的人放手讓它跑，但看到不對就插手。監督的方式，從「事前核准每一個動作」轉成「持續看著，必要時介入」。有效的監督，不需要核准每一個動作，而是在關鍵的時刻插得上手。</p>
+<p>停下來的也不只是人。任務越複雜，Claude 越常自己停下來問；在最複雜的任務上，Claude 主動停下來的次數，比人打斷它的次數還多。兩邊停下來的原因不一樣：</p>
+<div class="table-wrap">
+<table class="mz-wide">
+<thead>
+<tr>
+<th class="mz-nw">Claude 主動停下來</th>
+<th class="mz-nw mz-xs">比例</th>
+<th class="mz-nw">人打斷 Claude</th>
+<th class="mz-nw mz-xs">比例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-nw">提出幾個方案讓人選</td>
+<td class="mz-nw mz-xs">35%</td>
+<td>補充缺少的技術脈絡，或糾正錯誤</td>
+<td class="mz-nw mz-xs">32%</td>
+</tr>
+<tr>
+<td class="mz-nw">蒐集診斷用的資訊</td>
+<td class="mz-nw mz-xs">21%</td>
+<td class="mz-nw">太慢、卡住，或做太多</td>
+<td class="mz-nw mz-xs">17%</td>
+</tr>
+<tr>
+<td class="mz-nw">釐清模糊的需求</td>
+<td class="mz-nw mz-xs">13%</td>
+<td class="mz-nw">已經得到夠多的幫助</td>
+<td class="mz-nw mz-xs">7%</td>
+</tr>
+<tr>
+<td class="mz-nw">索取帳號或憑證</td>
+<td class="mz-nw mz-xs">12%</td>
+<td class="mz-nw">想自己做下一步</td>
+<td class="mz-nw mz-xs">7%</td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">請求核准</td>
+<td class="mz-nw mz-xs">11%</td>
+<td class="mz-nw mz-xs">中途改了需求</td>
+<td class="mz-nw mz-xs">5%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/05-who-stops.webp" alt="誰停下來：左欄「Claude 主動停下來」，提出幾個方案讓人選 35%、蒐集診斷用的資訊 21%、釐清模糊的需求 13%、索取帳號或憑證 12%、請求核准 11%；右欄「人打斷 Claude」，補充缺少的技術脈絡或糾正錯誤 32%、太慢卡住或做太多 17%、已經得到夠多的幫助 7%、想自己做下一步 7%、中途改了需求 5%；下方中間角色戴眼鏡、雙手攤開比較兩欄" width="1920" height="1080">
+  <figcaption>左欄是 Claude 自己停下來問的原因，右欄是人出手打斷的原因。</figcaption>
+</figure>
+<p>Agent 一次連續工作的時間也越來越長。2025 年 10 月到 2026 年 1 月，最長的那 0.1% 回合，從不到 25 分鐘拉長到超過 45 分鐘，幾乎翻倍。Anthropic 內部，每個工作階段需要人介入的次數，從 5.4 次降到 3.3 次。基於這些觀察，Anthropic 的建議是：產品要讓人看得到 Agent 在做什麼、能簡單地介入；現在就強制規定每個動作都要人核准，可能只會增加摩擦，卻沒有帶來安全。</p>
+<h3>不只是按同意</h3>
+<p>人能介入的方式不只一種，放在工作的不同時間點：</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/06-more-than-approve.webp" alt="不只是按同意：一條由左往右的時間軸，分成動手前、執行中、做完後；動手前是審計畫，執行中是回答 Agent 的問題、核准或拒絕收不回來的動作、看到不對就打斷，做完後是審查成果、退回到之前的狀態；圖例寫「顏色越深，要花越多注意力」，審計畫和審查成果顏色最深；左邊角色拿指示棒指向審計畫" width="1920" height="1080">
+  <figcaption>一條由左往右的時間軸，顏色最深的是審計畫和審查成果。</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th class="mz-nw mz-xs">方式</th>
+<th class="mz-nw">在 Claude Code 裡</th>
+<th class="mz-nw">在自己做的 Agent 裡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-nw mz-xs">審計畫</td>
+<td class="mz-long">plan mode：Claude 只讀檔、寫計畫，不改程式；計畫好了可以核准、要求再想，或按 <code>Ctrl+G</code> 直接改計畫</td>
+<td>先產出計畫，人核准後才執行</td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">核准或拒絕</td>
+<td class="mz-nw mz-xs">權限確認</td>
+<td class="mz-long">OpenAI Agents SDK 在工具上標記需要核准，執行到這裡就暫停，等人核准或拒絕；可以依參數決定，例如主旨含「退款」的信才要核准</td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">修改再繼續</td>
+<td class="mz-nw">拒絕時順便說明要怎麼改</td>
+<td class="mz-mid">LangGraph 讓人直接修改產出的內容或工具的參數，再接著跑</td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">回答問題</td>
+<td class="mz-mid">Claude 停下來提供選項、問需求</td>
+<td class="mz-mid">流程暫停，等人補上缺少的資訊，驗證格式不對就再問一次</td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">打斷和退回</td>
+<td class="mz-long">按 <code>Esc</code> 打斷；<code>/rewind</code> 退回到之前某一次提問的狀態，可以只退程式、只退對話，或兩者都退</td>
+<td class="mz-nw">從存下來的狀態重新開始</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>工程上的坑</h3>
+<p>把人放進流程，比想像中多了幾個細節：</p>
+<ul>
+<li><strong>核准不等於只執行一次。</strong> 核准之後程式當掉、重新執行，同一個動作可能做兩次，例如寄出兩封信、扣兩次款。要讓這類動作可以安全地重複執行，例如帶一個固定的請求編號，讓對方認得出是同一筆。</li>
+<li><strong>暫停前的程式會再跑一次。</strong> LangGraph 接續時，節點會從頭重新執行，放在暫停點之前的動作會再做一次，所以有副作用的動作最好放在暫停點之後，或拆成獨立的節點。</li>
+<li><strong>退回不是萬能。</strong> Claude Code 的 checkpoint 只追蹤它用編輯工具改過的檔案；只被 bash 指令改過的檔案、多數子 Agent 的修改、送出去的請求和部署，都退不回來。它不能取代 git。</li>
+<li><strong>等人可能要很久。</strong> 人可能隔天才回覆。OpenAI Agents SDK 可以把執行狀態存成檔案，等人決定之後，換一個程序再接著跑；這時要確認存下來的狀態沒被竄改，也要確認做決定的人有權限。</li>
+</ul>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/07-engineering-pitfalls.webp" alt="工程上的坑：四張卡。核准不等於只執行一次（重跑時同一個動作，可能做兩次）、暫停前的程式會再跑一次（有副作用的動作，放在暫停點之後）、退回不是萬能（有些修改和外部動作，退不回來）、等人可能要很久（把狀態存下來，不要一直開著等）；右邊角色戴眼鏡抱著筆記本，指向卡片" width="1920" height="1080">
+  <figcaption>四張小卡各寫一個坑，下面一句話說明會發生什麼。</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th class="mz-nw mz-xs">項目</th>
+<th class="mz-nw mz-xs">數字</th>
+<th class="mz-nw mz-xs">來源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="mz-mid">人對幾乎沒事發生的畫面保持有效注意力的上限</td>
+<td class="mz-nw mz-xs">大約半小時</td>
+<td class="mz-long">Bainbridge, Ironies of Automation（引用 Mackworth, 1950）</td>
+</tr>
+<tr>
+<td class="mz-nw">整段自動核准的比例</td>
+<td class="mz-mid">新手約 20% → 約 750 次使用後超過 40%</td>
+<td class="mz-long">Anthropic, Measuring AI agent autonomy in practice</td>
+</tr>
+<tr>
+<td class="mz-nw">中途打斷的比例</td>
+<td class="mz-mid">新手約 5% 的回合 → 有經驗的人約 9%</td>
+<td class="mz-nw mz-xs">同上</td>
+</tr>
+<tr>
+<td>最長 0.1% 回合的工作時間</td>
+<td class="mz-long">不到 25 分鐘 → 超過 45 分鐘（2025 年 10 月到 2026 年 1 月）</td>
+<td class="mz-nw mz-xs">同上</td>
+</tr>
+<tr>
+<td class="mz-mid">Anthropic 內部每個工作階段的人工介入次數</td>
+<td>5.4 次 → 3.3 次</td>
+<td class="mz-nw mz-xs">同上</td>
+</tr>
+<tr>
+<td class="mz-nw">看起來無法挽回的動作</td>
+<td class="mz-nw mz-xs">0.8%</td>
+<td class="mz-nw mz-xs">同上</td>
+</tr>
+<tr>
+<td class="mz-nw mz-xs">分析的資料量</td>
+<td class="mz-long">約 100 萬次 API 工具呼叫、50 萬個 Claude Code 工作階段</td>
+<td class="mz-nw mz-xs">同上</td>
+</tr>
+<tr>
+<td class="mz-mid">checkpoint 保留的檔案快照</td>
+<td class="mz-nw">最近 100 次提問</td>
+<td class="mz-mid">Claude Code, Checkpointing</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2>哪裡不一樣</h2>
+<p>「人在迴路中」這幾個字，畫面是一個人坐在流程中間，每一步都要他點頭。</p>
+<p>資料呈現的是另一幅畫面：有效的監督，是讓 Agent 跑，人在旁邊看，看到不對就插手。逐一核准反而是最弱的一種，人看得越多，擋得越少。這也回答了 <a class="wiki" href="../ai-reliability/">AI 可靠性實務</a> 留下的疑問：產出越來越多時，人工核准跟不上是必然的。比較可行的分工，是讓規則和分類器處理大部分的動作，把人的注意力集中在審計畫、打斷、審查成果，以及少數真正收不回來的動作上。</p>
+<figure class="article-fig">
+  <img loading="lazy" decoding="async" src="web/08-whats-different.webp" alt="哪裡不一樣：左邊「每一步都點頭」，一排方塊每個都打勾，小人坐在桌前逐一確認；右邊「讓它跑、人在旁邊看」，流程自己往前跑，小人站在旁邊拿著暫停鍵；右邊角色拿筆指向右半邊；下方橫幅「要刻意留一些親手做的時間」" width="1920" height="1080">
+  <figcaption>左邊每一步都要打勾，右邊流程自己跑，人站在旁邊看著。</figcaption>
+</figure>
+<p>但 Bainbridge 的反諷提醒了更深一層的風險。監督靠的是判斷力，判斷力靠的是親手做過。Agent 做得越好，人親手做的機會越少，真正需要介入的那一刻，可能已經看不出問題在哪裡了。對還在學習的人來說，這大概不是要不要用 auto mode 的問題，而是要刻意留一些親手做的時間。</p>
+<h2>怎麼用起來</h2>
+<ul>
+<li>要做比較大的修改時，先用 plan mode 讓 Claude 寫計畫，看過、改過再核准。</li>
+<li>看到 Claude 走偏時，馬上按 <code>Esc</code> 打斷、補充脈絡，不要等它做完。</li>
+<li>想試另一種做法時，用 <code>/rewind</code> 退回；重要的狀態先 commit，因為 bash 指令改的檔案和外部的動作退不回來。</li>
+<li>自己做 Agent 時，只在收不回來的工具上要求核准，並讓這些動作重複執行也不會出事。</li>
+<li>流程要等人回覆時，把狀態存下來，不要讓程式一直開著等。</li>
+<li>設計自動化的流程時，讓它出錯時明顯地失敗，不要安靜地繼續跑。</li>
+<li>越少親手寫程式，越要定期自己寫一段、從頭讀完一份 diff，保持看得出問題的能力。</li>
+</ul>
+<p>下一步可以試的：下一次中等規模的修改，先在 plan mode 讓 Claude 寫計畫，至少改一個地方再核准；做完之後打開 <code>/rewind</code>，看看哪些修改退得回來、哪些退不回來。</p>
+<h2>邊界與疑問</h2>
+<p>Human-in-the-loop 管的是「人在哪裡、用什麼方式介入」。系統自動擋下什麼，是 <a class="wiki" href="../guardrails/">Guardrails</a>；權限怎麼劃、工具給哪些，是 <a class="wiki" href="../harness-engineering/">Harness Engineering</a>；介入的效果好不好，要靠 <a class="wiki" href="../evals/">Evals</a> 量；出錯之後找到是哪一步，靠 <a class="wiki" href="../tracing/">Tracing</a>。</p>
+<p>證據的範圍也要記得。使用資料只來自 Anthropic 一家，以寫程式為主，分類也是由 Claude 做的；寫程式容易測試、容易審查，換到其他領域，監督的方式可能不一樣。Bainbridge 的論文談的是工廠的控制系統，套用到 AI Agent 是推論。</p>
+<aside class="callout question">
+<p>自動核准的比例隨經驗上升，是因為信任建立起來了，還是因為看累了乾脆放手？兩種情況在資料上看起來一樣，意義卻完全不同。</p>
+</aside>
+<aside class="callout question">
+<p>初學者如果一開始就用 auto mode，會不會跳過累積判斷力的那個階段？要怎麼在效率和學習之間取捨？</p>
+</aside>
+<h2>連結</h2>
+<ul>
+<li><a class="wiki" href="../ai-reliability/">AI 可靠性實務</a>：上層主題，收不回來的步驟要等人核准</li>
+<li><a class="wiki" href="../guardrails/">Guardrails</a>：規則和分類器處理大部分的動作，人的注意力留給少數關鍵的時刻</li>
+<li><a class="wiki" href="../graph-engineering/">Graph Engineering</a>：人工審核是流程圖裡的暫停節點，狀態存檔後可以隔天再接續</li>
+<li><a class="wiki" href="../harness-engineering/">Harness Engineering</a>：核准疲勞、用可逆性決定要不要問人</li>
+<li><a class="wiki" href="../context-engineering/">Context Engineering</a>：人打斷 Claude 最常見的原因，是補充它缺少的技術脈絡</li>
+<li><a class="wiki" href="../evals/">Evals</a>：人的判斷是校準模型評分者的依據，判斷力本身也需要維持</li>
+<li><a class="wiki" href="../tracing/">Tracing</a>：要看得出 Agent 在做什麼，人才有辦法適時介入</li>
+<li><a class="wiki" href="../multi-agent/">Multi-Agent</a>：讓另一個 Agent 審查不能取代人；Agent 之間傳來的「已核准」也不算數</li>
+</ul>
+<p><strong>來源</strong>（2026-11-02 查閱）</p>
+<ul>
+<li>AI Engineering 知識地圖 v1.0：主題定位，Human-in-the-loop 屬於第四階段「讓 AI 可靠」</li>
+<li><a href="https://doi.org/10.1016/0005-1098(83)90046-8">Lisanne Bainbridge — Ironies of Automation</a>（Automatica 19(6)，1983）：兩個反諷、監控和接手的困難、警覺大約半小時、技能退化、監控者被交付不可能的任務、對策、最後的反諷。從 gwern.net 上的掃描版 PDF 以文字辨識讀取</li>
+<li><a href="https://www.anthropic.com/research/measuring-agent-autonomy">Anthropic — Measuring AI agent autonomy in practice</a>（2026-02-18）：新手和有經驗的人的監督方式、Claude 主動停下和人打斷的原因、工作時間變長、對產品和政策的建議、研究的限制</li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts">LangGraph — Interrupts</a>：核准或拒絕、修改後繼續、工具內暫停、驗證人的輸入、接續時節點從頭重跑</li>
+<li><a href="https://openai.github.io/openai-agents-python/human_in_the_loop/">OpenAI Agents SDK — Human-in-the-loop</a>：在工具上標記需要核准、依參數決定、把執行狀態存成檔案再接續、核准不等於只執行一次、驗證審核者</li>
+<li><a href="https://code.claude.com/docs/en/permission-modes">Claude Code — Choose a permission mode</a>：plan mode 的運作、計畫完成後的選項、<code>Ctrl+G</code> 修改計畫、各種權限模式</li>
+<li><a href="https://code.claude.com/docs/en/checkpointing">Claude Code — Checkpointing</a>：<code>/rewind</code> 的選項、保留最近 100 次快照、bash 和子 Agent 的修改與外部動作退不回來</li>
+</ul>
+<nav class="mz-nav" aria-label="系列導覽"><a class="prev" href="../guardrails/"><small>← 上一篇</small>Guardrails</a><a class="next" href="../knowledge-graph/"><small>下一篇 →</small>Knowledge Graph</a><a class="home" href="../"><small>系列目錄</small>AI 工程知識地圖・共 22 篇</a></nav>
+</article>
+</body>
+</html>
