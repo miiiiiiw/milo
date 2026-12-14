@@ -201,6 +201,11 @@ main{position:relative}
 @media (hover: none) and (pointer: coarse){
   .search input,.opts select,.pop input{font-size:16px}
 }
+/* 小提醒（複製連結等），從畫面下方浮出 */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:60;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13.5px;padding:10px 16px;border-radius:99px;box-shadow:0 10px 30px -10px rgba(0,0,0,.45);transition:opacity .2s,transform .2s;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:var(--accent)}
+@media (prefers-reduced-motion: reduce){.toast{transition:none}}
 .scrim{display:none}
 .edge{display:none}
 @media (max-width: 820px){
@@ -706,7 +711,8 @@ $("#pop-x").onclick = closePop;
 async function copySaved(btn){
   const list = SAVED.map(s=>({s, f:FILES.find(f=>f.path===s.p)})).filter(x=>x.f).sort((a,b)=>b.s.t-a.s.t);
   const text = `我的收藏（${list.length} 篇）\n` + list.map(({s,f})=>`- ${f.title}｜${f.path}${s.note?"｜"+s.note:""}`).join("\n");
-  try{ await navigator.clipboard.writeText(text); const o = btn.textContent; btn.textContent = "已複製 ✓"; setTimeout(()=>btn.textContent=o, 1400); }catch{}
+  if(await copyText(text)){ toast(`已複製 ${list.length} 篇收藏 ✓`); const o = btn.textContent; btn.textContent = "已複製 ✓"; setTimeout(()=>btn.textContent=o, 1400); }
+  else toast("複製失敗，請再試一次", true);
 }
 
 /* ---------- open / route ---------- */
@@ -842,8 +848,29 @@ $("#scrim").onclick = ()=>document.body.classList.remove("drawer");
   document.addEventListener("touchcancel", end);
 })();
 $("#full").onclick = ()=>document.body.classList.toggle("full");
+// 小提醒：手機上按鈕只有圖示，按鈕文字變化看不到，所以改用畫面下方浮出的提示
+let toastTimer;
+function toast(msg, err){
+  let t = $("#toast");
+  if(!t){ t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role","status"); t.setAttribute("aria-live","polite"); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.toggle("err", !!err);
+  requestAnimationFrame(()=>t.classList.add("show"));
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), err ? 3200 : 1800);
+}
+// 寫入剪貼簿；新版 API 失敗時（部分 iOS 情境）退回舊做法
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch{}
+  try{
+    const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly",""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  }catch{ return false; }
+}
 $("#copy").onclick = async ()=>{
-  try{ await navigator.clipboard.writeText(shareURL(CURRENT)); const s=$("#copy span"); const o=s.textContent; s.textContent="已複製 ✓"; setTimeout(()=>s.textContent=o,1400);}catch{}
+  if(!CURRENT) return;
+  const ok = await copyText(shareURL(CURRENT));
+  if(ok){ toast("已複製連結 ✓"); const s=$("#copy span"); if(s){ const o=s.textContent; s.textContent="已複製 ✓"; setTimeout(()=>s.textContent=o,1400); } }
+  else toast("複製失敗，請從網址列複製", true);
 };
 $("#theme").onclick = ()=>{
   const dark = matchMedia("(prefers-color-scheme: dark)").matches;
