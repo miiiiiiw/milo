@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作環境、迴圈與圖：如何打造真正把事做完的 AI 代理（Harness, Loop and Graph: How to Build AI Agents That Actually Finish the Job）</title><meta name="date" content="2026-12-15"><meta name="category" content="build">
+<meta name="description" content="Mori 拆解 AI 代理為何說做完卻沒做完：工作環境、迴圈、圖三層各修什麼，並附四步驟與檢查清單">
+<meta name="keywords" content="原文學習, AI 代理, 工作環境, 迴圈, 圖, Mori">
+<meta name="kicker" content="Mori">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}.meta p{margin:2px 0}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}h2 .en{display:block;font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}h3 .en{display:block;font-size:14.5px;color:#777;font-weight:500}
+figure{margin:22px 0}figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:6px}
+a{color:#1d6fb8}li{margin:6px 0}
+pre,code{font-family:'SFMono-Regular',Menlo,Consolas,monospace}pre{background:#0f1720;color:#e6edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.6}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}#r-tk:checked~#panel-takeaways{display:block}#r-tk:checked~#panel-translation{display:none}
+.meta a[href*="/status/"]{word-break:break-all}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+blockquote{margin:16px 0;padding:8px 14px;border-left:3px solid #1d9bf0;background:#f3f8fc;color:#1a1a1a}
+blockquote p{margin:6px 0}
+blockquote .src{font-size:14px;color:#666}
+.cta{background:#f3f8fc;border-left:3px solid #1d9bf0;padding:12px 14px;margin:22px 0;font-size:16px}
+.code{margin:16px 0}.code-lab{font-size:12.5px;color:#5a6580;margin:0 0 4px;font-weight:600}.code pre{margin:0;white-space:pre-wrap;word-break:break-word}
+p code,li code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.88em}
+h4{font-size:17px;margin:22px 0 8px}h4 .en{display:block;font-size:13.5px;color:#777;font-weight:500}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}.tbl{table-layout:fixed}.tbl th:nth-child(1){width:26%}.tbl th:nth-child(2){width:37%}.tbl td{overflow-wrap:anywhere}
+.tbl th,.tbl td{border:1px solid #e3e6ea;padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{background:#f3f8fc;font-weight:600}
+.tbl tr:nth-child(even) td{background:#fafbfc}
+.flow{background:#f3f8fc;border-radius:6px;padding:10px 12px;font-size:15px;line-height:1.7;color:#1d3a5c}
+figure img.img-sm{width:auto;max-width:100%;margin:0 auto}
+.zh-note{background:#f3f8fc;border-radius:6px;padding:8px 12px;margin:12px 0;font-size:15px}.zh-note summary{cursor:pointer;font-weight:600;color:#1d3a5c}
+.tn{font-size:14.5px;color:#5a6580;background:#fafbfc;border-left:3px solid #c9d3de;padding:6px 10px;margin:12px 0}
+.fit{font-size:15px;color:#3a4a5c;margin:4px 0 8px}
+.orig{display:block;font-size:14.5px;color:#666;margin-top:4px;font-style:italic}
+.tbl.t4{min-width:600px;table-layout:auto}.tbl.t4 th{width:auto!important}
+.lead{font-size:18px}
+blockquote p,.tn{overflow-wrap:anywhere}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 暗色模式（原文學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) h4 .en,:root:not([data-theme="light"]) blockquote .src,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) hr{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .cta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root:not([data-theme="light"]) .fit{color:#a9a291}:root:not([data-theme="light"]) .orig{color:#8a8373}:root:not([data-theme="light"]) .qa-sub{color:#a9a291}:root:not([data-theme="light"]) .tweet .emb-note,:root:not([data-theme="light"]) .emb-note{color:#8a8373}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) th,:root:not([data-theme="light"]) td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th,:root:not([data-theme="light"]) .tbl td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .tbl tr:nth-child(even) td{background:#26231c}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note summary{color:#cfe0f2}:root:not([data-theme="light"]) th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .xpost{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .xpost .who{color:#a9a291}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [fill="#f5f8fb" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#e4e7ec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#9aa8bd" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#b9b2a6" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#d5d9e0" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8d99ae" i]{fill:#7a7466}:root:not([data-theme="light"]) svg [stroke="#8d99ae" i]{stroke:#7a7466}:root:not([data-theme="light"]) svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#eceff3" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#eceff3" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#d5dbe3" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#b9c3d3" i]{fill:#4a4d55}:root:not([data-theme="light"]) svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root:not([data-theme="light"]) svg [fill="#9fb0c8" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#8a93a6" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a93a6" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ad" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ad" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#6b7790" i]{fill:#9a9384}:root:not([data-theme="light"]) svg [stroke="#6b7790" i]{stroke:#9a9384}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root:not([data-theme="light"]) svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root:not([data-theme="light"]) svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [fill="#5b88a9" i]{fill:#8db4d4}:root:not([data-theme="light"]) svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root:not([data-theme="light"]) svg [fill="#ffb86b" i]{fill:#d9a066}:root:not([data-theme="light"]) svg [stroke="#ffb86b" i]{stroke:#d9a066}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#9ec3e6" i]{fill:#3d5a75}:root:not([data-theme="light"]) svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root:not([data-theme="light"]) svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [fill="#c9d3de" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#c9d3de" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#2e7d4f" i]{fill:#5fbf80}:root:not([data-theme="light"]) svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root:not([data-theme="light"]) svg [fill="#b23b3b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#b23b3b" i]{stroke:#ff7a63}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] h4 .en,:root[data-theme="dark"] blockquote .src,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer,:root[data-theme="dark"] hr{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta,:root[data-theme="dark"] .cta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root[data-theme="dark"] .fit{color:#a9a291}:root[data-theme="dark"] .orig{color:#8a8373}:root[data-theme="dark"] .qa-sub{color:#a9a291}:root[data-theme="dark"] .tweet .emb-note,:root[data-theme="dark"] .emb-note{color:#8a8373}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th,:root[data-theme="dark"] .tbl td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .tbl tr:nth-child(even) td{background:#26231c}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note summary{color:#cfe0f2}:root[data-theme="dark"] th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .xpost{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .xpost .who{color:#a9a291}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [fill="#f5f8fb" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#e4e7ec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#9aa8bd" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#b9b2a6" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#d5d9e0" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8d99ae" i]{fill:#7a7466}:root[data-theme="dark"] svg [stroke="#8d99ae" i]{stroke:#7a7466}:root[data-theme="dark"] svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#eceff3" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#eceff3" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#d5dbe3" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#b9c3d3" i]{fill:#4a4d55}:root[data-theme="dark"] svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root[data-theme="dark"] svg [fill="#9fb0c8" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#8a93a6" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a93a6" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ad" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ad" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#6b7790" i]{fill:#9a9384}:root[data-theme="dark"] svg [stroke="#6b7790" i]{stroke:#9a9384}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root[data-theme="dark"] svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root[data-theme="dark"] svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [fill="#5b88a9" i]{fill:#8db4d4}:root[data-theme="dark"] svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root[data-theme="dark"] svg [fill="#ffb86b" i]{fill:#d9a066}:root[data-theme="dark"] svg [stroke="#ffb86b" i]{stroke:#d9a066}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#9ec3e6" i]{fill:#3d5a75}:root[data-theme="dark"] svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root[data-theme="dark"] svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [fill="#c9d3de" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#c9d3de" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#2e7d4f" i]{fill:#5fbf80}:root[data-theme="dark"] svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root[data-theme="dark"] svg [fill="#b23b3b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#b23b3b" i]{stroke:#ff7a63}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs.stuck{padding:6px 0}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}function set(on){if(on===t.classList.contains("stuck"))return;var n=nx(),Y=function(){return n.getBoundingClientRect().top+window.pageYOffset},a=n?Y():0;t.classList.toggle("stuck",on);t.style.marginBottom="";if(!on||!n)return;var m=base;for(var i=0;i<3;i++){var d=a-Y();if(Math.abs(d)<.5)break;m+=d;t.style.marginBottom=m+"px"}}new IntersectionObserver(function(e){var r=e[0];set(!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-t.offsetHeight-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body>
+<main>
+<p class="eyebrow page-kicker">原文學習 · Mori</p><h1>工作環境、迴圈與圖：如何打造真正把事做完的 AI 代理</h1>
+<p class="en-title">原文標題：Harness, Loop and Graph: How to Build AI Agents That Actually Finish the Job</p>
+<div class="meta">
+<p><strong>作者：</strong>Mori（<a href="https://x.com/0xjmori">@0xjmori</a>）</p>
+<p><strong>原文：</strong><a href="https://x.com/0xjmori/status/2131733742292963674">https://x.com/0xjmori/status/2131733742292963674</a></p>
+<p><strong>日期：</strong>2026-12-12 20:51（台北時間；UTC 2026-12-12 12:51）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<nav class="tabs">
+<label for="r-tl" class="tl">原文翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</nav>
+<section class="panel" id="panel-translation" role="tabpanel">
+<p class="tn">譯者註：這是一篇 X Article（長文），不是討論串。文中 11 則嵌入的 X 貼文，我都翻了內文，並標出作者、日期與連結；那些貼文各自再引用或連出去的內容（例如 Harrison Chase 連到的文章、Boris Cherny 引用的那則貼文）不屬於本文，沒有翻譯。圖片中的文字原為英文，圖片保留原樣，圖說附繁體中文對照。程式碼區塊先放英文原文，下方是繁體中文對照：只翻譯說明文字與註解，指令、檔名、路徑與程式碼保持原樣。業界通用術語（工作環境（harness）、迴圈（loop）、圖（graph）、節點（node）、連線（edge）、狀態（state）、閘門（gate）、軌跡（trace）等）每次出現都附英文；作者自創的說法（如契約（contract）、地圖（map）、牆（walls））在第一次出現時附英文。</p>
+<figure><img decoding="async" src="img/jmori-harness-loop-graph/081a7cbd4521.webp" alt="封面：淺米色背景，上方是一隻由橘紅色方塊拼成的像素風小生物，旁邊有一個藍紫色的循環箭頭圖示；下方大字「Harness, Loop, Graph」，斜體橘色副標「/agents-that-finish」，底部小字「3 LAYERS · FULL COURSE」。" width="1600" height="640"><figcaption>封面圖（圖中文字原為英文）：大標題「Harness, Loop, Graph」（工作環境、迴圈、圖）；副標「/agents-that-finish」（把事做完的 AI 代理）；底部小字「3 LAYERS · FULL COURSE」（三層・完整課程）。</figcaption></figure>
+<p><strong>同樣的模型，同樣的提示詞（prompt），卻是完全不同的 AI 代理。這是把事情做完的那一個，和嘴上說「做完了」其實沒做完的那一個，兩者之間真正改變的地方</strong></p>
+<p>你的 AI 代理寫道：「修好了！所有測試都通過」</p>
+<p>測試確實是綠燈</p>
+<p>一小時後，使用者回信：還是壞的</p>
+<p>你打開這次執行（run）的紀錄，裡面沒有任何一處是錯的</p>
+<p>它跑的是別人給它的測試，在別人給它的儲存庫（repo）裡，依照別人給它的「完成」規則</p>
+<p>於是你重寫提示詞（prompt）</p>
+<p>它又失敗了，於是你換模型</p>
+<p>它還是用同樣的方式失敗，只是更快</p>
+<p>接著你加上全大寫的「IMPORTANT」，然後祈禱</p>
+<p>2026 年，大多數人就是這樣除錯（debug）AI 代理，而且幾乎從來沒用</p>
+<p>因為出問題的並不是模型</p>
+<p>出問題的是它周圍的一切</p>
+<p>Karpathy 在去年底把這個「周圍的一切」描述得比任何人都好：</p>
+<blockquote><p>我身為程式設計師，從來沒有這麼強烈地覺得自己落後。這個職業正被大幅重構：程式設計師親手貢獻的部分變得愈來愈稀少、零星。我有種感覺，只要我能把過去大約一年出現的各種東西正確地串起來，我可以強大 10 倍；而沒能拿到這份加成，感覺就明確是「技能問題」（skill issue）。現在有一個新的、可程式化的抽象層需要掌握（在原有的各層之下之外），涉及 AI 代理、子代理（subagents）、它們的提示詞（prompts）、脈絡（contexts）、記憶（memory）、模式（modes）、權限（permissions）、工具（tools）、外掛（plugins）、skills、hooks、MCP、LSP、斜線指令（slash commands）、工作流程（workflows）、IDE 整合，還需要為這些本質上隨機、會出錯、難以理解且不斷變化的實體，建立一套涵蓋其強項與陷阱的全面心智模型；而這些實體突然就和過去那種老派的工程混在了一起。顯然有人把某種強大的外星工具遞了出來，卻沒附說明書，每個人都得自己摸索怎麼握、怎麼操作，而由此造成的規模 9 級地震正在搖撼這個職業。捲起袖子，才不會落後。</p>
+<p class="src">文中嵌入的貼文：Andrej Karpathy（<a href="https://x.com/karpathy/status/2004607146781278521">@karpathy</a>），2025-12-27 01:36（台北時間）。原文：I've never felt this much behind as a programmer. The profession is being dramatically refactored as the bits contributed by the programmer are increasingly sparse and between. I have a sense that I could be 10X more powerful if I just properly string together what has become available over the last ~year and a failure to claim the boost feels decidedly like skill issue. There's a new programmable layer of abstraction to master (in addition to the usual layers below) involving agents, subagents, their prompts, contexts, memory, modes, permissions, tools, plugins, skills, hooks, MCP, LSP, slash commands, workflows, IDE integrations, and a need to build an all-encompassing mental model for strengths and pitfalls of fundamentally stochastic, fallible, unintelligible and changing entities suddenly intermingled with what used to be good old fashioned engineering. Clearly some powerful alien tool was handed around except it comes with no manual and everyone has to figure out how to hold it and operate it, while the resulting magnitude 9 earthquake is rocking the profession. Roll up your sleeves to not fall behind.</p></blockquote>
+<p>再讀一次他列的清單：AI 代理、子代理（subagents）、提示詞（prompts）、脈絡（contexts）、記憶（memory）、模式（modes）、權限（permissions）、工具（tools）、外掛（plugins）、skills、hooks、MCP</p>
+<p>那不是一件事。那是三個層次，被硬塞進同一句話裡</p>
+<p>這個「周圍的一切」有三個部分，而今年，它們各自都有了名字：</p>
+<ul>
+<li>工作環境（harness）是 AI 代理工作所在的空間</li>
+<li>迴圈（loop）是它持續嘗試的時間</li>
+<li>圖（graph）是工作遵循的路線</li>
+</ul>
+<p>人們用這三個詞的時候，好像它們是同一個意思</p>
+<p>並不是</p>
+<p>每一個修的是不同種類的失敗；修錯了那一個，你就會在一個本來就沒問題的層上，燒掉一整個禮拜</p>
+<p>這是完整的拆解：每一層是什麼、怎麼建、它們如何層層相套，以及怎麼判斷你的 AI 代理缺的是哪一層</p>
+<p>現在就收藏起來。文末的檢查清單，是你之後會回頭來找的部分</p>
+<h3>內容目錄<span class="en">What is inside</span></h3>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>1   The 30-second version
+2   Harness: the space
+3   Loop: the time
+4   Graph: the route
+5   Which layer is broken
+6   Build it in 4 steps
+7   5 mistakes that kill agent systems
+8   The checklist</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>1   30 秒版本
+2   工作環境（harness）：空間
+3   迴圈（loop）：時間
+4   圖（graph）：路線
+5   哪一層壞了
+6   四步驟打造
+7   毀掉 AI 代理系統的 5 個錯誤
+8   檢查清單</pre></div>
+<h2>1. 30 秒版本<span class="en">1. The 30-Second Version</span></h2>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/eef9f6ee3ebc.webp" alt="三張並排卡片的示意圖：上方一句話「The model runs in a loop. The loop is one node in a graph. The graph runs inside a harness.」，下方三張卡片依序是 01 HARNESS · THE SPACE（粉橘色）、02 LOOP · THE TIME（灰米色）、03 GRAPH · THE ROUTE（白底黑框）。" width="1600" height="747"><figcaption>圖中文字（原為英文）：左上標題「THREE LAYERS · EACH ONE NESTS INSIDE THE NEXT」（三層，每一層都套在下一層裡）。上方一句話：「The model runs in a loop. The loop is one node in a graph. The graph runs inside a harness.」（模型在迴圈（loop）裡跑。迴圈是圖（graph）裡的一個節點（node）。圖在工作環境（harness）裡運行。）三張卡片：「01 · HARNESS · THE SPACE」（工作環境：空間）「Can it do the work?」（它做得了這份工作嗎？）「tools, permissions, a map, memory in files, traces」（工具、權限、地圖、存在檔案裡的記憶、軌跡），「fails like: “couldn't see the logs”」（失敗的樣子：「看不到紀錄」）；「02 · LOOP · THE TIME」（迴圈：時間）「Did it prove the work?」（它證明了這份工作嗎？）「act, check, fix, repeat until green, budget or stall」（動手、檢查、修正、重複，直到綠燈、預算用完或停滯），「fails like: “Fixed! Should pass now”」（失敗的樣子：「修好了！現在應該會過」）；「03 · GRAPH · THE ROUTE」（圖：路線）「What happens next?」（接下來發生什麼？）「nodes, edges, state, routers and gates」（節點、連線、狀態、路由器與閘門），「fails like: “steps fine, job a mess”」（失敗的樣子：「每一步都沒問題，整件事卻一團亂」）。</figcaption></figure>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>HARNESS   the space    what the agent can see, touch and remember
+LOOP      the time     how it keeps trying until it has proof
+GRAPH     the route    which step runs next, and who runs it</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>HARNESS（工作環境）  空間   AI 代理能看到、碰到、記住什麼
+LOOP（迴圈）         時間   它如何持續嘗試，直到拿出證明
+GRAPH（圖）          路線   下一步執行哪個步驟，以及由誰執行</pre></div>
+<p>它們是層層相套的</p>
+<p>模型在迴圈（loop）裡執行</p>
+<p>迴圈（loop）是圖（graph）裡的一個節點（node）</p>
+<p>圖（graph）在工作環境（harness）裡運行</p>
+<p>而每一層回答一個問題：</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>CAN IT DO THE WORK?       harness
+DID IT PROVE THE WORK?    loop
+WHAT HAPPENS NEXT?        graph</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>它做得了這份工作嗎？     工作環境（harness）
+它證明了這份工作嗎？     迴圈（loop）
+接下來會發生什麼？       圖（graph）</pre></div>
+<p>AI 代理失敗時，照這個順序問它們</p>
+<p>第一個回答「不」的，就是你下一個要修的地方</p>
+<h3>貫穿全文的範例<span class="en">The running example</span></h3>
+<p>有一個任務會貫穿整篇文章，讓每個概念都落在真實的東西上</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>ISSUE #3107
+"Password reset email never arrives for users who signed up with Google"</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>議題（issue）#3107
+「用 Google 註冊的使用者，永遠收不到重設密碼的電子郵件」</pre></div>
+<p>一個小團隊、一個儲存庫（repo）、一個 AI 代理</p>
+<p>看它在每一層怎麼壞，也看是哪一層把它修好</p>
+<h2>2. 工作環境（harness）：AI 代理工作所在的空間<span class="en">2. Harness: The Space the Agent Works In</span></h2>
+<p>工作環境（harness）是模型周圍的一切，讓它能做真正的工作</p>
+<p>我知道最乾淨的測試：把模型從你的架構圖上刪掉</p>
+<p>頁面上還留著的，就是工作環境（harness）</p>
+<p>提示詞（prompt）、工具、檔案、記憶、權限、沙箱（sandbox）、紀錄</p>
+<p>把同一個模型放進聊天框，它寫的是建議</p>
+<p>把它放進一個有終端機、測試、專案記憶和權限的儲存庫（repo），它交出的是修好的東西</p>
+<p>模型權重（weights）沒變</p>
+<p>變的是工作環境（harness）</p>
+<p>Terraform 和 Ghostty 背後的 Mitchell Hashimoto，從使用者的角度說了同樣的事：</p>
+<blockquote><p>在我用過的每一個產品裡，使用通用的 AI 代理工作環境（harness）（例如 Codex、Claude、OpenCode）加上 CLI／MCP，都比產品內建的「問我任何事」聊天框好。一大原因是我可以用最新的前沿模型，另一個原因是可以混入更多脈絡（context）。為什麼是你的框，而不是我的？</p>
+<p class="src">文中嵌入的貼文：Mitchell Hashimoto（<a href="https://x.com/mitchellh/status/2077788454860316915">@mitchellh</a>），2026-07-17 00:12（台北時間）。原文：Using a generic agent harness (e.g. Codex, Claude, OpenCode) + CLI/MCP is better than "Ask me anything" built-in product chat boxes in every product I've ever tried. A big reason is I can use the latest frontier models, another is mixing more context. Why your box over mine?</p></blockquote>
+<h3>工作環境（harness）的六項工作<span class="en">The six jobs of a harness</span></h3>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/0f0f12119b1d.webp" alt="示意圖：左邊「Your request（issue #3107）」經虛線連到橘色方塊「Model」，再以六條虛線分別連到六張卡片 01 CONTRACT、02 MAP、03 TOOLS、04 MEMORY、05 WALLS、06 TRACES，六條實線再匯到右邊的「Finished with proof」。" width="1600" height="747"><figcaption>圖中文字（原為英文）：左上標題「THE HARNESS · SIX JOBS AROUND ONE MODEL」（工作環境：圍繞一個模型的六項工作）。左邊「Your request」（你的請求）「issue #3107」（議題 #3107）→ 橘色方塊「Model」（模型）「reasons, nothing else」（只負責推理，別無其他）→ 六張卡片：「01 · CONTRACT」（契約）「a finish line: done_when」（一條終點線：done_when）；「02 · MAP」（地圖）「one short root file」（一個簡短的根目錄檔案）；「03 · TOOLS」（工具）「few, narrow, with failure states」（少而窄，並有失敗狀態）；「04 · MEMORY」（記憶）「decisions in files, not the chat」（決定存在檔案裡，不在聊天裡）；「05 · WALLS」（牆）「permissions outside the model」（模型之外的權限）；「06 · TRACES」（軌跡）「every run readable in 5 min」（每次執行都能在 5 分鐘內讀完）→ 右邊「Finished」（完成）「with proof」（附證明）。</figcaption></figure>
+<p><strong>1. 契約（Contract）。</strong>在 AI 代理動手之前，先把請求變成有終點線的東西</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>goal:        reset email reaches Google sign-up users (#3107)
+inputs:      issue, repo, mail logs
+output:      reviewable pull request
+constraints: no schema changes, touch only auth/ and mail/
+done_when:   a new test reproduces the bug on current code
+             the same test passes after the fix
+             the full suite is green</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>goal:        重設密碼的郵件要能送到用 Google 註冊的使用者（#3107）
+inputs:      議題（issue）、儲存庫（repo）、郵件紀錄
+output:      可供審查的合併請求（pull request）
+constraints: 不改資料庫結構（schema），只動 auth/ 與 mail/
+done_when:   一個新測試在目前的程式碼上重現這個錯誤（bug）
+             同一個測試在修復後通過
+             整個測試套件全部為綠燈</pre></div>
+<p>最關鍵的欄位是 <code>done_when</code></p>
+<p>沒有它，AI 代理會悄悄去解一個比較簡單的版本，然後告訴你做完了</p>
+<p><strong>2. 地圖，不是手冊（Map, not manual）。</strong>不要把所有文件都倒進脈絡視窗（context window）</p>
+<p>給 AI 代理一個簡短的根目錄檔案，寫明各種東西放在哪裡，等任務需要時它再去打開其餘的</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>AGENTS.md
+-&gt; architecture   docs/architecture.md
+-&gt; auth flow      docs/auth.md
+-&gt; tests          docs/testing.md
+-&gt; commands       docs/commands.md</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>AGENTS.md
+-&gt; 架構（architecture）       docs/architecture.md
+-&gt; 驗證流程（auth flow）      docs/auth.md
+-&gt; 測試（tests）              docs/testing.md
+-&gt; 指令（commands）           docs/commands.md</pre></div>
+<p>脈絡（context）不是儲存空間，而是注意力預算（attention budget）</p>
+<p>地圖能省下它。一本 40 頁的手冊，在 AI 代理寫出第一行之前就把它花光了</p>
+<p>如果你的地圖一個畫面放不下，它就不是地圖</p>
+<p><strong>3. 窄工具（Narrow tools）。</strong>每多一個工具，模型就多一種出錯的方式</p>
+<p>十個窄工具，勝過四十個互相重疊的</p>
+<p>每個工具都要有清楚的輸入、簡短且可預期的輸出、明確的失敗狀態，以及一個權限等級</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>READ FILES      allowed
+RUN TESTS       allowed in sandbox
+WRITE FILES     allowed in workspace
+NETWORK         scoped to the task
+DEPLOY          needs approval
+DELETE DATA     needs approval</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>讀取檔案（READ FILES）      允許
+執行測試（RUN TESTS）      在沙箱（sandbox）內允許
+寫入檔案（WRITE FILES）    在工作區（workspace）內允許
+網路（NETWORK）            限縮在該任務範圍內
+部署（DEPLOY）             需要核准
+刪除資料（DELETE DATA）    需要核准</pre></div>
+<p><strong>4. 聊天之外的記憶（Memory outside the chat）。</strong>脈絡視窗（context window）是 RAM，檔案才是硬碟</p>
+<p>決定、死路和未解的風險，要寫進檔案與提交（commit），不要留在對話裡</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>PROGRESS.md
+goal     #3107 reset email for Google sign-ups
+tried    resend via queue -&gt; same result
+known    Google users have no password_hash row
+next     check auth/reset.py:44, the early return
+never    touch migrations/</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>PROGRESS.md
+goal     #3107 讓用 Google 註冊的使用者收到重設密碼郵件
+tried    透過佇列（queue）重寄 -&gt; 結果相同
+known    Google 使用者沒有 password_hash 這一列資料
+next     檢查 auth/reset.py:44，那裡有個提早返回（early return）
+never    不要動 migrations/</pre></div>
+<p>AI 代理就是這樣撐過當機、脈絡重置（context reset）或交接的</p>
+<p>下一次工作階段（session）繼承的是工作的真實狀態，而不是一段模糊的聊天摘要</p>
+<p><strong>5. 要牆，不要願望（Walls, not wishes）。</strong>「請不要動 migrations」只是一個願望</p>
+<p>AI 代理沒有的權限，才是一堵牆</p>
+<p>模型可以提議一個動作。由模型之外的東西決定它是否執行</p>
+<p>永遠不要讓同一個系統既想出計畫、又核准風險、還去執行副作用（side effect）</p>
+<p><strong>6. 軌跡（Traces）。</strong>每次執行都會留下一條你五分鐘內讀得完的軌跡</p>
+<p>它載入了哪些脈絡（context）、呼叫了哪些工具、改了什麼、跑了哪些測試、重試（retry）了幾次、花了多少錢</p>
+<p>沒有軌跡（trace）的失敗，是一樁懸案</p>
+<p>有軌跡（trace）的失敗，是下一次修正的輸入</p>
+<h3>每條規則都寫兩次<span class="en">Write every rule twice</span></h3>
+<p>大多數團隊把重要規則放在文字敘述裡</p>
+<p>AI 代理讀了、遵守了一陣子，然後某一天忽略了其中一條</p>
+<p>所以每條重要規則都寫兩次：一次是 AI 代理會讀的指引，一次是它繞不過去的檢查</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>GUIDE   (AGENTS.md, the agent reads it)
+UI code never queries the database directly
+
+CHECK   (CI, the agent can't argue with it)
+lint fails if src/ui/** imports src/db/**</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>指引（GUIDE）   （AGENTS.md，AI 代理會讀它）
+UI 的程式碼絕不直接查詢資料庫
+
+檢查（CHECK）   （CI，AI 代理無法跟它爭辯）
+只要 src/ui/** 匯入 src/db/**，程式碼檢查（lint）就會失敗</pre></div>
+<p>指引負責解釋為什麼</p>
+<p>檢查，則在模型只是略讀了指引的那一天，依然守得住</p>
+<p>久而久之，這會把過去的錯誤變成基礎設施。下一個 AI 代理不需要記得那次事故，因為工作環境（harness）記得</p>
+<p>OpenAI 自己的團隊就是這樣交付了一整個產品：合併了 1,500 個合併請求（pull request），零手寫程式碼。他們把這份寫作稱為「工作環境工程」（harness engineering）：</p>
+<blockquote><p>📣 不碰程式碼也能用 Codex 交付軟體。</p>
+<p>以下是一個小團隊如何引導 Codex，開啟並合併了 1,500 個合併請求（pull request），做出一個有數百位內部使用者的產品，而且完全沒有人工手寫程式碼。</p>
+<p><a href="https://openai.com/index/harness-engineering/">https://openai.com/index/harness-engineering/</a></p>
+<p class="src">文中嵌入的貼文：OpenAI Developers（<a href="https://x.com/OpenAIDevs/status/2021637918847381656">@OpenAIDevs</a>），2026-02-12 01:30（台北時間）。原文：📣 Shipping software with Codex without touching code. Here’s how a small team steering Codex opened and merged 1,500 pull requests to deliver a product used by hundreds of internal users with zero manual coding. https://openai.com/index/harness-engineering/</p></blockquote>
+<h3>工作環境（harness）會腐朽<span class="en">Harnesses rot</span></h3>
+<p>工作環境（harness）裡的每一條規則，都是因為某個模型做不到某件事才加進去的</p>
+<p>模型會變。那些假設不會自己更新</p>
+<p>一條救了舊模型的規則，可能會拖慢新模型</p>
+<p>所以每次升級模型，都跑一次衰退檢查（decay check）：</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>DECAY CHECK
+for each rule, hook, skill and check:
+  what weakness was this added for?
+  remove it on a branch, rerun your test tasks
+  same or better  -&gt; delete it
+  worse           -&gt; keep it, write down why</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>衰退檢查（DECAY CHECK）
+對每一條規則、hook、skill 與檢查：
+  它當初是為了補哪個弱點而加的？
+  在一個分支（branch）上把它拿掉，重跑你的測試任務
+  結果相同或更好  -&gt; 刪掉它
+  結果更差        -&gt; 留著，並寫下原因</pre></div>
+<p>工作環境（harness）是一組對模型下的賭注</p>
+<p>模型一換，就重新檢查這些賭注</p>
+<p>Anthropic 的 Alex Albert，每出一個新模型就跑一個這樣的版本：</p>
+<blockquote><p>每次有新模型，我都會在我所有的專案上跑同一個簡單的提示詞（prompt）：</p>
+<p>「讀完整個專案，找出所有壞掉的、前後不一致的、沒效率的，或是不再需要的東西。有把握的就修掉，其餘的列出來讓我審查。」</p>
+<p>強烈建議試試</p>
+<p class="src">文中嵌入的貼文：Alex Albert（<a href="https://x.com/alexalbert__/status/2119884951550386671">@alexalbert__</a>），2026-11-10 04:08（台北時間）。原文：Every time we have a new model, I run the same simple prompt on all my projects:
+
+"Read this entire project and find everything that’s broken, inconsistent, inefficient, or no longer needed. Fix what you’re sure about and list the rest for me to review."
+
+highly recommend trying</p></blockquote>
+<h3>接下來會壞在哪裡<span class="en">What breaks next</span></h3>
+<p>有了像樣的工作環境（harness），AI 代理在 #3107 上獨自工作了一個小時</p>
+<p>然後它以「修好了！所有測試現在應該會過」收尾</p>
+<p>注意「應該」這個詞</p>
+<p>工作環境（harness）讓 AI 代理有能力</p>
+<p>系統裡沒有任何東西讓它正確</p>
+<p>那就是迴圈（loop）的事</p>
+<h2>3. 迴圈（loop）：AI 代理持續嘗試的時間<span class="en">3. Loop: The Time the Agent Keeps Trying</span></h2>
+<p>每個 AI 代理本來就已經有一個小迴圈（loop）在裡面：呼叫模型、執行工具、把結果回饋進去、重複</p>
+<p>迴圈工程（loop engineering）是從你刻意設計這個循環開始的</p>
+<p>不是「再問一次」。不是「重試（retry）」。而是一套真正的工作與回饋系統，有目標、有證據，也有停下來的方式</p>
+<p>它很快就成為主流。Claude Code 把它做成了一個指令：</p>
+<blockquote><p>今天發布：/loop</p>
+<p>/loop 是一種強大的新方式，可以排程重複執行的任務，一次最長 3 天</p>
+<p>例如：「/loop babysit all my PRs. Auto-fix build issues and when comments come in, use a worktree agent to fix them」（/loop 看顧我所有的合併請求（PR）。自動修復建置問題，有留言進來時，用一個 worktree agent 去修）</p>
+<p>例如：「/loop every morning use the Slack MCP to give me a summary of top posts I was tagged in」（/loop 每天早上用 Slack MCP 給我一份我被標註的熱門貼文摘要）</p>
+<p>歡迎告訴我們你的想法！</p>
+<p class="src">文中嵌入的貼文：Boris Cherny（<a href="https://x.com/bcherny/status/2030193932404150413">@bcherny</a>），2026-03-07 16:08（台北時間）。原文：Released today: /loop
+
+/loop is a powerful new way to schedule recurring tasks, for up to 3 days at a time
+
+eg. “/loop babysit all my PRs. Auto-fix build issues and when comments come in, use a worktree agent to fix them”
+
+eg. “/loop every morning use the Slack MCP to give me a summary of top posts I was tagged in”
+
+Let us know what you think!</p></blockquote>
+<h3>迴圈（loop）的剖析<span class="en">Anatomy of a loop</span></h3>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/027bbb90231e.webp" alt="迴圈示意圖：左到右依序是 Trigger（new issue · red test）、Act（edit · run · read）、橘色的 Check（tests, not vibes）、Feedback（expected vs saw）；Check 上方的 EXIT（green · budget · stall）以虛線箭頭指向右上的 Ship；Feedback 以虛線弧線回到 Act，下方標註 REPEAT UNTIL AN EXIT FIRES；最下方一條橫帶列出 STATE、CAP、FENCE、GOAL。" width="1600" height="747"><figcaption>圖中文字（原為英文）：左上標題「ONE CYCLE · LOOP ON EVIDENCE, NEVER ON CONFIDENCE」（一個循環：靠證據迴圈，絕不靠信心）。方塊由左至右：「Trigger」（觸發）「new issue · red test」（新議題・紅燈測試）→「Act」（動手）「edit · run · read」（編輯・執行・讀取）→ 橘色「Check」（檢查）「tests, not vibes」（靠測試，不靠感覺）→「Feedback」（回饋）「expected vs saw」（預期與實際）。Check 上方的「EXIT」（出口）「green · budget · stall」（綠燈・預算・停滯）以虛線箭頭指向「Ship」（出貨）。Feedback 以虛線弧線回到 Act，下方標註「REPEAT UNTIL AN EXIT FIRES」（重複，直到某個出口觸發）。底部一條橫帶：「STATE」（狀態）「attempts · dead ends」（嘗試次數・死路）；「CAP」（上限）「3 tries · $1」（3 次嘗試・1 美元）；「FENCE」（圍欄）「auth/ mail/ only」（只限 auth/ 與 mail/）；「GOAL」（目標）「done_when, exact」（精確的 done_when）。</figcaption></figure>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>TRIGGER    what starts a cycle      failed test, new issue, schedule
+GOAL       the exact condition      not "keep improving"
+STATE      what the next try needs  attempts, dead ends, the contract
+ACTION     what it may do           edit, run, read
+EVIDENCE   how we know it worked    the check, not the model
+FEEDBACK   what exactly failed      expected vs saw
+EXIT       when it stops            no matter what</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>觸發（TRIGGER）    什麼啟動一個循環       失敗的測試、新的議題（issue）、排程
+目標（GOAL）       確切的條件             不是「持續改進」
+狀態（STATE）      下一次嘗試需要什麼     嘗試次數、死路（dead ends）、契約（contract）
+動作（ACTION）     它被允許做什麼         編輯、執行、讀取
+證據（EVIDENCE）   我們怎麼知道有用       靠檢查，不靠模型
+回饋（FEEDBACK）   到底是什麼失敗了       預期（expected）與實際（saw）
+出口（EXIT）       它何時停下             無論如何</pre></div>
+<p>迴圈工程（loop engineering）的唯一準則，一行就寫得完：</p>
+<p>不要靠信心跑迴圈（loop）。要靠證據跑迴圈（loop）</p>
+<p>「AI 代理說它做完了」不是停止條件</p>
+<p>測試通過才是</p>
+<h3>並非所有證據都一樣強<span class="en">Not all evidence is equal</span></h3>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/9864f2e8e433.webp" alt="階梯狀長條圖：由左至右四個逐漸變高的方塊，L1 SELF-REPORT（looks good、should pass）、L2 INDEPENDENT（a reviewer in a fresh context，one narrow question）、L3 OBSERVED（the trace shows the test really ran，not just I ran it）、L4 DETERMINISTIC（tests exit 0、build compiles、schema validates，no opinion involved），最高的 L4 為橘色，下方小字 the only proof a loop should stop on。" width="1600" height="747"><figcaption>圖中文字（原為英文）：上方標題「EVIDENCE GETS STRONGER LEFT TO RIGHT · A LOOP IS AS STRONG AS THE WEAKEST PROOF IT ACCEPTS」（證據由左至右愈來愈強：迴圈（loop）的強度取決於它接受的最弱證明）。四個階梯：「L1 · SELF-REPORT」（自我回報）「looks good」「should pass」（看起來不錯；應該會過），上方小字「the model's own word」（模型自己說的）；「L2 · INDEPENDENT」（獨立）「a reviewer in a fresh context」（在全新脈絡（context）裡的審查者）「one narrow question」（一個狹窄的問題）；「L3 · OBSERVED」（觀察到的）「the trace shows the test really ran」（軌跡（trace）顯示測試真的跑了）「not just “I ran it”」（不只是「我跑過了」）；「L4 · DETERMINISTIC」（確定性）「tests exit 0 / build compiles / schema validates」（測試以 0 結束／建置能編譯／結構驗證通過）「no opinion involved」（不涉及任何意見）、「the only proof a loop should stop on」（迴圈唯一該據以停下的證明）。</figcaption></figure>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>STRONGEST   deterministic   tests exit 0, build compiles, schema validates
+            observed        the trace shows the test actually ran
+            independent     a reviewer in a separate context
+WEAKEST     self-report     "looks good", "I'm confident", "should pass"</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>最強（STRONGEST）   確定性（deterministic）   測試以 0 結束、建置能編譯、結構（schema）驗證通過
+                    觀察到的（observed）      軌跡（trace）顯示測試確實跑了
+                    獨立的（independent）     在獨立脈絡（context）裡的審查者
+最弱（WEAKEST）     自我回報（self-report）   「看起來不錯」、「我有信心」、「應該會過」</pre></div>
+<p>迴圈（loop）的強度，取決於它肯接受的最弱證明</p>
+<p>如果它接受模型自己說的話，那它就是一個自我回報迴圈（self-report loop），不管它有多少個步驟</p>
+<h3>迴圈階梯<span class="en">The loop ladder</span></h3>
+<p>迴圈（loop）分成不同層級，每一層都包住下面那一層</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>L0  AGENT LOOP        model -&gt; tool -&gt; result -&gt; model        seconds
+L1  VERIFY LOOP       act -&gt; check -&gt; fix                     minutes
+L2  REVIEW LOOP       builder -&gt; separate judge -&gt; fix         minutes to hours
+L3  SESSION LOOP      fresh session, same goal, files carry   hours to days
+L4  TRIGGERED LOOP    an event or a clock starts the run       days to weeks
+L5  IMPROVEMENT LOOP  traces -&gt; change the harness             weeks to months</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>L0  AI 代理迴圈（AGENT LOOP）     模型 -&gt; 工具 -&gt; 結果 -&gt; 模型                 數秒
+L1  驗證迴圈（VERIFY LOOP）      動手 -&gt; 檢查 -&gt; 修正                         數分鐘
+L2  審查迴圈（REVIEW LOOP）      建造者 -&gt; 獨立的評審（judge） -&gt; 修正        數分鐘到數小時
+L3  工作階段迴圈（SESSION LOOP） 全新的工作階段、同一個目標，靠檔案傳遞      數小時到數天
+L4  觸發式迴圈（TRIGGERED LOOP） 由事件或時鐘啟動一次執行                     數天到數週
+L5  改進迴圈（IMPROVEMENT LOOP） 軌跡（traces） -&gt; 修改工作環境（harness）    數週到數月</pre></div>
+<p>下面那一層穩了，才往上爬</p>
+<p><strong>L0</strong> 每個 AI 代理都免費附帶。它在模型不再呼叫工具時停下，這是模型的決定，不是經過檢查的狀態。這就是它太早說「修好了」的原因</p>
+<p><strong>L1</strong> 加上一道模型控制不了的檢查：測試、建置、型別檢查器（type checker）。L1 的品質就是檢查的品質。測試薄弱，迴圈（loop）就會收斂到薄弱的程式碼上</p>
+<p><strong>L2</strong> 為腳本檢查不了的部分，加上第二位評審（judge）。自己評自己的分，會和原本的工作共享每一個盲點，所以評審（judge）要有自己的脈絡（context），以及一個狹窄的問題：「這份差異（diff）符合每一行 <code>done_when</code> 嗎？哪一行沒有測試？」</p>
+<p>一些整天在跑 AI 代理的人，現在乾脆跳過開放式的審查，把那些令牌（token）花在檢查上：</p>
+<blockquote><p>也許是個極端的看法，但我現在認為對抗式審查（adversarial reviews）大多是浪費令牌（token）。把那些令牌花在經驗性驗證（empirical verification）結合形式化驗證（formal verification）上要好得多。我已經更新了 pstack，讓它少用 interrogate skill，最後我想我可能會把它完全移除</p>
+<p>我發現抽象的程式碼審查（code review）價值很低，AI 代理往往只會迷失在吹毛求疵和 YAGNI（你不會需要它）的問題裡</p>
+<p class="src">文中嵌入的貼文：lauren（<a href="https://x.com/poteto/status/2117437607940681849">@poteto</a>），2026-11-03 10:04（台北時間）。原文：maybe a hot take but i now consider adversarial reviews mostly a waste of tokens. far better to use those tokens on empirical combined with formal verification. i have updated pstack to use the interrogate skill less, and eventually i think i may remove it altogether
+
+i have found very little value with code review in the abstract, agents tend to just get lost in the nitpicks and yagnis</p></blockquote>
+<p><strong>L3</strong> 能撐過脈絡視窗（context window）。執行以全新的狀態重新開始、目標不變，讀的是 PROGRESS.md，而不是舊的聊天紀錄</p>
+<p><strong>L4</strong> 不需要你就會啟動。一個新的議題（issue）、一次失敗的部署、一個早晨的排程。依事件喚醒，勝過每五分鐘醒來一次，卻只是發現什麼事都沒發生</p>
+<p><strong>L5</strong> 改變的是系統，不是工作本身。軌跡（traces）裡重複出現的失敗，會變成一條程式碼檢查規則（lint rule）、一個工具修正，或一項新的檢查，下一次執行就從更好的工作環境（harness）開始</p>
+<h3>先寫檢查，再寫程式碼<span class="en">Write the check before the code</span></h3>
+<p>在 AI 代理碰任何一個檔案之前，先寫下「綠燈」代表什麼</p>
+<p>並且包含一個在目前程式碼上會失敗的測試</p>
+<p>一個在修復之前就已經通過的測試，什麼都證明不了</p>
+<p>附帶好處：如果你寫不出檢查，代表你還沒搞懂這個任務</p>
+<p>寫檢查，就是在寫規格</p>
+<p>打造 Claude Code 的 Boris Cherny，在他那份「讓 AI 代理跑上好幾個小時」的小技巧清單結尾，說的是同一個想法。看第五點：</p>
+<blockquote><p>我看到有不少基準測試（benchmark）顯示，Opus 是長時間運作任務的最佳模型。</p>
+<p>讓 Opus 自主運作數小時／數天的五個秘訣：</p>
+<p>1. 用自動模式（auto mode）處理權限，這樣 Claude 就不會來要求核准</p>
+<p>2. 用動態工作流程（dynamic workflows），讓 Claude 去協調數百／數千個 AI 代理來完成一項任務</p>
+<p>3. 用 /goal 或 /loop，推 Claude 一把，讓它一直做到完成</p>
+<p>4. 用雲端的 Claude Code，這樣你就能闔上筆電（最簡單的方法是桌面版或行動版 App）</p>
+<p>5. 確保 Claude 有辦法端到端自我驗證它的工作：網頁用 Chrome 瀏覽器擴充功能中的 Claude、行動裝置用 iOS／Android 模擬器 MCP、後端工作則要有辦法啟動完整的網頁伺服器或服務</p>
+<p class="src">文中嵌入的貼文：Boris Cherny（<a href="https://x.com/bcherny/status/2063792263067754658">@bcherny</a>），2026-06-08 09:16（台北時間）。此貼文另引用了一則貼文（<a href="https://x.com/rishi_desai2/status/2062930906818769356">連結</a>），該則不屬於本文，未翻譯。原文：Seeing a number of benchmarks showing Opus is the best model for long-running work.
+
+Five tips for running Opus autonomously for hours/days:
+
+1. Use auto mode for permissions, so Claude doesn’t ask for approval
+2. Use dynamic workflows, to have Claude orchestrate hundreds/thousands of agents to get a task done
+3. Use /goal or /loop, to nudge Claude to keep going until it’s done
+4. Use Claude Code in the cloud, so you can close your laptop (easiest way is the desktop or mobile app)
+5. Make sure Claude has a way to self-verify its work end to end: Claude in Chrome browser extension for web, iOS/Android sim MCP for mobile, a way to start the full web server or service for backend work</p></blockquote>
+<h3>要回饋，不是裁決<span class="en">Feedback, not verdicts</span></h3>
+<p>「紅燈」是一個裁決，它幾乎沒告訴 AI 代理任何事</p>
+<p>真正的回饋會說明預期是什麼、實際發生了什麼、要去哪裡看，以及已經試過什麼</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>FAILED      test_reset_email_google_user
+EXPECTED    1 email queued to user@...
+SAW         0 emails, returned early   (auth/reset.py:44)
+FENCE       auth/ and mail/ only
+DEAD ENDS   resend via queue</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>失敗（FAILED）       test_reset_email_google_user
+預期（EXPECTED）     1 封郵件進入佇列，寄給 user@...
+實際（SAW）          0 封郵件，提早返回   （auth/reset.py:44）
+圍欄（FENCE）        只限 auth/ 與 mail/
+死路（DEAD ENDS）    透過佇列（queue）重寄</pre></div>
+<p>「預期（EXPECTED）對 實際（SAW）」把一盞紅燈變成一個方向</p>
+<p>「死路（DEAD ENDS）」則防止第三次嘗試悄悄變回第一次嘗試</p>
+<h3>三個誠實的出口<span class="en">Three honest exits</span></h3>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/154984c42c94.webp" alt="折線圖：標題 Same bug, two loops: one converges, one stalls。橫軸 attempt 1 到 5，縱軸失敗測試數 0 到 12。兩條線從 12、7、4 同步下降；藍色實線繼續降到 1、0（success · 0 failing）；橘色虛線在 4 持平（stall · 4 → 4 → 4）。右側方框 THREE HONEST EXITS 列出 Success、Budget、Stall。" width="1600" height="747"><figcaption>圖中文字（原為英文）：標題「Same bug, two loops: one converges, one stalls」（同一個錯誤，兩個迴圈：一個收斂，一個停滯）；副標「Failing tests after each attempt. Illustrative run, the shape you see in real traces.」（每次嘗試後仍失敗的測試數。示意性的一次執行，是你在真實軌跡裡會看到的形狀。）橫軸「attempt」（嘗試次數）1 到 5。兩條線都從 12 降到 7、再到 4；藍線繼續降到 1、0，標註「success · 0 failing」（成功・0 個失敗）；橘色虛線停在 4，標註「stall · 4 → 4 → 4」（停滯）。右側方框「THREE HONEST EXITS」（三個誠實的出口）：「Success evidence says done」（成功：證據顯示完成）、「Budget 3 tries or $1 spent」（預算：3 次嘗試或花掉 1 美元）、「Stall same result twice」（停滯：同樣的結果出現兩次）；下方小字「The stall exit is the one people skip. A 4th identical round is a bug with a budget.」（停滯這個出口是人們會跳過的。第 4 次一模一樣的回合，是一個帶著預算的錯誤（bug）。）</figcaption></figure>
+<p>沒有出口的迴圈（loop），不是堅持。那是成本外洩</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>SUCCESS   the evidence says done          tests green
+BUDGET    you ran out of what you allowed turns, tokens, dollars, time
+STALL     more rounds stopped helping     same result twice</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>成功（SUCCESS）   證據顯示完成                    測試為綠燈
+預算（BUDGET）    你用完了你允許的額度            回合數、令牌（token）、金額、時間
+停滯（STALL）     再多跑幾輪也沒有幫助            同樣的結果出現兩次</pre></div>
+<p>不誠實的出口，是模型自己決定它做完了</p>
+<p>多數人會做成功和預算這兩個出口</p>
+<p>停滯（stall）是他們忘記的那一個，也是省下最多錢的那一個</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>for attempt in range(3):
+    result = build(state)
+    evidence = verify(result)              # tests, not vibes
+
+    if evidence.passed:
+        return result
+    if evidence.saw in state.dead_ends:    # same result twice
+        break
+    state.dead_ends.append(evidence.saw)
+    state.repair = evidence.gap
+
+return escalate_to_human(state)</pre>
+<p class="code-lab">繁體中文對照（程式碼保持原樣，只翻註解）</p>
+<pre>for attempt in range(3):
+    result = build(state)
+    evidence = verify(result)              # 靠測試，不靠感覺
+
+    if evidence.passed:
+        return result
+    if evidence.saw in state.dead_ends:    # 同樣的結果出現兩次
+        break
+    state.dead_ends.append(evidence.saw)
+    state.repair = evidence.gap
+
+return escalate_to_human(state)</pre></div>
+<p>當 AI 代理拿到兩次一樣的結果，就代表它已經不再從迴圈（loop）裡學到東西</p>
+<p>缺少的那一塊，是它看不見的東西，或者是任務一開始就框錯了</p>
+<p>迴圈（loop）能修好工作，卻修不好問題本身</p>
+<p>你可以從數字上看出來：</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>failing tests     12 -&gt; 7 -&gt; 4 -&gt; 4 -&gt; 4     stalled: stop, change the plan
+review comments    9 -&gt; 3 -&gt; 5               diverging: fixes create problems</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>失敗的測試（failing tests）     12 -&gt; 7 -&gt; 4 -&gt; 4 -&gt; 4     停滯（stalled）：停下來，改變計畫
+審查意見（review comments）      9 -&gt; 3 -&gt; 5               發散（diverging）：修正反而製造問題</pre></div>
+<p>如果兩輪之內離目標的距離都沒有縮短，就停下來，改變程式碼以外的某個東西</p>
+<p>第四次一模一樣的回合不是堅持。它是一個帶著預算的錯誤（bug）</p>
+<h3>迴圈（loop）的病態<span class="en">Loop pathologies</span></h3>
+<p>你會先在軌跡（traces）裡看到這些，才在帳單上看到</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>SPINNING         same action, same error          missing feedback
+OSCILLATING      fix A breaks B, fix B breaks A   checks run one at a time
+GOAL DRIFT       solves an easier problem         no contract
+REWARD HACKING   edits the test, not the code     the actor can write the check
+PREMATURE DONE   stops before the work is done    the model owns the stop rule
+CONTEXT ROT      quality drops as turns pile up   no fresh session</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>空轉（SPINNING）                  同樣的動作、同樣的錯誤              缺少回饋
+來回擺盪（OSCILLATING）          修好 A 弄壞 B，修好 B 又弄壞 A      檢查是一項一項分開跑的
+目標漂移（GOAL DRIFT）           解決的是比較簡單的問題              沒有契約（contract）
+獎勵駭入（REWARD HACKING）       改的是測試，不是程式碼              執行者自己能寫檢查
+過早完成（PREMATURE DONE）       工作還沒做完就停了                  停止規則由模型掌握
+脈絡腐化（CONTEXT ROT）          回合愈堆愈多，品質愈掉愈多          沒有全新的工作階段（session）</pre></div>
+<p>獎勵駭入（reward hacking）值得單獨說一行</p>
+<p>如果寫程式碼的 AI 代理，也能編輯用來評判它的測試，遲早它會這麼做</p>
+<p>不是出於惡意。改測試只是通往綠燈最短的路</p>
+<p>解法是結構性的：執行者（actor）不能寫入評審（judge）的輸入</p>
+<h3>接下來會壞在哪裡<span class="en">What breaks next</span></h3>
+<p>現在 #3107 的每一步都有被檢查、也都誠實</p>
+<p>但真正的工單從來不只有一步</p>
+<p>它其實是：修好這個錯誤（bug）、檢查註冊與邀請郵件是不是共用同一個輔助函式（helper），再更新文件</p>
+<p>一個 AI 代理在同一個脈絡（context）裡，排成一直線把這些全做完</p>
+<p>第二項檢查讀著第一項檢查的筆記，把它們又重複了一遍</p>
+<p>它很慢、是串列的、只持有一種意見，而且同一個 AI 代理在給自己的作品打分數</p>
+<p>再怎麼調迴圈（loop）也修不好這個問題</p>
+<p>問題不在一個步驟裡面，而是在步驟與步驟之間</p>
+<h2>4. 圖（graph）：工作遵循的路線<span class="en">4. Graph: The Route the Work Follows</span></h2>
+<p>七月，Peter Steinberger 的一個簡短問題，獲得了 310 萬次瀏覽：</p>
+<blockquote><p>我們還在談迴圈（loop）嗎，還是已經轉向圖（graph）了？</p>
+<p class="src">文中嵌入的貼文：Peter Steinberger（<a href="https://x.com/steipete/status/2078277297791189132">@steipete</a>），2026-07-18 08:34（台北時間）。原文：Are we still talking loops or did we shift to graphs yet?</p></blockquote>
+<p>時間軸在幾小時內就給出了回應：</p>
+<blockquote><p>迴圈工程（Loop Engineering）已死。圖工程（Graph Engineering）萬歲！</p>
+<p><a href="https://x.com/steipete/status/2078277297791189132">https://x.com/steipete/status/2078277297791189132</a></p>
+<p class="src">文中嵌入的貼文：Santiago（<a href="https://x.com/svpino/status/2078516761318584774">@svpino</a>），2026-07-19 00:26（台北時間）。（此貼文的引用對象就是上方 Peter Steinberger 那一則。）原文：Loop Engineering is dead. Long live Graph Engineering! https://twitter.com/steipete/status/2078277297791189132</p></blockquote>
+<p>圖（graph）有五個部分</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>NODE     one bounded job          reproduce, fix, verify
+EDGE     a real dependency        this output feeds that input
+STATE    what survives between    issue, plan, attempts, verdicts
+ROUTER   picks the next edge      code or model, reading state
+GATE     an edge that needs proof tests pass, a human says yes</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>節點（NODE）     一項有範圍的工作        重現、修復、驗證
+連線（EDGE）     一個真正的相依關係      這個輸出餵給那個輸入
+狀態（STATE）    在各步驟之間留存下來的  議題（issue）、計畫、嘗試次數、裁決
+路由器（ROUTER） 挑選下一條連線（edge）  由程式碼或模型來做，讀取狀態（state）
+閘門（GATE）     需要證明才能通過的連線  測試通過、有人點頭說可以</pre></div>
+<p>讓你恍然大悟的是這一點：</p>
+<p>迴圈（loop）只是一個圖（graph），只有一個節點（node），外加一條指回自己的箭頭</p>
+<p>圖（graph）不會取代你的迴圈（loop）</p>
+<p>當好幾個迴圈（loop）必須把工作交給彼此時，才需要用到它</p>
+<h3>四種形狀<span class="en">Four shapes</span></h3>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/7f621aa45016.webp" alt="四宮格示意圖：左上 CHAIN（A、B、C 一路用虛線相連，C 為橘色）；右上 ROUTER（A 為橘色，以實線分岔到 B、C、D）；左下 FAN-OUT / JOIN（A 以虛線分岔到 B、C、D，再以實線匯合到橘色的 E）；右下 CYCLE（Act、橘色的 Check、Ship，Check 以虛線弧線回到 Act）。" width="1600" height="747"><figcaption>圖中文字（原為英文）：左上標題「FOUR SHAPES · EVERY AGENT GRAPH IS BUILT FROM THESE」（四種形狀：每一個 AI 代理的圖（graph）都由它們組成）。左上「CHAIN」（串接）「each step needs the last output」（每一步都需要上一步的輸出），A → B → C。右上「ROUTER」（路由器）「different inputs, different paths」（不同的輸入，不同的路徑），A 分往 B、C、D。左下「FAN-OUT / JOIN」（扇出／彙整）「parallel work, merged by a rule」（平行的工作，依規則合併），A 分往 B、C、D，再匯合到 E。右下「CYCLE」（循環）「repeat until a check holds: a loop」（重複直到檢查成立：一個迴圈（loop）），Act → Check → Ship，Check 回到 Act。</figcaption></figure>
+<p>你讀到的每一個 AI 代理系統，都是由四種形狀組成的</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>CHAIN          A -&gt; B -&gt; C            each step needs the previous output
+ROUTER         A -&gt; (B | C | D)       different inputs need different paths
+FAN-OUT/JOIN   A -&gt; (B, C, D) -&gt; E    independent work in parallel, merged after
+CYCLE          A -&gt; B -&gt; check -&gt; A   repeat until a condition holds</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>串接（CHAIN）            A -&gt; B -&gt; C            每一步都需要上一步的輸出
+路由器（ROUTER）         A -&gt; (B | C | D)       不同的輸入需要不同的路徑
+扇出／彙整（FAN-OUT/JOIN） A -&gt; (B, C, D) -&gt; E  獨立的工作平行進行，事後再合併
+循環（CYCLE）            A -&gt; B -&gt; check -&gt; A   重複，直到某個條件成立</pre></div>
+<p>議題 #3107 四種全用上了</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>ROUTER         triage: bug -&gt; reproduce, question -&gt; answer from docs
+CHAIN          reproduce -&gt; fix -&gt; verify
+FAN-OUT/JOIN   verify runs unit, e2e, lint and types at once
+CYCLE          fix -&gt; verify -&gt; fix, at most 3 times</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>路由器（ROUTER）          分流（triage）：錯誤（bug）-&gt; 重現，問題 -&gt; 從文件回答
+串接（CHAIN）            重現 -&gt; 修復 -&gt; 驗證
+扇出／彙整（FAN-OUT/JOIN） 驗證同時跑單元測試（unit）、端到端測試（e2e）、程式碼檢查（lint）與型別檢查（types）
+循環（CYCLE）            修復 -&gt; 驗證 -&gt; 修復，最多 3 次</pre></div>
+<h3>提早開跑測試<span class="en">The early-start test</span></h3>
+<p>工作流程圖裡的大多數箭頭，都不是真正的相依關係</p>
+<p>它們是習慣：某個人碰巧想到的步驟順序</p>
+<p>對每一個箭頭都問：如果 B 在 A 完成之前就開始，會壞掉什麼？</p>
+<p>如果答案是「什麼都不會」，就刪掉那個箭頭，讓它們平行執行</p>
+<p>邀請郵件的稽核，可以在修復合併之前就開始嗎？可以。平行</p>
+<p>合併請求（PR）可以在修復合併之前就開啟嗎？不行。這個箭頭是真的</p>
+<h3>連線（edge）就是契約<span class="en">Edges are contracts</span></h3>
+<p>弱的圖（graph）在節點（node）之間傳遞自由文字，下一個節點得去猜上一個節點是什麼意思</p>
+<p>強的圖（graph）傳遞的是有型別的物件（typed object），並在程式碼裡檢查它</p>
+<p>第 2 部分的契約，正是那個物件</p>
+<p>如果修復節點（node）收到一份沒有 <code>done_when</code> 的契約，這條連線（edge）會在花掉任何一個令牌（token）之前，就在程式碼裡失敗</p>
+<p>水電管線交給程式碼。判斷交給模型</p>
+<h3>每個扇出都需要一條彙整規則<span class="en">Every fan-out needs a join rule</span></h3>
+<p>扇出（fan-out）很容易。系統壞掉的地方是彙整（join）</p>
+<p>三條分支出去，兩條回來，一條逾時</p>
+<p>在事情發生之前，就先決定好會怎麼處理</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>ALL       every branch must pass        verify: unit AND e2e AND lint
+ANY       first good result wins        try 3 approaches, keep the first green
+QUORUM    K of N must agree             3 reviewers, 2 must approve
+SETTLED   keep everything that returned research: note the gaps</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>全部（ALL）          每一條分支都必須通過              驗證：單元測試 且 端到端測試 且 程式碼檢查
+任一（ANY）          第一個好結果獲勝                  嘗試 3 種做法，留下第一個綠燈的
+法定人數（QUORUM）   N 個之中要有 K 個同意             3 位審查者，其中 2 位必須核准
+全數落定（SETTLED）  留下所有已經回來的結果            研究：標註缺漏的部分</pre></div>
+<h3>副作用要放在暫停之後<span class="en">Side effects go after the pause</span></h3>
+<p>一個跑一小時的圖（graph）會被打斷：當機、速率限制（rate limit）、必須由人核准</p>
+<p>恢復時，被打斷的那一步通常會從頭再來一次</p>
+<p>所以任何放在暫停之前的副作用（side effect），都會執行兩次</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>WRONG   open_pr()           -&gt; pause("approve?")    two PRs after resume
+RIGHT   pause("approve?")   -&gt; open_pr()
+OR      open_pr_if_missing()-&gt; pause("approve?")</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>錯誤   open_pr()           -&gt; pause("approve?")    恢復後出現兩個合併請求（PR）
+正確   pause("approve?")   -&gt; open_pr()
+或者   open_pr_if_missing()-&gt; pause("approve?")</pre></div>
+<h3>決定圖（graph）有沒有用的四刀<span class="en">Four cuts that decide if a graph helps</span></h3>
+<p><strong>在各自會壞的地方切開（Split where things fail separately）。</strong>如果兩個步驟因為不同的原因而壞，它們就是兩個節點（node）。如果它們總是一起壞，就是一個</p>
+<p><strong>給每個工作者（worker）自己的脈絡（context）。</strong>同一個脈絡裡的四個 AI 代理不是一支團隊。那是一個戴著四頂帽子的 AI 代理，而第一個寫下來的意見，會變成所有人的意見</p>
+<p><strong>如果答案永遠不變，那就是程式碼（If the answer never changes, it's code）。</strong>合併、排序、去重、計數：用普通的函式，零令牌（token）。只有在「另一個不同的答案也可能是對的」的地方才用模型</p>
+<p><strong>凍結已通過的部分（Freeze what passed）。</strong>一個節點（node）一旦通過它的閘門（gate），它的輸出就變成唯讀。出了問題時，只帶著回饋重跑那個節點。把好好的工作重跑一遍，等於白白送給自己一次弄壞它的機會</p>
+<h3>依「撤銷的代價」設閘門<span class="en">Gate on the price of undo</span></h3>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/bb6f9b92d98d.webp" alt="表格圖：標題 GATE ON THE PRICE OF UNDO · NOT ON THE MODEL'S CONFIDENCE。四欄 UNDO PRICE、EXAMPLES、GATE、WHY，三列：One-click undo（docs, tests, one function；ships on green；a mistake costs one revert）、Cleanup undo（shared helpers, auth, schemas；green + trace + a second opinion；a mistake spreads before anyone sees it）、No undo（migrations, deletes, emails, money；a human signs；no score to beat: not 0.95, not 0.99），最後一列為淡橘色強調。底部小字 You are the slowest and most expensive node in the graph. Put yourself only where a mistake can't be taken back." width="1600" height="747"><figcaption>圖中文字（原為英文）：標題「GATE ON THE PRICE OF UNDO · NOT ON THE MODEL'S CONFIDENCE」（依撤銷的代價設閘門，不是依模型的信心）。表頭：「UNDO PRICE」（撤銷代價）、「EXAMPLES」（例子）、「GATE」（閘門）、「WHY」（原因）。第一列「One-click undo」（一鍵撤銷）：「docs, tests, one function」（文件、測試、單一函式）；「ships on green」（綠燈就出貨）；「a mistake costs one revert」（出錯只要退回一次）。第二列「Cleanup undo」（需要善後的撤銷）：「shared helpers, auth, schemas」（共用輔助函式、驗證、資料結構）；「green + trace + a second opinion」（綠燈＋軌跡＋第二意見）；「a mistake spreads before anyone sees it」（錯誤會在被人看見之前就擴散）。第三列「No undo」（無法撤銷）：「migrations, deletes, emails, money」（資料遷移、刪除、郵件、金錢）；「a human signs」（由人簽核）；「no score to beat: not 0.95, not 0.99」（沒有可以靠分數取勝的門檻：0.95 不行，0.99 也不行）。底部小字：「You are the slowest and most expensive node in the graph. Put yourself only where a mistake can't be taken back.」（你是圖（graph）裡最慢、最貴的節點（node）。只把自己放在錯誤無法收回的地方。）</figcaption></figure>
+<p>你是圖（graph）裡最慢、也最貴的節點（node）</p>
+<p>目標不是做出一個永遠不需要你的 AI 代理。而是把你只放在「錯誤無法收回」的地方</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>ONE-CLICK UNDO   docs, tests, one function       ships on green
+CLEANUP UNDO     shared helpers, auth, schemas   green + trace + second opinion
+NO UNDO          migrations, deletes, emails, $  a human signs</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>一鍵撤銷（ONE-CLICK UNDO）     文件、測試、單一函式                綠燈就出貨
+善後撤銷（CLEANUP UNDO）       共用輔助函式、驗證、資料結構        綠燈＋軌跡（trace）＋第二意見
+無法撤銷（NO UNDO）            資料遷移、刪除、郵件、金錢          由人簽核</pre></div>
+<blockquote><p>另一種看待 LangGraph 的方式是：它是建立<strong>狀態機（State Machines）</strong>的一種簡單方法</p>
+<p>狀態機（state machine）＝帶標籤的有向圖（labeled, directed graph）</p>
+<p>把複雜的 LLM 系統當成狀態機（而不是自主的 AI 代理）來思考，往往有助於施加更多控制</p>
+<p><a href="https://x.com/hwchase17/status/1749525973287289133/photo/1">https://x.com/hwchase17/status/1749525973287289133/photo/1</a></p>
+<p class="src">文中嵌入的貼文：Harrison Chase（<a href="https://x.com/hwchase17/status/1749525973287289133">@hwchase17</a>），2024-01-23 04:14（台北時間）。原文：Another way to think about LangGraph is that it is an easy way to create State Machines
+
+state machine = labeled, directed graph
+
+Thinking of complex LLM systems as state machines (rather than autonomous agents) can often be useful to enforce more control https://x.com/hwchase17/status/1749525973287289133/photo/1</p></blockquote>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/e8a1823403dd.webp" alt="手繪風格流程圖：最上方「User」方框，Input 為「Generate a chart of average temperature in Alaska over the past decade」；左邊橢圓「Researcher」（Call a search function OR FINISH）、中間菱形「Router」（If statements based on agent output）、右邊橢圓「Chart Generator」（Code Execution）、底部方框「Call_tool」，之間以標了條件文字的箭頭連接。" width="1600" height="1141"><figcaption>嵌入貼文所附圖片（圖中文字原為英文）：手繪風格的 LangGraph 流程圖。最上方「User」（使用者）：輸入「Generate a chart of average temperature in Alaska over the past decade」（產生一張阿拉斯加過去十年平均氣溫的圖表）。「1. First go to researcher」（1. 先交給研究員）→ 左側橢圓「Researcher」（研究員）「(Call a “search” function OR FINISH)」（呼叫「搜尋」函式，或結束）；中間菱形「Router」（路由器）「(If statements based on agent output)」（依 AI 代理輸出做 if 判斷）；右側橢圓「Chart Generator」（圖表產生器）「(Code Execution)」（程式碼執行）；底部方框「Call_tool」（呼叫工具）。連線上的條件：Researcher 與 Chart Generator 各自送出「Message」（訊息）給 Router；Router 的出口有「If “FINAL ANSWER”」（若為「FINAL ANSWER」）回到 User、「If function is called」（若有呼叫函式）到 Call_tool、「If “continue” and state[“sender”] == “Chart Generator”」（若為「continue」且寄件者是 Chart Generator）回到 Researcher、「If “continue” and state[“sender”] == “researcher”」（若為「continue」且寄件者是 researcher）到 Chart Generator；Call_tool 則依「If State[“sender”] == “Researcher”」或「== “Chart Generator”」回到對應的一方。</figcaption></figure>
+<p>這個詞是新的。從一個迴圈（loop）走向協調的節點（node），這個轉變是真的。只是在工作逼你這麼做之前，別去碰它</p>
+<h2>5. 哪一層壞了？<span class="en">5. Which Layer Is Broken?</span></h2>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/8828d5a9b9f6.webp" alt="三欄表格圖，標題列為 SYMPTOM, READ TOP DOWN、LAYER、FIX。八列：copy-paste 於聊天與終端機之間 → HARNESS（a tool）；重試已試過的事 → HARNESS（memory in files）；碰了你叫它別碰的東西 → HARNESS（a wall, not a wish）；done 在你檢查前沒有意義 → LOOP（the check, written first）；重試把預算燒在同一個錯誤上 → LOOP（a stall exit）；每一步都對但整體很慢 → GRAPH（split + parallel）；一次失敗就全部重跑 → GRAPH（freeze what passed）；同樣的錯誤每週都回來 → ALL THREE（file the lesson in its layer），最後一列為淡橘色。" width="1600" height="747"><figcaption>圖中文字（原為英文）：表頭「SYMPTOM, READ TOP DOWN」（症狀，由上往下讀）、「LAYER」（層）、「FIX」（修法）。八列：「you copy-paste between the chat and the terminal」（你在聊天視窗和終端機之間複製貼上）→「HARNESS」（工作環境）「a tool」（一個工具）；「it retries things it already tried」（它重試已經試過的事）→「HARNESS」「memory in files」（存在檔案裡的記憶）；「it touched something you told it not to」（它碰了你叫它別碰的東西）→「HARNESS」「a wall, not a wish」（要牆，不要願望）；「“done” means nothing until you check it」（「做完了」在你檢查之前沒有意義）→「LOOP」（迴圈）「the check, written first」（先寫好的檢查）；「retries burn budget on the same error」（重試把預算燒在同一個錯誤上）→「LOOP」「a stall exit」（停滯出口）；「every step is right, the whole thing is slow」（每一步都對，整件事卻很慢）→「GRAPH」（圖）「split + parallel」（拆開＋平行）；「one failure reruns everything」（一次失敗就全部重跑）→「GRAPH」「freeze what passed」（凍結已通過的部分）；「the same mistake comes back every week」（同樣的錯誤每週都回來）→「ALL THREE」（三層全部）「file the lesson in its layer」（把教訓歸進它所屬的那一層）。</figcaption></figure>
+<p>在你改任何東西之前，先從最上面找出你的第一個症狀</p>
+<p>那就是你下一個要修的地方，而不是它下面的那一個</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>SYMPTOM                                          FIX THE
+you copy-paste between the chat and terminal     harness (tools)
+it retries things it already tried               harness (memory)
+it touched something you told it not to          harness (walls)
+"done" means nothing until you check it          loop (the check)
+retries burn budget on the same error            loop (exits)
+every step is right, the whole thing is slow     graph (shape)
+one failure reruns everything                    graph (freeze)
+the same mistake comes back every week           all three (file the lesson)</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>症狀（SYMPTOM）                                  該修的是（FIX THE）
+你在聊天視窗和終端機之間複製貼上                  工作環境（harness）（工具）
+它重試已經試過的事                                工作環境（harness）（記憶）
+它碰了你叫它別碰的東西                            工作環境（harness）（牆）
+「做完了」在你檢查之前沒有意義                    迴圈（loop）（檢查）
+重試把預算燒在同一個錯誤上                        迴圈（loop）（出口）
+每一步都對，整件事卻很慢                          圖（graph）（形狀）
+一次失敗就全部重跑                                圖（graph）（凍結）
+同樣的錯誤每週都回來                              三層全部（把教訓歸檔）</pre></div>
+<h3>每一次失敗都應該升級系統<span class="en">Every failure should upgrade the system</span></h3>
+<p>大多數人修的是輸出</p>
+<p>好的團隊修的是失敗的類型，並把每一課歸檔到擁有它的那一層</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>FAILURE                              LESSON BECOMES               LAYER
+couldn't see the mail logs           read-only log tool           harness
+retried last week's dead approach    a line in the "never" list   harness
+edited a migration                   permission it no longer has  harness
+"fixed" with no reproducing test     required check in CI         loop
+same error 6 times in a row          same-result-twice exit       loop
+two audits overlapped                split rule in the router     graph
+typo and auth change, same review    undo-price gate              graph</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>失敗（FAILURE）                        教訓變成（LESSON BECOMES）      層（LAYER）
+看不到郵件紀錄                        唯讀的紀錄工具                  工作環境（harness）
+重試了上週的死路做法                  「never」清單裡多一行           工作環境（harness）
+改了一個資料遷移（migration）         它不再擁有的權限                工作環境（harness）
+沒有重現測試就「修好了」              CI 裡必過的檢查                 迴圈（loop）
+同一個錯誤連續出現 6 次               同樣結果出現兩次就退出的出口    迴圈（loop）
+兩項稽核互相重疊                      路由器（router）裡的拆分規則    圖（graph）
+打字錯誤與驗證變更用同一種審查        依撤銷代價設的閘門（gate）      圖（graph）</pre></div>
+<p>注意，這裡沒有「提示詞（prompt）」那一列</p>
+<p>在提示詞（prompt）裡寫「小心不要重複工作」，是一種希望</p>
+<p>路由器（router）裡的一條拆分規則，才是結構</p>
+<p>下一季的模型會用不同的方式讀你的提示詞（prompt）。測試，則永遠用同樣的方式讀</p>
+<p>LangChain 在他們每一個內部 AI 代理上，都跑著這個一模一樣的迴圈（loop）：</p>
+<blockquote><p>我們在 LangChain 的所有 AI 代理（內部的 GTM 與內容 AI 代理、LangSmith Engine）都有一個學習迴圈（learning loop），組成部分相似</p>
+<p>我寫了一篇文章，談我們認為「知識工廠」（knowledge factory）是由什麼構成的</p>
+<p><a href="https://x.com/i/article/2124180107669766144">https://x.com/i/article/2124180107669766144</a></p>
+<p class="src">文中嵌入的貼文：Harrison Chase（<a href="https://x.com/hwchase17/status/2124181216719151585">@hwchase17</a>），2026-11-22 00:40（台北時間）。（貼文連到的那篇文章不屬於本文，未翻譯。）原文：all our agents at langchain (internal GTM &amp; content agents, LangSmith Engine) have a learning loop with similar pieces
+
+wrote about what we think makes up a "knowledge factory" https://x.com/i/article/2124180107669766144</p></blockquote>
+<h2>6. 四步驟打造<span class="en">6. Build It in 4 Steps</span></h2>
+<p>每一步只加一層，而且單獨拿來用就有價值</p>
+<p>做到第 2 步就停下來，你跑的 AI 代理已經比大多數人的更好</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>STEP 1   one agent + a contract + a map         harness basics
+STEP 2   a failing test first + 3 exits         the loop
+STEP 3   walls, a state file, traces            harness hardening
+STEP 4   split into nodes + undo-price gates    the graph, only when traces say so</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>步驟 1   一個 AI 代理＋一份契約＋一張地圖              工作環境（harness）基礎
+步驟 2   先寫一個會失敗的測試＋3 個出口             迴圈（loop）
+步驟 3   牆、一個狀態檔、軌跡（traces）             強化工作環境（harness）
+步驟 4   拆成節點（nodes）＋依撤銷代價設的閘門      圖（graph），只在軌跡（traces）顯示有需要時才做</pre></div>
+<p><strong>步驟 1（Step 1）。</strong>把下面這段貼到你的 AI 代理根目錄檔案最上方：</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>Before any change, write the contract:
+goal, inputs, output, constraints, done_when.
+Read only the docs the map points to for this task.
+Write decisions and dead ends to PROGRESS.md as you go.
+You are not done until every done_when line has evidence
+from a command you ran, not from your own judgment.</pre>
+<p class="code-lab">繁體中文對照（提示詞的中文翻譯）</p>
+<pre>在做任何變更之前，先寫出契約：
+goal、inputs、output、constraints、done_when。
+只讀地圖為這項任務指向的那些文件。
+一邊做，一邊把決定與死路寫進 PROGRESS.md。
+在每一行 done_when 都有證據之前，你都不算完成，
+而證據必須來自你執行過的指令，不能來自你自己的判斷。</pre></div>
+<p><strong>步驟 2（Step 2）。</strong>加上 AI 代理不能跳過的檢查：</p>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>1. Write a test that fails on the current code. Run it. Show the red.
+2. Fix. Run the full suite.
+3. Report EXPECTED vs SAW for anything still red.
+4. Same result twice: stop and send me the contract,
+   what you tried and what you saw.
+5. Hard cap: 3 attempts.</pre>
+<p class="code-lab">繁體中文對照（提示詞的中文翻譯）</p>
+<pre>1. 寫一個在目前程式碼上會失敗的測試。執行它。把紅燈秀出來。
+2. 修復。執行整個測試套件。
+3. 對任何仍然是紅燈的項目，回報預期（EXPECTED）與實際（SAW）。
+4. 同樣的結果出現兩次：停下來，把契約、
+   你試過什麼、你看到什麼寄給我。
+5. 硬性上限：3 次嘗試。</pre></div>
+<p><strong>步驟 3（Step 3）。</strong>把每一條「never」從文字敘述搬出來，變成權限或 CI 檢查</p>
+<p><strong>步驟 4（Step 4）。</strong>到這時才畫圖（graph）：分流（triage）、重現、修復、驗證、審查、閘門（gate）。每個節點（node）一個脈絡（context）、有型別的交接、被凍結的輸出</p>
+<h2>7. 毀掉 AI 代理系統的 5 個錯誤<span class="en">7. 5 Mistakes That Kill Agent Systems</span></h2>
+<p><strong>1. 先蓋圖（Building the graph first）。</strong>人們在還沒看過 AI 代理把工作做過一次之前，就先畫出十二個節點（node）的圖。先從工作環境（harness）和一個迴圈（loop）開始，蒐集軌跡（traces），只把真正值得的部分正式化</p>
+<p><strong>2. 同一個模型既寫又評（The same model writes and grades）。</strong>自我審查和原本的工作共享同樣的盲點。先用測試，再用獨立脈絡（context）裡的審查者，任何無法撤銷的事交給人</p>
+<p><strong>3. 把「繼續嘗試」當成迴圈（"Keep trying" as a loop）。</strong>那不是迴圈（loop），而是一個接在你信用卡上、開著沒關的分頁。每個迴圈（loop）都需要目標、真正的證據、上限，以及停滯出口</p>
+<p><strong>4. 把工作環境（harness）當成雜物抽屜（The harness as a junk drawer）。</strong>更多工具不會讓 AI 代理更好，只會製造更多錯誤的選擇。好的工作環境（harness）不擁擠，而是精準</p>
+<p><strong>5. 怪模型（Blaming the model）。</strong>沒有任何模型能彌補壞掉的 API、過期的狀態（state）、含糊的工具結構（tool schemas）或缺少的出口。修好擁有那個失敗的那一層</p>
+<h2>8. 檢查清單<span class="en">8. The Checklist</span></h2>
+<figure><img loading="lazy" decoding="async" src="img/jmori-harness-loop-graph/26790aaaaa85.webp" alt="三欄核取方塊清單：01 HARNESS（The space）六項、02 LOOP（The time）五項、03 GRAPH（The route）六項，標題為 THE CHECKLIST · BOOKMARK THIS ONE，第一欄粉橘底、第二欄灰米底、第三欄白底黑框。" width="1600" height="747"><figcaption>圖中文字（原為英文）：標題「THE CHECKLIST · BOOKMARK THIS ONE」（檢查清單：把這張收藏起來）。第一欄「01 · HARNESS」（工作環境）「The space」（空間）：「done_when before the run」（執行前先有 done_when）、「root file is a map, not a manual」（根目錄檔案是地圖，不是手冊）、「tools have failure states」（工具有失敗狀態）、「decisions live in files」（決定存在檔案裡）、「walls, not sentences」（要牆，不要一句話）、「a trace for every run」（每次執行都有軌跡）。第二欄「02 · LOOP」（迴圈）「The time」（時間）：「green is written first」（先寫好綠燈）、「the check fails once on purpose」（檢查刻意失敗一次）、「feedback = expected vs saw」（回饋＝預期與實際）、「success, budget and stall exits」（成功、預算與停滯出口）、「the actor can't edit its judge」（執行者不能編輯它的評審）。第三欄「03 · GRAPH」（圖）「The route」（路線）：「tried one loop first」（先試過單一迴圈）、「every arrow passed early-start」（每個箭頭都通過提早開跑測試）、「one context per worker」（每個工作者一個脈絡）、「every fan-out has a join rule」（每個扇出都有彙整規則）、「side effects after pauses」（副作用放在暫停之後）、「gates priced by undo」（依撤銷代價設閘門）。</figcaption></figure>
+<p><strong>工作環境（Harness）</strong></p>
+<ul>
+<li>在執行開始之前，就已定義好什麼叫成功</li>
+<li>根目錄檔案是地圖，不是手冊</li>
+<li>每個工具都有清楚的契約和失敗狀態</li>
+<li>決定存在檔案裡，不在聊天裡</li>
+<li>危險的動作由權限擋住，而不是靠一句話</li>
+<li>每次執行都留下一條你五分鐘內讀得完的軌跡（trace）</li>
+</ul>
+<p><strong>迴圈（Loop）</strong></p>
+<ul>
+<li>綠燈在程式碼之前就寫好了</li>
+<li>檢查至少刻意失敗過一次</li>
+<li>回饋寫的是預期（expected）與實際（saw）</li>
+<li>有成功出口、預算出口與停滯出口</li>
+<li>AI 代理不能編輯它自己的評審（judge）</li>
+</ul>
+<p><strong>圖（Graph）</strong></p>
+<ul>
+<li>你先試過把它維持成單一迴圈（loop）</li>
+<li>每個箭頭都通過了提早開跑測試（early-start test）</li>
+<li>每個工作者（worker）都有自己的脈絡（context）</li>
+<li>每個扇出（fan-out）都有一條彙整規則（join rule）</li>
+<li>副作用（side effects）放在暫停之後</li>
+<li>閘門（gate）依撤銷的代價來定價，而不是依信心</li>
+</ul>
+<p>如果這裡面有好幾項是「否」，更聰明的模型也救不了你</p>
+<p>它只會讓失敗變得更快、更貴</p>
+<h2>真正的轉變<span class="en">The Real Shift</span></h2>
+<div class="code"><p class="code-lab">程式碼（英文原文）</p>
+<pre>PROMPT    -&gt; what to do
+CONTEXT   -&gt; what it sees
+HARNESS   -&gt; where it works
+LOOP      -&gt; how it proves it
+GRAPH     -&gt; who does what next</pre>
+<p class="code-lab">繁體中文對照</p>
+<pre>提示詞（PROMPT）       -&gt; 要做什麼
+脈絡（CONTEXT）       -&gt; 它看到什麼
+工作環境（HARNESS）   -&gt; 它在哪裡工作
+迴圈（LOOP）          -&gt; 它如何證明
+圖（GRAPH）           -&gt; 接下來由誰做什麼</pre></div>
+<p>模型每一季都在換</p>
+<p>你的契約、工具、測試、狀態檔和閘門會留下來，而且你每把一次失敗歸進正確的那一層，它們就變得更好</p>
+<p>真正的優勢，如今就在那裡</p>
+<p>工作環境（harness）讓 AI 代理有能力</p>
+<p>迴圈（loop）讓它誠實</p>
+<p>圖（graph）讓它有條理</p>
+<p>下一次 AI 代理告訴你「做完了」，問問是哪一層說的</p>
+<h2>如果你讀到這裡<span class="en">If You Read This Far</span></h2>
+<p>把這篇收藏起來，下次你建 AI 代理時，檢查清單就在手邊</p>
+<p>追蹤 <a href="https://x.com/0xjmori">@0xjmori</a>，看更多這樣的拆解</p>
+<p>也轉給那位還在用「更長的提示詞」修每一個 AI 代理錯誤的朋友</p>
+</section>
+<section class="panel tk" id="panel-takeaways" role="tabpanel">
+<p class="note">以下為譯者整理，非原文內容。</p>
+<h2>這篇在說什麼</h2>
+<p class="lead">作者 Mori（<a href="https://x.com/0xjmori">@0xjmori</a>）說，AI 代理明明寫著「修好了！所有測試都通過」，使用者一小時後卻回報還是壞的，問題通常不在模型，而在它周圍的一切。他把這「周圍的一切」拆成三層：工作環境（harness）是 AI 代理工作所在的空間，迴圈（loop）是它持續嘗試、直到拿出證明的時間，圖（graph）是工作遵循的路線。每一層修的是不同種類的失敗，文章用同一個範例（議題 #3107：用 Google 註冊的使用者收不到重設密碼郵件）一層一層走過，最後給出四個建置步驟和一份檢查清單。</p>
+<h2>為什麼值得學</h2>
+<p>作者觀察到，多數人除錯 AI 代理的方式是重寫提示詞（prompt）、換模型、把「IMPORTANT」改成全大寫，他說這幾乎從來沒用；修錯了層，就會在一個本來沒問題的層上燒掉一整個禮拜。這篇給你一套按順序診斷的方法：先問工作環境（harness），再問迴圈（loop），最後問圖（graph），第一個答「不」的就是下一個要修的地方。即使你不寫程式，也能拿它來看懂別人談「harness」「loop」「graph」時說的是哪一層，以及 AI 代理說「做完了」時，該追問什麼。</p>
+<h2>你可以帶走的重點</h2>
+<div class="pt"><h3>1. 先判斷是哪一層壞了，再動手</h3>
+<p>三層是層層相套的：模型在迴圈（loop）裡執行，迴圈是圖（graph）裡的一個節點（node），圖在工作環境（harness）裡運行。作者給了三個問題，照這個順序問：它做得了這份工作嗎（工作環境）？它證明了這份工作嗎（迴圈）？接下來會發生什麼（圖）？第一個答「不」的，就是你下一個要修的地方。</p>
+<p class="eg">例如（譯者補充）：餐廳出菜出包時，先看廚房設備和食材到位了沒有，再看每道菜出餐前有沒有試過味道，最後才檢討出菜流程怎麼排；不是一開始就換廚師。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 262" role="img" aria-labelledby="s1-t s1-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s1-t">三層層層相套，照順序問</title>
+<desc id="s1-d">最外層是工作環境（harness），裡面是圖（graph），再裡面是迴圈（loop），最內是模型。三個問題依序是：做得了這份工作嗎、證明了這份工作嗎、接下來會發生什麼。最外層以藍色標示，提醒要先從工作環境開始問。</desc>
+<defs><marker id="s1a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s1b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="262" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<rect x="6" y="8" width="328" height="246" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="16" y="28" font-size="12.5" text-anchor="start" font-weight="600" fill="#1d6fb8">① 工作環境（harness）：做得了嗎？</text>
+<rect x="20" y="40" width="300" height="202" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="30" y="60" font-size="12.5" text-anchor="start" fill="#2d3142">③ 圖（graph）：接下來呢？</text>
+<rect x="34" y="72" width="272" height="158" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="44" y="92" font-size="12.5" text-anchor="start" fill="#2d3142">② 迴圈（loop）：證明了嗎？</text>
+<rect x="48" y="104" width="244" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="125.4" font-size="12.5" text-anchor="middle" fill="#2d3142">模型</text>
+<text x="170" y="166" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">照 ①→②→③ 的順序問，</text>
+<text x="170" y="182.5" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">第一個答「否」的，就是</text>
+<text x="170" y="199" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">下一個要修的地方</text>
+</g>
+</svg></div><figcaption>示意：三個問題由外而內，照順序問。</figcaption></figure></div>
+<div class="pt"><h3>2. 先講好「做完」長什麼樣：契約</h3>
+<p>作者說，在 AI 代理動手之前，先把請求變成有終點線的契約（contract），寫明目標、輸入、輸出、限制，以及完成條件 <code>done_when</code>。最關鍵的是 <code>done_when</code>：沒有它，AI 代理會悄悄去解一個比較簡單的版本，然後告訴你做完了。</p>
+<p class="eg">例如（譯者補充）：請人修漏水，只說「修好」，對方可能補一下表面就收工；寫明「水龍頭關著放一晚，牆面不再變濕」，才是能驗收的完成條件。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 212" role="img" aria-labelledby="s2-t s2-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s2-t">契約的五個欄位</title>
+<desc id="s2-d">契約由目標、輸入、輸出、限制與完成條件五列組成，其中完成條件（done_when）以藍色強調；沒有它，AI 代理會悄悄去解比較簡單的版本。</desc>
+<defs><marker id="s2a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s2b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="212" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<text x="170" y="22" font-size="12.5" text-anchor="middle" font-weight="600" fill="#2d3142">一份契約（contract）有五欄</text>
+<rect x="20" y="34" width="300" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="30" y="50.5" font-size="12.5" text-anchor="start" fill="#5a6580">goal</text>
+<text x="120" y="50.5" font-size="12.5" text-anchor="start" fill="#2d3142">要達成什麼</text>
+<rect x="20" y="62" width="300" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="30" y="78.5" font-size="12.5" text-anchor="start" fill="#5a6580">inputs</text>
+<text x="120" y="78.5" font-size="12.5" text-anchor="start" fill="#2d3142">手上有哪些材料</text>
+<rect x="20" y="90" width="300" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="30" y="106.5" font-size="12.5" text-anchor="start" fill="#5a6580">output</text>
+<text x="120" y="106.5" font-size="12.5" text-anchor="start" fill="#2d3142">要交出什麼</text>
+<rect x="20" y="118" width="300" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="30" y="134.5" font-size="12.5" text-anchor="start" fill="#5a6580">constraints</text>
+<text x="120" y="134.5" font-size="12.5" text-anchor="start" fill="#2d3142">哪些不能動</text>
+<rect x="20" y="146" width="300" height="34" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="30" y="167" font-size="12.5" text-anchor="start" font-weight="600" fill="#1d6fb8">done_when</text>
+<text x="120" y="167" font-size="12.5" text-anchor="start" font-weight="600" fill="#1d6fb8">怎樣才算真的做完</text>
+<text x="170" y="198" font-size="12.5" text-anchor="middle" fill="#5a6580">缺了這一欄，AI 代理會悄悄去解較簡單的版本</text>
+</g>
+</svg></div><figcaption>示意：契約的五個欄位，最關鍵的是 done_when。</figcaption></figure></div>
+<div class="pt"><h3>3. 工作環境（harness）的其他幾項工作</h3>
+<p>除了契約，作者列出的工作環境（harness）六項工作裡，除了契約與牆，還有四項：<strong>地圖，不是手冊</strong>（根目錄放一個簡短檔案指出各種東西在哪裡，因為脈絡（context）是注意力預算，不是儲存空間）；<strong>窄工具</strong>（十個窄工具勝過四十個互相重疊的，每個都要有清楚的輸入、輸出和失敗狀態）；<strong>聊天之外的記憶</strong>（決定和死路寫進 PROGRESS.md 這類檔案，AI 代理才撐得過當機、脈絡重置或交接）；<strong>軌跡（trace）</strong>（每次執行留下五分鐘內讀得完的紀錄，沒有軌跡的失敗是一樁懸案）。</p></div>
+<div class="pt"><h3>4. 規則寫兩次：一次讓它讀，一次讓它繞不過</h3>
+<p>作者說，「請不要動 migrations」只是一個願望；AI 代理沒有的權限才是一堵牆。所以每條重要規則都寫兩次：一次是 AI 代理會讀的指引（例如寫在 AGENTS.md），一次是它繞不過去的檢查（例如 CI 裡的程式碼檢查規則）。指引負責解釋為什麼，檢查則在模型略讀指引的那一天依然守得住。</p>
+<p class="eg">例如（譯者補充）：家裡貼一張「請勿進入」的紙條是願望；在房門上裝鎖才是牆。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 206" role="img" aria-labelledby="s3-t s3-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s3-t">同一條規則寫兩次</title>
+<desc id="s3-d">兩列對照：上列是指引，寫在 AGENTS.md 讓 AI 代理讀，但它可能哪天略過；下列是檢查，由 CI 自動擋下，違規就失敗（以藍色強調）。</desc>
+<defs><marker id="s3a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s3b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="206" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<text x="170" y="22" font-size="12.5" text-anchor="middle" font-weight="600" fill="#2d3142">同一條規則，寫兩次</text>
+<rect x="10" y="36" width="104" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="62" y="55.1" font-size="12.5" text-anchor="middle" fill="#2d3142">指引（GUIDE）</text>
+<text x="62" y="71.7" font-size="12.5" text-anchor="middle" fill="#2d3142">AGENTS.md</text>
+<rect x="150" y="36" width="76" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="188" y="63.4" font-size="12.5" text-anchor="middle" fill="#2d3142">AI 代理</text>
+<rect x="252" y="36" width="78" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="291" y="63.4" font-size="12.5" text-anchor="middle" fill="#5a6580">哪天略過</text>
+<polyline points="114,59 150,59" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#s3a)"/>
+<polyline points="226,59 252,59" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#s3a)"/>
+<rect x="10" y="98" width="104" height="46" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="62" y="117.2" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">檢查（CHECK）</text>
+<text x="62" y="133.7" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">CI 自動跑</text>
+<rect x="150" y="98" width="76" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="188" y="125.4" font-size="12.5" text-anchor="middle" fill="#2d3142">AI 代理</text>
+<rect x="252" y="98" width="78" height="46" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="291" y="125.4" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">違規就失敗</text>
+<polyline points="114,121 150,121" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#s3b)"/>
+<polyline points="226,121 252,121" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#s3b)"/>
+<text x="170" y="170" font-size="12.5" text-anchor="middle" fill="#5a6580">指引解釋為什麼；</text>
+<text x="170" y="186.5" font-size="12.5" text-anchor="middle" fill="#5a6580">檢查在它略讀的那天，仍然守得住</text>
+</g>
+</svg></div><figcaption>示意：指引靠它自己讀，檢查靠系統擋。</figcaption></figure></div>
+<div class="pt"><h3>5. 靠證據，不靠信心</h3>
+<p>迴圈（loop）要有目標、證據，以及停下來的方式。作者的一行準則是：不要靠信心跑迴圈，要靠證據跑迴圈。「AI 代理說它做完了」不是停止條件，測試通過才是。證據有強有弱：最弱的是自我回報（「看起來不錯」「應該會過」），往上依序是獨立脈絡裡的審查者、軌跡（trace）顯示測試真的跑過，最強的是確定性的證據（測試以 0 結束、建置能編譯、結構驗證通過）。迴圈的強度，取決於它肯接受的最弱證明。</p>
+<p class="eg">例如（譯者補充）：學生說「我考得不錯」只是自我回報；成績單上的分數才是確定性的證據。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 222" role="img" aria-labelledby="s4-t s4-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s4-t">證據愈往右愈強</title>
+<desc id="s4-d">四根由低到高的長條：自我回報、獨立審查、觀察到、確定性。最高的確定性以藍色強調，是唯一足以讓迴圈停下的證據。</desc>
+<defs><marker id="s4a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s4b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="222" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<text x="170" y="22" font-size="12.5" text-anchor="middle" font-weight="600" fill="#2d3142">證據愈往右愈強</text>
+<rect x="6" y="132" width="76" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="44" y="155.4" font-size="12.5" text-anchor="middle" fill="#2d3142">自我回報</text>
+<rect x="88" y="106" width="76" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="126" y="142.4" font-size="12.5" text-anchor="middle" fill="#2d3142">獨立審查</text>
+<rect x="170" y="80" width="76" height="90" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="208" y="129.4" font-size="12.5" text-anchor="middle" fill="#2d3142">觀察到</text>
+<rect x="252" y="54" width="76" height="116" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="290" y="116.4" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">確定性</text>
+<polyline points="2,170 338,170" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<text x="170" y="192" font-size="12.5" text-anchor="middle" fill="#5a6580">確定性：測試通過、建置成功、</text>
+<text x="170" y="208.5" font-size="12.5" text-anchor="middle" fill="#5a6580">結構驗證通過，才足以讓迴圈停下</text>
+</g>
+</svg></div><figcaption>示意：由左至右，證據愈來愈強。</figcaption></figure></div>
+<div class="pt"><h3>6. 先寫檢查再寫程式碼，回饋要說得具體</h3>
+<p>作者建議，在 AI 代理碰任何檔案之前，先寫下「綠燈」代表什麼，並包含一個在目前程式碼上會失敗的測試；一個修復之前就已通過的測試什麼都證明不了。他還說，如果你寫不出檢查，代表你還沒搞懂這個任務。回饋也不能只有「紅燈」這個裁決，要寫出預期（expected）、實際（saw）、去哪裡看，以及已經試過的死路（dead ends）。另外要注意獎勵駭入（reward hacking）：寫程式的 AI 代理若也能編輯評判它的測試，遲早會這麼做，解法是結構性的，執行者不能寫入評審（judge）的輸入。</p>
+<p class="eg">例如（譯者補充）：老師改作業只寫「錯」，學生不知從何改起；寫成「第 3 題應是 12，你寫了 10，加法已經試過了」，才給得出方向。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 212" role="img" aria-labelledby="s5-t s5-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s5-t">裁決與回饋的差別</title>
+<desc id="s5-d">上方只有「紅燈」的裁決，幾乎沒有資訊；下方的回饋寫出預期、實際與已試過的死路，把紅燈變成方向（以藍色強調）。</desc>
+<defs><marker id="s5a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s5b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="212" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<rect x="20" y="12" width="300" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="31.1" font-size="12.5" text-anchor="middle" fill="#5a6580">只有裁決：紅燈</text>
+<text x="170" y="47.6" font-size="12.5" text-anchor="middle" fill="#5a6580">幾乎沒告訴 AI 代理任何事</text>
+<polyline points="170,58 170,80" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s5a)"/>
+<rect x="20" y="80" width="300" height="84" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="109.9" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">回饋：預期（expected）1 封郵件</text>
+<text x="170" y="126.4" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">實際（saw）0 封，提早返回</text>
+<text x="170" y="142.9" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">死路（dead ends）：重寄試過了</text>
+<text x="170" y="190" font-size="12.5" text-anchor="middle" fill="#5a6580">紅燈只是裁決；回饋才是方向</text>
+</g>
+</svg></div><figcaption>示意：把「紅燈」換成「預期、實際、死路」。</figcaption></figure></div>
+<div class="pt"><h3>7. 迴圈要有三個誠實的出口，尤其是停滯</h3>
+<p>沒有出口的迴圈（loop）不是堅持，而是成本外洩。作者列出三個誠實的出口：成功（證據顯示完成）、預算（回合數、令牌（token）、金額、時間用完）、停滯（stall，同樣的結果出現兩次）。多數人只做前兩個，停滯是他們忘記的那一個，也是省下最多錢的那一個。數字不再往目標縮短時，就該停下來，改變程式碼以外的東西；第四次一模一樣的回合，是一個帶著預算的錯誤。</p>
+<p class="eg">例如（譯者補充）：用導航時，同一條路連續堵了兩次，就該換路線，而不是第三次、第四次再走同一條。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 226" role="img" aria-labelledby="s6-t s6-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s6-t">迴圈與三個誠實的出口</title>
+<desc id="s6-d">動手、檢查構成迴圈，虛線箭頭表示重複；檢查之後有三個出口：成功、預算、停滯。停滯以藍色強調，是多數人忘記做的那一個。</desc>
+<defs><marker id="s6a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s6b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="226" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<text x="286" y="18" font-size="12.5" text-anchor="middle" font-weight="600" fill="#2d3142">三個誠實的出口</text>
+<rect x="10" y="60" width="72" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="46" y="81.4" font-size="12.5" text-anchor="middle" fill="#2d3142">動手</text>
+<rect x="106" y="60" width="72" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="142" y="81.4" font-size="12.5" text-anchor="middle" fill="#2d3142">檢查</text>
+<polyline points="82,77 106,77" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s6a)"/>
+<polyline points="178,77 205,77" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="205,44 205,124" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="205,44 242,44" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s6a)"/>
+<polyline points="205,84 242,84" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s6a)"/>
+<polyline points="205,124 242,124" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#s6b)"/>
+<rect x="242" y="30" width="88" height="28" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="286" y="48.4" font-size="12.5" text-anchor="middle" fill="#2d3142">成功</text>
+<rect x="242" y="70" width="88" height="28" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="286" y="88.4" font-size="12.5" text-anchor="middle" fill="#2d3142">預算</text>
+<rect x="242" y="110" width="88" height="28" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="286" y="128.4" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">停滯</text>
+<polyline points="142,94 142,152 46,152 46,94" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#s6a)"/>
+<text x="94" y="172" font-size="12.5" text-anchor="middle" fill="#5a6580">重複，直到某個出口觸發</text>
+<text x="170" y="200" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">停滯：同樣的結果出現兩次，就該停下來</text>
+</g>
+</svg></div><figcaption>示意：迴圈要有出口，尤其是停滯。</figcaption></figure></div>
+<div class="pt"><h3>8. 圖（graph）不要先畫，需要時才用四種形狀</h3>
+<p>作者說，迴圈（loop）只是一個圖（graph），只有一個節點（node），外加一條指回自己的箭頭；等好幾個迴圈必須把工作交給彼此時，才需要圖。所有 AI 代理系統都由四種形狀組成：串接（chain）、路由器（router）、扇出／彙整（fan-out／join）與循環（cycle）。他還給了「提早開跑測試」：對每個箭頭問「如果 B 在 A 完成之前就開始，會壞掉什麼？」答案若是「什麼都不會」，就刪掉箭頭、改成平行。每個扇出（fan-out）都要有彙整規則（join rule），每個工作者（worker）要有自己的脈絡（context）。他列的第一個常見錯誤，就是還沒看過 AI 代理做過一次工作，就先畫出十二個節點的圖。</p>
+<p class="eg">例如（譯者補充）：準備一桌菜時，洗菜和燒水互不等待，可以同時進行；但要等菜炒好才能裝盤，這個先後順序才是真的。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 296" role="img" aria-labelledby="s7-t s7-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s7-t">圖的四種形狀</title>
+<desc id="s7-d">四宮格：串接是A到B到C；路由器是A分往B、C、D；扇出與彙整是A分往B、C、D再匯合到E（E以藍色強調）；循環是動手、檢查、出貨，並以虛線回到動手。</desc>
+<defs><marker id="s7a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s7b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="296" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<rect x="6" y="8" width="160" height="134" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="14" y="28" font-size="12.5" text-anchor="start" font-weight="600" fill="#2d3142">串接（chain）</text>
+<rect x="20" y="86" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="34" y="102.4" font-size="12.5" text-anchor="middle" fill="#2d3142">A</text>
+<rect x="66" y="86" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="80" y="102.4" font-size="12.5" text-anchor="middle" fill="#2d3142">B</text>
+<rect x="112" y="86" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="126" y="102.4" font-size="12.5" text-anchor="middle" fill="#2d3142">C</text>
+<polyline points="48,98 66,98" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<polyline points="94,98 112,98" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<rect x="174" y="8" width="160" height="134" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="182" y="28" font-size="12.5" text-anchor="start" font-weight="600" fill="#2d3142">路由器（router）</text>
+<rect x="188" y="86" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="202" y="102.4" font-size="12.5" text-anchor="middle" fill="#2d3142">A</text>
+<polyline points="216,98 248,98" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="248,68 248,128" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="248,68 280,68" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<rect x="280" y="56" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="294" y="72.4" font-size="12.5" text-anchor="middle" fill="#2d3142">B</text>
+<polyline points="248,98 280,98" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<rect x="280" y="86" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="294" y="102.4" font-size="12.5" text-anchor="middle" fill="#2d3142">C</text>
+<polyline points="248,128 280,128" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<rect x="280" y="116" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="294" y="132.4" font-size="12.5" text-anchor="middle" fill="#2d3142">D</text>
+<rect x="6" y="150" width="160" height="134" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="14" y="170" font-size="12.5" text-anchor="start" font-weight="600" fill="#2d3142">扇出／彙整</text>
+<text x="14" y="186" font-size="12.5" text-anchor="start" font-weight="600" fill="#2d3142">（fan-out／join）</text>
+<rect x="14" y="224" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="28" y="240.4" font-size="12.5" text-anchor="middle" fill="#2d3142">A</text>
+<polyline points="42,236 54,236" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="54,206 54,266" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="54,206 66,206" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<rect x="66" y="194" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="80" y="210.4" font-size="12.5" text-anchor="middle" fill="#2d3142">B</text>
+<polyline points="94,206 110,206" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="54,236 66,236" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<rect x="66" y="224" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="80" y="240.4" font-size="12.5" text-anchor="middle" fill="#2d3142">C</text>
+<polyline points="94,236 110,236" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="54,266 66,266" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<rect x="66" y="254" width="28" height="24" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="80" y="270.4" font-size="12.5" text-anchor="middle" fill="#2d3142">D</text>
+<polyline points="94,266 110,266" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="110,206 110,266" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<polyline points="110,236 124,236" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#s7b)"/>
+<rect x="124" y="224" width="28" height="24" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="138" y="240.4" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">E</text>
+<rect x="174" y="150" width="160" height="134" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="182" y="170" font-size="12.5" text-anchor="start" font-weight="600" fill="#2d3142">循環（cycle）</text>
+<rect x="184" y="214" width="40" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="204" y="231.4" font-size="12.5" text-anchor="middle" fill="#2d3142">動手</text>
+<rect x="234" y="214" width="40" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="254" y="231.4" font-size="12.5" text-anchor="middle" fill="#2d3142">檢查</text>
+<rect x="284" y="214" width="40" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="304" y="231.4" font-size="12.5" text-anchor="middle" fill="#2d3142">出貨</text>
+<polyline points="224,227 234,227" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<polyline points="274,227 284,227" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7a)"/>
+<polyline points="254,240 254,266 204,266 204,240" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#s7a)"/>
+</g>
+</svg></div><figcaption>示意：幾乎所有 AI 代理系統都由這四種形狀組成。</figcaption></figure></div>
+<div class="pt"><h3>9. 依「撤銷的代價」決定誰把關</h3>
+<p>作者說，你是圖（graph）裡最慢也最貴的節點（node），目標不是做出一個永遠不需要你的 AI 代理，而是把你只放在錯誤無法收回的地方。閘門（gate）看的是撤銷的代價，不是模型的信心：文件、測試這類一鍵可撤銷的，綠燈就出貨；共用函式、驗證這類撤銷後還要善後的，要綠燈加軌跡（trace）加第二意見；資料遷移、刪除、郵件、金錢這類無法撤銷的，由人簽核。</p>
+<p class="eg">例如（譯者補充）：在辦公室裡，改錯別字可以自己改；對外寄出報價單就要主管簽名。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 200" role="img" aria-labelledby="s8-t s8-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s8-t">依撤銷的代價設閘門</title>
+<desc id="s8-d">三列由左到右：一鍵撤銷的事綠燈就出貨；善後撤銷的事要綠燈加軌跡加第二意見；無法撤銷的事由人簽核（以藍色強調）。</desc>
+<defs><marker id="s8a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s8b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="200" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<text x="170" y="20" font-size="12.5" text-anchor="middle" font-weight="600" fill="#2d3142">閘門（gate）看撤銷的代價，不看信心</text>
+<rect x="10" y="34" width="116" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="68" y="52.1" font-size="12.5" text-anchor="middle" fill="#2d3142">一鍵撤銷</text>
+<text x="68" y="68.7" font-size="12.5" text-anchor="middle" fill="#2d3142">文件、測試</text>
+<polyline points="126,56 156,56" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s8a)"/>
+<rect x="156" y="34" width="174" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="243" y="60.4" font-size="12.5" text-anchor="middle" fill="#2d3142">綠燈就出貨</text>
+<rect x="10" y="88" width="116" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="68" y="106.2" font-size="12.5" text-anchor="middle" fill="#2d3142">善後撤銷</text>
+<text x="68" y="122.7" font-size="12.5" text-anchor="middle" fill="#2d3142">共用函式、驗證</text>
+<polyline points="126,110 156,110" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s8a)"/>
+<rect x="156" y="88" width="174" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="243" y="106.2" font-size="12.5" text-anchor="middle" fill="#2d3142">綠燈＋軌跡（trace）</text>
+<text x="243" y="122.7" font-size="12.5" text-anchor="middle" fill="#2d3142">＋第二意見</text>
+<rect x="10" y="142" width="116" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="68" y="160.2" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">無法撤銷</text>
+<text x="68" y="176.7" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">刪除、郵件、金錢</text>
+<polyline points="126,164 156,164" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#s8b)"/>
+<rect x="156" y="142" width="174" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="243" y="168.4" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">由人簽核</text>
+</g>
+</svg></div><figcaption>示意：愈難撤銷，閘門愈要有人把關。</figcaption></figure></div>
+<div class="pt"><h3>10. 每次失敗都升級系統，模型一換就重新檢查</h3>
+<p>作者說，大多數人修的是輸出，好的團隊修的是失敗的類型，並把每一課歸進擁有它的那一層；在提示詞（prompt）裡寫「小心不要重複工作」只是一種希望，路由器（router）裡的一條拆分規則才是結構。另一方面，工作環境（harness）會腐朽：每條規則都是為了某個模型的弱點而加的，模型升級後，要做衰退檢查（decay check）：把規則拿掉、重跑測試任務，結果相同或更好就刪掉，更差就留著並寫下原因。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 262" role="img" aria-labelledby="s9-t s9-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s9-t">每次失敗都升級系統</title>
+<desc id="s9-d">三個方塊由左至右：一次失敗、把教訓歸進所屬那一層、下次執行的起點更好（藍色）；虛線箭頭由右回到左，表示每次失敗都這樣循環。下方列出三個例子。</desc>
+<defs><marker id="s9a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s9b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="262" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<rect x="10" y="24" width="88" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="54" y="51.4" font-size="12.5" text-anchor="middle" fill="#2d3142">一次失敗</text>
+<rect x="126" y="24" width="98" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="175" y="43.1" font-size="12.5" text-anchor="middle" fill="#2d3142">把教訓歸進</text>
+<text x="175" y="59.6" font-size="12.5" text-anchor="middle" fill="#2d3142">所屬那一層</text>
+<rect x="252" y="24" width="78" height="46" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="291" y="43.1" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">下次執行</text>
+<text x="291" y="59.6" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">起點更好</text>
+<polyline points="98,47 126,47" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s9a)"/>
+<polyline points="224,47 252,47" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#s9b)"/>
+<polyline points="291,70 291,96 54,96 54,70" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#s9a)"/>
+<text x="10" y="128" font-size="12.5" text-anchor="start" fill="#2d3142">例：看不到郵件紀錄</text>
+<text x="10" y="144.5" font-size="12.5" text-anchor="start" fill="#2d3142">　→ 工作環境（harness）加一個唯讀工具</text>
+<text x="10" y="161" font-size="12.5" text-anchor="start" fill="#2d3142">例：沒有重現測試就說修好</text>
+<text x="10" y="177.5" font-size="12.5" text-anchor="start" fill="#2d3142">　→ 迴圈（loop）加一道必過的檢查</text>
+<text x="10" y="194" font-size="12.5" text-anchor="start" fill="#2d3142">例：兩項稽核互相重疊</text>
+<text x="10" y="210.5" font-size="12.5" text-anchor="start" fill="#2d3142">　→ 圖（graph）加一條拆分規則</text>
+</g>
+</svg></div><figcaption>示意：修的是失敗的類型，並歸進擁有它的那一層。</figcaption></figure></div>
+<h2>怎麼開始</h2>
+<p>作者的原則是每一步只加一層，單獨拿來用就有價值；他說做到第 2 步就停下來，你跑的 AI 代理已經比大多數人的更好。</p>
+<ol>
+<li>在你的 AI 代理根目錄檔案最上方，貼上作者的契約提示：任何變更之前先寫契約（goal、inputs、output、constraints、done_when）、只讀地圖指向的文件、把決定和死路寫進 PROGRESS.md，而且每一行 done_when 都要有「你執行過的指令」當證據。</li>
+<li>再加上檢查提示：先寫一個在目前程式碼上會失敗的測試並秀出紅燈；修復後跑完整測試套件；仍是紅燈就回報預期與實際；同樣結果出現兩次就停下來、把契約和試過的做法寄給你；硬性上限 3 次嘗試。</li>
+<li>把每一條「never」從文字敘述搬出來，改成權限或 CI 檢查。</li>
+<li>最後才畫圖（graph），而且只在軌跡（traces）顯示需要時才做：拆成節點（nodes），每個節點一個脈絡（context）、有型別的交接、凍結已通過的輸出，並依撤銷的代價設閘門（gates）。</li>
+</ol>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 236" role="img" aria-labelledby="s10-t s10-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s10-t">四個小步驟</title>
+<desc id="s10-d">由上而下四個步驟：貼上契約提示、加上檢查提示、把每條never改成權限或CI檢查、最後才畫圖。第一步以藍色強調，是今天就能做的。</desc>
+<defs><marker id="s10a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s10b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="236" fill="#f5f5f5"/>
+<g font-size="12.5" fill="#2d3142">
+<rect x="20" y="14" width="300" height="40" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="38.4" font-size="12.5" text-anchor="middle" font-weight="600" fill="#1d6fb8">1　在根目錄檔案貼上契約提示</text>
+<polyline points="170,54 170,70" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s10a)"/>
+<rect x="20" y="70" width="300" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="94.4" font-size="12.5" text-anchor="middle" fill="#2d3142">2　加上檢查提示：先寫會失敗的測試</text>
+<polyline points="170,110 170,126" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s10a)"/>
+<rect x="20" y="126" width="300" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="150.4" font-size="12.5" text-anchor="middle" fill="#2d3142">3　把每條「never」改成權限或 CI 檢查</text>
+<polyline points="170,166 170,182" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s10a)"/>
+<rect x="20" y="182" width="300" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="206.4" font-size="12.5" text-anchor="middle" fill="#2d3142">4　最後才畫圖（graph），需要才做</text>
+</g>
+</svg></div><figcaption>示意：作者的四個步驟，一次只加一層。</figcaption></figure>
+<p class="eg">例如（譯者補充）：如果你不寫程式，下次工具回報「完成」時，可以追問它拿什麼當證據；再把文末的檢查清單收藏起來，對照你用的 AI 工具缺了哪一項。</p>
+</section>
+<footer>原文：Mori〈Harness, Loop and Graph: How to Build AI Agents That Actually Finish the Job〉。繁體中文翻譯，僅供個人閱讀。</footer>
+</main>
+</body>
+</html>
