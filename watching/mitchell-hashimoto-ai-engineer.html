@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>如何在 AI 時代成為頂尖工程師｜Mitchell Hashimoto（How To Be A Great Engineer In The AI Era | Mitchell Hashimoto）</title><meta name="date" content="2026-12-15"><meta name="category" content="build">
+<meta name="description" content="Mitchell Hashimoto 談 AI 寫的程式碼何時該讀、如何同時指揮幾十個 AI 代理，以及為何人的判斷力仍是關鍵">
+<meta name="keywords" content="影片學習, AI 代理, 軟體工廠, 程式碼審查, Mitchell Hashimoto">
+<meta name="kicker" content="Mitchell Hashimoto">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}
+.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}
+.meta p{margin:2px 0}
+.meta a{word-break:break-all}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}
+h2 .en{font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border-radius:10px;display:block;background:#111}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:0}
+a{color:#1d6fb8}
+li{margin:6px 0}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}
+#r-tk:checked~#panel-takeaways{display:block}
+#r-tk:checked~#panel-translation{display:none}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}
+.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li,.tk ul li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}
+.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+.tc{font-variant-numeric:tabular-nums;font-weight:600;color:#1d6fb8;text-decoration:none;margin-right:.45em;white-space:nowrap}
+.tc:hover{text-decoration:underline}
+.seg{margin:14px 0}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 暗色模式（影片學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .tc{color:#7db4e6}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#5b6b82" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5b6b82" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#7a8ba3" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#e8f2fa" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#f7fafc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7fafc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f7f7f7" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#555" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#555" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#888" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#888" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#eee" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#eee" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root:not([data-theme="light"]) svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root:not([data-theme="light"]) svg [fill="#2e7d32" i]{fill:#7fcf86}:root:not([data-theme="light"]) svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root:not([data-theme="light"]) svg [fill="#fdecea" i]{fill:#2e1d1a}:root:not([data-theme="light"]) svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#fafafa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafafa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#e5e5e5" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#f2f2f2" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#111" i]{fill:#0f0e0a}:root:not([data-theme="light"]) svg [stroke="#111" i]{stroke:#0f0e0a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .tc{color:#7db4e6}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#5b6b82" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5b6b82" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#7a8ba3" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#e8f2fa" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#f7fafc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7fafc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f7f7f7" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#555" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#555" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#888" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#888" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#eee" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#eee" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root[data-theme="dark"] svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root[data-theme="dark"] svg [fill="#2e7d32" i]{fill:#7fcf86}:root[data-theme="dark"] svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root[data-theme="dark"] svg [fill="#fdecea" i]{fill:#2e1d1a}:root[data-theme="dark"] svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#fafafa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafafa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#e5e5e5" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#f2f2f2" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#111" i]{fill:#0f0e0a}:root[data-theme="dark"] svg [stroke="#111" i]{stroke:#0f0e0a}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs.stuck{padding:6px 0}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}function set(on){if(on===t.classList.contains("stuck"))return;var n=nx(),Y=function(){return n.getBoundingClientRect().top+window.pageYOffset},a=n?Y():0;t.classList.toggle("stuck",on);t.style.marginBottom="";if(!on||!n)return;var m=base;for(var i=0;i<3;i++){var d=a-Y();if(Math.abs(d)<.5)break;m+=d;t.style.marginBottom=m+"px"}}new IntersectionObserver(function(e){var r=e[0];set(!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-t.offsetHeight-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body><main>
+<p class="eyebrow page-kicker">影片學習 · Mitchell Hashimoto</p><h1>如何在 AI 時代成為頂尖工程師｜Mitchell Hashimoto</h1>
+<p class="en-title">How To Be A Great Engineer In The AI Era | Mitchell Hashimoto</p>
+<div class="meta">
+<p><strong>頻道／作者：</strong>Ryan Peterman（The Peterman Pod 訪談，來賓 Mitchell Hashimoto；X 轉載：Jenzin @zujingpgg）</p>
+<p><strong>原片：</strong><a href="https://x.com/zujingpgg/status/2132683910668841092">https://x.com/zujingpgg/status/2132683910668841092</a></p>
+<p><strong>原始影片：</strong><a href="https://www.youtube.com/watch?v=qHrXR1KYVjg">https://www.youtube.com/watch?v=qHrXR1KYVjg</a>〈How To Be A Great Engineer In The AI Era | Mitchell Hashimoto〉，YouTube，1:13:16；X 轉載為全片</p>
+<p><strong>日期：</strong>原片 2026-12-14；轉載 2026-12-15</p>
+<p><strong>片長：</strong>73 分 16 秒</p>
+<p><strong>逐字稿來源：</strong>自動字幕（英文原片 YouTube；已對照創作者公開逐字稿與語音辨識校對）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。X 轉載貼文只附中文導讀，影片即 Ryan Peterman 的完整訪談；時間碼連到 X 轉載貼文（X 不支援跳秒），與 YouTube 原片時間一致。42:25–44:24 的贊助商廣告與 1:12:19 起的片尾也照譯。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<div class="tabs">
+<label for="r-tl" class="tl">逐字稿翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</div>
+<div id="panel-translation">
+<h2>開場 <span class="en">Intro</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:00</a><strong>Mitchell：</strong>可是我一審查，幾乎百分之百都會找到問題。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:03</a><strong>Ryan：</strong>這位是 Mitchell Hashimoto，HashiCorp 共同創辦人，後來卸下管理職回去當工程師，現在正在打造新一代的終端機（terminal）Rex。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:09</a><strong>Mitchell：</strong>這些模型缺少同理心，而同理心正是讓一個人真正卓越的東西。他們現在推出的一些東西我自己也在用，用了就想：你們自己有用過嗎？這不行，用起來感覺不對。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:22</a><strong>Ryan：</strong>你有沒有哪個觀點，現在聽起來有爭議，但你覺得將來會被證明是對的？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:31</a><strong>Mitchell：</strong>這話說出口真的很瘋狂。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:35</a><strong>Ryan：</strong>以下是完整的一集。</p>
+<h2>他還讀程式碼、寫程式碼嗎？ <span class="en">Does he still read and write code</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:41</a><strong>Ryan：</strong>這個話題在 Twitter 上討論很多，而且吵得很兇，但我想聽聽你的看法。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:49</a><strong>Mitchell：</strong>好期待，我完全不知道你要問什麼。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:53</a><strong>Ryan：</strong>我有朋友在 Anthropic，他們大概半年以上沒寫過程式碼了，也很少讀，說不定根本不讀，就是一直跟 Claude 對話。另一端則完全相反，有些人擔心 AI 造成的回歸問題（regression）、對程式碼缺乏理解，以及這些帶來的後續影響。我很好奇你站在這條光譜的哪裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">01:21</a><strong>Ryan：</strong>以現在模型這麼強，你還寫程式碼嗎？還讀程式碼嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">01:26</a><strong>Mitchell：</strong>寫，也讀，但比以前少很多。我有一則爆紅、很多人按讚的推文，我說：「我會讀程式碼。」就這樣。那則我以為只是回某個人，沒想到會爆，結果整個爆了。有人問：「你怎麼確保某件事會發生？」我就說：「嗯，我會讀它，搞懂它。」大家就把這解讀成我隨時都在讀所有程式碼。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">01:52</a><strong>Mitchell：</strong>但我真心覺得這裡有一條光譜：有些程式碼不讀不寫是合理的，大型語言模型（large language model，LLM）做得很好，放手讓它們去做就好；有些程式碼你大概就該自己讀、自己寫。我畫這條界線的方式是：這段東西的規格是不是寫得非常清楚？輸入的規格明不明確？有沒有好的測試套件（test suite），也就是一套驗證機制，不管是測試、形式化驗證，還是非正式的，只要能驗證它照預期運作就行。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">02:24</a><strong>Mitchell：</strong>舉例來說，我已經不讀的程式碼：我公司正要推出的新產品 Rex，裡面有接到 libghostty 的綁定（bindings）。libghostty 是它底下的終端機模擬器（terminal emulator）。Rex 裡有一套 Swift 綁定（bindings）負責建立終端機。那整套綁定（bindings），Swift 程式碼很多，我幾乎沒讀過。有讀過一部分，當然，但大部分我都沒讀。原因是 libghostty 那一塊品質非常高，審查得非常徹底。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">02:55</a><strong>Mitchell：</strong>而且它要做的事已經有人做過十幾次了。所以每次我說「好，現在做這個」，它都能拿 Ghostty 本身，還有十幾個其他終端機來驗證自己的成果，驗證到我信得過：只要它跑著自己的測試，就不會跟那些參考實作走偏，那就沒問題。我們現在還在 beta，但已經有十萬個使用者，錯誤幾乎……錯誤發生率非常低。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">03:20</a><strong>Mitchell：</strong>但另一方面，像 libghostty 這種東西，我還是每一行都審，因為它是非常底層的基礎元件，我要確保那裡每件事都做對。而 AI……我不想這樣說，這也不是要貶低誰，只是那些 AI 吹捧派就是不愛聽：我一審查，幾乎百分之百都會找到問題。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">03:46</a><strong>Mitchell：</strong>第一次從來不會完美，總有東西要收拾。而且還不是風格問題，是真的邏輯錯誤。所以我覺得審查很重要。另外在 Superlogical（譯註：Mitchell 的公司）這邊，我們也有大量 AI 輔助審查，Ghostty 也是。也就是說，手邊所有工具都該用上。我們人類在審，但也有大量 AI 在審。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">04:09</a><strong>Mitchell：</strong>這件事就不是非黑即白。大家喜歡把它講成開關，不是開就是關，但它其實是一整條光譜。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">04:16</a><strong>Ryan：</strong>那在那些 Swift 綁定（bindings）的情況，反對 AI 的人，我猜態度滿強硬的，他們會說東西會壞掉、你必須理解它，或者會有後續影響。我很好奇，在那些你不審查程式碼的領域，有沒有碰過事故或回歸問題（regression），東西壞了，讓你後悔沒讀程式碼？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">04:43</a><strong>Mitchell：</strong>沒有。我們在那裡遇到的錯誤，全都是在參考實作裡找到的，而參考實作是有審查過的。所以只要把參考實作修好，它就能……因為我下提示、打造那些綁定（bindings）的方式，就是要確保行為和參考實作一致。這就是我不必讀程式碼的原因：確保你的行為在每一種情況都和參考實作一致。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">05:05</a><strong>Mitchell：</strong>也有上游的錯誤，我們就修掉、重跑。修正之後，下游那條類似軟體工廠（software factory）的流程就會把它修好。所以這真的沒造成什麼問題。我覺得綁定（bindings）是非常適合的地方。還有個很酷的東西昨天剛出來，至少是我們錄這集的前一天。他們叫它什麼？Verified Garbage。你有看到嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">05:25</a><strong>Ryan：</strong>我沒看到，那是什麼？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">05:26</a><strong>Mitchell：</strong>喔對，我想是叫 Formally Verified Garbage。這是個正經的專案，名字叫 Formally Verified Garbage，是一套全部經過形式化驗證的密碼學函式庫。全部由 LLM 寫成，但每種架構都用組合語言各寫一份，因為針對特定機器的機器指令比較容易做形式化驗證，你確切知道週期數和時序，所以能防範時序攻擊之類的問題。</p>
+<figure><img decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/0008d72f8883.webp" alt="影片畫面"><figcaption>畫面（05:33）：Verified Garbage 的公告頁〈Announcing Verified Garbage: An experimental formally verified cryptography library〉（宣布 Verified Garbage：一套實驗性、經形式化驗證的密碼學函式庫），內文說明密碼學函式庫在效能、安全、可驗證性與跨平台之間的取捨。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">05:51</a><strong>Mitchell：</strong>但以前這樣做成本太高，因為要針對每一種可能的 CPU 架構、每一種可能的密碼學演算法去維護，人類負擔不起。但對 LLM 來說剛剛好。他們的說法是，而且我覺得這真的行得通：密碼學經過非常充分的驗證、測試，規格也定得非常清楚，CPU 架構的規格也非常清楚，把兩者配在一起，就能產出品質非常非常高、甚至可說是完美的成果，而且這樣會更安全。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">06:26</a><strong>Mitchell：</strong>我覺得這論點滿有說服力的。不過那是昨天才出來的。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">06:29</a><strong>Ryan：</strong>你提到像 libghostty 這種情況，你審查 AI 寫的程式碼，百分之百會找到問題。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">06:37</a><strong>Mitchell：</strong>差不多，對。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">06:38</a><strong>Ryan：</strong>那些問題長什麼樣子？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">06:40</a><strong>Mitchell：</strong>各種都有。跟人會犯的錯一模一樣。像是：「喔，你這裡重複做了不必要的工作。」libghostty 非常在意效能，所以重複的工作就該收斂掉。「你在這些系統上測過了，但忘了考慮 Windows。」或者就是這類基本的東西。「你修這個錯誤的方式，是幫它寫特例，而不是解決根本的通用問題。」</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">07:09</a><strong>Mitchell：</strong>對我這種在 AI 出現前就做了很久程式碼審查（code review）的人來說，這些都很熟悉，都是我預期會看到的東西，但它就是會發生。對。我覺得現實是，如果你把 AI 代理（agent）放進一個迴圈（loop），我想它會把這些全修好。但那很貴，而且我覺得對某些類型的軟體來說，預防勝於補救。所以我們一開始就盡量把這些問題擋掉。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">07:35</a><strong>Ryan：</strong>對，我每次都很意外。我有多出來的運算資源時，會叫它把整個程式碼庫掃一遍，清掉沒用到或重複的東西，結果它找到一大堆。這些東西一開始為什麼會在這裡？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">07:48</a><strong>Mitchell：</strong>它們有在進步一點，但對，這是個好玩的練習。這個很好。叫人去試這個練習很有趣：找個目標，像是「讓它更乾淨」「讓它更快」「讓它更怎樣」，然後一直跟 AI 代理（agent）這樣講，它就會一直找到東西。對我來說，這正好說明它們沒有好的判斷力。因為到了某個程度……尤其是「讓它更乾淨」這個特別好笑，到了某個程度它幾乎只是把東西搬過來又搬回去，根本沒意義。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">08:19</a><strong>Mitchell：</strong>這就是一個人類不會覺得合理的好例子。人不會這樣做。</p>
+<h2>AI 濫作是好事 <span class="en">AI slop is a good thing</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">08:25</a><strong>Ryan：</strong>你有一則推文講 AI 濫作（AI slop）可以是好事，還描述了情境。可以解釋一下嗎？因為這有點違反直覺。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/a462fde1c14a.webp" alt="影片畫面"><figcaption>畫面（08:30）：Mitchell Hashimoto 的推文（2026-05-07）：「AI 濫作（slop）其實是好事。濫作（slop）讓快速的平行實驗成為可能。其中的分寸與技巧，在於理解濫作（slop）存在的邊界，以及它該被清理到什麼程度。舉幾個例子：我正在研究某個系統的內部……」</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">08:36</a><strong>Mitchell：</strong>沒錯。對。所以我是兩邊都贏也兩邊都輸，因為 AI 吹捧派又愛我又恨我，AI 末日派也又愛我又恨我，因為我的立場就是我說的，那是一條光譜。脈絡很重要。所以沒錯，濫作（slop）、沒人讀過、甚至寫得很爛的程式碼，可能非常好。對我來說最極端、最明顯的好例子就是概念驗證（proof of concept）、展示用的程式碼。你知道，我以前當過高階主管，底下有幾十萬……不是幾十萬，是幾百到幾千名工程師。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">09:14</a><strong>Mitchell：</strong>你會碰到有人說：「我覺得這個點子不錯，要花三週才能知道它好不好。」就是價值驗證。「這對公司可能很有幫助，但展示要做三週，我們排個會議吧。」這種事不該再發生了。如果有人來找我說「我覺得這是個好點子」，你會想：你應該早就隨便拼一版出來了，不然今天下午就做個展示給我看。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">09:37</a><strong>Mitchell：</strong>現在已經沒有理由花一週去驗證一個基本概念了。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">09:43</a><strong>Ryan：</strong>然後等它比較接近正式上線、有使用者了，</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">09:47</a><strong>Mitchell：</strong>就該多花點時間。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">09:48</a><strong>Ryan：</strong>我覺得這個取捨在軟體工程裡一直都成立，只是現在多了完全不看程式碼這個選項。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">09:59</a><strong>Mitchell：</strong>完全不看程式碼。我是說，完全不看程式碼有太多好處了……東西（不是人，是東西）可以在你不能工作的時候工作，這對我來說是很大的一點。我們剛過完一個假期，這集就是假期剛結束時錄的。整個假期我都讓 AI 代理（agent）在跑。它們不用放假，就讓它們一直跑。還有就是，這本來就存在，只是以前你可能有三週的概念驗證（POC）期，接著六個月的實作期來做正式品質的東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:27</a><strong>Mitchell：</strong>現在大概……概念驗證（POC）期最好是一天。然後也許一個月實作，而且這樣大概還算慢的。因為有 AI，事情應該更快。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:39</a><strong>Ryan：</strong>這不該有爭議，但你有些推文在講理解程式碼的價值。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:47</a><strong>Mitchell：</strong>對，我覺得那很關鍵。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:48</a><strong>Ryan：</strong>我很好奇，你要看到模型做到什麼，才會放寬這個限制，就算是關鍵程式碼也一樣？</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/5759eb958510.webp" alt="影片畫面"><figcaption>畫面（10:49）：Mitchell Hashimoto 的推文（2026-09-16）：「『白板答辯（whiteboard defense）』：我應該能隨時把你拉到一旁，請你解釋你推出過的任何面向客戶的系統。你應該能清楚說明它怎麼運作，並為你做的決定辯護。這是我衡量 AI 使用是否負責任的標準。」</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:57</a><strong>Mitchell：</strong>對我來說，關鍵在於這段程式碼在哪個領域？我們有哪些防線，這些防線是怎麼建立、怎麼驗證的？有沒有測試？有沒有模糊測試（fuzzing）？有沒有人工稽核？會不會直接上正式環境？把這些全都權衡過，我想就能得出正確答案：你需要對產出的東西理解到什麼程度。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">11:21</a><strong>Mitchell：</strong>你可以把這框成 AI 的問題，但我覺得這是好的授權者的招牌特質之一。回顧我這 15 年的職涯，我的體會是：隨著你越來越資深，底下的人越來越多，直屬的和間接的，整個層級，你能不能正確排出哪些事情需要你用經驗去關注，這是一個招牌的正面特質，</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">11:53</a><strong>Mitchell：</strong>屬於好主管的特質。如果你是爛主管，招牌特質之一就是什麼都微觀管理（micromanage）。做成的事情不多，你又忙得要命，因為每件事都要看；而且從人的角度來說，你也沒讓底下的人成長，因為你把他們當成工具，每件事都要你一一交代。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">12:14</a><strong>Mitchell：</strong>我一直把 AI 看成是在逼每個人變成主管。而我們幾十年來就知道，我讀過好多這方面的書，我們幾十年來就知道，成為主管是要學的。如果你逼每個人一下子變成主管，會有摩擦很合理。所以繞了一大圈想說的是：白板答辯（whiteboard defense）對我很重要，但有些部分不是，因為其中有細微差別，而知道什麼時候是哪一種，這很重要。</p>
+<h2>現在的模型相當於哪個級別的工程師？ <span class="en">What level of engineer are models like today</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">12:47</a><strong>Ryan：</strong>說到現在的模型，你剛才提到在軟體工程職級、層級這類脈絡下的授權。你覺得現在這些模型如果當成人類軟體工程師，大概是哪個級別？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">13:01</a><strong>Mitchell：</strong>就拿 Claude 和 Opus 當主要例子。我是說，它們非常資深。我會說它們非常資深。它們犯的菜鳥錯誤都不是技術上的。所以我才很難回答，因為這是個招牌特徵，我在人身上也看過，對我來說是個招牌特徵。如果拿人來比喻，這些模型是非常非常資深的技術人員，但它們缺少同理心，而同理心正是讓一個人真正卓越的東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">13:32</a><strong>Mitchell：</strong>當然也有人主張同理心會出現。我不知道。也許我完全……我不是說它不會有，只是今天還沒有。你會在這種地方看到：這些模型非常擅長解決問題。你給它一個問題，它真的會解決，而且通常解得不錯，但它會忽略使用者用起來舒不舒服。你的解法是不是讓使用者很難設定？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">13:59</a><strong>Mitchell：</strong>你的解法是不是在新手引導流程裡多加了一個步驟？同樣地，有人會說你可以透過提示之類的方式把這些都框住、處理掉。我就想，當然可以，但那是更多工作。就像你得教人一樣，你也得教這些東西。所以一開始，我會說它們在知識上非常資深，但需要大量指導才能進入狀況。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">14:19</a><strong>Mitchell：</strong>而在同理心這一塊，我還沒看到指導值得投入到可以讓人直接放手的程度。好笑的是，這真的是那種學業非常傑出的人的招牌特質。我要在這裡概括一下，當然有例外，但我面試、聘過幾千名工程師，一般來說我一直看到這種情況：MIT 畢業、全班第一的人來面試，你錄取他，他的技術能力非常好，但跟人合作、理解客戶的能力，在那條光譜上的理解和程度非常孩子氣。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">15:03</a><strong>Mitchell：</strong>我一直說，學術環境很擅長把事情變成：你要嘛有解，要嘛沒解，有點非黑即白。你解出問題，打個勾，拿到 A，對吧？你做得很好。可是真實世界是一片灰色地帶，整個世界都是深淺不一的灰，全是取捨。你選了這個，那個就變差，很少有全部都贏的時候。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">15:29</a><strong>Mitchell：</strong>這就是學習真實世界困難的地方。我覺得這些模型正處在那種環境裡。</p>
+<h2>哪些技能還有價值？ <span class="en">What skills remain valuable</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">15:35</a><strong>Ryan：</strong>假設有個軟體工程師在思考未來。照你剛才說的，聽起來那些很細的技術知識和能力可能會變成、甚至已經變成大宗商品（commoditized）。如果你要給軟體工程師職涯建議，這是不是代表其他那些東西，你說的灰色地帶，才是你預見未來價值所在？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">16:02</a><strong>Mitchell：</strong>對，我同意。而且我覺得一直都是這樣。這一直都成立，因為那些很細的技術細節你很快就會畢業。如果用傳統的年紀來算，就算到了 30 歲，你也會開始脫離那些細節，因為你開始當主管、開始授權，開始看不到確切的細節。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">16:24</a><strong>Mitchell：</strong>感覺完全一樣。只是現在的問題是，這件事被壓縮到你職涯一開始就發生了。你一入行就不那麼清楚那些細節。所以我覺得這是對的。但我還是要稍微修正一下：我仍然覺得理解基本功很重要。我發過推文講這個，你還是需要了解電腦怎麼運作。只要你懂電腦怎麼運作，其他一切其實都會變簡單。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/1aaf65e4b79d.webp" alt="影片畫面"><figcaption>畫面（16:45）：Mitchell Hashimoto 的推文（2026-11-09），引用 Seiji（@HeapSmasher）「出乎意料地多人不知道 macOS 上的 Docker 其實是一台虛擬機」：「這是篩掉我不想共事的人的好方法。請理解電腦怎麼運作。這甚至不是理解 Docker 的問題。任何做軟體的人都應該在高層次上知道各層怎麼運作，而這已經是非常非常高的層次了。」</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">16:48</a><strong>Mitchell：</strong>這在 AI 之前就成立。有人在 X 上問我，因為我們公司的 Windows 應用程式是用一種有點冷門的語言 Odin 寫的。他們問：「你怎麼用 Odin 做出圖形介面的？怎麼做到的？」我就說，語言不重要。只要你懂硬體怎麼運作、懂 Windows 怎麼運作，你就能用……我用哪種語言都做得出來。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">17:13</a><strong>Mitchell：</strong>那不重要。同樣地，只要懂基本功，其他一切都變簡單。我覺得這一直都成立。大家常把 AI 比喻成編譯器（compiler）：以前人寫組合語言，後來因為編譯器（compiler）夠好就不寫了，開始寫（高階語言）。那個論點漏洞很多，但我要再指出另一個。其中一個漏洞是：在整個過程裡，人從來沒有忘記電腦怎麼運作。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">17:39</a><strong>Mitchell：</strong>有些人可能忘了，但比較優秀的工程師都還是懂電腦怎麼運作。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">17:45</a><strong>Ryan：</strong>我在業界工作、跟人聊天的時候，常覺得有這種想法：技術最強的軟體工程師不見得會往上爬。有些人或許很有政治手腕，於是技術強的人看著政治手腕強的人說：「這傢伙很爛，他只是知道該跟誰講話。」</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">18:16</a><strong>Ryan：</strong>我覺得在大公司尤其如此。如果有人抱持這種觀點，覺得那些技能就是政治、空泛的鬼話，你會跟他說什麼？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">18:27</a><strong>Mitchell：</strong>我會說，我同意，但兩者兼具更好。你說得對，全部都對。這和大學畢業後認識這個混亂世界屬於同一類，是你出社會會學到的事。公司，你知道，甚至可以擴大到整體經濟，一切都是。我們活在人類的社會建構裡，所以人際社交能力能讓你走得非常非常遠，因為在我們的體系裡能不能往上爬，是由人的決定驅動的。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">18:59</a><strong>Mitchell：</strong>所以如果你讓人……如果你討好人，通常會混得很好。但也有人只有單一面向，你在整個美國企業界都看得到，我看到的情況有點丟臉，我替他們覺得丟臉。這種人有點像笨蛋，你跟他們聊，一開始還好，可是一深入就發現：喔，你根本一點才能都沒有。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">19:24</a><strong>Mitchell：</strong>你的才能就是講話。那也有價值，但更好的是找到……這在每家公司也都有。你總會找到這種主管，每家公司至少有一個，你會發現：喔，你超會跟人溝通、理解客戶、理解使用者、理解同事，但同時你也是個天才。所以我覺得兩者兼具更好。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">19:48</a><strong>Ryan：</strong>照我的理解，你創業的時候，以及整個職涯，你都是技術優先、超強的工程師，那一直是你的熱情所在。那第二組技能、跟人溝通的能力，你是怎麼培養的？是天生的，還是慢慢練出來的？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">20:13</a><strong>Mitchell：</strong>我完全不覺得是天生的。我從小就是害羞的孩子，從來沒站上過舞台，也從來不習慣那樣。大概是高中才開始走出自己的殼。但轉到大學和職場這段，我覺得非常是學來的。而且有點是從電動學來的。我從小就打很多電動。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">20:36</a><strong>Mitchell：</strong>現在有小孩了，打得少很多，但整個 20 幾歲我都打很多電動。打電動的人應該會懂我接下來要講的。你常打嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">20:45</a><strong>Ryan：</strong>常打。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">20:45</a><strong>Mitchell：</strong>好。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">20:46</a><strong>Ryan：</strong>你都玩什麼遊戲？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">20:47</a><strong>Mitchell：</strong>各種都玩。我等一下要講的，主要是集換式卡牌或策略遊戲。像《星海爭霸》（StarCraft）或《魔法風雲會》（Magic）這一類。不同類型的遊戲會有點不一樣。但如果你玩這些策略遊戲，甚至是《魔獸世界》（World of Warcraft）那種團隊遊戲，就會有……我就用《星海爭霸》的術語，會有所謂的宏觀操作（macro）和微觀操作（micro）。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">21:13</a><strong>Mitchell：</strong>微觀操作（micro）是你能做的個別動作；宏觀操作（macro）則是理解更大的局面：其他一切怎麼運作、你在其中的位置，確保你把大方向的棋走對。我一直用這個比喻。我在技術世界裡很自在，可以把每件事都微調好，但我意識到……因為我玩這些遊戲，也想把遊戲玩好，</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">21:39</a><strong>Mitchell：</strong>所以那還好。但我明白人生裡也有微觀操作（micro）與宏觀操作（macro）之分。我開始用這個角度去想，因為那對我來說很熟悉。於是我開始研究這些概念：人是怎麼升遷的？為什麼？試著理解一切的宏觀操作（macro），融入這個體系。有時候大家聽我這樣講會不高興，因為人生是很嚴肅的，但我也會說，人生某種意義上就是一場遊戲。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">22:08</a><strong>Mitchell：</strong>有規則，也有可以說是贏和輸的方式。而我把事情當成遊戲來看的時候，總是做得比較好，在策略上對我也比較說得通。所以我把每件事，學校、第一份工作、經營公司，都當成遊戲來看。不是要把它看輕，而是它有策略，有做得好和做得差的方法，也有練習的方法。我就是這樣看事情的。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">22:39</a><strong>Ryan：</strong>我覺得很多人……我想大家一聽到電動，第一個念頭就是它沒有生產力，對人生沒有加分。回頭看，你覺得電動對你的人生有幫助嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">22:54</a><strong>Mitchell：</strong>有，我覺得有。重點是平衡，對吧？如果你人生什麼都不做，整天打電動，除非那是你的工作，像實況主之類，不然大概沒什麼生產力。但如果你玩得有節制，又能從中學到東西，我覺得有。就像我說的，對我個人來說是有的。我覺得回頭看我玩過的各種遊戲，都能從中帶走一些東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">23:16</a><strong>Mitchell：</strong>連我女兒，她現在三歲，我們剛開始一起打電動，或者說她比較是在旁邊看，但我會讓它變成互動的。我會按暫停，跟她討論：「你說，我們接下來該怎麼做？你想做什麼？」我覺得這能培養解決問題的能力，還有「接下來發生什麼由你掌控」的感覺。它不只是一齣節目。你犯錯，我們就會輸。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">23:38</a><strong>Mitchell：</strong>你要跟我說嗎？我就是覺得它有好處。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">23:44</a><strong>Ryan：</strong>你心目中史上前三名的電動是哪些？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">23:46</a><strong>Mitchell：</strong>史上前三名大概得是單人遊戲。像《艾爾登法環》（Elden Ring），還有……我玩了十年《爐石戰記》（Hearthstone），所以應該把它算進去。我覺得集換式卡牌遊戲很酷。我沒玩《魔法風雲會》，因為它的數位版體驗沒那麼好，我又不想買實體卡。</p>
+<h2>他現在的 AI 工作流程 <span class="en">His current AI workflow</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">24:06</a><strong>Ryan：</strong>這是今年的事，但在 AI 的時間線上感覺像好幾年前了。你寫過一篇文章，講你當時的 AI 工作流程，以及你是怎麼開始用 AI 的。從那之後變了很多。我記得那大概是三月左右。從三月到現在，對你來說最大的改變是什麼？你現在的 AI 工作流程是什麼？</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/e44329a42f8a.webp" alt="影片畫面"><figcaption>畫面（24:13）：Mitchell Hashimoto 部落格文章〈My AI Adoption Journey〉（我的 AI 採用歷程，2026-02-05）目錄：Step 1: Drop the Chatbot（丟掉聊天機器人）、Step 2: Reproduce Your Own Work（重做自己的工作）、Step 3: End-of-Day Agents（下班前派出 AI 代理）、Step 4: Outsource the Slam Dunks（外包十拿九穩的工作）、Step 5: Engineer the Harness（打造運作框架）、Step 6: Always Have an Agent Running（隨時讓一個 AI 代理在跑）、Today（現在）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">24:26</a><strong>Mitchell：</strong>對，我忘了我那篇怎麼收尾的，所以很難說哪裡變了。但我現在的狀況是……我知道我在那篇裡說過，我試著隨時讓一個 AI 代理（agent）在跑，但我也承認我做得很差。我覺得現在好多了。那時候我同一時間大概只有一兩個 AI 代理（agent）在跑，現在同一時間大概有幾十個。不過要做到這樣，比較是靠一種軟體工廠（software factory）式的做法：我有一些協調器（orchestrator），它們可以跨機器啟動更多 AI 代理（agent）執行。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">25:02</a><strong>Mitchell：</strong>所以現在大致的樣子是……我一直想寫篇部落格講這個……大致的樣子是：每個大任務我都有一個協調器（orchestrator）AI 代理（agent），通常是 Claude。它通常是最……目前它是最先進的模型，所以通常是 Claude。它啟動後，會花很多 令牌（token）擬一份計畫。計畫通常會拆成……說真的，有時候超過 100 個任務。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">25:32</a><strong>Mitchell：</strong>因為我下提示的方式之一，是要求每個任務都要人類可以審查。也就是大小要是我真的能坐下來審的程度。我不想看到一個 80,000 行的 PR。所以它會拆成一大堆。一個任務不見得就是一個直接進 main 的 commit，可能四個任務是一個分支，但我要每個 commit 都能單獨審查。我就是設了這樣一套提示系統。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">25:56</a><strong>Mitchell：</strong>它會產出一份列了所有任務的文件，然後自動派發，在 工作樹（worktree） 裡開始做這些任務。這些我都是透過我們正在做的軟體來進行。所以它會派發。比如說我有 macOS、Windows、Linux、FreeBSD，我到處都有機架伺服器在跑，它會把任務派給它認為最合適的那台機器上的 Claude，同時平衡負載。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">26:17</a><strong>Mitchell：</strong>如果要跑基準測試（benchmark），它會決定在這邊跑、保持隔離，讓機器很安靜。如果不太需要跑基準測試（benchmark），我們就在這邊跑 50 個 AI 代理（agent），沒問題，因為大多是在編輯檔案。它把這些都跑完，產出一個收件匣，列出我需要審查的東西。然後我就一一看過、審查。我設好提示，讓我跟它說的時候……我把所有任務編號，T1 到 T100。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">26:41</a><strong>Mitchell：</strong>如果我說「我接受 T5」，它就會做第二輪審查，另外開一個 AI 代理（agent），在我審完之後再做一次對抗式審查（adversarial review）。通過的話，它就建立分支、送出去，接著做該做的事。所以這比較接近軟體工廠（software factory）。同樣地，看任務而定，有些我會讓它從頭跑到尾。我會跟它說：「你不用審，拆開就好，但要用我看得懂大局的方式來做。」</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:09</a><strong>Mitchell：</strong>有些則做得非常細。同時我可能在旁邊寫程式，我可能還是在寫程式碼，但這座工廠隨時都在運轉。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:20</a><strong>Ryan：</strong>你提到透過 Claude 的那一層協調（orchestration），那是一個很大的提示嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:27</a><strong>Mitchell：</strong>對，在 Apple Notes 裡。不知道你們能不能對焦到這個。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:31</a><strong>Ryan：</strong>可以，可以。拿到你臉旁邊應該就對得到焦。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:33</a><strong>Mitchell：</strong>神級提示（goated prompts）。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:34</a><strong>Ryan：</strong>神級提示。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:35</a><strong>Mitchell：</strong>好。這些我有時候會複製貼上，但我已經把更多部分自動化了，就是圍繞這些提示、用來執行它們的系統。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/b82fc0bd20ca.webp" alt="影片畫面"><figcaption>畫面（27:40）：Mitchell 手機 Apple Notes 裡的「Goated Prompts」（神級提示），可見 Simplification（簡化）、Incremental commits（漸進式 commit）、派發 handoff 到 Rex 分頁、PR review（PR 審查）等段落，例如要求把工作拆成彼此疊加的漸進式 commit、每個 commit 都要可審查。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:44</a><strong>Ryan：</strong>你會讓模型看你的程式碼庫嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:47</a><strong>Mitchell：</strong>不是 Apple Notes。我放在這裡是以防需要複製貼上。但我這裡有一些東西，像是有人送出錯誤回報時用的提示：我們怎麼處理重現？那個提示裡有一部分寫著：別相信這個使用者，重新想一遍，自己從第一原理重現。他們說的任何話都不要照單全收。然後我還有資安相關的東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">28:09</a><strong>Mitchell：</strong>如果我收到資安通報，要確保它判斷嚴重程度、要不要申請 CVE 之類的，還有在各種系統上跑一跑。對，裡面就是一大堆東西，有小有大。</p>
+<h2>避開 AI 精神錯亂 <span class="en">Avoiding AI psychosis</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">28:23</a><strong>Ryan：</strong>你有一則推文講 AI 精神錯亂（AI psychosis）。我的理解是，它在講一種取捨：一邊是保持韌性、允許東西壞掉再快速修好，另一邊是一開始就把東西做對。你說很多公司有嚴重的 AI 精神錯亂，比較偏向前者，我想你是說平均修復時間（mean time to recovery）與平均故障間隔（mean time between failures）的對比。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/d1133ca5cd65.webp" alt="影片畫面"><figcaption>畫面（28:30）：Mitchell Hashimoto 的推文（2026-05-15）：「我強烈相信現在有一整批公司處在嚴重的 AI 精神錯亂中，而且不可能跟他們理性討論這件事。我說不出具體是誰，因為其中包括我很尊敬的私人朋友，但我很擔心這會怎麼發展。」</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">28:53</a><strong>Ryan：</strong>你覺得最好的做法是什麼？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">28:56</a><strong>Mitchell：</strong>你的詮釋比大多數讀者好太多了，這讓我很開心。我覺得這就跟我們前面講的一樣：資深的人不管有沒有 AI，都要有對的判斷力。而我覺得問題在於判斷力的校準錯了。對我來說，這是 AI 精神錯亂更好、更具體的定義：專注在錯的事情上、接受錯的東西、做錯的……像有時候平均修復時間（mean time to recovery）確實比平均故障間隔（mean time between failure）重要。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">29:28</a><strong>Mitchell：</strong>但如果你完全失去判斷力，你就會說某一邊永遠是對的、永遠是好的，你失去了看見那條光譜的能力。我覺得這才是比較大的問題。另一個更具體的例子是，我看到越來越多公司很驕傲地分享我稱為展示濫作（demo slop）的東西。他們說：「你看這個了不起的成果。」可是不管有沒有 AI，那都不是什麼好成果。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">30:00</a><strong>Mitchell：</strong>它也許能動。AI 很擅長讓東西能動，但說到呈現給使用者，這真的很糟、很醜、沒有美感。這種東西很多，我看了就想：你是瘋了嗎？我開始想，我知道我認識的很多人，在 AI 之前推出的軟體在我看來很美。我說的甚至不是程式碼，是用起來的感覺很美的軟體。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">30:24</a><strong>Mitchell：</strong>他們現在推出的一些東西我自己也在用，用了就想：你們自己有用過嗎？這不行，用起來感覺不對。這時我就開始覺得：這裡到底發生什麼事？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">30:36</a><strong>Ryan：</strong>你覺得這些以前判斷力很好的人，為什麼現在會 AI 精神錯亂？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">30:43</a><strong>Mitchell：</strong>我的看法是，那群人過度看重「讓東西能動」，而輕忽「讓東西好用」。有 AI 之後，因為讓東西能動太容易了，你很容易沉醉在不斷推出能做事的東西，而忘了大局：這些東西組合起來怎麼運作？人實際用起來感覺如何？而不只是紙面上能做事。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">31:15</a><strong>Mitchell：</strong>我真的很……我不知道，我對這件事感受很強烈，因為我創辦 HashiCorp 時，我們在基礎架構上做的很多事，動機都來自我在基礎架構領域工作的經驗：感覺所有軟體都是為電腦做的，不是為自動化、為電腦做的，人是事後才想到的。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">31:35</a><strong>Mitchell：</strong>那是 15 年前。我就想：我要做出人用起來很有趣、對電腦也很好用的軟體。我不知道，有人會抱怨我做的某些軟體，但我確實覺得，大致上你用像 Terraform 這種東西，整體來說是滿有趣的。有時候很讓人抓狂，但跟之前的東西比起來，滿有趣的。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">31:59</a><strong>Mitchell：</strong>所以現在這讓我很煩，因為我看到很多工具型軟體，而現在做一個有介面的工具型軟體很容易，但它就是感覺非常功能取向。我不知道，我又要講一句很籠統的話了：我過生活、用電腦，是為了享受、為了看到美的東西、為了在過程中得到樂趣。用那種只為了完成任務而存在的軟體，一點都不好玩。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">32:29</a><strong>Ryan：</strong>對，這讓我想到你一則講「成果」與「成果機器」（outcomes versus outcome machines）的推文。我覺得天真地想，達成成果就是好事，但你可以解釋一下，再多想一步、去思考成果機器有什麼好處，以及那是什麼嗎？</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/f222dc7f99bd.webp" alt="影片畫面"><figcaption>畫面（32:34）：Mitchell Hashimoto 的推文（2026-09-02）：「小心那些執著於成果、而不打造成果機器的人。有了 AI 比以前更糟，但這種人以前就有。短期結果凌駕一切等等。別掉進這個陷阱。投資在打造扎實的基本功、看不見的支撐，成果自然會流出來。」</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">32:48</a><strong>Mitchell：</strong>因為 AI，取得成果比以往任何時候都容易。但以前很難、現在也依然很難的，是打造一部對的機器，持續產出對的成果。那才是真正的挑戰。我覺得大家看那些成功的大公司，或者成功的大……不是公司，是專案，像免費、開源、非營利的專案，很容易只看技術，然後說：「這也沒那麼複雜嘛。」</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">33:12</a><strong>Mitchell：</strong>成果本身沒那麼難。難的是建立一套體系，讓幾十到幾千個人能持續產出達到某種……不管他們的指標是什麼的軟體。我是說，到那個層次就是文化了，不管是功能、品質、美感還是安全。但要打造那部機器，如果是公司，還要打造一部能賺錢的機器，一部賺錢機器。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">33:41</a><strong>Mitchell：</strong>那才是難的部分。所以，對，我覺得我們正處在這個階段。我希望大家能走出來，我覺得我們沉醉在創造成果的力量裡。很好玩。但我還沒看到證據顯示我們能走得更快，而我們仍然需要打造成果機器。那依然很難。</p>
+<h2>程式語言還重要嗎？ <span class="en">Do programming languages matter still</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">34:03</a><strong>Ryan：</strong>你剛才提到選了 Odin 這個語言，它滿小眾的。我覺得網路上大家很愛爭這個語言比那個語言好。可是同時，我看到有人把整個程式碼庫從一種語言改寫成另一種。這種可轉移性讓我懷疑，這類爭論到底還重不重要。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">34:31</a><strong>Mitchell：</strong>我是說，不重要。我覺得大家問我為什麼不……為什麼選 Zig 不選 Rust，我就說：因為我喜歡。這是人的選擇。我覺得這會一直反覆出現。我很多決定都是從人的情感角度出發的。雖然我自認是非常技術的人，而且很在意……尤其在 libghostty 那邊，很在意我們產生的每一條 CPU 指令和程式碼的正確性。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">34:55</a><strong>Mitchell：</strong>這些我都在意，但我的第一驅動原則，是一個東西讓我這個人有什麼感覺。我寫 Zig 的時候喜歡它，寫 Rust 的時候不喜歡。就這樣，結論：我要寫 Zig。就這樣。這跟 Rust 社群的人無關，跟 Rust 專案的使命也無關。我這樣說的時候，有時候大家會覺得被人身攻擊。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">35:19</a><strong>Mitchell：</strong>我就說，不是那樣。那就像冰淇淋口味，我選了我的口味，不重要，我不在乎你選什麼。而且我覺得現在有了 LLM，語言就更不重要了。我覺得十年前，如果我十年前創這家公司，我不會允許 Windows 用戶端用 Odin 寫，因為我會想到：這很難招人。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">35:42</a><strong>Mitchell：</strong>這很難訓練人。我們對它了解不夠，搞不清楚這個語言能力範圍的邊界情況（edge case），因為一旦搞砸，轉換成本會太高。而現在對我來說這重要多了……不，是不重要多了，因為我覺得你能學得快很多，也能換得快很多。對，沒問題。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">36:04</a><strong>Ryan：</strong>那假設有人不執著於任何語言，正在做東西，只是想決定要用哪個語言。你會跟他說真的完全沒差嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">36:19</a><strong>Mitchell：</strong>如果他們經驗不多，我會說選生態系比較大的語言。說真的，到了現在，這樣就有更多訓練資料，讓 LLM 幫你做出對的決定，就選那個。所以我會避開小眾語言；但如果是資深的人，我會比較放心，因為他們能理解發生了什麼事。不過對，我會說，看你在做什麼、在技術堆疊的哪一層，選像 Rust、JavaScript，甚至 PHP 這種真的很成熟的語言，完全沒問題。</p>
+<h2>GitHub 不適合嚴肅的軟體開發 <span class="en">GitHub isn't for serious software development</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">36:52</a><strong>Ryan：</strong>我記得今年稍早大家很常在討論 GitHub 的穩定性，後來我看到你寫了一篇文章，說要把 Ghostty 搬離 GitHub。但我昨天去看了那個 repo，我在做功課，發現開發還是很活躍。所以我很好奇，你怎麼看 GitHub 作為嚴肅軟體開發的平台？</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/bf3e894bc7ef.webp" alt="影片畫面"><figcaption>畫面（37:03）：Mitchell Hashimoto 的推文（2026-04-28）：「Ghostty 要離開 GitHub。我是 GitHub 第 1299 號使用者，2008 年 2 月加入。18 年多來我幾乎每天都上 GitHub。我的專案要放哪裡從來不是問題：一律放 GitHub。說這話我非常難過，但是時候了。」附連結〈Ghostty Is Leaving GitHub〉（mitchellh.com）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">37:16</a><strong>Mitchell：</strong>我們越來越接近了。這是個大工程，比我們想的還大。我們大概知道要搬去哪裡，但把 持續整合（CI） 移走、把所有東西搬出來一直很有挑戰。所以我們還是在計畫搬離 GitHub，只是花的時間比較久。不過我很慶幸我們開始做了，因為我想這筆時間成本不管什麼時候都得付。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">37:39</a><strong>Mitchell：</strong>一旦摸清路徑，以後就會快很多。很難。現在還是……我公司在 GitHub 上，我們不是開源的，所以其實不一定要在那裡。我們要推出伺服器、Windows 用戶端、Mac 用戶端、iOS app。我覺得到現在每週還是會碰到發布被卡住：排定的發布推不出去，因為發生某種服務中斷，部分中斷，不管哪種。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">38:10</a><strong>Mitchell：</strong>它影響到我們，而且干擾超大。所以我才會說，我不覺得那是做嚴肅工作的地方。做嚴肅工作的地方不會每週都中斷，讓你的工作方式變糟。好吧，他們一直在進步，他們也有說法，我有看到。我看了他們的主題演講，講他們的 Git 基礎架構現在能撐住這一切，而他們所有活動量的圖表，因為 AI 幾乎是直線往上衝。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">38:40</a><strong>Mitchell：</strong>我完全能理解。但說到底，我是客戶，我不是來聽藉口的，我只是來把事情做完的。所以如果你……你的意思是……他們那樣講的時候，我心想：喔，他們的意思是他們撐不住。我接收到的訊息是：「我們因為這樣掛了。」我就想：喔，所以你們掛了？你要跟我說的就是這個？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">38:59</a><strong>Mitchell：</strong>因為那是我唯一在乎的。我不是來同情你的。我確實替你感到難過，但我也得把事情做完。所以，我替你難過，再見。你知道，大概就是那樣。到那個地步，就跟任何商業關係一樣。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">39:14</a><strong>Ryan：</strong>替代方案顯然比較穩定、效能比較好嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">39:19</a><strong>Mitchell：</strong>看情況，是一條光譜。我想我應該……我一直猶豫要不要說 Ghostty 會搬去哪裡，因為不想讓大家……萬一我們改變主意。但我們很可能會搬到 Tangled。是 Ghostty 要搬。我覺得這對 Ghostty 很合理。原因之一是我們能自行部署（self-host）很多東西。這樣如果掛了，唯一能怪的就是我們自己。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">39:40</a><strong>Mitchell：</strong>我寧願自己扛這個責任。我也發過推文講這個：我覺得很多 SaaS 業者和雲端業者，從基礎架構到軟體層，讓我們誤以為自行部署（self-hosting）很難。但自行部署（self-hosting）只有在網際網路規模才難。沒錯，經營 GitHub 非常困難，我完全尊重那個問題。但為 15 個核心推送者、也許幾千個讀者經營一個 Git repo，並沒有那麼難。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">40:16</a><strong>Mitchell：</strong>頂多偶爾遭到 DoS 攻擊（DoS attack）時，你掛掉的機率大概會比在大平台上高，但那很少見。而且，至少這樣你能掌控自己的停機。像是如果我們遭到 DoS 攻擊（DoS attack），我就把公開存取關掉，只讓核心維護者存取那台機器。至少……我想要看攻擊打在哪裡，我們能在哪裡擋。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">40:40</a><strong>Mitchell：</strong>但至少我們能用這種方式繼續工作；SaaS 業者則是個黑盒子，我們只能仰賴他們的正常運作時間。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">40:48</a><strong>Ryan：</strong>你發那篇文的時候，滿公開的。我很好奇，</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">40:52</a><strong>Mitchell：</strong>那時真的很煩。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">40:53</a><strong>Ryan：</strong>GitHub 有沒有人來聯絡你。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">40:56</a><strong>Mitchell：</strong>算有吧。對。我發那篇文的時候，我是說，那時我們已經連續好幾週每天都在停機，我真的受夠了，非常煩。讓我這麼煩的部分原因是，我前面某個時候提過，我現在當爸爸了，每天工作的時段非常固定。以前如果東西掛了，我會想：晚點再弄就好。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">41:21</a><strong>Mitchell：</strong>沒關係。但現在是，我就只有這幾個小時能工作。如果你在這段掛掉、那段才恢復，那時我已經要陪家人了，我不工作了。所以就像我說的，我坐到電腦前就是要把事情做完。如果它妨礙我把事情做完，我就得換別的，因為我已經沒時間耗在上面了。所以我那時非常煩。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">41:41</a><strong>Mitchell：</strong>對，GitHub 有各種層級的人來聯絡我。我覺得每個來聯絡的人都非常好意。那看起來是一部非常龐大的機器，有很多……我們聊過政治，我覺得那裡有很多我不完全了解的政治在運作。說到底，就像我說的：我是付費客戶。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">42:09</a><strong>Mitchell：</strong>我只是想要，你知道，你買三明治，就拿到三明治。我不需要買了三明治，還聽你講要弄到番茄放進三明治有多難。我會說，老兄，那是你的問題，我要三明治裡有番茄。如果你給不了，我就去買別的三明治。說到底我就是這樣想的。</p>
+<h2>贊助商廣告 <span class="en">Sponsors</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">42:25</a><strong>Ryan：</strong>OpenAI、Anthropic 和 Cursor 都用這個產品讓工作更輕鬆。WorkOS 是一個 API 平台，能幫你的應用程式加上企業級功能，像是單一登入（SSO）、SCIM 和角色型存取控制（RBAC）。這些是你賣給其他公司時需要、但不是你主要在做的東西。現在他們又加強了對 AI 代理（AI agent）的支援。例如 Auth for Agents 讓每個 AI 代理（agent）有自己的身分，用短效、限定範圍的 令牌（token），而不是一把長效的 API 金鑰。這樣出問題時，你可以撤銷一個</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">42:55</a><strong>Ryan：</strong>工作階段，底下的一切就跟著失效。他們還有一個功能叫 Airlock（音譯，未確認），是一層授權機制：AI 代理（agent）採取的每個動作，都會依照你用白話英文寫的規則檢查。所以它不會什麼都蓋章放行，也不會在沒人監督下自己跑。最後，他們還有</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">43:10</a><strong>Ryan：</strong>Pipes，能把你的 AI 代理（agent）接到 300 多個第三方工具，你完全不用自己管理 令牌（token）。所以如果你在做 SaaS 或 AI 代理（AI agent），要賣給企業，WorkOS 用幾行程式碼就能補上這些缺口。到 workos.com 了解更多、</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">43:26</a><strong>Ryan：</strong>開始使用。謝謝他們贊助我的節目。這集也由 Google Antigravity 贊助。我把 Neon指向這個 podcast 背後的程式碼庫，結果我工具裡審查分頁的載入時間改善了大約</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">43:41</a><strong>Ryan：</strong>47%。這個工具從我拿到原始素材，一路到排程在社群媒體上發布內容，什麼都幫我處理，而我一直想改善它的載入速度。所以我打開 Google Antigravity app，把它指向我的 repo，請它量測載入時間都花在哪裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">43:56</a><strong>Ryan：</strong>接著它平行跑了三個 AI 代理（agent），每個負責它找到的一項最佳化。每個都交回我可以審查的成果：它的修改、通過的測試，以及每一項修改前後的量測數據。最後，我工具裡審查分頁的載入時間從大約</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">44:11</a><strong>Ryan：</strong>一秒降到大約半秒，總覽分頁也快了兩倍以上。如果你想清掉自己累積的最佳化待辦，可以到 antigravity.google 試試 Google Antigravity。謝謝他們贊助這個 podcast。</p>
+<h2>終端機與 shell 怎麼運作 <span class="en">How terminals and shells work</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">44:25</a><strong>Ryan：</strong>為了這次訪談做功課，我看了你現在在做的東西。有 Ghostty，現在還有 Rex。很多都是在終端機領域。我職涯裡大量用終端機，但我發現我其實不太清楚背後有哪些元件在運作。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">44:43</a><strong>Ryan：</strong>假設我用 SSH 連到遠端伺服器，打 tmux，開了一個小小的工作階段。我大概猜得到發生了什麼事，但我很好奇你能不能解釋這個大家都熟悉的流程裡，高層次有哪些元件？大家接觸到、讓這一切運作的主要系統元件是哪些？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">45:05</a><strong>Mitchell：</strong>對，這其實也是我開始做終端機的原因之一。我花了十年做命令列（CLI）應用程式，然後才發現我並不完全懂。我只懂我直接接觸的那一層，不懂大局，而搞懂它的過程很好玩。所以，我想先從本機講起比較好懂。首先有終端機，然後有終端機執行的程式，通常就是你的 shell（命令列殼層）。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">45:28</a><strong>Mitchell：</strong>然後 shell 這一點，有時候會讓人意外，因為終端機感覺像是你啟動所有程式的地方：你的 shell，然後在裡面跑 npm 或任何東西、你的編譯器（compiler）。但終端機本身通常只執行一個程式。終端機只執行你的 shell。從那之後，你執行的每樣東西，都是 shell 在執行，不是終端機。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">45:55</a><strong>Mitchell：</strong>所以有終端機、有 shell，而終端機和 shell 溝通的方式，是透過一個特殊的小檔案描述子，叫 PTY（虛擬終端機）。這東西背後有一大堆冷門的歷史，關於它怎麼運作、為什麼這樣運作，但它是作業系統層級的特殊概念，你得建立它、交給程式。終端機就是靠它跟程式來回溝通。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">46:19</a><strong>Mitchell：</strong>而在那裡發生的事是：終端機只是一部繪製機器，它只負責把程式叫它畫的東西畫出來。程式送文字，它就畫文字；但程式也能透過同一個 PTY 描述子送出各種特殊的小序列，說「把游標移到這裡，畫五個紅色方塊」，或用各種方式繪製畫面。終端機的工作就是讀取程式送來的東西，正確地呈現出來。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">46:45</a><strong>Mitchell：</strong>它是個繪製器。這是本機這一層發生的事。那你 SSH 的時候，你有終端機、有 shell，shell 執行 SSH，對吧？到這裡你已經在第三層了。SSH 連到另一端，在那邊建立一個新的終端機，其實是在那邊建立一個新的 PTY。所以現在……遠端機器上有一個終端機。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">47:09</a><strong>Ryan：</strong>不是純粹的……</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">47:10</a><strong>Mitchell：</strong>遠端那邊有一個 PTY。抱歉，要講精確的話，那邊沒有繪製器，只是一條把要繪製的資料送過來的管線。你的終端機仍然是唯一的繪製器。然後它在執行，那邊有另一個 shell。所以你有終端機、shell、SSH、PTY、shell，你在那邊跑了第二個 shell，就是 SSH 那邊的。然後你說你跑 tmux，那就跑 tmux。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">47:34</a><strong>Mitchell：</strong>它跑起來。tmux 是一個新的終端機，所以它會建立一個終端機，再建立更多 PTY。每個窗格一個 PTY、一個 shell。所以你看得出這東西有多少層。我是說，就我們這段小對話，光是要在 tmux 開一個新窗格，大概就跨了作業系統、網路等等，有六層左右。對。就是有這麼多層，終端機就是這樣運作的。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">48:00</a><strong>Mitchell：</strong>而我想做的是……Ghostty 就是個純粹的終端機。大家常問：「你都做了 Ghostty，為什麼還要做 Rex？」我覺得兩者是分開的。Ghostty 是純粹的終端機，我們活在一個背著歷史包袱的世界。Rex 則是真的想把這些層數縮減。我們保留 PTY 那一段，因為那是很多東西運作的核心。但 Rex 會直接建立到遠端伺服器的網路連線。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">48:26</a><strong>Mitchell：</strong>所以我們沒有經過 SSH 那一步。我們直接建立網路連線，然後就執行你的 shell。接著所有窗格和 PTY 的多工，都透過那一條連線傳回來。很難精確量化，因為可以鑽得很細，但就說我們把它從七層縮到大概三層，砍了一半左右。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">48:45</a><strong>Ryan：</strong>所以終端機呼叫 shell 這點就說得通了，因為每次我要離開終端機，打 exit，它還是會停在那裡，顯示一行字說程序已結束。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">48:57</a><strong>Mitchell：</strong>程序已結束。「為什麼不直接把視窗關掉？」但事情是這樣。嗯，</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">49:00</a><strong>Ryan：</strong>我們……</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">49:00</a><strong>Mitchell：</strong>我們會關。對。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">49:01</a><strong>Mitchell：</strong>那看終端機怎麼做。對，我們會關。對。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">49:03</a><strong>Ryan：</strong>所以終端機停在那裡，是因為我叫 Bash 結束，它現在結束了。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">49:09</a><strong>Mitchell：</strong>然後它結束了，現在終端機只是在說：「嘿，我完成了。」</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">49:12</a><strong>Mitchell：</strong>對，任務完成。所以像 Ghostty 和 Rex，基本上如果你的程式在前 200 毫秒內就結束，我們會讓視窗保持開著，因為八成是出了什麼問題。我覺得 Windows 使用者比 Mac 使用者更常碰到這種情況，原因我也不知道。但在 Windows 上一直都有這種時候：你雙擊某個東西，看到命令提示字元跳出來一秒，又消失了。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">49:37</a><strong>Mitchell：</strong>你就想：剛剛發生什麼事？那通常是因為有東西失敗了。通常是有東西失敗了，不然就是你剛被駭了。但對，通常是失敗了。有東西失敗、執行完畢，而 command.exe 確實會在程式結束時關閉。所以 Mac 上的 Ghostty 和所有版本，只要在 200 毫秒內結束，我們就保持開著，讓你看得到訊息，因為八成是失敗了。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">50:01</a><strong>Mitchell：</strong>但過了 200、250 毫秒，這可以設定，我們就會關掉視窗，因為你大概是正常地結束程式。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">50:08</a><strong>Ryan：</strong>對，我在讀相關資料、看到你提到 PTY 的時候，我就是不懂，不懂為什麼需要什麼特殊的作業系統東西。為什麼它需要跟作業系統之間有某種特殊語意？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">50:27</a><strong>Mitchell：</strong>這很可悲，但原因是另一端的程式……我想終端機也是，但終端機是我在控制的，我可以改。另一端的程式內建了「有 PTY 行為存在」的假設。而 PTY 之所以是特殊的檔案描述子，是因為一般來說你開一個檔案，程式寫入位元組，作業系統把位元組寫到磁碟或任何地方，網路、磁碟，總之就是位元組進、位元組出。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">50:56</a><strong>Mitchell：</strong>但 PTY 很特別。它除此之外還有所謂的行規範（line discipline）等等。基本上你送位元組進去，它可能會幫你改掉。而程式已經依賴這一點。舉例來說，預設情況下，如果程式送出換行，就是 \n，PTY，也就是核心，會在 Mac、Windows 和 Linux 上把它改寫。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">51:24</a><strong>Mitchell：</strong>把它改寫成歸位加換行，\r\n。它是自動這樣做的。有時候大家會很意外：如果你在 PTY 之外跑程式……其實這是我最早碰到的事之一，我認識的很多人也碰過：你試著寫一個終端機，沒用 PTY，只給它一條管線（pipe），一個非 PTY 的東西，因為程式什麼檔案描述子都吃。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">51:46</a><strong>Mitchell：</strong>所以你就給它一條管線。你開始發現所有輸出都變得像樓梯一樣，因為每次按 Enter，所有東西都只輸出換行，而終端機裡的換行只會往下移，就像打字機。打字機換行時只會把游標往下移，歸位才會把它移回行首。所以兩個都要，才不會讓你的輸出變成這樣，對吧？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">52:11</a><strong>Mitchell：</strong>這只是一個小小的行為，但還有其他行為是 PTY 在幫你處理的。所以基本上我們非常依賴它。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">52:20</a><strong>Ryan：</strong>對，我看到類似……那是什麼？Ctrl+C。我通常用它來終止程式。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">52:24</a><strong>Mitchell：</strong>對，Ctrl+C。這是從另一邊來的……這是很好的例子，因為換行那個是從程式那邊來的，Ctrl+C 則是從終端機這邊來的。你按 Ctrl+C，我們把 Ctrl+C 送到 PTY，就是 Ctrl+C 實際的那個位元組送到 PTY。核心會說：「喔」，把它刪掉，根本不送給程式，而是改送一個訊號，那是作業系統另一個概念，送一個中斷訊號給程式。而且你可以覆寫，同樣地，這些都可以設定。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">52:50</a><strong>Mitchell：</strong>你可以覆寫它，但那比較是終端機這邊的預期行為。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">52:55</a><strong>Ryan：</strong>有意思。所以 Rex 的話，我的理解是你掌控……我猜某處有一台伺服器，你也有自己的用戶端。難道不能全部用自訂協定之類的東西來做，不用這些老古董？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">53:12</a><strong>Mitchell：</strong>我們算是在這樣做，而且我覺得會越來越多。這觀察很好，因為我們會越來越多地做自己的客製東西。在兩端邊緣，我們保留 PTY，讓程式繼續能跑。但在轉換到網路層之類的地方，我們不一定透過它送 PTY 資料。很難舉具體例子。比如輸入，在我們這裡完全不走 PTY。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">53:39</a><strong>Mitchell：</strong>輸入走的是我們自己的二進位自訂協定，比較適合低頻寬環境。而且因為它在獨立的通道上，一個流量控制通道，我們能更好地控制延遲。但還有其他東西。像 kitty 圖形協定（kitty graphics protocol），所有東西通常都得走這個 PTY。所以如果有人想畫一張 5 MB 的圖，你就得透過 PTY 送 5 MB。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">54:06</a><strong>Mitchell：</strong>在本機這不是什麼大問題，因為很快。但透過網路，5 MB 就是 5 MB，不管怎麼包都一樣，對誰來說都很大。所以我們在這裡用了一些技巧：我們會告訴用戶端：「嘿，這裡有一張圖，你要嗎？你的網路夠好嗎？」也許使用者在行動裝置上開了低頻寬模式，關掉了圖片。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">54:28</a><strong>Mitchell：</strong>你可以說：「不，我不要這張圖。」我們就只修正你的游標該在的位置，送那些位元組過去，避開那張圖，因為那裡跑的是我們的自訂協定，不是 PTY。但如果你用 SSH，那些位元組不管怎樣都會送過來。這就是我們取得更好網路表現的方法之一。</p>
+<h2>新時代的終端機功能 <span class="en">New age terminal features</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">54:44</a><strong>Ryan：</strong>我看了你們在做的 Rex 這個產品的一些展示，其中一個超酷。我不太確定它是怎麼運作的，但從你的用戶端連到一台遠端機器，在遠端機器上啟動一個網頁伺服器，它回覆說：「嘿，網頁伺服器在 localhost 某某埠。」然後你在用戶端機器上雙擊，它不知怎麼就在用戶端機器的瀏覽器打開了。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/9d2e4016de6f.webp" alt="影片畫面"><figcaption>畫面（55:03）：Rex 的展示：在遠端機器上用 pnpm 啟動 Vite 開發伺服器（畫面顯示 Local: localhost:5173/rex/docs），點擊後直接在本機瀏覽器開啟該 localhost 網址；右下為示範者的鏡頭畫面。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">55:12</a><strong>Ryan：</strong>你是怎麼做到的？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">55:14</a><strong>Mitchell：</strong>概念上一點都不創新。SSH 也做得到，只是不會自動做。SSH 有辦法做正向和反向代理。SSH 有個旗標 -R，能把遠端機器上的連接埠開到本機，這樣就能用，但你得手動做：你得把這些連接埠都打進去，全部自己搞清楚。我們的做法很不一樣，用的是我們的自訂協定之類的。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">55:43</a><strong>Mitchell：</strong>但本質上是同一套機制，我們只是自動做。所以當你……我們知道，因為 Rex 是直接連線。一般終端機其實無法知道這件事，因為終端機和 SSH 是分開的，它不知道送進終端機的位元組是不是來自遠端機器。但因為 Rex 有直接連線，我們知道你是在跟本機、你本機的 Rex 伺服器說話，還是在跟遠端的 Rex 伺服器說話。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">56:05</a><strong>Mitchell：</strong>所以我們可以區別對待。如果我們知道你在跟遠端的那台說話，又看到有東西進來看起來像網址，這我們本來就在做，因為所有終端機都會偵測網址，連 Mac 內建的終端機、Windows Terminal 都會。如果我們看到網址，而它寫的是 localhost，我們就知道那個 localhost 不是這台的 localhost，而是那台的。你點下去，我們就能啟動那套機制，打開那個反向代理。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">56:33</a><strong>Mitchell：</strong>而且全部發生得非常快。在展示裡你看到了，你一點它就開了。快到就發生在那一瞬間。但我們就是能自動做到。而且我覺得，我是說，我知道正是因為那個分層上的轉變，我們才能做得這麼順。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">56:47</a><strong>Ryan：</strong>對，那超酷。純理論上，如果我改了 Bash，或有我自己的 Bash，然後打開 macOS 的終端機，開我自訂的 Bash，我能不能設定或客製它，讓我雙擊也有同樣的行為？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">57:06</a><strong>Mitchell：</strong>從 shell 做不到。tmux 做得到。你得在那裡再加一層，因為問題在於 shell 執行另一個指令時，它只是把 PTY 交出去。到那時它不在中間，不是在中間攔截你的連線。所以對，你的 shell 做不到。有很多……好笑的是，Rex 其實一開始是個思想實驗，起點是：如果我們寫一個新的 shell 會怎樣？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">57:33</a><strong>Mitchell：</strong>起點就是那裡，結論是：shell 我們修不了。我們得修終端機模擬器（terminal emulator），得修最上面那一層。所以就變成現在這樣。</p>
+<h2>他最大的效能突破 <span class="en">His biggest performance win</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">57:46</a><strong>Ryan：</strong>太棒了。你有一則很酷的推文，抱怨那些人說：「你為什麼要把東西做得更快？為什麼要把東西做得更好？」言下之意是它反正大致能用，那又怎樣？然後你有一句話說：「追求卓越不需要理由。」我的問題是，在追求卓越的路上，你最近做過技術上最有挑戰的東西是什麼？</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mitchell-hashimoto-ai-engineer/7611955e449d.webp" alt="影片畫面"><figcaption>畫面（57:50）：Mitchell Hashimoto 的推文（2026-07-06）：「我能把一個東西做得更快，卻總有人問『但為什麼要？』，這讓我難以置信。那是什麼心態？追求卓越不需要理由。而且我發現在很多情況下，改進要做了才知道它的影響……」</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">58:15</a><strong>Mitchell：</strong>最近最有成就感的一個，大概是六個月前，而且這個也沒怎麼靠 AI 輔助，就是我自己在亂搞。但我總是回到效能的聖杯：找到能讓一切都變快的東西。一個東西最佳化到一定程度之後，通常你所有的效能提升都只針對特定工作負載。你做這件事，那件就變快；但要找到能讓一切都變快的東西，非常罕見。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">58:44</a><strong>Mitchell：</strong>進入 2026 年，我們是 2022 年開始 Ghostty 專案的。我原本以為我們的核心，也就是 PTY 位元組進來、我們解析、分派，我以為那條核心管線基本上已經快到理論極限，差不到百分之一吧。不知道為什麼，我決定再看一次。這就是好玩的地方，我決定再去看看，看能不能更快。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">59:11</a><strong>Mitchell：</strong>那是我之前基本上每年都試過、每年都失敗的區域，但我一直回頭去弄，因為我知道這就是瓶頸。如果我能找到方法突破它，一切都會變快。結果我發現，macOS 和 Linux，macOS 比 Linux 更糟，不管你的讀取緩衝區多大，它們都以 1,024 位元組為一塊來送 PTY 資料。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">59:37</a><strong>Mitchell：</strong>所以你可能有 8 MB 的緩衝區，說：「我準備好收了。」核心裡的 PTY 可能也有 8 MB 等著送給你。它卻說：「好，這是 1,024 位元組，再回來讀一次。」做效能觀測的工程師都知道，不知道的話你也可以學起來：從使用者空間跳到系統呼叫（syscall）非常昂貴。而你得做這個讀取系統呼叫。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:00:03</a><strong>Mitchell：</strong>它非常昂貴，而且花時間。所以我們一直在付這個成本，在基準測試（benchmark）裡就看得到。我看得到它，它佔掉我們很多時間。我試過多執行緒，讓我們盡可能快地讀、再送出去，就是行不通。但我終於……我沒辦法講出我們調對的所有數字。但基本上它非常敏感：你可以另開一條執行緒，在迴圈（loop）裡持續、盡可能快地從 PTY 讀取。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:00:33</a><strong>Mitchell：</strong>它把工作交給另一條執行緒去實際處理。問題在於，當兩邊都這麼快的時候，把東西送到另一條執行緒的同步成本非常高。所以基本上我們最後是找到了對的資料結構、對的忙碌等待迴圈（busy loop）、對的時序，終於把那個額外開銷完全消除。我們的緩衝區真的達到 100% 填滿率，處理時間 100%，解析器 100% 的時間都在忙。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:01:06</a><strong>Mitchell：</strong>大概 99.8% 的時間。就那一個改動，讓所有終端機工作負載都快了一倍。太瘋狂了。我原本以為我們……我以為 Ghostty 已經到了提升 5% 就值得慶祝的境界，10% 就是大肆慶祝了。結果我跑到維護者頻道說：「我剛把處理速度提升了 100%。」大家就：「什麼？哪來的？怎麼可能？」</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:01:35</a><strong>Mitchell：</strong>真正酷的是，終端機生態系很大，我相信有人做過了。但在所有主要的終端機裡，也沒人這樣做，因為沒人想通。因為你一試，只要緩衝區大小不對、忙碌等待迴圈（busy loop）的實作不對、訊息傳遞的實作不對，任何一項弄錯，效益就消失，其實還會變慢。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:01:55</a><strong>Mitchell：</strong>所以我覺得大家都試過，像我一樣，然後覺得：「這行不通。」我們早就知道這個 1,024 位元組的限制，那不是新聞，只是找不到讓它更快的方法。後來我們把所有時序參數都公開了，現在已經有好幾個終端機直接移植，不管有沒有用 LLM，直接移植了我們一模一樣的資料結構、一模一樣的時序，讓其他一堆終端機也變快了。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:02:16</a><strong>Mitchell：</strong>那既是一個很酷的效能時刻，整個生態系也因此變得更好，而且是我們想通的。很酷。</p>
+<h2>為什麼他決定回去當 IC <span class="en">Why he decided to become an IC again</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:02:24</a><strong>Ryan：</strong>我看你的職涯，你創了公司、擔任領導職，然後卸任去當個人貢獻者（IC），而且是自己主導的。不是被趕下台之類的，是你想當個人貢獻者（IC），就往那個方向走。我覺得放下權力和領導位置，在我看過的科技創辦人裡非常少見。我很好奇，你有什麼很大的不同，讓你想轉當個人貢獻者（IC），不需要待在創辦人掌舵、當執行長那種角色？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:03:04</a><strong>Mitchell：</strong>說到底，我不知道，我不是為了權力才做這個，對吧？我想要足夠的權力，讓推出來的產品是好的，就這樣。對，我覺得現在會很不一樣，因為你看到越來越多……有些是做做樣子，但有些是非常真實的：你看到越來越多高階主管因為 AI，能做多得多的實際產品工作。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:03:35</a><strong>Mitchell：</strong>我幾乎覺得這是真的，光是想想我的家庭、我陪家人的時間就知道。我陪家人的時候，有一堆 AI 代理（AI agent）在做事，我回來時就能完成更多事情、審查程式碼。我覺得會是那樣：我花在偏管理角色上的時間，仍然有 AI 代理（agent）在做事，我也仍然能審查。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:03:57</a><strong>Mitchell：</strong>你只是得有足夠的時間去審查之類的。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:04:00</a><strong>Ryan：</strong>我看到你的公司一開始有點像是只想做出你希望存在的工具。後來你拿了創投的錢，使命就有點變了，或者說野心變成了創投的野心。回頭看，你後悔拿創投的錢嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:04:19</a><strong>Mitchell：</strong>不，不，不，不。我覺得創投有好有壞，但只要你清楚自己進去的是什麼，我覺得它是現存最成功、最能賦予力量的工具之一，在非常多方面：讓技術更快觸及大眾、讓年輕人更快達成目標、讓人更快累積財富。它在很多指標上都非常成功，但代價是，對，你得預期有一個預期報酬，你得打造一門生意，而且這門生意必須是某種……你知道，你不能打造一門不成長的生意。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:05:03</a><strong>Mitchell：</strong>你得打造一門會成長的生意。我 22 歲拿創投的時候，不懂這些。所以我覺得在我怎麼……我就說「我」好了，雖然牽涉到很多人，但我不想怪別人。我會說，我在打造第一家公司時犯了很多錯，因為我沒有正確理解這些力量。我希望第二次能比較懂。我又拿了創投，是因為我想達成的事，但也因為我覺得我能把它管理得好很多。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:05:37</a><strong>Ryan：</strong>我想你應該可以自己出資。第二次為什麼還要拿創投？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:05:41</a><strong>Mitchell：</strong>對。所以，對，我本來可以自己出資。這有幾個原因。我覺得拿創投會傳達我們的意圖：我們打算在這個產業產生很大的影響力。我覺得這個訊號非常強。我覺得大家低估了……因為坦白說，爛創投太多了，所以大家低估了一個非常好的創投有多有價值。而我們種子輪募資的對象 Notable，是我以前合作過的人，我知道他們能帶來什麼，因為我們合作過。他們很好。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:06:16</a><strong>Mitchell：</strong>有個好的創投非常有力量。他們提供很好的洞見，用對的方式推你一把。好的創投不會諂媚。所以如果你很興奮地去找他們說：「我有這個點子！」他們會說：「對，不過這是個爛點子。你有想過它很爛嗎？」那種負面的反推，負面的東西其實非常正面。你需要有人這樣。你不會想身邊一直都是只會說好的人。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:06:45</a><strong>Mitchell：</strong>你需要有人挑戰你，好的創投會這樣做。而我非常技術、極度專注在產品上，好的創投總會提醒我：這對生意有什麼影響、跟生意有什麼關係。雖然我覺得我現在成熟很多、全面很多了，但第一次的時候那真的很有幫助。對。然後在財務方面，我是說，我可以自己出資，但創投給了其他人機會，共同創辦人和員工，比起一門生活型事業（lifestyle business），它讓他們有更好的機會在人生中取得財務上的成功。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:07:20</a><strong>Mitchell：</strong>對，生活型事業的話，我們也許能把它做起來，他們可以拿到不錯的薪水之類的。但對我來說，創投支持的公司能為每個層級的個人達成的事，真的無可比擬。我不知道確切的……我是說，Anthropic 是個瘋狂的例子，因為太極端了，但我記得他們 IPO 的時候，大概每三個員工就有一個賺了 1,000 萬美元左右，還有更多人賺了 100 萬美元。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:07:51</a><strong>Mitchell：</strong>沒有別的東西做得到這一點。而且它的力量非常深遠。很多人的人生因此根本改變，大多是變好。我是說，他們的家人應該能過得寬裕，這是好事。HashiCorp 也為很多員工做到了這一點，遠不及 Anthropic，但性質類似。我希望這是目標的一部分：我們想做好產品，但我也希望你加入之後，最好也能因此得到回報。</p>
+<h2>他最有爭議的觀點 <span class="en">His most controversial view</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:08:20</a><strong>Ryan：</strong>你有沒有哪個觀點，現在聽起來有爭議，但你覺得將來會被證明是對的？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:08:27</a><strong>Mitchell：</strong>我是說，我覺得我有爭議的觀點是……我不知道怎麼簡短地說。就是我們聊過的：人的判斷力很重要。這太粗糙了。這話說出口真的很瘋狂。對，我覺得有爭議的觀點就是：人的判斷力很重要。我一直很透明地說，我們公司做 Rex 用了大量 AI，就像我剛才跟你描述的、我為它運轉的那座軟體工廠（software factory）。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:08:55</a><strong>Mitchell：</strong>但我覺得，就算只看目前為止大眾的反應，你也分辨得出哪些軟體仍有人的判斷力扮演重要角色，哪些軟體只是從自動化工廠裡生出來的。所以我希望我們能熬過去，我希望我們正處在被權力沖昏頭的階段，然後走出來、意識到：好，我們再來真正做出好東西吧。然後回到正軌。</p>
+<h2>給新進工程師的建議 <span class="en">Advice for new engineers</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:09:23</a><strong>Ryan：</strong>太棒了。最後一個問題：對剛進入這個產業的人，考量到最近生態系的種種變化，你有什麼建議嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:09:35</a><strong>Mitchell：</strong>有，我是說，我很喜歡幫助學生，所以盡量回覆學生。我沒辦法預測未來，但我會說兩件事。第一，理解第一原理。第一原理永遠……了解電腦怎麼運作、網路怎麼運作、作業系統怎麼運作。就算你不讀程式碼，這也會在很多方面引導你，就像我看著電視上的軟體，就能想像，我知道它是怎麼運作的。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:10:02</a><strong>Mitchell：</strong>這是很有價值的知識，就算我永遠不會為電視寫軟體。所以要懂基本功。第二，要非常非常擅長 AI 軟體，就是駕馭 AI，要變得非常擅長。用 AI 代理（agent），用一大群 AI 代理（swarms of agents），就是要變得非常有效率，因為這會是下一代、也就是這一代員工的差異化技能。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:10:32</a><strong>Ryan：</strong>關於第一點，我有些在 OpenAI 那類地方工作過、極度看好 AI 的朋友。他們非常技術，但他們有點懷疑，了解電腦怎麼運作在未來可能不重要了。在一切看起來都瘋狂發展、那些東西也許某天不再重要的時候，是什麼讓你給出這個建議？</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:11:00</a><strong>Mitchell：</strong>就算在最高的層次，當我看一個網站，它跟電腦之間隔了那麼多層抽象，這個基礎還是讓我很踏實：我知道它能做什麼、不能做什麼，哪裡能做得更好、哪裡不能。我覺得在人的判斷力這一面、在打造好產品這一面，懂這些仍然很重要。你剛才舉的例子，點一下連結就神奇地能用，那個遠端連結，引起很多反應，大家都說：「這怎麼可能？」</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:11:30</a><strong>Mitchell：</strong>我就覺得，我是說，那不是魔法。我看那個，一點都不神奇。我也能想像，別人推出其他不是我寫的東西，展示很驚人，我會說：「哇，這展示真厲害。」但我馬上就想：我完全知道你怎麼讓電腦做到這件事，說得通。我覺得這個基礎的踏實感非常重要。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:11:50</a><strong>Mitchell：</strong>我是說，我離他們的程式碼非常遠，永遠不會去讀那些程式碼。是別人在寫程式碼，但它讓我能掌舵。我們在用 Rex 的時候，團隊可以一起說：點一個 localhost 連結，它就應該能用。我們不需要去摸索，我們知道能讓它動起來。我們知道不一定要讀程式碼才能讓它動起來，但我們知道底層管線會怎麼運作。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:12:12</a><strong>Mitchell：</strong>這樣你就能快得多地做出產品決策。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:12:16</a><strong>Ryan：</strong>太棒了。非常謝謝你撥空，真的很感謝。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:12:18</a><strong>Mitchell：</strong>好，謝謝。</p>
+<h2>片尾 <span class="en">Outro</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:12:19</a><strong>Ryan：</strong>嘿，謝謝你收看這個 podcast。如果你喜歡，也想看這個節目成長，請留言或按讚支持。另外，如果你有想讓我邀請的來賓，請留言告訴我。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:12:31</a><strong>Ryan：</strong>像 Barbara Liskov、Mike Stonebraker、Mark Brooker，這些都是因為有人留言，我才邀請來的。另外，podcast 之外，我正在打造一把我希望存在的人體工學鍵盤。這是原型的樣子。</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:12:46</a><strong>Ryan：</strong>這是分離式鍵盤，所以有兩半。這是裝在外殼裡的樣子。總之，我們在 Kickstarter 上線了，上線 8 小時內就達標。如果你是搶到早期產品的其中一位，真的很感謝。我們現在正在走打造</p>
+<p class="seg"><a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:13:02</a><strong>Ryan：</strong>生產工具（tooling）的漫長旅程。如果你還想買一把，我在 Kickstarter 上保留了延後認購（late pledge），可以去那裡買。連結會放在說明欄。再次謝謝你收看這個 podcast，我們下一集見。</p>
+</div>
+<div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
+<h2>這支影片在說什麼</h2>
+<p>Podcast 主持人 Ryan Peterman 訪問 HashiCorp 共同創辦人、Terraform 與 Ghostty 終端機的作者 Mitchell Hashimoto。他現在同時開著幾十個 AI 代理（agent）寫程式，卻仍堅持親自審查最底層的程式碼。整集談的是：AI 能寫大部分程式之後，工程師的價值剩在哪裡。</p>
+<h2>為什麼值得學</h2>
+<p>網路上對 AI 寫程式的討論，常常只有「全交給 AI」和「AI 不可信」兩種聲音。Hashimoto 兩邊都用得很深，給的是一套判斷方法：什麼時候可以放手、什麼時候一定要自己看。就算你不寫程式，只要你開始把工作交給 AI，這套「該管多細」的判斷都用得上。</p>
+<h2>你可以帶走的重點</h2>
+<h3>1. 讀不讀 AI 寫的程式，看有沒有東西幫你把關 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">01:52</a></h3>
+<p>他畫界線的標準很具體：規格清不清楚？有沒有一套能驗證結果的測試？有沒有現成的「標準答案」可以對照？Rex 裡接到 Ghostty 的那一大段程式，有十幾個現成終端機可以對照，他幾乎沒讀過，也沒出過問題。但最底層、大家都依賴的 libghostty，他每一行都審，而且 AI 寫的幾乎每次都被他找到問題。就像裝潢：照標準圖施工的櫃子可以驗收就好，承重牆就得自己看。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 190" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
+<title id="t-lt1">哪些程式碼可以放手</title>
+<desc id="d-lt1">左欄是可以放手的程式碼：規格清楚、有測試、有參考實作，例如 Rex 的 Swift 綁定；右欄是要親自審的程式碼：底層、大家依賴，例如 libghostty，強調 AI 寫的幾乎每次都有問題</desc>
+<rect x="4" y="4" width="332" height="182" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="10" y="10" width="150" height="170" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="85" y="36" text-anchor="middle" font-size="14" fill="#2d3142">可以放手讓 AI 寫</text>
+<text x="85" y="64" text-anchor="middle" font-size="12" fill="#5b6b82">規格清楚</text>
+<text x="85" y="84" text-anchor="middle" font-size="12" fill="#5b6b82">有測試能驗證</text>
+<text x="85" y="104" text-anchor="middle" font-size="12" fill="#5b6b82">有參考實作可對照</text>
+<text x="85" y="140" text-anchor="middle" font-size="12" fill="#7a8ba3">例：Rex 的</text>
+<text x="85" y="158" text-anchor="middle" font-size="12" fill="#7a8ba3">Swift 綁定</text>
+<rect x="180" y="10" width="150" height="170" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="255" y="36" text-anchor="middle" font-size="14" fill="#1d6fb8">一定親自審</text>
+<text x="255" y="64" text-anchor="middle" font-size="12" fill="#2d3142">最底層的元件</text>
+<text x="255" y="84" text-anchor="middle" font-size="12" fill="#2d3142">很多東西依賴它</text>
+<text x="255" y="104" text-anchor="middle" font-size="12" fill="#1d6fb8">AI 版本幾乎每次有錯</text>
+<text x="255" y="140" text-anchor="middle" font-size="12" fill="#7a8ba3">例：libghostty</text>
+
+</svg></div><figcaption>差別不在誰寫的，而在出錯時有沒有東西先擋下來。</figcaption></figure>
+
+<h3>2. 濫作（slop）用在對的階段是好事 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">08:25</a></h3>
+<p>他說「AI 濫作（slop）其實是好事」，指的是驗證點子的階段。以前有人說「這點子要三週才做得出展示」，現在應該今天下午就拼一個出來看。等東西要給真正的使用者用，才該慢下來把品質做好。重點不是品質不重要，而是把力氣花在已經證明值得做的東西上。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
+<title id="t-lt2">開發節奏的改變</title>
+<desc id="d-lt2">上排是以前：概念驗證三週、正式實作六個月；下排是現在：概念驗證一天、正式實作約一個月，以藍色強調</desc>
+<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<text x="10" y="30" font-size="12" fill="#5b6b82">以前</text>
+<rect x="50" y="15" width="60" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="80" y="33" text-anchor="middle" font-size="12" fill="#2d3142">驗證 3 週</text>
+<rect x="114" y="15" width="216" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="222" y="33" text-anchor="middle" font-size="12" fill="#2d3142">正式實作 6 個月</text>
+<text x="10" y="90" font-size="12" fill="#1d6fb8">現在</text>
+<rect x="50" y="75" width="24" height="26" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<rect x="78" y="75" width="70" height="26" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="113" y="93" text-anchor="middle" font-size="12" fill="#1d6fb8">約 1 個月</text>
+<text x="62" y="125" text-anchor="middle" font-size="12" fill="#1d6fb8">1 天</text>
+<text x="230" y="93" text-anchor="middle" font-size="12" fill="#7a8ba3">他說這樣還算慢</text>
+
+</svg></div><figcaption>省下來的不是品質，而是等待證明點子的時間。</figcaption></figure>
+
+<h3>3. AI 逼每個人當主管，而主管是學出來的 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">11:21</a></h3>
+<p>他用 15 年帶人的經驗看 AI：好主管知道哪些事要親自盯、哪些可以交出去；爛主管什麼都要管，結果事情做得少、人也忙死。把工作交給 AI 也是一樣。他給自己的標準叫「白板答辯（whiteboard defense）」：隨時被人拉到白板前，都要能說清楚自己推出的系統怎麼運作、為什麼這樣決定。說不出來，就是放手放過頭了。<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:49</a></p>
+<h3>4. 模型技術很資深，但不懂使用者的感受 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">13:01</a></h3>
+<p>他認為 Claude、Opus 這類模型，技術上像非常資深的工程師，犯的錯卻是「不懂人」：解決了問題，卻讓設定變麻煩、讓新手引導多一步。他拿名校第一名的新人比喻，技術一流，理解客戶的能力卻還很稚嫩。所以使用者體驗、取捨這些灰色地帶，仍然是人的工作。</p>
+<h3>5. 他現在怎麼同時指揮幾十個 AI 代理 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">24:26</a></h3>
+<p>每個大任務先交給一個負責統籌的 Claude，也就是協調器（orchestrator），擬出計畫，拆成許多小任務（有時超過 100 個），每個都小到他坐下來審得完。任務自動派到不同的機器上跑，做完的成果進「收件匣」等他審。他說「接受 T5」之後，系統還會另開一個 AI 做對抗式審查（adversarial review），專門挑毛病，通過才建分支送出。他把這叫軟體工廠（software factory），關鍵是人審查的位置一直都在。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 230" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
+<title id="t-lt3">Hashimoto 的軟體工廠</title>
+<desc id="d-lt3">流程：協調器擬計畫，拆成可審查的小任務 T1 到 T100，派到多台機器執行，進收件匣，人審查並接受，再由另一個 AI 做對抗式審查，通過後建分支送出；人審查一格以藍色強調</desc>
+<rect x="4" y="4" width="332" height="222" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="10" y="10" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="85" y="32" text-anchor="middle" font-size="12" fill="#2d3142">協調器 Claude 擬計畫</text>
+<path d="M160 27 H176" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
+<rect x="180" y="10" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="255" y="32" text-anchor="middle" font-size="12" fill="#2d3142">拆成 T1…T100 小任務</text>
+<path d="M255 44 V62" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
+<rect x="180" y="66" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="255" y="88" text-anchor="middle" font-size="12" fill="#2d3142">派到多台機器執行</text>
+<path d="M180 83 H164" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
+<rect x="10" y="66" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="85" y="88" text-anchor="middle" font-size="12" fill="#2d3142">成果進收件匣</text>
+<path d="M85 100 V118" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
+<rect x="10" y="122" width="150" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="85" y="144" text-anchor="middle" font-size="12" fill="#1d6fb8">人審查：接受 T5</text>
+<path d="M160 139 H176" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
+<rect x="180" y="122" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="255" y="144" text-anchor="middle" font-size="12" fill="#2d3142">另一個 AI 對抗式審查</text>
+<path d="M255 156 V174" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
+<rect x="180" y="178" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="255" y="200" text-anchor="middle" font-size="12" fill="#2d3142">通過：建分支送出</text>
+
+</svg></div><figcaption>AI 負責大量產出，人負責每一個「接受」。</figcaption></figure>
+
+<h3>6. 小心「AI 精神錯亂」：只顧能動，忘了好用 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">28:23</a></h3>
+<p>他看到很多以前做出漂亮軟體的人，現在推出的東西「能動，但用起來不對」。原因是 AI 讓「讓東西能動」變得太容易，人就沉迷於一直推出新功能。他另一個說法是「成果」與「成果機器（outcome machine）」：做出一個成果比以前容易，但建立一套能持續做出好成果的團隊與流程，還是一樣難。<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">32:29</a></p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 140" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
+<title id="t-lt4">能動與好用</title>
+<desc id="d-lt4">左邊是只求能動：功能做出來、紙面上完成任務；右邊是做到好用：組合起來順、使用者用得舒服，以藍色強調</desc>
+<rect x="4" y="4" width="332" height="132" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="10" y="10" width="150" height="120" rx="6" fill="#fdecea" stroke="#c0392b"/>
+<text x="85" y="38" text-anchor="middle" font-size="14" fill="#c0392b">只求能動</text>
+<text x="85" y="70" text-anchor="middle" font-size="12" fill="#2d3142">功能做出來了</text>
+<text x="85" y="92" text-anchor="middle" font-size="12" fill="#2d3142">紙面上完成任務</text>
+<text x="85" y="114" text-anchor="middle" font-size="12" fill="#5b6b82">展示濫作（demo slop）</text>
+<rect x="180" y="10" width="150" height="120" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="255" y="38" text-anchor="middle" font-size="14" fill="#1d6fb8">做到好用</text>
+<text x="255" y="70" text-anchor="middle" font-size="12" fill="#2d3142">組合起來順</text>
+<text x="255" y="92" text-anchor="middle" font-size="12" fill="#2d3142">使用者用得舒服</text>
+<text x="255" y="114" text-anchor="middle" font-size="12" fill="#5b6b82">需要人的判斷</text>
+
+</svg></div><figcaption>AI 讓左邊變便宜，右邊的價值反而更明顯。</figcaption></figure>
+
+<h3>7. 懂底層，看什麼都不神奇 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">44:25</a></h3>
+<p>他花了一段時間解釋終端機：你打字的視窗只負責「畫」，真正執行指令的是 shell，兩者之間靠一條叫 PTY 的特殊管道溝通；連線到遠端再開 tmux，中間就疊了六七層。Rex 的做法是把層數砍半，所以能做到「點一下遠端的 localhost 連結，就在自己的瀏覽器打開」。他說別人覺得神奇，他看了只覺得「我知道電腦怎麼做到的」。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 170" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
+<title id="t-lt5">終端機的層層結構</title>
+<desc id="d-lt5">傳統做法：終端機、shell、SSH、網路、遠端 PTY、shell、tmux、PTY、shell，共約七層；Rex 直接連到遠端伺服器再執行 shell，層數約減半，以藍色強調</desc>
+<rect x="4" y="4" width="332" height="162" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<text x="10" y="24" font-size="12" fill="#5b6b82">傳統：SSH 加 tmux</text>
+<rect x="10" y="34" width="56" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="38" y="52" text-anchor="middle" font-size="12" fill="#2d3142">終端機</text>
+<rect x="70" y="34" width="44" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="92" y="52" text-anchor="middle" font-size="12" fill="#2d3142">shell</text>
+<rect x="118" y="34" width="40" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="138" y="52" text-anchor="middle" font-size="12" fill="#2d3142">SSH</text>
+<rect x="162" y="34" width="40" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="182" y="52" text-anchor="middle" font-size="12" fill="#2d3142">PTY</text>
+<rect x="206" y="34" width="44" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="228" y="52" text-anchor="middle" font-size="12" fill="#2d3142">shell</text>
+<rect x="254" y="34" width="76" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="292" y="52" text-anchor="middle" font-size="12" fill="#2d3142">tmux…</text>
+<text x="170" y="84" text-anchor="middle" font-size="12" fill="#7a8ba3">約七層</text>
+<text x="10" y="112" font-size="12" fill="#1d6fb8">Rex：直接連線</text>
+<rect x="10" y="122" width="80" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="50" y="140" text-anchor="middle" font-size="12" fill="#1d6fb8">Rex</text>
+<rect x="96" y="122" width="96" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="144" y="140" text-anchor="middle" font-size="12" fill="#1d6fb8">遠端 Rex 伺服器</text>
+<rect x="198" y="122" width="60" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="228" y="140" text-anchor="middle" font-size="12" fill="#1d6fb8">shell</text>
+<text x="294" y="140" text-anchor="middle" font-size="12" fill="#7a8ba3">約三層</text>
+
+</svg></div><figcaption>層數越少，終端機能「知道」的事越多，像是哪個 localhost 才是遠端的。</figcaption></figure>
+
+<h3>8. 追求卓越不需要理由 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">57:46</a></h3>
+<p>常有人問他「已經夠快了，為什麼還要更快」。他舉自己最得意的一次：Ghostty 讀取資料時，作業系統每次只給 1,024 位元組，反覆來回非常耗時。他之前每年都試著突破、每年都失敗，這次終於調對做法，讓所有終端機工作的速度直接翻倍，後來其他終端機也照著做。很多改進，要做了才知道價值有多大。</p>
+<h3>9. 選工具可以憑感覺，新手選大生態系 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">34:03</a></h3>
+<p>他選 Zig 不選 Rust，理由只是「我寫起來喜歡」，就像選冰淇淋口味。有了 AI，換語言、學語言都變快，語言本身沒那麼重要了。但如果你經驗還不多，他建議選生態系大的主流語言，因為資料多，AI 也比較能幫你做出對的決定。</p>
+<h3>10. 給新人的兩個建議 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:09:35</a></h3>
+<p>第一，弄懂基本原理：電腦、網路、作業系統怎麼運作。就算不讀程式碼，它也會讓你判斷什麼做得到、什麼做不到。第二，變得非常擅長駕馭 AI，學會同時指揮很多 AI 代理（agent），這會是這一代工作者的差異化能力。兩件事缺一不可：懂底層讓你知道方向，會用 AI 讓你走得快。</p>
+<h2>怎麼開始</h2>
+<ul>
+<li><strong>幫你的 AI 產出分級</strong>：列出最近交給 AI 做的三件事，各問一句：有沒有規格、測試或標準答案可以對照？沒有的那件，就是你該親自看的。</li>
+<li><strong>點子今天就做出來</strong>：下次想到「這可能有用」，先請 AI 做一個粗糙但能動的版本，看了再決定要不要認真做。</li>
+<li><strong>交代任務時要求「拆小、編號」</strong>：請 AI 把大任務拆成你一次看得完的小份量，編成 T1、T2……，再一個一個驗收。</li>
+<li><strong>試一次白板答辯</strong>：挑一個你用 AI 做出來的東西，不看螢幕，向朋友或同事講清楚它怎麼運作、為什麼這樣做。卡住的地方就是你該補的。</li>
+<li><strong>讀他的原文</strong>：他在影片中提到的〈My AI Adoption Journey〉在 mitchellh.com，分階段記錄他怎麼把 AI 用進工作，最後一步是「隨時讓一個 AI 代理（agent）在跑」。</li>
+</ul>
+
+</div>
+<footer>繁體中文翻譯，僅供個人閱讀。原片：Ryan Peterman（The Peterman Pod 訪談，來賓 Mitchell Hashimoto；X 轉載：Jenzin @zujingpgg）〈How To Be A Great Engineer In The AI Era | Mitchell Hashimoto〉。</footer>
+</main></body></html>
