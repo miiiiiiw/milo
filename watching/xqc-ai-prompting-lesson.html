@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>xQc 向程式界的「最終大魔王」討教寫程式（Lauren Tan 參與）（xQc Gets Coding Advice From the FINAL BOSSES of Programming… (feat. Lauren Tan)）</title><meta name="date" content="2026-12-17"><meta name="category" content="build">
+<meta name="description" content="xQc 直播中請 Lauren Tan 與 Thariq 現場指導，學會用參考圖、術語、原型和技能讓 AI 做出好玩的遊戲">
+<meta name="keywords" content="影片學習, 提示詞, AI 代理, 遊戲開發, 技能, xQc, Lauren Tan, Thariq">
+<meta name="kicker" content="xQc">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}
+.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}
+.meta p{margin:2px 0}
+.meta a{word-break:break-all}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}
+h2 .en{font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border-radius:10px;display:block;background:#111}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:0}
+a{color:#1d6fb8}
+li{margin:6px 0}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}
+#r-tk:checked~#panel-takeaways{display:block}
+#r-tk:checked~#panel-translation{display:none}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}
+.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li,.tk ul li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}
+.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+.tc{font-variant-numeric:tabular-nums;font-weight:600;color:#1d6fb8;text-decoration:none;margin-right:.45em;white-space:nowrap}
+.tc:hover{text-decoration:underline}
+.seg{margin:14px 0}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 暗色模式（影片學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .tc{color:#7db4e6}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#5b6b82" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5b6b82" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#7a8ba3" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#e8f2fa" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#f7fafc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7fafc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f7f7f7" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#555" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#555" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#888" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#888" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#eee" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#eee" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root:not([data-theme="light"]) svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root:not([data-theme="light"]) svg [fill="#2e7d32" i]{fill:#7fcf86}:root:not([data-theme="light"]) svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root:not([data-theme="light"]) svg [fill="#fdecea" i]{fill:#2e1d1a}:root:not([data-theme="light"]) svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#fafafa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafafa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#e5e5e5" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#f2f2f2" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#111" i]{fill:#0f0e0a}:root:not([data-theme="light"]) svg [stroke="#111" i]{stroke:#0f0e0a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .tc{color:#7db4e6}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#5b6b82" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5b6b82" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#7a8ba3" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#e8f2fa" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#f7fafc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7fafc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f7f7f7" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#555" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#555" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#888" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#888" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#eee" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#eee" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root[data-theme="dark"] svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root[data-theme="dark"] svg [fill="#2e7d32" i]{fill:#7fcf86}:root[data-theme="dark"] svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root[data-theme="dark"] svg [fill="#fdecea" i]{fill:#2e1d1a}:root[data-theme="dark"] svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#fafafa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafafa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#e5e5e5" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#f2f2f2" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#111" i]{fill:#0f0e0a}:root[data-theme="dark"] svg [stroke="#111" i]{stroke:#0f0e0a}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs.stuck{padding:6px 0}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}function set(on){if(on===t.classList.contains("stuck"))return;var n=nx(),Y=function(){return n.getBoundingClientRect().top+window.pageYOffset},a=n?Y():0;t.classList.toggle("stuck",on);t.style.marginBottom="";if(!on||!n)return;var m=base;for(var i=0;i<3;i++){var d=a-Y();if(Math.abs(d)<.5)break;m+=d;t.style.marginBottom=m+"px"}}new IntersectionObserver(function(e){var r=e[0];set(!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-t.offsetHeight-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body><main>
+<p class="eyebrow page-kicker">影片學習 · xQc</p><h1>xQc 向程式界的「最終大魔王」討教寫程式（Lauren Tan 參與）</h1>
+<p class="en-title">xQc Gets Coding Advice From the FINAL BOSSES of Programming… (feat. Lauren Tan)</p>
+<div class="meta">
+<p><strong>頻道／作者：</strong>xQc（YouTube 轉載：ImStillxQc）；來賓 Lauren Tan（poteto）、Thariq（trq212）</p>
+<p><strong>原片：</strong><a href="https://www.youtube.com/watch?v=a-r0b7G6d6I">https://www.youtube.com/watch?v=a-r0b7G6d6I</a>（xQc 在 Twitch 的直播片段，直播日 2026-12-13）</p>
+<p><strong>日期：</strong>轉載 2026-12-14</p>
+<p><strong>片長：</strong>84 分 2 秒</p>
+<p><strong>逐字稿來源：</strong>自動字幕（YouTube 英文自動字幕；已對照語音辨識與畫面校對）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。本片是 xQc Twitch 直播的片段轉載，找不到公開的原始直播錄影，所以「原片」寫轉載連結、日期寫轉載日；直播日依畫面工作列日期與 Thariq 開播推文。說話者依自動字幕的換人記號、語音與上下文判斷，認不出的地方照實標「（辨識不清）」。「Astra」是 xQc 在 Codex 裡選用的模型（畫面顯示 GPT-6.3 Astra）。實況中的消音與粗話標為「（消音）」「（不雅字眼）」。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<div class="tabs">
+<label for="r-tl" class="tl">逐字稿翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</div>
+<div id="panel-translation">
+<h2>開場：找來兩位高手 <span class="en">Calling In the Experts</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1">00:01</a><strong>xQc：</strong>聊天室、聊天室。來自 SpaceX 的 Lauren，那位霸主（the Overlord），伺服器裡大家都說直接打字就好，它自己會用，我不用下載任何東西。poteto。poteto，各位。我也不知道為什麼。好，我會聽 poteto 的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=21">00:21</a><strong>xQc：</strong>我會聽 poteto 的。送出。等等，他也在那裡工作嗎？那個 Thariq 呢？對，他也在……我覺得會贏吧。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=34">00:34</a><strong>xQc：</strong>如果我們找來 OpenAI 的人，跟同一家公司的人一起通話……我覺得我好像在搞一場兵變（mutiny）。我是說，來自不同產品的人。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=46">00:46</a><strong>xQc：</strong>好，我要開一通語音通話。嗨。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=50">00:50</a><strong>Lauren：</strong>嘿。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=52">00:52</a><strong>xQc：</strong>哈囉。我會分享我的螢幕，讓你即時看到，這樣才不會有延遲，延遲很煩，你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=60">01:00</a><strong>xQc：</strong>好，螢幕一。哈囉。對了，如果你想自我介紹，可以先介紹，讓大家認識你，我不想把你介紹得很爛。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=76">01:16</a><strong>Lauren：</strong>大家好，我是 poteto，也就是 Lauren。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=82">01:22</a><strong>xQc：</strong>讚（Wicked）。那你是做什麼的？你的專長是什麼？讓大家知道一下。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=90">01:30</a><strong>Lauren：</strong>我在 SpaceXSI 做 Grok Bot。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=94">01:34</a><strong>Lauren：</strong>就是一個個人助理 app。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=97">01:37</a><strong>xQc：</strong>好，好。現在我的感覺是，我好像有在進步，呃，也不是在什麼事情上進步。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=108">01:48</a><strong>xQc：</strong>我覺得我是把更多東西接進我在做的事情裡，有點像在組一支「復仇者聯盟（Avengers）」，把我想要的功能都集合起來，對吧？可是看起來我可能沒有把它們正確地組在一起，或是哪裡出了問題，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=125">02:05</a><strong>xQc：</strong>你覺得現在最爛的是哪一塊？要怎麼修？</p>
+<figure><img decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/ff2e8559cd22.webp" alt="直播畫面"><figcaption>xQc 在 Codex 裡用 GPT-6.3 Astra 模型做恐怖遊戲《Missed》。畫面中間是他先前下的提示詞（prompt）「gauntlet loop against resident evil 7…」（拿《惡靈古堡 7》當參考跑 Gauntlet Loop），右側是他的「GOTY Studio」部門看板。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=130">02:10</a><strong>Lauren：</strong>我覺得你大概要給 Astra 更多參考範例（references）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=137">02:17</a><strong>Lauren：</strong>你可以叫它去搜尋，我想你已經搜過《惡靈古堡 7》（Resident Evil 7）了。如果還有其他你喜歡的畫面，你可以叫它盡量一模一樣地重現，它就會照做。</p>
+<h2>參考圖與術語 <span class="en">References and Vocabulary</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=151">02:31</a><strong>Lauren：</strong>所以圖片越多越好。另一個你可以試的做法是告訴它：「嘿，我不懂畫面相關的術語，請告訴我。」它就會跟你解釋那些詞是什麼意思，然後你就能描述你要什麼。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=165">02:45</a><strong>xQc：</strong>我喜歡這個。這其實是好建議。好，所以基本上就像是那個「達克效應」（Dunning–Kruger）一樣，你……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=173">02:53</a><strong>Lauren：</strong>對、對，就是你不知道自己不知道什麼，對吧？所以你就把這點告訴 AI 代理（agent），它就會告訴你。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=179">02:59</a><strong>xQc：</strong>對，很好、很好。好，我馬上來下個提示詞（prompt）。好：「你可以舉個例子，說明某一種畫面風格是什麼樣子，然後告訴我那是什麼技術的名稱嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=194">03:14</a><strong>xQc：</strong>比方說，照片寫實（photorealism）長這樣。然後給我一張板子，列出所有的美術類型，讓我知道要用什麼術語才能叫你幫我做事，拜託。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=205">03:25</a><strong>xQc：</strong>砰。我是說，它會懂的。它會搞懂的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=209">03:29</a><strong>Lauren：</strong>對、對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=211">03:31</a>（遊戲《Missed》測試畫面的配音）嘿，是我，Eric。——天啊，我還以為你是……——什麼？那個要來問你考試考什麼的人。——你要是問到了，打給我。——明天九點，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=238">03:58</a><strong>xQc：</strong>好，我們要把這個大招放下去，然後那個整個砍掉。我知道做一款真正的遊戲、而不是 Roblox 會很有挑戰性，但我沒想到會這麼難。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=248">04:08</a><strong>xQc：</strong>不過也許等我多懂一點你們懂的東西，事情會比較容易做下去。現在我覺得什麼都不管用，你懂我意思嗎？對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=264">04:24</a><strong>xQc：</strong>還有，我覺得你那邊……算了沒事。我想那是回音消除（echo cancellation）。對，沒問題。Discord 有一些很蠢的設定。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=275">04:35</a><strong>xQc：</strong>現在我們什麼都聽不到了。不過沒關係。喔不，我聽得到一些……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=295">04:55</a><strong>xQc：</strong>……背景有人的聲音。對了，我只是不想讓你洩漏什麼，如果你在辦公室之類的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=300">05:00</a><strong>Lauren：</strong>喔，不不，那是我老公。他在玩《GTA 6》。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=305">05:05</a><strong>xQc：</strong>喔，好。沒問題，簡單。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=307">05:07</a><strong>Lauren：</strong>別擔心。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=310">05:10</a><strong>xQc：</strong>對，我想它正在想一些例子之類的。你怎麼看那些在 X 上貼自己用 Astra 做出來的東西的人？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=320">05:20</a><strong>xQc：</strong>那些是真的嗎？真的有那麼好嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=325">05:25</a><strong>Lauren：</strong>嗯，我覺得絕對做得到。只是你要給它更多參考資料，更多你喜歡的參考圖。你也可以試試持續模式（persistent mode），告訴它：「做到畫面品質跟這張一模一樣之前，不要停。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=341">05:41</a><strong>xQc：</strong>好。像我今天看到有人……你玩過《失落的方舟》（Lost Ark）嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=346">05:46</a><strong>Lauren：</strong>嗯……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=347">05:47</a><strong>xQc：</strong>有人做了一個東西，把《失落的方舟》從一張圖片一模一樣地重現出來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=354">05:54</a><strong>Lauren：</strong>喔，《失落的方舟》是什麼？是一部劇嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=356">05:56</a><strong>xQc：</strong>喔，就是一款很蠢的 MMO，韓國的 MMO。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=360">06:00</a><strong>Lauren：</strong>喔，好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=362">06:02</a><strong>Lauren：</strong>所以對，如果你給它一張圖片，告訴它「照這個一模一樣地重現」，它做得到。</p>
+<h2>Thariq 加入、開新對話 <span class="en">Thariq Joins</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=370">06:10</a><strong>xQc：</strong>嗯，好，這樣吧：我馬上開一個新對話，讓它多工處理。我們讓它做……等等，我根本不知道怎麼開一個全新的對話。對了，Thariq 說他沒問題，可以加進來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=381">06:21</a><strong>xQc：</strong>他可以加入，這樣……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=384">06:24</a><strong>Lauren：</strong>好啊。Thariq 沒問題。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=386">06:26</a><strong>xQc：</strong>好。嘿，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=387">06:27</a><strong>Lauren：</strong>讓他進來、讓他進來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=391">06:31</a><strong>xQc：</strong>砰。我只要把他加進好友就好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=403">06:43</a><strong>xQc：</strong>我送出好友邀請了，他等一下就會進來。好，我們來看看，我要怎麼……對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=415">06:55</a><strong>xQc：</strong>這看起來有點像阿公在問手機怎麼打開，不過對，我就是需要問手機怎麼打開。我要怎麼開一個對話？一個獨立的那種。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=425">07:05</a><strong>Lauren：</strong>就按「new chat」，然後你會看到資料夾，把那個換掉。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=432">07:12</a><strong>Lauren：</strong>對，然後不要在專案（project）裡工作。對，就這樣。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=437">07:17</a><strong>xQc：</strong>聊天室，我們要重現什麼？要不要重現個什麼東西？有趣一點的東西……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=459">07:39</a><strong>xQc：</strong>像是一張地圖，或是比較偏遊戲玩法的……你知道嗎？不，看好了。「哈囉，我希望你做出一個在視覺上盡可能接近《鬥陣特攻》（Overwatch）的東西：</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=481">08:01</a><strong>xQc：</strong>Winston 在 Watchpoint: Gibraltar（直布羅陀監測站）地圖上，酬載（payload）正在移動。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=492">08:12</a><strong>xQc：</strong>等一下，我先暫停這個。等等，這是 Gauntlet Loop 嗎？要試試看嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=497">08:17</a><strong>Lauren：</strong>你不一定要，不過也許你可以叫它先找一張圖片。因為有了圖片，它就能拿自己做出來的東西跟圖片比對，然後一直迴圈到看起來一模一樣為止。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=509">08:29</a><strong>xQc：</strong>好。那我們要在遊戲裡做嗎？還是你覺得要怎麼做？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=514">08:34</a><strong>Lauren：</strong>你可以直接叫它幫你找圖。它會用 Google 搜尋。所以你的提示詞（prompt）可以保留，只要加一句「先幫我找幾張圖」。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=524">08:44</a><strong>xQc：</strong>好，我只叫它找一些圖片。「幫我找一些圖片。」什麼？什麼？我做錯了什麼？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=537">08:57</a><strong>xQc：</strong>抱歉，對了，我現在正在把他加進來。來了。這樣我們就能開一個群組。staff room，邀請進語音。砰。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=552">09:12</a><strong>xQc：</strong>邀請。轟。希望他不會被什麼東西擋在外面。對，這就是提示詞（prompt）復仇者聯盟。不過這會被記下來……聽著，我不是（辨識不清）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=564">09:24</a><strong>xQc：</strong>我沒辦法讓真的復仇者聯盟上場，但我們可以有 AI 界的復仇者聯盟，對吧？而且老實說，我們陣容很強。我只是說說，我不是想把它搞得很怪。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=574">09:34</a><strong>xQc：</strong>他進來了嗎？我邀請了，我在伺服器裡。他說進來了。好，管理員，我可以進語音嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=587">09:47</a><strong>xQc：</strong>你們可以把他拉進來嗎？我來，我搞定。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=600">10:00</a><strong>xQc：</strong>我搞定，兄弟。來了。對，抱歉。哎呀、哎呀。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=610">10:10</a><strong>xQc：</strong>喔，他要被灌爆了，他要被大家灌爆了。各位，對他好一點。我得把他移過來。管理員，把他移過來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=619">10:19</a><strong>Lauren：</strong>好，對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=621">10:21</a><strong>Thariq：</strong>嘿，聽得到嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=622">10:22</a><strong>xQc：</strong>聽得到。怎麼了？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=624">10:24</a><strong>Thariq：</strong>不錯。對，我剛剛在看實況。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=627">10:27</a><strong>xQc：</strong>對，順帶一提你很幸運。很幸運，因為剛剛大家一窩蜂衝進頻道，他們可能會講一些髒話。好，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=636">10:36</a><strong>Thariq：</strong>老兄，我是玩家，我扛得住，你知道的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=642">10:42</a><strong>Lauren：</strong>嘿，Thariq。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=644">10:44</a><strong>Thariq：</strong>嘿，最近怎樣？老兄，Lauren 跟我超熟的，她在那棟房子的時候我們常常混在一起。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=650">10:50</a><strong>Thariq：</strong>所以，你知道的，很輕鬆。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=652">10:52</a><strong>Lauren：</strong>最好的朋友。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=653">10:53</a><strong>xQc：</strong>簡單。所以等等，所有這些 AI 大神是不是彼此都認識，大家都很友好，但又有一點競爭？你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=661">11:01</a><strong>xQc：</strong>對，你要嘛討厭所有人，要嘛愛所有人，你懂嗎？只能二選一，不能中立。好，好。現在……</p>
+<h2>兩種角色：怎麼做 vs. 想做什麼 <span class="en">Two Roles: How vs. What</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=671">11:11</a><strong>Thariq：</strong>好，對。我剛剛有聽了一下。我可以提議嗎？我跟 Lauren 之間，我覺得我們可以扮演兩種角色。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=680">11:20</a><strong>Thariq：</strong>我覺得 Lauren 負責「怎麼做」。她知道怎麼打造軟體工廠（software factory），知道怎麼幫你找到描述你想要什麼的那些詞（the verbs）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=691">11:31</a><strong>Thariq：</strong>我想當你的心理諮商師。我是說，我想問的是「你想做什麼？」你知道嗎？我跟很多第一次做軟體的創作者聊過，他們有點迷失，有時候幾乎就像……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=712">11:52</a><strong>Thariq：</strong>……會越做越挫折，你懂我意思嗎？我覺得我會試著讓大家退一步想：「好，你到底想做什麼？」所以這大概是 Lauren 跟我可以一起幫你的方式。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=724">12:04</a><strong>xQc：</strong>好。對，你們不用……我們在這通電話裡不用客氣。你們跟我講話的時候，有時候就直接說：「好，這很爛，不要這樣做。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=733">12:13</a><strong>xQc：</strong>像我有時候會去賽道，對吧？我跟教練一起跑，他們不會說「喔，也許你應該……」，我們沒有時間講那些。他們就是：做這個、做那個、做這個、做那個。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=744">12:24</a><strong>xQc：</strong>這很爛，對吧？所以我講的東西裡只要有很爛的、永遠都會爛、那樣做永遠行不通的，你們要告訴我，對吧？所以我需要的是……這裡的目標是……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=760">12:40</a><strong>xQc：</strong>我們想從零開始做一款遊戲，對吧？就一款遊戲，目前是恐怖遊戲。我只想先做其中一部分。那一部分是：主角人在他的教室裡，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=773">12:53</a><strong>xQc：</strong>然後有一小段過場動畫（cut scene），對吧？可是我一直沒辦法讓畫面做到還算像樣的程度，所以我想也許乾脆整個砍掉重來，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=782">13:02</a><strong>xQc：</strong>因為也許舊的脈絡（context）會一直影響它。但重點是畫面，我的主要問題是畫面上沒有一樣東西好看。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=794">13:14</a><strong>Thariq：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=797">13:17</a><strong>Thariq：</strong>好。這裡你可以做的一件事是，首先你要對風格有很清楚的想法。模型能做出很多種風格，但不是什麼都做得出來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=808">13:28</a><strong>Thariq：</strong>你知道嗎，如果你要它看起來跟《GTA》一模一樣，現在大概做不到，除非你拿到一些預先做好的模型。但如果你有一種特定的風格，你可以做 3D，也可以做成圖片，像 Codex 也能生成圖片，你可以把那些圖片做成影片，我可以</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=828">13:48</a><strong>Thariq：</strong>……示範給你看我怎麼做。不過有一種它很容易做出來的例子，如果你想做 2D，可以做成比較像視覺小說（visual novel）的風格，生成很多不同的圖片。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/057fe688ea9a.webp" alt="直播畫面"><figcaption>Astra 依 xQc 在 03:14 的要求做出的美術風格對照板「Art Direction Atlas」：同一個場景畫成 24 種風格，第一排是 01 照片寫實（Photorealism）、02 電影寫實（Cinematic realism）、03 風格化寫實（Stylized realism），下方附各自的技術說明。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=843">14:03</a><strong>Thariq：</strong>如果你想做……對，體素（voxel）風格我覺得對模型來說可能簡單一點，但我不確定你能不能做到照片寫實。你也許可以試試影片模型。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=853">14:13</a><strong>Thariq：</strong>我不確定你有沒有試過像 Seedance 那類的東西。如果你想要看起來非常高畫質的東西，你大概要試影片模型，基本上就是生成一個 MP4 之類的檔案，你知道的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=865">14:25</a><strong>Thariq：</strong>好，這是幾種不同的做法。對。</p>
+<h2>網路上的作品是真的嗎？ <span class="en">Are Those Demos Real?</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=868">14:28</a><strong>xQc：</strong>好。所以我跟你說，我是不是被騙了？還是網路上那些人給我看的是預先算繪（pre-rendered）好的畫面，根本不是他們在玩遊戲？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=878">14:38</a><strong>xQc：</strong>那只是一段過場動畫（cinematic）。說真的，是這樣嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=883">14:43</a><strong>Thariq：</strong>有時候是……我是說，如果你能給我看一個別人做出來、你也想做的例子，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=890">14:50</a><strong>Thariq：</strong>就是他們用 Astra 做出來、你卻做不出同樣結果的那種。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=897">14:57</a><strong>xQc：</strong>我剛剛看到一個。我想是這個。我想是這個。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=904">15:04</a><strong>Thariq：</strong>好、好。這個其實很做得到。不過你會注意到，這裡面沒有臉，對吧？模型做臉差很多，這就是目前使用這些模型的一個限制。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/9ce4ebecc25a.webp" alt="直播畫面"><figcaption>xQc 找出的網路作品：寫實風格的廢棄浴室場景，畫面裡沒有人臉。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=919">15:19</a><strong>Thariq：</strong>你可以做到有點接近，像 Lauren 說的，其中一個做法是給模型一張圖片讓它比對，但它們就是還沒那麼好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=930">15:30</a><strong>Thariq：</strong>你可以下載……這是 Roblox 嗎？還是 Unreal？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=935">15:35</a><strong>xQc：</strong>Unreal。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=937">15:37</a><strong>Thariq：</strong>好、好。那 Unreal 有那種可以下載的人物（Unreal humans），對吧？你有試過用它們的範本（template）嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=942">15:42</a><strong>xQc：</strong>呃，我想……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=943">15:43</a><strong>Lauren：</strong>我覺得場景（scenery）可以做出還不錯的效果。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=948">15:48</a><strong>Thariq：</strong>場景可以，人物不行。你覺得他做得出那些人物嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=951">15:51</a><strong>Lauren：</strong>大概不行。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=951">15:51</a><strong>xQc：</strong>你知道嗎？我覺得現在我會先專注在……如果我能做出看起來這麼好的東西，對我來說就是大勝了。臉的部分我很容易就能想辦法搞定，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=965">16:05</a><strong>xQc：</strong>那算是附帶的問題。但整體來說，如果我能做到可以生成一個看起來差不多這麼好的房間，我就差不多完成了。我來試著截圖這個東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=978">16:18</a><strong>Lauren：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=979">16:19</a><strong>Lauren：</strong>然後貼進 Astra，叫它一模一樣地重現。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=986">16:26</a><strong>xQc：</strong>Zerg 它（Zerg it）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=987">16:27</a><strong>Lauren：</strong>對，你可以用群集（swarm）的方式跑。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=989">16:29</a><strong>xQc：</strong>群集（swarm）跑下去。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=990">16:30</a><strong>xQc：</strong>對，是時候了。好，我是不是應該……老實說我覺得我們應該開一個全新的對話。新對話。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=999">16:39</a><strong>Lauren：</strong>好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1004">16:44</a><strong>xQc：</strong>「盡可能接近地重現這個。」等一下，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1009">16:49</a><strong>Lauren：</strong>在 Unreal Engine 裡。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1009">16:49</a><strong>xQc：</strong>在 Unreal Engine 裡，對。「在 Unreal Engine 裡。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1013">16:53</a><strong>xQc：</strong>不，那個暫停的……等等，像一個房間？就這個房間，還是……我覺得我應該就做這個房間。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1024">17:04</a><strong>Lauren：</strong>對，先做這個房間就好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1028">17:08</a><strong>xQc：</strong>好，就這個房間。「盡你所能重現。」我正在下這個提示詞（prompt）……現在我寫提示詞（prompt）寫到沒自信了。哎呀。好、好。「進入 Unreal Engine 5，把這個房間做得越接近越好。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1041">17:21</a><strong>xQc：</strong>對，看起來像這樣。各位，我需要一些提示詞（prompt）的點子。Discord 通話裡的各位。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1054">17:34</a><strong>Thariq：</strong>對，叫它看那些材質（textures）、光線（lighting）、視覺特效（visual effects）。「在引擎裡一模一樣地重現這一格畫面。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1065">17:45</a><strong>xQc：</strong>對。「看那些材質，看所有的視覺元素，地面、牆壁。看所有東西，盡你所能做到跟這個越接近越好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1077">17:57</a><strong>xQc：</strong>光線，所有東西。」還有……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1080">18:00</a><strong>Lauren：</strong>對，光線、著色器（shaders）、</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1081">18:01</a><strong>xQc：</strong>著色器（shaders）、</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1082">18:02</a><strong>Lauren：</strong>材質（textures）、</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1082">18:02</a><strong>xQc：</strong>材質（textures），然後用群集（swarm）狠狠地跑，因為我們沒什麼時間。還有持續模式（persistent mode）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1090">18:10</a><strong>Thariq：</strong>對，我是說這會跑一陣子，（笑）你知道的，我想他們做這個大概花了八個小時之類的，也許更久，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1103">18:23</a><strong>Thariq：</strong>你知道的。所以可能要等一下才會看到這個。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1106">18:26</a><strong>xQc：</strong>八個小時。如果做這個花了八個小時，我是說，這看起來滿好的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1114">18:34</a><strong>Thariq：</strong>我很確定花了很久。對、對。可能還要久得多，對吧？不過對，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1120">18:40</a><strong>Lauren：</strong>它可以做到滿接近的。只要接近到一定程度，你就能慢慢迭代。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1127">18:47</a><strong>xQc：</strong>嗯，對。大家在聊天室貼了一些東西，但我不想貼那種故意引戰的東西，你知道嗎？就是那種很爛的……很難說。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1138">18:58</a><strong>xQc：</strong>聊天室說……「複製那個回覆裡的提示詞（prompt）。」那是什麼意思？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1145">19:05</a><strong>Lauren：</strong>我只是說，他有提示詞（prompt）。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1151">19:11</a><strong>Thariq：</strong>喔，好。如果你往下捲，第二個……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1154">19:14</a><strong>Lauren：</strong>喔，其實你也可以複製連結，把連結給它，它就能反向工程（reverse engineer）出程式碼。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1161">19:21</a><strong>xQc：</strong>謝謝你的推文。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1163">19:23</a><strong>Lauren：</strong>對。不是，你看到推文裡的那個連結嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1165">19:25</a><strong>xQc：</strong>這個？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1166">19:26</a><strong>Lauren：</strong>對，那個，對、對、對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1169">19:29</a><strong>Lauren：</strong>複製那個，給 Astra。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1175">19:35</a><strong>xQc：</strong>好。那然後我要跟它說什麼？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1179">19:39</a><strong>Lauren：</strong>就告訴它：「這張截圖是從這份程式碼來的。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1184">19:44</a><strong>xQc：</strong>好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1185">19:45</a><strong>Lauren：</strong>「拿它當參考。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1189">19:49</a><strong>xQc：</strong>「拿它當參考。」砰。像這樣。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1196">19:56</a><strong>Lauren：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1197">19:57</a><strong>xQc：</strong>塞進去了。好。對、對、對，很好。應該會……等等，不過這要花一點時間。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1208">20:08</a><strong>xQc：</strong>不會吧。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1212">20:12</a><strong>Lauren：</strong>要花一點時間。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1213">20:13</a><strong>xQc：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1213">20:13</a><strong>xQc：</strong>我們要不要多工處理？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1216">20:16</a><strong>Lauren：</strong>好，來多工處理。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1218">20:18</a><strong>xQc：</strong>好。那現在……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1220">20:20</a><strong>Lauren：</strong>在背景跑，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1221">20:21</a><strong>xQc：</strong>如果我開一個新對話，這個會跑去哪……你先說。</p>
+<h2>這款遊戲到底是什麼？ <span class="en">What Is the Game?</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1224">20:24</a><strong>Thariq：</strong>你有把你的遊戲是什麼寫下來嗎？像是一份文件、規格書（spec）之類的？除了「它是一款恐怖遊戲」以外。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1235">20:35</a><strong>xQc：</strong>嗯，有，有。我有一段提示詞（prompt），我往上捲一下找。在哪……我想這是最初的提示詞（prompt）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1248">20:48</a><strong>xQc：</strong>不過對，我有一個點子，我有一個點子。不是濫作（slop）。基本上就是……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1257">20:57</a><strong>xQc：</strong>對，主角是一個資工系學生，每天去上學，每天去上學的時候，他的一個同學就會消失，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1267">21:07</a><strong>xQc：</strong>但他其實沒注意到。玩家會注意到。到某個時候學校一個人都沒有了，對吧？所以他就回家，然後被綁架，基本上他們被送進一間地下室的血汗工廠。整個重點是：AI 不是真的，其實是「AI」在綁架所有</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1288">21:28</a><strong>xQc：</strong>資工系學生，把他們關在血汗工廠裡幫客戶寫程式，（笑）然後他們必須逃出去。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1296">21:36</a><strong>Thariq：</strong>這太讚了。好、好。所以有點像《傳送門》（Portal）嗎？逃脫的部分有點像《傳送門》那種帶點恐怖的感覺？你覺得遊戲機制（mechanics）會是怎樣？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1305">21:45</a><strong>xQc：</strong>好，逃脫機制比較像……嗯，有點難講，你沒玩過，我很確定。有點像《Granny》，《Granny》是一款電玩，是恐怖遊戲。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1315">21:55</a><strong>xQc：</strong>你要逃出一棟房子，但裡面有一堆鎖住的東西和要互動的東西，對吧？但東西會隨機出現。有時候你需要螺絲起子來開這扇門或這塊面板，需要剪線鉗來剪這條線，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1329">22:09</a><strong>xQc：</strong>可是有時候你打開二號門，剪線鉗不在那裡，因為這次它在三號門之類的，對吧？所以它不太算解謎遊戲，但你要在壓力下完成一些任務。像是血汗工廠的工頭、或者說霸主，抱歉，會在附近走來走去，你基本上要假裝自己在工作，同時想辦法找工具</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1350">22:30</a><strong>xQc：</strong>撬開東西逃出去。這樣講懂嗎？應該要滿簡單的，但我也想要一些駭客小遊戲（mini game）之類的機制。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1360">22:40</a><strong>Thariq：</strong>嗯哼。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1360">22:40</a><strong>xQc：</strong>對、對、對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1362">22:42</a><strong>Thariq：</strong>我想……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1363">22:43</a><strong>Lauren：</strong>喔，你先說、你先說。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1366">22:46</a><strong>Thariq：</strong>不不，你先說，你先說。我很好奇。</p>
+<h2>先做好玩的部分 <span class="en">Build the Fun Part First</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1368">22:48</a><strong>Lauren：</strong>我不知道你的目標是什麼，但我想你是想做一款好玩的遊戲。所以我會想：你的遊戲好玩的部分是什麼？先做那個部分。不要管畫面，因為一旦你把遊戲迴圈（game loop）做對了，你可以在畫面上花好幾個小時，但好玩的部分通常最花時間。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1385">23:05</a><strong>Lauren：</strong>所以你要一直迭代、迭代。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1388">23:08</a><strong>xQc：</strong>好玩的部分。我沒想過這個。它哪裡好玩？對，老實說我覺得它現在不好玩。所以遊戲玩法迴圈（gameplay loop）本來是：你去學校，你有一台電腦，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1400">23:20</a><strong>xQc：</strong>你要學寫程式，但當然不是真的程式，就是一些小遊戲，你懂我意思嗎？讓你越來越強。然後一旦被綁架，你就要用你的技能、找新的技能逃出去，你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1415">23:35</a><strong>xQc：</strong>所以會有點像小遊戲。我得想出一個好的小遊戲。一個好的小遊戲。我之前比較專注在畫面，因為這是一款劇情遊戲，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1426">23:46</a><strong>xQc：</strong>所以在做小遊戲之前，我真的很想先有一些能激發我靈感的東西，一些能激發我的畫面，你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1436">23:56</a><strong>xQc：</strong>至少要有一個我喜歡的房間。這樣我才能……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1440">24:00</a><strong>xQc：</strong>……氛圍。我想先做氛圍，再做玩法，你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1447">24:07</a><strong>Thariq：</strong>對，完全懂。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1449">24:09</a><strong>xQc：</strong>你說什麼？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1450">24:10</a><strong>Thariq：</strong>也許那行得通，我不知道。我覺得可以……你知道你要平行處理（parallelize），對吧？所以氛圍的部分會在背景跑一陣子。你也可以像 Lauren 說的，試著做一個簡單版本的小遊戲，找出什麼好玩，你知道嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1465">24:25</a><strong>Thariq：</strong>你可以同時做，在它們之間切換，然後你想開多少群集（swarm）都可以，讓它們同時處理多個任務，對吧？越能平行處理越好。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1475">24:35</a><strong>xQc：</strong>我得老實跟你說，我覺得這比我之前做的難多了。之前我在做一款塔防（TD）遊戲，你如果看過，那其實是一款還不錯的遊戲，像是……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1486">24:46</a><strong>Thariq：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1487">24:47</a><strong>xQc：</strong>我切回去。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1487">24:47</a><strong>Thariq：</strong>對，我看過。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1488">24:48</a><strong>xQc：</strong>等等、等等、等等。你看過……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1490">24:50</a><strong>Thariq：</strong>那個 Roblox 遊戲。對，我看過。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1492">24:52</a><strong>xQc：</strong>不不不，看好，看這個。喲，Astra，請打開（消音）遊戲的最新版本。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1499">24:59</a><strong>Lauren：</strong>喔，那個 Asmon TD（音譯，未確認）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1501">25:01</a><strong>xQc：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1502">25:02</a><strong>Thariq：</strong>對、對。不，我覺得你那時候的做法是對的。你先專注在遊戲玩法，對吧？畫面隨便，之後再修畫面。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1513">25:13</a><strong>xQc：</strong>畫面。好，對，好。遊戲玩法一定要好玩。老兄，我沒想過這個。我忘了我在做遊戲。它是一款遊戲，一定要好玩。嗯，我想我在這點上有點迷失了，因為我想要遊戲看起來很好看，而那很難，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1531">25:31</a><strong>xQc：</strong>因為我一直想把它做得好看，結果忘了它是一款遊戲。可惡。我得知道新的協調者（coordinator）在哪。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1538">25:38</a><strong>Lauren：</strong>常有的事。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1539">25:39</a><strong>xQc：</strong>協調者（coordinator）在哪？我覺得我在這些新對話裡迷路了。找到了。它真的很努力在做我們剛剛做的那件事，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1554">25:54</a><strong>xQc：</strong>這個材質的東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1557">25:57</a><strong>Thariq：</strong>對，看起來很棒。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1558">25:58</a><strong>xQc：</strong>我想它在摸索中。我是說，對，看起來滿不錯的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1562">26:02</a><strong>Lauren：</strong>你也可以叫它多給一些進行中的照片、截圖，這樣你就能看到現在的狀況。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1568">26:08</a><strong>xQc：</strong>「對。只要你有一點小進度，就給我一些截圖、一些預覽，讓我看看你現在在做什麼，就算整個專案還沒完成也沒關係。目前看起來不錯，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1581">26:21</a><strong>xQc：</strong>繼續加油。」好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1587">26:27</a><strong>Thariq：</strong>做你自己就好。要暴怒也可以，不用為了我們調整。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1591">26:31</a><strong>xQc：</strong>不，沒關係。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1592">26:32</a><strong>Thariq：</strong>我們都是你的粉絲。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1594">26:34</a><strong>xQc：</strong>我不想把你們的耳朵灌滿……我不想。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1596">26:36</a><strong>Thariq：</strong>不不不，來吧，來吧。</p>
+<h2>回頭看塔防遊戲 <span class="en">Looking Back at the TD Game</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1598">26:38</a><strong>xQc：</strong>嗯，現在是因為提示詞（prompt）……平常我會……喔，好，看、看。這就是那個「年度最佳遊戲」（GOTY）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1609">26:49</a><strong>xQc：</strong>好，它就是一款普通的塔防（TD），對吧？看起來可能沒什麼，但我玩得很開心，對吧？然後我放下一些塔，</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/cecde98289c1.webp" alt="直播畫面"><figcaption>xQc 先前做的塔防遊戲：在屋子裡用木箱、肉丸、鉛筆、製冰機、烤麵包機等「塔」擋蟑螂，左上顯示第 1／3 波。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1621">27:01</a><strong>xQc：</strong>我要防守，對吧？然後你開始一波一波的敵人。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1626">27:06</a><strong>Thariq：</strong>那很酷。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1631">27:11</a><strong>xQc：</strong>我大概不到 20 分鐘就做出來了，對吧？而且我玩得很開心。對我來說玩起來真的很好玩。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1641">27:21</a><strong>xQc：</strong>而且我想地圖會隨機生成。我覺得那是比較好的方向，那時候的目標是做出一款勉強能玩的遊戲，對吧？我覺得我太快達成那個目標了。我覺得這款恐怖遊戲太難了，因為有太多元件。你提了一個很好的點：我連自己在玩法上想要什麼都不知道。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1659">27:39</a><strong>xQc：</strong>我覺得如果我更清楚自己想要什麼……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1663">27:43</a><strong>Thariq：</strong>對、對。我覺得有一件事是，你不用想太多。如果你需要點子，就告訴 AI 代理（agent）。就說：「這是我想要的恐怖遊戲，我不知道我想要什麼小遊戲，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1674">27:54</a><strong>Thariq：</strong>給我一些原型（prototypes）。」就叫它幫你做幾個，然後你來選。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1679">27:59</a><strong>xQc：</strong>好。對，因為老實說，也許我乾脆把整個恐怖遊戲砍掉，改做另一款（辨識不清）的仿作，但加上獨特的點子。</p>
+<h2>物理引擎與爬坡賽車 <span class="en">Physics and Hill Climb</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1693">28:13</a><strong>xQc：</strong>所以我想……對。Thariq，物理的部分怎麼樣？你覺得它很會做那些物理的東西嗎？如果我叫它做水之類的？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1701">28:21</a><strong>Thariq：</strong>物理超強的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1702">28:22</a><strong>xQc：</strong>真的嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1703">28:23</a><strong>Thariq：</strong>對，百分之百。對、對、對。不過我們得想辦法讓物理成為遊戲迴圈（game loop）的一部分，對吧？因為如果遊戲根本不需要物理，我們就不想把所有時間花在物理上。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1718">28:38</a><strong>xQc：</strong>好。嗯，我本來想做一款純粹玩物理的遊戲，試試它能做到什麼。像是一個人陷在泥巴裡，他得想辦法爬出來。不過我是說那……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1730">28:50</a><strong>Thariq：</strong>做吧。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1731">28:51</a><strong>xQc：</strong>真的嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1731">28:51</a><strong>Thariq：</strong>或者你甚至可以像 Lauren 說的那樣腦力激盪，說：「嘿，我想做一款用到流體物理（fluid physics）的遊戲，我想讓它很好玩、很耐玩，你想要多久都可以，比如 15 分鐘。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1744">29:04</a><strong>Thariq：</strong>幫我想一個好玩的遊戲迴圈（game loop）。」你知道的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1747">29:07</a><strong>xQc：</strong>你知道嗎，我剛想到了。好，聊天室，那款遊戲叫什麼？你是一台車，加速的時候車子有時候會後空翻，你不想讓它後空翻，而且只有前進和後退。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1758">29:18</a><strong>xQc：</strong>它叫……爬坡？你們玩過一款叫《Hill Climb》的遊戲嗎？那如果用某種方式做一個 3D 版的《Hill Climb》呢？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1770">29:30</a><strong>xQc：</strong>而且因為它有一堆……也許有時候是泥巴、有時候是沙子，物理引擎就得處理那些。對，這個，對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1781">29:41</a><strong>xQc：</strong>對，我覺得就是這個了。喔，哇，哇。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1784">29:44</a><strong>Thariq：</strong>做吧。對、對、對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1786">29:46</a><strong>Lauren：</strong>喔，你忘了嗎？有成功嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1788">29:48</a><strong>xQc：</strong>等一下。我是說，我們馬上就會知道了。哎呀，我好像剛剛當……這會當掉嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1801">30:01</a><strong>xQc：</strong>喔，是我的電腦嗎？我就讓它……吧。好了嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1816">30:16</a><strong>Thariq：</strong>我們還看得到。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1819">30:19</a><strong>xQc：</strong>喔，不不不，我以為遊戲當掉了，但我想沒事。我想可以了。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1826">30:26</a><strong>xQc：</strong>喔，靠，它做得超快，老兄。6.3 Astra。對，我想它就是把所有素材（assets）都複製過來了。我……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1832">30:32</a><strong>Lauren：</strong>它就是把程式碼複製過來了。對。（笑）</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1834">30:34</a><strong>xQc：</strong>哎呀。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1836">30:36</a><strong>Thariq：</strong>那裡有點狀況。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1837">30:37</a><strong>xQc：</strong>它當掉了嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1840">30:40</a><strong>Thariq：</strong>對，我不知道是什麼，但一定有什麼事在發生。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1844">30:44</a><strong>Lauren：</strong>喔，它大概沒有加攝影機之類的，所以只是一個靜態場景。我猜。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1850">30:50</a><strong>Thariq：</strong>它就只是一張圖。等等，我覺得它就只是一張圖。你看左邊就知道了。叫它加一個你可以移動的攝影機。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1859">30:59</a><strong>xQc：</strong>對。「我叫你重現那個，看起來你做到了，但這也許只是一張圖片或靜止畫面。你可以加一個攝影機之類的東西，讓我可以四處移動、四處看、拉開距離嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1870">31:10</a><strong>xQc：</strong>我一開始好像就卡住了，看起來幾乎像是延遲或出 bug。」好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1881">31:21</a><strong>xQc：</strong>這樣吧，新對話、新對話。「幫我做一款 Unreal Engine 5 的遊戲，像《Hill Climb Racing》那樣，但是是三維的，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1895">31:35</a><strong>xQc：</strong>我看它的方式就像在《GTA》裡開車，對吧？現在我可以前進、後退、往旁邊，但主要機制一樣。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1907">31:47</a><strong>xQc：</strong>主要機制是：我加速的時候會翹孤輪（wheelie），對吧？煞車的時候基本上會翹前輪（stoppie），對吧？這大概就是主要的遊戲機制。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1922">32:02</a><strong>xQc：</strong>另外，請務必盡量用群集（swarm）跑，多個子代理（subagents）、工作室，不管你要怎麼做，就是把它做出來。我們需要把這個完成。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1932">32:12</a><strong>xQc：</strong>放手去做。瘋狂地做，而且要快。」好了。掰。然後，我在想，我用 Claude 的時候，我是用 medium，對吧？</p>
+<h2>推理強度與用量 <span class="en">Effort Levels and Usage</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1946">32:26</a><strong>xQc：</strong>Astra 在用量上跟 Claude 一樣嗎？ultra 是不是就會……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1954">32:34</a><strong>Thariq：</strong>嗯，比較慢，而且有點太高了。對，我想我會用 extra high 之類的。ultra 前面那一個是什麼？對，extra high。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1963">32:43</a><strong>Thariq：</strong>對，我覺得那樣就好。Codex 一般來說比較省 token，在高強度設定下也不會像 Claude Code 跑那麼久。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1973">32:53</a><strong>Thariq：</strong>我覺得 Claude Code 用 medium 就滿好的。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1978">32:58</a><strong>xQc：</strong>對。還有，不要看聊天室的那些標籤，大家就只是在鬧，不重要。我是說，沒有不敬的意思，</p>
+<h2>每週都在變的模型 <span class="en">Models Change Every Week</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1989">33:09</a><strong>xQc：</strong>你們現在是不是已經有最好的模型了？我是說，因為我……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1992">33:12</a><strong>Thariq：</strong>對、對，我是說，你知道的，下週再看吧，對吧？每週都在變。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1999">33:19</a><strong>Thariq：</strong>我以前在 Anthropic 工作，你知道的，永遠都是「我們又回來了」、「完蛋了」輪流來。每次都得試試新模型。我們有把你加進……我們應該把你加進測試計畫，讓你測試新模型。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2011">33:31</a><strong>xQc：</strong>真的嗎？我絕對……嗯，我會想要。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2015">33:35</a><strong>Thariq：</strong>不過你大概不能開實況，（笑）你知道的。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2017">33:37</a><strong>xQc：</strong>不，我會跟團隊講。沒事，你放心。我很習慣了，因為跟遊戲開發者合作的時候，我們常常在做還沒推出的東西的試玩測試（play test），你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2028">33:48</a><strong>xQc：</strong>而且我當然會遵守我的保密協議（NDA），</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2030">33:50</a><strong>xQc：</strong>對吧？我不會想毀了一個大品牌。</p>
+<h2>用哪個引擎？ <span class="en">Which Engine?</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2037">33:57</a><strong>Thariq：</strong>不，（笑）沒事、沒事。對，會很好的。Lauren，你怎麼看 Unreal Engine、Roblox，還是自己做引擎？我覺得你現在也在摸索這件事，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2048">34:08</a><strong>Thariq：</strong>就是該用哪個引擎。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2051">34:11</a><strong>Lauren：</strong>嗯，我不知道。我覺得 Roblox 很好，因為它管得很嚴，他們整個平台都在那裡。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2061">34:21</a><strong>Lauren：</strong>Unreal Engine 比較適合進階使用者，如果你有特定的願景想做出來。但這些平台都能做出很棒的遊戲。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2073">34:33</a><strong>Lauren：</strong>對，我覺得如果你想分享、或想讓很多人快速玩到，Roblox 很好。我覺得你也可以做在網頁上，像我們傳給你的那個連結，對吧？他整個做在網頁上，用瀏覽器就能打開。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2086">34:46</a><strong>Lauren：</strong>如果你想做那樣的網頁遊戲，大家、聊天室的人都可以打開來玩，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2092">34:52</a><strong>Thariq：</strong>我想他的目標是想上架 Steam。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2094">34:54</a><strong>Lauren：</strong>嗯，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2096">34:56</a><strong>xQc：</strong>好。所以基本上目標並不是一定要上 Steam。我覺得整體的目標就是：如果我花更多時間打磨它，它可以變成一款真正的遊戲。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2105">35:05</a><strong>xQc：</strong>因為聽著，你想想看，大家都喜歡來看實況、看東西被做出來，但沒有人想看 60 個小時的品質測試（QA）、還有那些小細節和打磨。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2118">35:18</a><strong>xQc：</strong>那非常枯燥。你懂我意思嗎？我只想做出一個……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2122">35:22</a><strong>xQc：</strong>……伸手就能玩到的東西，對吧？它不是……它還在製作中，但天啊，我們真的做出了點什麼。這大概就是我做這一切的目標。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2132">35:32</a><strong>xQc：</strong>這也是我停掉 Roblox 那個東西的原因，因為我覺得我已經做到了；也是我停掉那款塔防遊戲的原因，因為我覺得我也做到了，你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2142">35:42</a><strong>xQc：</strong>我只是想升級一下，做出讓人覺得「哇，這很好，我會玩這款遊戲」的東西，你懂我意思嗎？對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2153">35:53</a><strong>Thariq：</strong>對。你想做出很厲害、讓人看了驚豔的東西，不一定要是完整的遊戲，但你想被激發靈感，對嗎？你想做出大家看得到的很酷的（不雅字眼）東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2161">36:01</a><strong>xQc：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2163">36:03</a><strong>xQc：</strong>重點不是做出一個完整的成品拿來賺錢。我只是想看看我能不能成為一個還不錯的提示詞（prompt）高手（prompter），如果你下好的提示詞（prompt），能不能真的做出一款遊戲，還是大家都在做宣傳？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2181">36:21</a><strong>xQc：</strong>我覺得很多人害怕 AI 之類的，大家對這些事情說了一大堆，對吧？如果我能做出一款大家真的想玩的遊戲，我是說，那對很多人來說是個真正的問題，你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2197">36:37</a><strong>xQc：</strong>對，這大概就是目標。有可能嗎？那會發生嗎？我覺得答案是肯定的。我聽說這些遊戲越來越接近了。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2208">36:48</a><strong>xQc：</strong>不行。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2211">36:51</a><strong>Thariq：</strong>對，百分之百。</p>
+<h2>學會那些詞 <span class="en">Learn the Words</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2214">36:54</a><strong>Lauren：</strong>我覺得你絕對做得到。我覺得做出一個展示版（demo）也非常容易，對吧？很快就能做出點什麼，但你知道，誰都做得到。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2226">37:06</a><strong>Lauren：</strong>所以如果你真的想做出一款很好的遊戲，對，你確實得花很多時間打磨。然後，我常常發文講的一件事是：如果你知道該用哪些詞，你也許就能有更多的掌控力。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2240">37:20</a><strong>Lauren：</strong>因為現在你的提示詞（prompt），你知道，你的提示詞（prompt）很好，它非常高層次（high level）。你講的是你要的目標。然後如果你想講得更具體，像是「喔，我想要全域照明（global illumination）」，你知道那個詞，但不同的東西可能還有其他的術語。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2253">37:33</a><strong>Lauren：</strong>所以你去學那些詞，然後你就能真的做出更好的東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2256">37:36</a><strong>xQc：</strong>好，你知道嗎？你剛剛給了我一個好點子。看吧，每次你這樣講，我都覺得我在冒出點子。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2263">37:43</a><strong>xQc：</strong>我剛想到一個好的。如果我把所有好的提示詞（prompt）用語集合起來，幫自己做一個翻譯器（translator），把我丟進去的那些胡言亂語翻譯過來，然後它說：「喔，他在講這堆垃圾，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2280">38:00</a><strong>xQc：</strong>他大概是指這個我們知道怎麼操作的好詞。」它把我翻譯成一個好的提示詞（prompt）高手。對、對、對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2292">38:12</a><strong>Lauren：</strong>等等，我有一個超強的咒語（OP spell）要給你。（笑）</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2296">38:16</a><strong>Thariq：</strong>對，那很強。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2298">38:18</a><strong>Lauren：</strong>我傳訊息給你。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2301">38:21</a><strong>xQc：</strong>那個很強。所以我就需要有所有的詞，對吧？像是……那個很強。（辨識不清）</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2311">38:31</a><strong>xQc：</strong>所以我說「拿到這個」，它真的有幫助。</p>
+<h2>開源成社群遊戲 <span class="en">Open-Source It as a Community Game</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2319">38:39</a><strong>Thariq：</strong>對，我只是想到另一個你可以做的點子：如果你不想把整款遊戲做完，你可以把它開源（open source），讓聊天室的人貢獻東西，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2330">38:50</a><strong>Thariq：</strong>把它做成一款社群遊戲。你負責開頭，對吧？還有願景、點子這些，然後讓其他人……我們在 GitHub 上叫它們合併請求（pull requests），</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2340">39:00</a><strong>Thariq：</strong>就是大家做出遊戲的不同部分，社群一起把它做出來，然後你審查大家做的東西。（笑）對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2350">39:10</a><strong>xQc：</strong>（笑）那可能行得通。我覺得……因為我開實況開了一陣子了，每次聽到一個點子，我只想得到什麼地方會出錯。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2362">39:22</a><strong>xQc：</strong>而開實況的話，通常什麼都會出錯。不過我是說，你看這個。這裡的場景看起來不錯。不，我是說這還像樣。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/363b8ba113ed.webp" alt="直播畫面"><figcaption>Astra 依參考截圖在 Unreal Engine 5 重現的房間：門上的「DOUCHES」是法文的淋浴間。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2371">39:31</a><strong>Thariq：</strong>對，看起來很棒。對、對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2375">39:35</a><strong>xQc：</strong>這看起來像是 Steam 上的某個東西，像我剛從 Steam 首頁抓下來的某款遊戲，賣兩塊美金，我是說這品質滿高的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2386">39:46</a><strong>Thariq：</strong>對。你要不要在這裡加個跳躍之類的，讓 AI 代理（agent）去發揮？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2391">39:51</a><strong>Lauren：</strong>好，我看看。我看看我能想出什麼。我……好，我在 X 上私訊你了。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2400">40:00</a><strong>Lauren：</strong>一個作弊碼。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2405">40:05</a><strong>Thariq：</strong>超強咒語（OP spell）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2407">40:07</a><strong>xQc：</strong>簡單。我要……這是私人的，還是……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2413">40:13</a><strong>Lauren：</strong>不，你就把整段貼上，然後把那個提示詞（prompt）的地方換掉，你就講、就一直講，告訴它你要什麼，它會幫你找出所有你不知道的詞。</p>
+<h2>把暴怒提示詞翻成專業術語的技能 <span class="en">A Skill That Translates Rage Prompts</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2429">40:29</a><strong>Lauren：</strong>不，你不用點進去。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2431">40:31</a><strong>xQc：</strong>喔，我可以直接貼連結就好。貼那個連結。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2433">40:33</a><strong>Lauren：</strong>對，貼連結就好，貼連結就好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2434">40:34</a><strong>xQc：</strong>好。然後我叫它做什麼？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2437">40:37</a><strong>Lauren：</strong>不用。然後你就告訴它你的點子。就下提示詞（prompt），暴怒提示詞（rage prompt）也行，然後它會幫你把空白補起來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2445">40:45</a><strong>xQc：</strong>幫我把空白補起來。所以每次我下提示詞（prompt）的時候，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2449">40:49</a><strong>Lauren：</strong>對、對。技能（skill）基本上就是某個人的工作流程（workflow），它就會拿來用。不是什麼需要安裝的東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2459">40:59</a><strong>Lauren：</strong>它就只是文字。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2461">41:01</a><strong>xQc：</strong>就只是……好。有意思。很好。所以……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2464">41:04</a><strong>Lauren：</strong>對。所以你就把那個貼上，然後講個五分鐘，說「這是我想做的東西」。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2470">41:10</a><strong>Lauren：</strong>喔，然後它會幫你把提示詞（prompt）改寫成像真正的專家、真正的遊戲開發者會說的樣子，但會保留你的點子原貌。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2483">41:23</a><strong>Thariq：</strong>所以那就是你想要的翻譯器。</p>
+<h2>雲端還是本機？別什麼都群集 <span class="en">Cloud vs. Local, Don't Swarm Everything</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2485">41:25</a><strong>xQc：</strong>那就簡單了。好，開一個新對話。對了，這個會不會……假設我開一堆對話，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2496">41:36</a><strong>xQc：</strong>我叫它做一堆遊戲，對吧？它是不是某種程度在本機跑？它會不會把我的電腦燒掉？還是有可能……我可以就一直丟一堆點子、一直丟嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2511">41:51</a><strong>Lauren：</strong>嗯，我想其中一些可以在雲端跑，那就不會用到你的電腦。我不知道你能不能在 Codex 的虛擬機（VM）上安裝 Unreal Engine。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2525">42:05</a><strong>Thariq：</strong>我不覺得 Codex 的虛擬機上有 GPU。Codex。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2530">42:10</a><strong>Thariq：</strong>所以大概不行。不過我想你的電腦大概很強，對吧？你知道，我們……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2535">42:15</a><strong>Lauren：</strong>你絕對可以開幾個。對，幾個，不是 100 個。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2539">42:19</a><strong>xQc：</strong>開到五個 Blender 的時候，我的電腦一直當掉。我開超過五個 Blender 的時候，實況當掉過兩次。我應該可以用某種服務，可以用幾百台虛擬機（VM），因為我一個朋友給我看過他就是這樣做，他有大概一千台虛擬機之類的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2556">42:36</a><strong>xQc：</strong>那樣不是能幫忙生成一大堆畫面之類的東西嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2564">42:44</a><strong>Thariq：</strong>對，但會比較慢。我知道像 Cognition 和 Devin 有網頁上的 GPU（音譯，未確認）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2574">42:54</a><strong>Thariq：</strong>我……對，但它不會那麼方便。在你的電腦上的時候，你可以玩它、試它，你知道，但在雲端的時候，就比較難……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2585">43:05</a><strong>Lauren：</strong>喔，對。我會說量少一點，留在你的電腦上，因為這樣對實況來說比較好玩，觀眾看得到。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2591">43:11</a><strong>Lauren：</strong>比較即時，你知道的，而且你不用什麼都用群集（swarm）跑。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2596">43:16</a><strong>xQc：</strong>對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2597">43:17</a><strong>Thariq：</strong>有時候那其實不代表會比較快。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2600">43:20</a><strong>xQc：</strong>對、對、對。那……對、對，有道理。因為有些任務只能一次做一個之類的，沒辦法切成更多塊。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2609">43:29</a><strong>Thariq：</strong>對，有點像。然後還有額外開銷（overhead），對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2612">43:32</a><strong>xQc：</strong>因為現在所有的機器人（clankers）都得互相講話。好。那問個問題吧，既然你們兩個大概都算是自家 AI 的大師。</p>
+<h2>AI 最驚人的能力：影片理解 <span class="en">Most Impressive Ability: Video Understanding</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2619">43:39</a><strong>xQc：</strong>有什麼是 AI 能做、而且非常驚人、但大家還沒看過的？或是大家看過、或是你們還沒看過的？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2629">43:49</a><strong>xQc：</strong>就是某種它能做、很厲害的能力，對我這種一般人、門外漢來說？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2639">43:59</a><strong>xQc：</strong>我不知道它能做什麼。會很驚人的，很酷的東西。有什麼很酷的嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2645">44:05</a><strong>Thariq：</strong>我最近用 OpenAI 的新模型很常做的一件事，是在現實生活中錄影片，你懂我意思嗎？然後叫它處理。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2656">44:16</a><strong>Thariq：</strong>所以我可以做這種事：我把整間公寓錄下來，然後叫它記下裡面每一件傢俱，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2667">44:27</a><strong>Thariq：</strong>然後叫它建一個公寓的 3D 模型，給我換掉某些傢俱的點子，還能幫我查傢俱、找地方把它賣掉之類的事情。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2680">44:40</a><strong>Thariq：</strong>所以它很擅長影片理解（video understanding），還有一些例子是大家把自己的足球賽、籃球賽錄下來，然後它幾乎能把它變成一場轉播，你知道嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2696">44:56</a><strong>Thariq：</strong>所以影片這塊真的非常酷。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2699">44:59</a><strong>xQc：</strong>好，其實我喜歡這個。我之前看 NBA 比賽的時候就在想這件事：如果整場比賽都能用 AI 處理，讓你可以從任何你想要的視角看比賽呢？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2716">45:16</a><strong>xQc：</strong>你知道，有時候你……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2718">45:18</a><strong>Thariq：</strong>對，你可以做到。</p>
+<h2>試玩 Ridge Rush <span class="en">Playtesting Ridge Rush</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2719">45:19</a><strong>xQc：</strong>我剛剛是不是搞砸了？沒有，沒搞砸。我想那應該會很酷。我想它好了。好，等一下，我把遊戲開進測試模式，這樣我才能真的玩這款遊戲。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2738">45:38</a><strong>xQc：</strong>它叫 Ridge Rush。很酷。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2744">45:44</a><strong>xQc：</strong>另外，順帶一提，謝謝你的點子。是 Lauren，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2751">45:51</a><strong>xQc：</strong>你叫什麼名字？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2752">45:52</a><strong>Lauren：</strong>Lauren。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2752">45:52</a><strong>xQc：</strong>Lauren？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2753">45:53</a><strong>Lauren：</strong>對、對。你可以叫我 poteto。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2756">45:56</a><strong>xQc：</strong>對，poteto。簡單。我把所有東西的名稱都列出來了，這些看起來滿準的，會有幫助。來測試這款全新的年度最佳遊戲吧。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2785">46:25</a><strong>xQc：</strong>我是說，還不錯。我覺得它不懂那個……好吧。不過好，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2795">46:35</a><strong>Thariq：</strong>你想要陷在泥巴裡，那就是原本的點子，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2799">46:39</a><strong>xQc：</strong>對。而且上下坡要陡得多。《Hill Climb Racing》的重點就是每隔幾公尺就有一座坡，對吧？而且你一加速就會翻車。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/ccfc5f9a6f4c.webp" alt="直播畫面"><figcaption>Astra 幾分鐘內做出的第一版 3D 爬坡賽車遊戲 Ridge Rush：沙漠賽道、檢查點拱門、右上的特技分數（STUNT POINTS）和右下的車速表。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2810">46:50</a><strong>xQc：</strong>這樣講懂嗎？不過說真的，它跑得這麼順讓我很驚訝。我以為會是一場大災難（jank fest），會直接把我的電腦搞壞。這很流暢，這可以玩。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2824">47:04</a><strong>xQc：</strong>這可以玩。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2826">47:06</a><strong>xQc：</strong>對，它是一款爛透了的遊戲，因為我不會下提示詞（prompt），或者說我沒有……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2832">47:12</a><strong>Thariq：</strong>你看，就是那個，（笑）那個……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2835">47:15</a><strong>Lauren：</strong>《Hill Climb》通常就是那樣。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2839">47:19</a><strong>xQc：</strong>喔，卡住了。不過它有點懂了。好，很好。我是說，那只花了幾分鐘。好。</p>
+<h2>一段超長的暴怒提示詞 <span class="en">One Big Rage Prompt</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2851">47:31</a><strong>xQc：</strong>現在我可以修一些問題了。我來修……看看我能不能……那個在哪……我有你的檔案，對吧？你可以一步一步帶我做嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2860">47:40</a><strong>xQc：</strong>你傳給我這個東西，對吧？這個 GitHub。我貼上這個，然後我要說什麼？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2863">47:43</a><strong>Lauren：</strong>對、對、對。整段複製貼上，我傳給你的那則訊息。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2867">47:47</a><strong>xQc：</strong>喔，好。對，等一下。砰。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2881">48:01</a><strong>Lauren：</strong>對，好。對、對，把那個換掉。然後你就跟它說明，基本上就是解釋它做出來的東西為什麼不符合你要的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2891">48:11</a><strong>xQc：</strong>好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2892">48:12</a><strong>Thariq：</strong>試著把《Hill Climb Racing》那些它沒做到的東西都描述出來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2897">48:17</a><strong>xQc：</strong>好。「我要你……」好，不，我要全面暴怒提示了。「我只是想……好，聽好。《Hill Climb Racing》有幾個非常重要的概念。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2908">48:28</a><strong>xQc：</strong>坡很陡，而且很頻繁，上上下下非常突然。然後玩家要翹孤輪，但不能翹太多、不能翻車，可是又要有足夠的速度爬上坡。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2920">48:40</a><strong>xQc：</strong>然後下坡時不能煞太猛，不然會倒栽蔥翻過去。而且只有頭著地時才會死。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2930">48:50</a><strong>xQc：</strong>整個重點就是：一翻車就結束了。」等等，也許我講錯遊戲了。不不不，聊天室，那是另一款，有個人的那個……沒關係。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2940">49:00</a><strong>xQc：</strong>沒關係。好。「所以，對，倒栽蔥著地時你就死了，然後在起點重生。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2954">49:14</a><strong>xQc：</strong>另外，我想要一套升級車子的系統，因為地圖上也有金幣。有金幣，所以你開車的時候要去撿金幣。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2965">49:25</a><strong>xQc：</strong>但現在我要你做一件特別的事。我要你加上側向晃動（side wobble）。不管上下坡、煞車、翹前輪那些機制是什麼，我要你也加上側向晃動，讓車子會側翻，它比前後翻沒那麼劇烈，但還是會翻。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2984">49:44</a><strong>xQc：</strong>另外，（清喉嚨）另外，還有一個問題。（掌聲）對。車子應該要再墊高一點，幾乎像拖拉機或怪獸卡車那樣，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2997">49:57</a><strong>xQc：</strong>這樣翻的時候才有更多空間，對吧？不會撞到側裙和前保險桿。我們要更陡的坡、更兇的坡。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3007">50:07</a><strong>xQc：</strong>我們要側向晃動。我們要輪胎冒煙、排氣冒煙、一些很酷的音效。地圖很無聊。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3018">50:18</a><strong>xQc：</strong>增加或減少其他的重力元素。另外，你到下一個檢查點靠的是燃料。燃料應該要夠你開到下一個點，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3030">50:30</a><strong>xQc：</strong>但如果你在晃動、翻滾、煞車這些上面浪費太多時間，燃料就不夠開到下一個點。兩個點之間會有燃料桶，可以幫你的車加油。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3044">50:44</a><strong>xQc：</strong>還有，我們要泥巴。所以我要測試你的物理。好。我們要會讓車子物理有點失控的泥巴。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3056">50:56</a><strong>xQc：</strong>我們要會讓車子減速的水。我們要不同類型的地形、生態區（biomes），你懂我意思嗎？所以全部做出來，務必把所有任務 Zerg 掉，把所有任務群集（swarm）分給其他子代理（subagents），把子代理（subagents）的上限調到超過三個，好嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3074">51:14</a><strong>xQc：</strong>因為我們要把這個做完。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3077">51:17</a><strong>Thariq：</strong>滯空時間（air time）。滯空時間。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3078">51:18</a><strong>xQc：</strong>「還有滯空時間。」嗯，滯空時間，對。「我們要做一些超大的特技，超大的特技會給你分數。分數。」對。「超大的後空翻、兩圈後空翻。有時候如果玩家已經轉起來了，做個（辨識不清）後空翻會比不做好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3093">51:33</a><strong>xQc：</strong>對吧。所以加速會讓你瘋狂翹孤輪，翹到有時候在坡頂會做出兩圈後空翻，然後給你分數。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3102">51:42</a><strong>xQc：</strong>（辨識不清）專心起來，把這些全部群集（swarm）跑。」好，這是一段很大的暴怒提示詞。我來看看。喔，喔，很好。喔，很好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3112">51:52</a><strong>Lauren：</strong>好、好。所以現在它會改善你的提示詞（prompt），然後你確認它有沒有理解對，如果沒問題，你就叫它開始做。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3119">51:59</a><strong>Thariq：</strong>喔，讓它、讓它帶著新的提示詞（prompt）回來。給它一點時間。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3123">52:03</a><strong>xQc：</strong>Reframe、Sharpen。完美。不是嗎？</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/be0333b466f4.webp" alt="直播畫面"><figcaption>Codex 回覆：「I’ll read the requested Reframe and Sharpen skills…」，也就是先讀 Lauren 給的 Reframe 和 Sharpen 兩個技能，把 xQc 的口述整理成建置計畫，再更新 Ridge Rush。左下是兩位來賓的通話標示：Lauren（Grok Bot，@poteto）、Thariq（ChatGPT，前 Claude，@trq212）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3139">52:19</a><strong>xQc：</strong>對。它在做事，我是說它在偷懶……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3148">52:28</a><strong>xQc：</strong>……在思考。喔，對、對、對，我忘了。主要的協調者（orchestrator）得先思考整個任務、理解任務，然後才做那些事，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3158">52:38</a><strong>xQc：</strong>像是……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3160">52:40</a><strong>Thariq：</strong>你是開 ultra fast 嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3161">52:41</a><strong>xQc：</strong>我開 extra high。喔對，它是開 fast。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3165">52:45</a><strong>Thariq：</strong>喔，好、好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3167">52:47</a><strong>xQc：</strong>對。Tibo 給了我一些 token。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3170">52:50</a><strong>Thariq：</strong>Tibo。Tibo。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3173">52:53</a><strong>xQc：</strong>喔，Tibo。Tibo。好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3178">52:58</a><strong>xQc：</strong>那是……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3179">52:59</a><strong>Thariq：</strong>我們就叫他 T。從現在起我們叫他 Tybo。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3183">53:03</a><strong>Lauren：</strong>剛被改名成 Tibbo。（笑）</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3185">53:05</a><strong>xQc：</strong>對了，那他是你的同事，還是你的……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3189">53:09</a><strong>Lauren：</strong>是他老闆嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3191">53:11</a><strong>xQc：</strong>靠。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3191">53:11</a><strong>Thariq：</strong>Tibo 是我老闆。（笑）</p>
+<h2>工程師會把自己做到失業嗎？ <span class="en">Will Engineers Automate Themselves Away?</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3198">53:18</a><strong>xQc：</strong>好，這是一個……這是一個問題。好，不要介意，我只是不懂這些事情，所以我想問：會不會有一種情況是，如果你是開發者、寫程式的人，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3208">53:28</a><strong>xQc：</strong>你把你所有的工作都做完，那你基本上不就是把自己開除了嗎？就是說，你做完了所有你該做的事，但現在它從你所有會做的事情裡學會了，然後它就說：「喔，我不需要你了。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3222">53:42</a><strong>Thariq：</strong>嗯，我不知道你怎麼想，但我不這麼覺得。我覺得，比如說，誰</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3228">53:48</a><strong>Thariq：</strong>要來做 Unreal？誰要來做 Roblox？對吧？我覺得一般使用者會能夠自己做遊戲、自己做軟體，但他們會用工程師幫他們做的東西，讓事情變得更簡單，你知道嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3245">54:05</a><strong>xQc：</strong>可是一旦工程師把它做出來了，我是說……你懂我意思嗎？喔，因為接下來你們得做新的東西，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3252">54:12</a><strong>Thariq：</strong>得做新的東西，對。Unreal Engine 6，總得有人來做。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3258">54:18</a><strong>Lauren：</strong>對，還有 VR 遊戲、AR 遊戲，你知道嗎？我們會做出同時有一百萬人在線的 MMO。我覺得一旦現在這些簡單的東西都很容易做，我們就會開始想：「好，那要怎麼做出《GTA 10》之類的？」對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3272">54:32</a><strong>Lauren：</strong>而且大家對遊戲的期待，門檻會越拉越高，你得花越來越多的時間才能做出真正好玩的東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3282">54:42</a><strong>xQc：</strong>《GTA 10》外流了，有意思。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3284">54:44</a><strong>Thariq：</strong>對，我不知道，我是說誰說得準呢，對吧？也許我們會丟掉工作，再看看吧。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3292">54:52</a><strong>xQc：</strong>我是說，嗯，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3294">54:54</a><strong>xQc：</strong>（辨識不清）不不，我是說，你們不用……我相信你們一定是各自領域裡的菁英。你們一定找得到工作。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3306">55:06</a><strong>xQc：</strong>我是說，對，我不想破壞氣氛。沒事、沒事。我是說，反正你們兩家都是兆元等級的公司。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3313">55:13</a><strong>Thariq：</strong>喔，不不。我們不會輸的。不不，我想 Lauren 只是在講，未來還會不會有軟體工程師，還是會變成像遊戲設計師也在做軟體工程、業務也在做軟體工程，這類的事情。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3329">55:29</a><strong>Thariq：</strong>你懂我意思嗎？所以再看看吧。我覺得很難說會怎麼發展。但絕對會有越來越多人能做出東西，那會很棒。</p>
+<h2>遊戲業完蛋了嗎？ <span class="en">Is It Over for Game Devs?</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3341">55:41</a><strong>xQc：</strong>對。嗯，那那些覺得……就像我說的，我想多問你們幾個問題。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3352">55:52</a><strong>xQc：</strong>但是那些人說：「喔，所有開發者都會消失，所有做遊戲的人都完蛋了。」我是說，對他們來說大致上是完蛋了嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3365">56:05</a><strong>Thariq：</strong>喔，我以前經營過一家遊戲公司，你知道的，我也認識很多遊戲創辦人。讓我們那家遊戲公司倒掉的原因，是做一款遊戲花太久了，我們根本賺不到錢，你知道的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3378">56:18</a><strong>Thariq：</strong>所以我覺得現在還是有很多遊戲開發者不想擁抱 AI。但如果我回頭看我以前的公司，我本來可以更快做出遊戲、更快推上市場，團隊大概會稍微小一點，但我們能做出更好的遊戲。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3398">56:38</a><strong>Thariq：</strong>所以我覺得還沒完蛋。我也覺得，隨著大家有更多空閒時間，他們會想做的就是玩更多遊戲。不過你知道，也許「玩遊戲」的意思也會變得不一樣。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3411">56:51</a><strong>Thariq：</strong>因為你現在某種程度上就是在玩遊戲，對吧？做這些遊戲幾乎就是一種玩的形式。</p>
+<h2>從《魔獸爭霸 3》地圖編輯器說起 <span class="en">Lessons from the Warcraft 3 Editor</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3418">56:58</a><strong>xQc：</strong>喔，不，對，是、是、是、是。對。我是說，你仔細想想，大部分人到今天還在玩的遊戲，最初至少有一部分是從《魔獸爭霸 3》（Warcraft 3）的地圖編輯器遊戲做出來的，或是受它們啟發。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3433">57:13</a><strong>xQc：</strong>幾乎每一款大家每天在玩的遊戲都是從那些遊戲來的，對吧？對，這是真的，這是真的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3440">57:20</a><strong>Thariq：</strong>我以前是《魔獸爭霸 3》的地圖編輯者。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3442">57:22</a><strong>xQc：</strong>對，我沒有在做編輯，但我玩遍了所有的遊戲模式。那真的超讚。你看，我覺得這幾乎像是……不是失傳的媒體，而是失傳的歷史，聊天室的人不知道這段，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3454">57:34</a><strong>xQc：</strong>但那些大類型，我是說，沒有《魔獸爭霸 3》，今天就沒有那些遊戲了，因為就不會有《英雄聯盟》（League of Legends），因為 Dota 就是從《魔獸爭霸 3》來的，這些全部。所以對，我覺得很多好的遊戲模式、很多很酷的（不雅字眼）東西都是從那些遊戲來的，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3470">57:50</a><strong>xQc：</strong>我覺得現在要做出那些東西變容易了。我覺得你可以用提示詞（prompt）做出來。這就是我今天在試的：用提示詞（prompt）把一款老遊戲現代化，讓它可以玩，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3482">58:02</a><strong>xQc：</strong>這就是我想做的。對，它不是大專案，但我覺得很多好遊戲也不是大專案，你懂我意思嗎？而且它們可以用提示詞（prompt）做出來。Astra 可以幫我做到，對還是錯？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3498">58:18</a><strong>Thariq：</strong>對。我是說，我覺得如果你講的是同類型的遊戲，如果你能重新混製（remix）一款遊戲或升級它之類的，對，那對模型來說真的很容易。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3510">58:30</a><strong>Thariq：</strong>像是，如果你想把《寶可夢 紅》（Pokémon Red）變成網頁遊戲之類的，你可以馬上做到，對吧？而且你越能把它描述清楚，讓你描述的東西非常明確，像是如果你把同一件事描述給我們聽，我們腦中都會浮現同一個畫面，那模型就很容易做出來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3529">58:49</a><strong>Thariq：</strong>我覺得比較複雜的情況是你說了一件事，但我們每個人想像的可能都不一樣。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3536">58:56</a><strong>Thariq：</strong>那模型可能就做不出你要的。不過對，Lauren，你怎麼看？</p>
+<h2>規則會變，創作不會停 <span class="en">The Meta Changes, Creation Continues</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3542">59:02</a><strong>Lauren：</strong>我的感覺是，回到你剛才那個「會發生什麼事」的問題。我想我們有一些例子，對吧？因為 20 年前，你需要一堆很貴的攝影機之類的（不雅字眼）東西，才能拍影片、電影、電視劇那些。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3559">59:19</a><strong>Lauren：</strong>現在你有 YouTube、有 TikTok、有 Instagram Reels。大家看那些比看電影還多，對吧？所以我覺得遊戲規則（meta）會變，但大家還是會一直創作新東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3574">59:34</a><strong>Lauren：</strong>遊戲規則會變，但我不覺得大家會停下來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3580">59:40</a><strong>Lauren：</strong>我覺得遊戲規則就是會變，創作者做遊戲和軟體會變得更容易。但這也代表其他所有人也都做得到。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3592">59:52</a><strong>Lauren：</strong>所以品質會提升，對吧？因為大家都會學怎麼用這些工具，就像學用你的 iPhone 比操作一台又大又重的攝影機簡單太多了。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3605">1:00:05</a><strong>Lauren：</strong>所以，對，我覺得我們會看到類似那樣的事。這是我的預測。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3611">1:00:11</a><strong>Thariq：</strong>對。嗯，對，你說。對，我覺得如果你看在 Instagram、TikTok 這些平台上賺到錢的創作者數量，比我們有手機之前多太多了，你知道的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3626">1:00:26</a><strong>Thariq：</strong>所以我覺得，對，就像 Lauren 說的，會有新的方式來創作內容和娛樂。我也覺得，你知道，我很常被小朋友問：「嘿，我該怎麼看待工作？我該學什麼？」</p>
+<h2>該學資工還是拍電影？ <span class="en">Study CS or Filmmaking?</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3641">1:00:41</a><strong>Thariq：</strong>我覺得……我很好奇你們怎麼想，但我的感覺是，懂技術還是非常重要，要知道東西是怎麼運作的，因為那樣你才能把暴怒提示詞下好，你知道，就是你知道要說什麼、那些詞和詞彙是什麼。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3658">1:00:58</a><strong>Thariq：</strong>所以就算工具會長得很不一樣，如果我現在要上大學，我還是會讀資訊工程。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3667">1:01:07</a><strong>xQc：</strong>等等……對、對。Lauren 你覺得呢？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3674">1:01:14</a><strong>Lauren：</strong>嗯，老實說，我不知道。也許我會去讀電影製作，或是我不知道，某種有創意的東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3682">1:01:22</a><strong>Lauren：</strong>我覺得你需要有創意。我覺得你需要有創意，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3684">1:01:24</a><strong>Lauren：</strong>因為你知道，你不必學工具怎麼運作，或者也許要學，但那不是讓你與眾不同的關鍵，你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3693">1:01:33</a><strong>Lauren：</strong>會用電影攝影機，不代表你會是一個好導演。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3699">1:01:39</a><strong>Thariq：</strong>我覺得兩者都需要。你知道，你現在算懂技術，但如果回到以前，如果你只有創意，你怎麼想？（對 xQc）你會希望自己更懂工具怎麼運作，還是你覺得重點比較在你的願景，有那個就夠了？</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/381f5fab4ba9.webp" alt="直播畫面"><figcaption>背景跑完的新版 Ridge Rush：上方跳出翹孤輪（WHEELIE）計時，換成森林泥土路（DIRT），左下多了燃料表（FUEL）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3719">1:01:59</a><strong>xQc：</strong>等等、等等、等等。我是說我有在聽，只是我沒聽懂問題。剛剛是什麼？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3727">1:02:07</a><strong>Thariq：</strong>你不懂技術，對吧？你不會寫程式。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3730">1:02:10</a><strong>xQc：</strong>不，我是說我真的什麼都不懂。就像我說的，你講的是零級（level zero）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3736">1:02:16</a><strong>xQc：</strong>我連電腦上括號在哪裡打都不知道，我不知道是哪個鍵。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3742">1:02:22</a><strong>Thariq：</strong>對。那你覺得如果你會寫程式會比較容易，還是你覺得模型就是……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3749">1:02:29</a><strong>Thariq：</strong>……做出來的東西，主要看你提示詞（prompt）下得多好？</p>
+<h2>孩子般的心智：什麼都不懂反而是優勢 <span class="en">The Mind of a Child</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3753">1:02:33</a><strong>xQc：</strong>嗯，我覺得會比較容易……好，如果我什麼都不懂。好，我不是什麼大哲學家，好嗎？但我覺得那個哲學，你知道，像是孩子的心智是沒有邊界的，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3770">1:02:50</a><strong>xQc：</strong>我覺得剛進入這個領域，對吧？如果你什麼都不懂，反而比較容易，對吧？再去學一些主要的東西，因為你不受任何東西限制。我不會覺得我不能做這個、不能做那個，所以我就照樣叫它去做。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3783">1:03:03</a><strong>xQc：</strong>你懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3783">1:03:03</a><strong>Thariq：</strong>這是真的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3785">1:03:05</a><strong>xQc：</strong>而且我覺得我能拿到一些別人可能拿不到的結果，因為我看到有些人好像有點被限制住。我覺得 AI 常常讓我驚豔，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3797">1:03:17</a><strong>xQc：</strong>它會做出我根本不知道它做得到的事。你就完全放開。我發誓我完全……我就是全力暴怒提示，因為我根本不知道它有什麼做不到的。所以我要問它一兆件事，看看我能做出什麼。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3810">1:03:30</a><strong>xQc：</strong>這就是我喜歡做的事，然後把這些全部群集（swarm）跑。對，我覺得說「群集」超強。我覺得有時候它群集得更多，但 token 就會消失。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3823">1:03:43</a><strong>xQc：</strong>我希望它能做到的一件事是告訴我：「喔，你要開 30 個 AI 代理（agents），這有點瘋狂。如果你這樣做，你會以這個速度燒 token。你還是要這樣做嗎？」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3833">1:03:53</a><strong>xQc：</strong>你懂我意思嗎？因為我從來沒看過它這麼猛地燒 token。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3839">1:03:59</a><strong>Thariq：</strong>不過對，如果……對，我不知道……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3841">1:04:01</a><strong>Thariq：</strong>對，你希望它像一個思考夥伴（thought partner）。對，它是、它是。我覺得你說得對，有些人太卡在以前的做事方式，不知道現在什麼是可能的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3850">1:04:10</a><strong>Thariq：</strong>對，絕對是。</p>
+<h2>玩過很多遊戲是優勢 <span class="en">Playing Lots of Games Is an Edge</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3852">1:04:12</a><strong>Lauren：</strong>我不知道。我覺得 X（xQc），你也有一個優勢，因為你玩過超多電玩，所以你很知道什麼好玩，對吧？當你想做一款好玩的遊戲時，你真的需要有那個……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3865">1:04:25</a><strong>Lauren：</strong>你需要知道什麼好玩，而那是沒辦法輕易學會的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3870">1:04:30</a><strong>xQc：</strong>對。好。你知道……對，我懂。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3873">1:04:33</a><strong>Lauren：</strong>喔，大概十年後，玩很多遊戲會比學資訊工程更有用。這是我的辛辣觀點（hot take）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3882">1:04:42</a><strong>xQc：</strong>有意思。好。我可以理解、我可以理解。不過我……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3887">1:04:47</a><strong>Thariq：</strong>我不同意，不過（笑）你知道的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3891">1:04:51</a><strong>xQc：</strong>好。那你為什麼不同意？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3896">1:04:56</a><strong>Thariq：</strong>嗯，我覺得要……我懂你的意思，我覺得理想上兩者都要有，你要有想像力和好奇心。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3905">1:05:05</a><strong>Lauren：</strong>叫 AI 代理（agent）解釋給你聽。你什麼都學得會。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3908">1:05:08</a><strong>Thariq：</strong>對，你當然什麼都學得會。但我覺得，我以前上學的時候，老兄，我學的不是 Java，我學的是（辨識不清），你知道……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3919">1:05:19</a><strong>Thariq：</strong>那之後我再也沒用過那個語言，對吧？但我學到的是怎麼學習，你知道嗎？資訊工程教你一種學習的方式，教你怎麼思考系統，怎麼思考東西是怎麼運作的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3935">1:05:35</a><strong>Thariq：</strong>現在 AI 代理（agents）讓學習變得更容易，但我覺得你還是要有那個過程：「喔，哪裡出錯了？我要怎麼變得更好？怎麼學到更多？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3944">1:05:44</a><strong>Thariq：</strong>怎麼看出有哪些可能？」我覺得這就是技術教育帶給你的東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3955">1:05:55</a><strong>xQc：</strong>合理、合理。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3956">1:05:56</a><strong>Lauren：</strong>有意思。我只想說，遊戲其實滿特別的，因為你得很會學習，對吧？我合作過最厲害的一些人都是玩家。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3969">1:06:09</a><strong>xQc：</strong>嗯，我是說，寫程式的人就是天生不一樣。那是一種 DNA，他們……現在已經不生產那種人了。就是這樣。我就只是這麼說。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3980">1:06:20</a><strong>xQc：</strong>我覺得，好，在任何一款電玩裡打到職業等級的人，我覺得大部分的任務都做得來。不過我現在還是在狂拍馬屁。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3989">1:06:29</a><strong>xQc：</strong>好。所以我剛剛想說的是，我覺得有一件事非常難，就是「什麼叫好玩？」在一個大家都覺得遊戲很好玩的世界裡，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4000">1:06:40</a><strong>xQc：</strong>這很好玩。我覺得人可以玩得很開心，卻不擅長察覺什麼是好玩。我認識一些很愛遊戲的人，他們卻最不會找出什麼是好玩。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4010">1:06:50</a><strong>xQc：</strong>我覺得有些遊戲開發者會忘記要做好玩的遊戲。所以剛剛 Lauren 有點狠狠點醒我，我那時說：「對，這款遊戲是一坨（不雅字眼），爛透了」，因為我忘了是什麼讓它好玩。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4024">1:07:04</a><strong>xQc：</strong>而且有時候我覺得這裡有一種「馬蹄鐵理論」（horseshoe theory）：你懂得越多，有時候反而越糟。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4031">1:07:11</a><strong>xQc：</strong>不過那只是我的想法。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4036">1:07:16</a><strong>Thariq：</strong>你是說怎麼做出好玩的遊戲，你懂得越多……你需要天真一點，試著去想……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4046">1:07:26</a><strong>xQc：</strong>嗯，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4046">1:07:26</a><strong>Lauren：</strong>對，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4047">1:07:27</a><strong>Thariq：</strong>我懂。我不知道。我覺得要做出真的很好玩的遊戲，你得在上面花很多時間，你知道嗎？提示詞（prompt）會很酷，會給你很棒的視覺化成果，會激發你的靈感，但我覺得你得調整很多小細節，才能讓它真的好玩。</p>
+<h2>讓 AI 自己補空白 <span class="en">Let the AI Fill In the Blanks</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4068">1:07:48</a><strong>xQc：</strong>對，我同意。而且你知道嗎？我注意到一件事：有時候它會自己補上……我喜歡讓它自己補一些空白，讓它自己把缺口補起來，做出一些垃圾，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4079">1:07:59</a><strong>xQc：</strong>因為我注意到，有時候它會做出你沒叫它做的事，但那件事很好玩。很多遊戲好玩，是因為某個本來根本沒打算做成好玩的機制。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4088">1:08:08</a><strong>xQc：</strong>好，我之前注意到一件事。有一款遊戲叫《Getting Over It》，對吧？如果你在想「我要做一款好玩的遊戲」，你想到那款遊戲，我是說它很爛。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4102">1:08:22</a><strong>xQc：</strong>那款遊戲照理說不該好玩，但它就是好玩。有時候執行方式才是一切，對吧？有時候 AI 用一些很爛的執行方式補上空白，但其實做出了好東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4112">1:08:32</a><strong>xQc：</strong>所以天真有時候正是一款遊戲好玩的原因。這就是為什麼我喜歡……我覺得我會丟一堆垃圾提示詞（prompt）進去，它會想出辦法，或是它會在某個機制上亂搞一通，那個機制根本說不通，可是你玩的時候就是好玩。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4130">1:08:50</a><strong>xQc：</strong>你不知道為什麼好玩，但就是好玩。想想一個做 YouTube 影片的人，對吧？一支影片衝到幾百萬觀看，對吧？有時候大家挖到金礦，然後他們做了其他影片，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4140">1:09:00</a><strong>xQc：</strong>卻沒什麼觀看。他們不懂為什麼那支好，但它就是好，對吧？我覺得這個做得到。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4145">1:09:05</a><strong>Thariq：</strong>我覺得模型對怎麼做出好玩的東西有某種直覺，如果你給它夠多參考資料，告訴它你喜歡什麼，也許甚至只要你</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4161">1:09:21</a><strong>Thariq：</strong>做出反應，它就能聽到你的反應，然後想出怎麼讓它好玩。你是這個意思嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4169">1:09:29</a><strong>xQc：</strong>對。比方說，我們把遊戲裡的走路視為理所當然，對吧？按住 W，角色就走，對吧？有時候有些遊戲整個就建立在角色怎麼走路上，因為你要動每一根腳趾之類的，像合作遊戲（co-op），對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4185">1:09:45</a><strong>xQc：</strong>我是說，如果你說：「喔，我要我的角色用這些按鍵走路，隨便。」然後 AI 就做出一些（不雅字眼）東西，因為它照著你的提示詞（prompt）做，對吧？結果你遊戲的主要賣點，變成它在那個任務上失敗得多徹底。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4198">1:09:58</a><strong>xQc：</strong>我覺得就是那樣，那就是我想做的。我想要補一些空白，做出一個讓人覺得「哇，這好好玩」的東西。我不在乎……它好玩，它就是好玩。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4208">1:10:08</a><strong>xQc：</strong>轟、轟。一款能玩的遊戲。那比遊戲本身更重要。某種獨特的好玩的東西。好玩無所不在。</p>
+<h2>暴怒提示詞為什麼有效：熵 <span class="en">Why Rage Prompting Works: Entropy</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4217">1:10:17</a><strong>Thariq：</strong>對，不，我同意你。我覺得如果你隨便叫一個 AI 做一款遊戲，它只會做出史上最普通的遊戲，所以你需要下提示詞（prompt）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4229">1:10:29</a><strong>Thariq：</strong>嗯，我想是吧。對，有時候在工程上我們把這叫做熵（entropy），對吧？就是有多少新的資訊。我覺得當你在暴怒提示的時候，你給了很多熵，你知道，模型會想：「喔，我得想這 20 件不同的事」，這會逼它去想新的方向，但如果你只是……對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4250">1:10:50</a><strong>Thariq：</strong>如果你只寫一句話，它就會做出一款滿普通的遊戲。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4254">1:10:54</a><strong>xQc：</strong>對，沒錯。</p>
+<h2>盡快找到好玩的地方 <span class="en">Find the Fun Fast</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4256">1:10:56</a><strong>Lauren：</strong>對。我覺得不管是遊戲還是你在做的任何東西，最重要的就是要非常快地找到好玩的地方。所以你得大量迭代。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4266">1:11:06</a><strong>Lauren：</strong>你要讓它盡快做出點東西，然後你去玩，然後給回饋，然後就一直這樣做下去。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4274">1:11:14</a><strong>Lauren：</strong>這真的就是訣竅。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4276">1:11:16</a><strong>xQc：</strong>好，我喜歡、我喜歡。你們覺得我還有什麼該改進的？整體來說，對一個什麼都不懂的人，有沒有一些核心基本功，是你們覺得要成為提示詞（prompt）大神（prompt lord）一定要有的？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4297">1:11:37</a><strong>Lauren：</strong>嗯，我的建議是，如果你有任何問題，就叫 AI 代理（agent）回答你，因為它們也很擅長告訴你你不知道什麼。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4312">1:11:52</a><strong>xQc：</strong>好，對。所以就像你剛才說的，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4315">1:11:55</a><strong>Lauren：</strong>對，你可以直接跟它說：「我（不雅字眼）不知道怎麼描述畫面，告訴我我需要用哪些詞」，然後它就能告訴你。</p>
+<h2>F5 除錯選單 <span class="en">An F5 Debug Menu</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4329">1:12:09</a><strong>Lauren：</strong>然後我還有另一個專業訣竅：叫它也幫你做一個除錯選單（debug menu），讓你邊玩邊調整遊戲裡的常數。比如你想改重力，可以的話就這樣做，因為你要的是快速的迭代迴圈（iteration loop）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4344">1:12:24</a><strong>Lauren：</strong>所以如果你能直接在遊戲裡迭代，你就有更多機會找到好玩的部分，你知道的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4352">1:12:32</a><strong>Thariq：</strong>面板，加一個面板。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4354">1:12:34</a><strong>xQc：</strong>好，我喜歡，好，我真的喜歡這個。前幾天我想過做一個像 DJ 混音台那樣的面板，你只要把旋鈕轉上轉下。那是做在遊戲裡，還是做在模型那邊？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4373">1:12:53</a><strong>Lauren：</strong>叫它做在遊戲裡面。像是按 F5 之類的就打開。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4377">1:12:57</a><strong>Lauren：</strong>「每次我按 F5，就打開除錯選單，讓我可以改遊戲裡的常數。」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4382">1:13:02</a><strong>xQc：</strong>有意思。好，那簡單。（辨識不清）好了。好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4392">1:13:12</a><strong>xQc：</strong>我做點筆記。好，還有什麼？Astra 還有什麼我沒用到的強項？有什麼我沒有善用的？Thariq？</p>
+<h2>錄影示範與遊戲聖經工作區 <span class="en">Recordings and a Game Bible Workspace</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4406">1:13:26</a><strong>Thariq：</strong>對。你絕對可以給它錄影，你知道的。比如你錄下自己玩遊戲，指著東西說：「嘿，這是我喜歡的，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4418">1:13:38</a><strong>Thariq：</strong>這是我不喜歡的。」你知道，這樣你不用只靠語音輸入，它可以讀完整支影片，去玩它，然後修好它。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4429">1:13:49</a><strong>Thariq：</strong>我的另一個訣竅是，我會試著想怎麼打造一個工作區（workspace）。你可以想像，你的遊戲會有美術風格、有劇本、有參考資料這些東西。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4449">1:14:09</a><strong>Thariq：</strong>你可以用像 Notion 這類的東西，或者我們在 Codex 裡有 spaces，但我覺得自己做一個滿好玩的，對吧？這就會是你這款遊戲的聖經（bible），對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4460">1:14:20</a><strong>Thariq：</strong>像是「這是一款恐怖遊戲，這些是所有參考資料，這些是機制的點子，這裡有這些小原型（prototype）」之類的。一旦你有了這個，每次你開新的工作階段（session），每個工作階段都能讀這本聖經並理解它。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4472">1:14:32</a><strong>Thariq：</strong>你也可以跟它協作。所以你不只是在做遊戲，你也在打造一個工作區，讓你能用一種對你來說好玩的方式，跟 AI 代理（agents）一起做東西、一起協作。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4486">1:14:46</a><strong>xQc：</strong>嗯，好，我想我懂那是什麼意思。我想我懂了。就是一些基本規則、一些比較核心的骨架，而且比較固定下來，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4499">1:14:59</a><strong>Thariq：</strong>對，我可以傳一些我做過的工作區範例給你。它幫助我搞清楚 AI 代理（agent）在做什麼。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4512">1:15:12</a><strong>xQc：</strong>我就放進 Discord。「給它這些……」</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4527">1:15:27</a><strong>Thariq：</strong>……幾乎像一塊畫布（canvas）之類的，用來探索所有的可能性。所以我很喜歡試著搞清楚我想用什麼方式跟模型互動，然後我再想出怎麼……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4548">1:15:48</a><strong>xQc：</strong>我在看。所以我在看什麼？喔，我懂了、我懂了。所以你有一個小儀表板，可以看到現在在發生什麼。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4561">1:16:01</a><strong>Thariq：</strong>對，沒錯、沒錯。我可以大致除錯，你知道，這是我在改善某一段動畫，你知道的。然後這是一個……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4576">1:16:16</a><strong>Thariq：</strong>好，這是另一個，我也會傳給你。對，這是在改善某一段動畫。所以這像是一個動畫編輯器，我可以指著它的不同部分，試著改善它。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/d7483495e7b1.webp" alt="直播畫面"><figcaption>Thariq 分享的動畫編輯器：逐格檢視角色動作的各個階段（COIL、RISE、HANG、FOLLOW 等），可以指著某一段要求改善。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4586">1:16:26</a><strong>Thariq：</strong>這是我在做的分鏡（storyboard），你也可以用 Figma 之類的，我就是喜歡做自己的版本，你知道的。這是我在幫我之前在做的一款遊戲設計角色。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4598">1:16:38</a><strong>Thariq：</strong>你知道，模型在做所有這些事，做出這些素材（assets），我給它回饋、在上面留言。然後我可以看出它的方向，當我叫它做某個東西時，我會覺得：「喔，我很確定它會做出我要的東西。」</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/16eb7abce7e6.webp" alt="直播畫面"><figcaption>Thariq 2026-11-16 的推文：「for example, this is me working with agents on a new character for my game」。畫布上是 AI 代理（agent）產出的多個角色版本，粉紅便利貼是他的留言回饋（喜歡哪一版的配色、請做出技能示意圖）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4617">1:16:57</a><strong>Thariq：</strong>你知道，它會給我選項，我來選，而且全部都非常視覺化。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4622">1:17:02</a><strong>xQc：</strong>哇。好，對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4623">1:17:03</a><strong>Thariq：</strong>所以這就是……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4624">1:17:04</a><strong>Thariq：</strong>這對我有用，但你知道，你喜歡什麼？對，你的工作區是什麼？</p>
+<h2>參考、參考、參考 <span class="en">References, References, References</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4628">1:17:08</a><strong>xQc：</strong>對。看起來參考資料非常重要。我覺得我最大的弱點就是給它參考資料。我覺得我是讓它自己跑到荒郊野外，自己把太多點連起來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4638">1:17:18</a><strong>xQc：</strong>我覺得我需要把最初那些基礎的積木（foundational blocks）弄得更紮實，對吧？我想這也是為什麼在 Roblox 裡它做得那麼好，因為那款遊戲很基本，骨架永遠都一樣。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4653">1:17:33</a><strong>xQc：</strong>所以不管我想做什麼都很簡單。它就會照著走，不太會偏掉。參考、參考、參考。</p>
+<h2>先做好幾個粗糙原型（prototype） <span class="en">Prototype in Parallel</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4662">1:17:42</a><strong>Lauren：</strong>嗯，另一個是做原型（prototyping）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4667">1:17:47</a><strong>xQc：</strong>好。在什麼意義上？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4670">1:17:50</a><strong>Lauren：</strong>就是如果你不確定某件事，就叫 AI 代理（agent）：「幫我做五個不同的原型（prototype），試試不同的點子。」這樣你就不用先做出完整打磨好的版本，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4680">1:18:00</a><strong>Lauren：</strong>因為那非常慢。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4681">1:18:01</a><strong>Thariq：</strong>原型（prototype）讓你……比較快。它比較粗糙，但比較快，你可以那樣更快地迭代。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4690">1:18:10</a><strong>xQc：</strong>好。所以那樣的話一定要用群集（swarm）狠狠地跑，對吧？我是說，我猜你需要很多人同時做很多東西。所以全力衝。我是說，因為有時候你甚至可以群集，因為……對，它們可以。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4702">1:18:22</a><strong>xQc：</strong>它可以平行處理（parallelizable）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4704">1:18:24</a><strong>Lauren：</strong>有些東西不行。所以其實如果你什麼都群集，反而可能拖慢你。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4709">1:18:29</a><strong>xQc：</strong>好。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4710">1:18:30</a><strong>Thariq：</strong>對，我覺得你的爬坡遊戲，你本來可以群集跑幾個不同的原型（prototype），這樣你就會有很多不同的方向。對，那會很好玩。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4718">1:18:38</a><strong>xQc：</strong>好。對，我是說，等我下更多提示詞（prompt），我會那樣做。另外，還有什麼是……我相信你們也經歷過那個摸索提示詞（prompt）的過程，你們在下提示詞（prompt）的時候，有沒有哪一個大關卡是一旦學會了，喔，一切都變得更容易、</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4738">1:18:58</a><strong>xQc：</strong>更好，像那種改變了什麼的東西，你懂我意思嗎？就是另一個大的進步關卡，你懂嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4749">1:19:09</a><strong>xQc：</strong>好。</p>
+<h2>學更多詞、讀字典 <span class="en">Learn More Words, Read a Dictionary</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4754">1:19:14</a><strong>Lauren：</strong>我是說，我剛才提過了，但就是學更多詞。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4760">1:19:20</a><strong>xQc：</strong>詞。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4760">1:19:20</a><strong>Lauren：</strong>讀字典。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4762">1:19:22</a><strong>xQc：</strong>字典。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4763">1:19:23</a><strong>Lauren：</strong>不，我是說，不是真的去讀……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4764">1:19:24</a><strong>xQc：</strong>好。對，學更多詞。對。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4766">1:19:26</a><strong>Lauren：</strong>就是去學遊戲開發者用的那些詞，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4770">1:19:30</a><strong>Thariq：</strong>然後那會幫你</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4772">1:19:32</a><strong>Lauren：</strong>講得更精確。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4774">1:19:34</a><strong>xQc：</strong>我喜歡、我喜歡。對、對。不，那很好。所以，對、對，比較不會那麼模糊。對，不然它會搞混。我覺得有道理。</p>
+<h2>pstack 與把修正存成技能 <span class="en">pstack and Saving Corrections as Skills</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4784">1:19:44</a><strong>Thariq：</strong>對，我來幫 Lauren 打個廣告，因為我覺得她太害羞了，或者說太謙虛了。她有一個東西叫 pstack，它是一組技能（skills），基本上就是幫你跟 AI 代理（agents）一起工作。裡面有像「給我看你的</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4804">1:20:04</a><strong>Thariq：</strong>成果」、「教我一件事」之類的東西。如果你安裝 pstack，這就像是拿 Lauren 的最佳實務（best practices）來用，也許你也可以做出你自己的版本。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4816">1:20:16</a><strong>Thariq：</strong>你知道，等你搞清楚你的暴怒提示技巧，想讓別人更容易做到同樣的事，你可以做一個 xQc stack 之類的。這值得去看看。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4827">1:20:27</a><strong>xQc：</strong>對，我還沒看過……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4828">1:20:28</a><strong>Thariq：</strong>把連結丟出來。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4829">1:20:29</a><strong>xQc：</strong>我覺得到目前為止，我做的東西裡沒有哪個是特別有效的。那要怎麼裝上去？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4838">1:20:38</a><strong>Lauren：</strong>老實說，我覺得你不需要用那個外掛（plugin）。我是說，你想用也可以，但我覺得你的風格就很好用。如果你只想帶走一件事，也許你可以跟你的 AI 代理（agent）說：「每次我糾正你，就把它存成一個技能（skill）」之類的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4858">1:20:58</a><strong>Lauren：</strong>這樣你就不用每次都一直糾正同樣的事。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4862">1:21:02</a><strong>Lauren：</strong>懂嗎？因為它會記住。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4865">1:21:05</a><strong>xQc：</strong>喔，好、好。對、對。所以就是簡化……就像做我自己的字典，讓它更懂我。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4873">1:21:13</a><strong>Lauren：</strong>對、對。你自己的咒語。比如你想要一個試玩測試咒語，對吧？你就叫它存成一個技能，之後你就可以再用。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4884">1:21:24</a><strong>xQc：</strong>很好，我喜歡。很好、很好、很好。</p>
+<h2>結語：好玩嗎？ <span class="en">Closing: Is It Fun?</span></h2>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4888">1:21:28</a><strong>xQc：</strong>好。就像我說的，我不想讓你們一直繞圈子。所以我真的從這通電話學到很多，我想我會用這些新東西，但如果還有什麼新的……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4899">1:21:39</a><strong>xQc：</strong>我真的很感謝你們來。我只是不想耽誤你們太久。不過你們有沒有……</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4907">1:21:47</a><strong>xQc：</strong>……最後有什麼想法，覺得我應該用、或應該做，讓它變得更好？什麼都可以，如果沒有的話，那我們就這樣。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4922">1:22:02</a><strong>Lauren：</strong>好，我最後要說的是：它好玩嗎？</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4927">1:22:07</a><strong>Lauren：</strong>它好玩嗎？永遠問自己這個問題。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4931">1:22:11</a><strong>Thariq：</strong>對，我也選這個。祝你順利，你做得到的。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4936">1:22:16</a><strong>Thariq：</strong>我們兩個都很常上 Twitter。對，需要幫忙就私訊我們。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4939">1:22:19</a><strong>xQc：</strong>非常感謝。謝謝你們。如果我撞到大牆，我會私訊你們。謝謝你們，謝謝。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4945">1:22:25</a><strong>Lauren：</strong>掰掰，各位。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4947">1:22:27</a><strong>xQc：</strong>好，聊天室。我中間一度有點灰心。剛剛那是 OpenAI 那邊的 Thariq，還有 poteto，</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4966">1:22:46</a><strong>xQc：</strong>Grok 的 Lauren。好。但現在我們要進入一個全新的層次，就是進入「提示詞（prompt）神域」（prompt godhood）。我們要的是用提示詞（prompt）做出</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4987">1:23:07</a><strong>xQc：</strong>最屌的（不雅字眼）東西。好，在大家都用上那些咒語之前，先找到新的咒語。這就是我們在追求的。抓住最好的……聊天室，我們需要提示詞（prompt）的心流狀態（flow state）。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=5000">1:23:20</a><strong>xQc：</strong>對，我很少這樣，但聊天室，我是認真的。這就像有人剛剛教我，在遊戲裡你可以前進也可以後退，而我一直以來都只在往前走。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/xqc-ai-prompting-lesson/0634924ab701.webp" alt="直播畫面"><figcaption>直播尾聲的 Ridge Rush 主選單：可用金幣升級引擎、輪胎、懸吊、油箱，重力可切換（EARTH），下方寫著「Collect coins and land flips to earn points」（撿金幣、落地翻轉得分）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=5016">1:23:36</a><strong>xQc：</strong>這幾乎就像你教我在有槍的遊戲裡可以開鏡瞄準（ADS）。全部洗掉，洗掉。喔，讓我先試試這個。我要關掉工作室了。</p>
+<p class="seg"><a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=5032">1:23:52</a><strong>xQc：</strong>「所以，用這款遊戲讓我驚豔吧。把測試打開讓我試玩。不過等我做完這款遊戲，所有人都被開除了。所以，讓我驚豔吧。」</p>
+</div>
+<div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
+<h2>這支影片在說什麼</h2>
+<p>知名實況主 xQc 完全不會寫程式，這幾天一直在實況裡用 AI 做遊戲，做到卡關：恐怖遊戲的畫面怎麼調都不好看。他在直播中把 Lauren（網名 poteto，在 SpaceXSI 做 Grok Bot）和 Thariq（在 OpenAI 做 ChatGPT，之前在 Anthropic）拉進 Discord 通話，一邊做一邊請教。兩人給的建議，從參考圖、術語，到「先做好玩的部分」，全都是不會寫程式的人也能照做的方法。</p>
+<h2>為什麼值得學</h2>
+<p>多數人用 AI 做東西卡關，不是工具不夠強，而是不知道怎麼把想法講清楚，也不知道該先做什麼。這支影片是現場實作：xQc 每聽到一個建議就馬上試，觀眾可以看到同一個 AI 在不同做法下的差別。雖然主題是做遊戲，但「給參考、學詞彙、先做原型（prototype）、快速試玩、把修正存起來」這套流程，換成做網站、做簡報、做任何小工具都適用。</p>
+<h2>你可以帶走的重點</h2>
+<h3>1. 給 AI 參考圖，讓它自己比對到一樣為止 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=130">02:10</a></h3>
+<p>Lauren 看完 xQc 的進度，第一句建議就是給 AI 更多參考範例（references）。找一張你喜歡的畫面，叫它「照這個一模一樣地重現」，再開持續模式（persistent mode），告訴它畫面品質沒跟這張一樣之前不要停。圖片的好處是 AI 能拿自己做出來的東西跟圖比對，不像就再改，一直迴圈到接近為止 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=497">08:17</a>。xQc 照做之後，Astra 從一張截圖在 Unreal Engine 5 做出了一個像樣的廢棄房間 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2362">39:22</a>。他自己後來也承認，最大的弱點就是沒給參考資料，讓 AI「自己跑到荒郊野外連太多點」<a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4628">1:17:08</a>。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
+<title id="t-lt1">參考圖比對迴圈</title>
+<desc id="d-lt1">流程圖：提供參考圖，AI 動手做，拿成品截圖和參考圖比對；不像就用虛線箭頭回到動手做，像了才完成。參考圖以藍色強調</desc>
+<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="10" y="20" width="96" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="58" y="47" text-anchor="middle" font-size="13" fill="#1d6fb8">給參考圖</text>
+<path d="M106 42 H130" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="134" y="20" width="80" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="174" y="47" text-anchor="middle" font-size="13" fill="#2d3142">AI 動手做</text>
+<path d="M214 42 H238" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="242" y="20" width="88" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="286" y="40" text-anchor="middle" font-size="13" fill="#2d3142">截圖比對</text>
+<text x="286" y="56" text-anchor="middle" font-size="12" fill="#5b6b82">像不像？</text>
+<path d="M286 64 V104 H174 V68" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah1)"/>
+<text x="230" y="98" text-anchor="middle" font-size="12" fill="#7a8ba3">不像，再改</text>
+<path d="M286 104 V140" fill="none" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#ah1)"/>
+<rect x="236" y="144" width="100" height="36" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+<text x="286" y="167" text-anchor="middle" font-size="13" fill="#2e7d32">像了，完成</text>
+
+</svg></div><figcaption>有了參考圖，AI 能自己檢查做得像不像，不必等你一句一句挑毛病。</figcaption></figure>
+
+<h3>2. 不懂術語，就叫 AI 教你那些詞 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=151">02:31</a></h3>
+<p>xQc 的提示詞（prompt）很高層次，只講目標。Lauren 的建議是直接承認：「我不懂畫面相關的術語，請告訴我。」AI 會列出各種風格和名稱，你再用那些詞描述你要的東西。xQc 當場叫 Astra 做了一張美術風格對照板，列出照片寫實、電影寫實、風格化寫實等 24 種看法 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=843">14:03</a>。Lauren 說她常發文講的一件事就是：知道該用哪些詞，你就有更多掌控力 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2226">37:06</a>；被問到「最大的進步關卡是什麼」時，她的答案還是「學更多詞，去學遊戲開發者用的那些詞」<a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4754">1:19:14</a>。就像去修車，能說出「煞車來令片」比只說「踩下去有怪聲」更快修好。</p>
+<h3>3. 把暴怒碎念交給「翻譯器」技能整理 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2263">37:43</a></h3>
+<p>xQc 聽完靈機一動：能不能做一個翻譯器（translator），把他亂講的話翻成專業說法？Lauren 說她剛好有，直接私訊給他一個「作弊碼」：一段技能（skill）的連結。技能就是某個人寫成文字的工作流程（workflow），不用安裝，把連結貼進對話就能用 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2449">40:49</a>。用法是：貼上技能，接著隨便講五分鐘你想做什麼，它會改寫成真正的遊戲開發者會說的提示詞（prompt），但保留你的點子 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2464">41:04</a>。xQc 試的時候，Codex 先讀了 Reframe 和 Sharpen 這兩個技能，把他一長串口述整理成建置計畫 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3123">52:03</a>。Lauren 也提醒：先確認它理解對了，再叫它開始做 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3112">51:52</a>。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 170" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
+<title id="t-lt2">把口述翻成專業提示詞</title>
+<desc id="d-lt2">流程圖：隨口講五分鐘的口述，經過技能整理成專業提示詞，由你確認後才開工；技能這一步以藍色強調</desc>
+<rect x="4" y="4" width="332" height="162" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="10" y="20" width="96" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="58" y="42" text-anchor="middle" font-size="13" fill="#2d3142">隨口講</text>
+<text x="58" y="60" text-anchor="middle" font-size="12" fill="#5b6b82">五分鐘口述</text>
+<path d="M106 46 H130" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah2)"/>
+<rect x="134" y="20" width="96" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="182" y="42" text-anchor="middle" font-size="13" fill="#1d6fb8">技能（skill）</text>
+<text x="182" y="60" text-anchor="middle" font-size="12" fill="#2d3142">換成專業說法</text>
+<path d="M230 46 H254" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah2)"/>
+<rect x="258" y="20" width="74" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="295" y="42" text-anchor="middle" font-size="13" fill="#2d3142">你確認</text>
+<text x="295" y="60" text-anchor="middle" font-size="12" fill="#5b6b82">再開工</text>
+<text x="170" y="112" text-anchor="middle" font-size="12" fill="#7a8ba3">技能不用安裝：把連結或文字貼進對話就能用</text>
+<text x="170" y="134" text-anchor="middle" font-size="12" fill="#7a8ba3">片中用的是 Reframe、Sharpen 兩個技能</text>
+
+</svg></div><figcaption>你負責講想法，技能負責換成專業說法，你只要確認它沒聽錯。</figcaption></figure>
+
+<h3>4. 先做好玩的部分，畫面之後再說 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1368">22:48</a></h3>
+<p>這是 xQc 最受打擊的一句。他花了很多時間追求恐怖遊戲的畫面，Lauren 問他：這款遊戲好玩的部分是什麼？先做那個，不要管畫面，因為遊戲迴圈（game loop）做對之後，畫面可以慢慢磨，好玩的部分通常最花時間。xQc 回頭看自己之前不到 20 分鐘做出來、玩得很開心的塔防遊戲，才發現那時的做法是對的：先顧玩法，畫面之後再修 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1502">25:02</a>。他說：「我忘了我在做遊戲。」通話最後，兩位來賓留給他的也是同一句話：「它好玩嗎？永遠問自己這個問題。」<a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4922">1:22:02</a></p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 190" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
+<title id="t-lt3">先追畫面 vs. 先做玩法</title>
+<desc id="d-lt3">對照圖：左邊先追畫面，花很多時間但還不知道好不好玩，以紅色標示；右邊先做玩法，很快能試玩、知道哪裡好玩，畫面之後再磨，以綠色標示。右邊的先做玩法以藍色強調</desc>
+<rect x="4" y="4" width="332" height="182" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="10" y="14" width="150" height="40" rx="6" fill="#fdecea" stroke="#c0392b"/>
+<text x="85" y="39" text-anchor="middle" font-size="13" fill="#c0392b">先追畫面</text>
+<text x="85" y="80" text-anchor="middle" font-size="12" fill="#2d3142">花大把時間調光影</text>
+<text x="85" y="102" text-anchor="middle" font-size="12" fill="#2d3142">還是不知道好不好玩</text>
+<text x="85" y="124" text-anchor="middle" font-size="12" fill="#5b6b82">容易卡關、灰心</text>
+<text x="85" y="166" text-anchor="middle" font-size="12" fill="#c0392b">xQc 的恐怖遊戲</text>
+<rect x="180" y="14" width="150" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="255" y="39" text-anchor="middle" font-size="13" fill="#1d6fb8">先做玩法</text>
+<text x="255" y="80" text-anchor="middle" font-size="12" fill="#2d3142">很快就能試玩</text>
+<text x="255" y="102" text-anchor="middle" font-size="12" fill="#2d3142">知道哪裡好玩</text>
+<text x="255" y="124" text-anchor="middle" font-size="12" fill="#5b6b82">畫面之後再磨</text>
+<text x="255" y="166" text-anchor="middle" font-size="12" fill="#2e7d32">xQc 的塔防遊戲</text>
+
+</svg></div><figcaption>畫面隨時能補，「好不好玩」要先確定。</figcaption></figure>
+
+<h3>5. 挑 AI 做得出來的風格 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=797">13:17</a></h3>
+<p>Thariq 提醒，模型能做很多種風格，但不是什麼都做得出來。想做得跟《GTA》一模一樣，現在大概不行；2D 的視覺小說（visual novel）風格、體素（voxel）風格對模型比較簡單；真的要高畫質，可能得改用影片模型。xQc 懷疑網路上那些作品是不是預先算繪的動畫，Thariq 看了他找到的例子後說「其實很做得到」，但也點出畫面裡沒有人臉：模型做臉還差很多 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=904">15:04</a>。先選一個工具擅長的風格，比硬拚它的弱項有效。</p>
+<h3>6. 不確定時，叫它做五個粗糙原型（prototype） <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4670">1:17:50</a></h3>
+<p>不知道小遊戲該怎麼設計？Thariq 說不用想太多，直接跟 AI 代理（agent）說「我不知道要什麼，給我一些原型（prototypes）」，讓它做幾個你來選 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=1663">27:43</a>。Lauren 的版本更具體：「幫我做五個不同的原型（prototype），試試不同的點子。」原型（prototype）比較粗糙，但比一開始就做出完整打磨的版本快得多，你也能更快迭代。Thariq 也說，xQc 的爬坡賽車遊戲本來就可以同時跑幾個不同方向的原型（prototype） <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4710">1:18:30</a>。</p>
+<h3>7. 不是什麼都要群集（swarm）同時跑 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2585">43:05</a></h3>
+<p>xQc 很愛叫 AI 開一大堆子代理（subagents）同時群集（swarm）處理，結果電腦當機、token 也燒得很快。Lauren 建議把工作留在自己的電腦上，數量少一點，不用什麼都群集。Thariq 補充，同時開很多有時候不會比較快 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2597">43:17</a>；xQc 自己也想通了：有些任務只能一個接一個做，切不開，而且 Thariq 說還有額外開銷（overhead），因為這些 AI 代理（agents）得彼此溝通。後來 Lauren 又說了一次：有些東西沒辦法平行，什麼都群集反而會拖慢你 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4704">1:18:24</a>。值得同時跑的，是彼此不相干的工作，例如同時試幾個原型（prototype）。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
+<title id="t-lt4">什麼時候適合群集（swarm）</title>
+<desc id="d-lt4">對照圖：左邊是適合平行的情況，三個互不相干的原型同時進行；右邊是不適合的情況，步驟一接著步驟二再接步驟三，硬拆開只會多出溝通開銷。左邊的同時試原型以藍色強調</desc>
+<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<text x="85" y="20" text-anchor="middle" font-size="13" fill="#1d6fb8">適合：同時試原型</text>
+<rect x="45" y="30" width="80" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="85" y="50" text-anchor="middle" font-size="12" fill="#1d6fb8">你的點子</text>
+<path d="M85 60 V72 H30 V88" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
+<path d="M85 60 V88" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
+<path d="M85 60 V72 H140 V88" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
+<rect x="8" y="92" width="44" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="30" y="112" text-anchor="middle" font-size="12" fill="#2d3142">原型 A</text>
+<rect x="63" y="92" width="44" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="85" y="112" text-anchor="middle" font-size="12" fill="#2d3142">原型 B</text>
+<rect x="118" y="92" width="44" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="140" y="112" text-anchor="middle" font-size="12" fill="#2d3142">原型 C</text>
+<text x="85" y="150" text-anchor="middle" font-size="12" fill="#2e7d32">互不相干，越平行越快</text>
+<text x="260" y="20" text-anchor="middle" font-size="13" fill="#2d3142">不適合：環環相扣</text>
+<rect x="210" y="30" width="100" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="260" y="50" text-anchor="middle" font-size="12" fill="#2d3142">步驟 1</text>
+<path d="M260 60 V72" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah4)"/>
+<rect x="210" y="76" width="100" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="260" y="96" text-anchor="middle" font-size="12" fill="#2d3142">步驟 2</text>
+<path d="M260 106 V118" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah4)"/>
+<rect x="210" y="122" width="100" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="260" y="142" text-anchor="middle" font-size="12" fill="#2d3142">步驟 3</text>
+<text x="260" y="178" text-anchor="middle" font-size="12" fill="#c0392b">硬拆開只多出溝通開銷</text>
+
+</svg></div><figcaption>互不相干的工作才適合同時跑；環環相扣的步驟，開再多 AI 代理（agent）也快不了。</figcaption></figure>
+
+<h3>8. 暴怒提示詞有效的原因：熵（entropy） <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4217">1:10:17</a></h3>
+<p>xQc 習慣一口氣講一大串、帶著火氣的提示詞（prompt），他稱為暴怒提示（rage prompting）。Thariq 說這其實有道理：隨便叫 AI 做一款遊戲，它只會做出「史上最普通的遊戲」。工程上把「有多少新資訊」叫做熵（entropy），暴怒提示塞了很多新資訊，逼模型同時考慮 20 件不同的事、往新的方向想；只寫一句話，就只會得到一款滿普通的遊戲。換句話說，囉嗦不是問題，資訊太少才是。片中那段超長的爬坡賽車提示詞（prompt）就是例子：陡坡、側向晃動、燃料、泥巴、水、特技計分全講了 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2897">48:17</a>。</p>
+<h3>9. 做一個邊玩邊調的除錯選單 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4329">1:12:09</a></h3>
+<p>Lauren 的「專業訣竅」：叫 AI 在遊戲裡做一個除錯選單（debug menu），例如按 F5 就打開，讓你邊玩邊改遊戲裡的常數，像重力大小。這樣你不用每改一個數字就重新下提示詞（prompt），迭代迴圈變快，找到好玩之處的機會就多。這也呼應她另一句話：找到好玩的地方要快，所以要讓 AI 盡快做出東西、你去玩、給回饋，一直重複 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4256">1:10:56</a>。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 220" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
+<title id="t-lt5">快速迭代的飛輪</title>
+<desc id="d-lt5">循環圖：AI 做出來，你試玩，用 F5 除錯選單調數值或錄影指給它看，給回饋，再回到 AI 做出來，以虛線箭頭表示循環。中央的試玩以藍色強調；旁邊註明每次糾正存成技能</desc>
+<rect x="4" y="4" width="332" height="212" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="120" y="10" width="100" height="36" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="170" y="33" text-anchor="middle" font-size="13" fill="#2d3142">AI 做出來</text>
+<rect x="230" y="86" width="100" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="280" y="105" text-anchor="middle" font-size="13" fill="#1d6fb8">你試玩</text>
+<text x="280" y="122" text-anchor="middle" font-size="12" fill="#2d3142">F5 調數值</text>
+<rect x="120" y="166" width="100" height="36" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="170" y="189" text-anchor="middle" font-size="13" fill="#2d3142">給回饋</text>
+<rect x="10" y="86" width="100" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="60" y="105" text-anchor="middle" font-size="12" fill="#2d3142">糾正存成</text>
+<text x="60" y="122" text-anchor="middle" font-size="12" fill="#2d3142">技能（skill）</text>
+<path d="M220 28 H280 V82" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah5)"/>
+<path d="M280 130 V184 H224" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah5)"/>
+<path d="M120 184 H60 V134" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah5)"/>
+<path d="M60 86 V28 H116" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah5)"/>
+
+</svg></div><figcaption>越快轉完一圈，越快找到好玩的地方；每次糾正存成技能，下一圈就不用再講。</figcaption></figure>
+
+<h3>10. 錄影指給它看，再做一本「遊戲聖經」 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4406">1:13:26</a></h3>
+<p>Thariq 的兩個訣竅。第一，AI 很擅長看影片：錄下自己玩遊戲，邊玩邊指著說「這裡我喜歡、這裡我不喜歡」，它能讀完整支影片，再去修。他自己也會把整間公寓錄下來，叫 AI 記下每件傢俱、建 3D 模型、給換傢俱的點子 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=2645">44:05</a>。第二，打造一個工作區（workspace），當作這款遊戲的聖經（bible）：放美術風格、劇本、參考資料、機制點子和小原型（prototype）。之後每開一個新的工作階段（session），AI 都先讀這本聖經，不必每次從頭解釋 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4449">1:14:09</a>。他展示的範例裡，AI 會給選項讓他挑，他直接在畫布上留言回饋 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4598">1:16:38</a>。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt6 d-lt6">
+<title id="t-lt6">遊戲聖經工作區</title>
+<desc id="d-lt6">放射圖：中央是遊戲聖經，周圍是美術風格、劇本、參考資料、機制點子、小原型五個區塊，下方箭頭指向每個新的工作階段都先讀它。中央的遊戲聖經以藍色強調</desc>
+<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="115" y="62" width="110" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="170" y="87" text-anchor="middle" font-size="13" fill="#1d6fb8">遊戲聖經</text>
+<rect x="10" y="10" width="90" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="55" y="30" text-anchor="middle" font-size="12" fill="#2d3142">美術風格</text>
+<rect x="125" y="10" width="90" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="170" y="30" text-anchor="middle" font-size="12" fill="#2d3142">劇本</text>
+<rect x="240" y="10" width="90" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="285" y="30" text-anchor="middle" font-size="12" fill="#2d3142">參考資料</text>
+<rect x="10" y="68" width="90" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="55" y="88" text-anchor="middle" font-size="12" fill="#2d3142">機制點子</text>
+<rect x="240" y="68" width="90" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/><text x="285" y="88" text-anchor="middle" font-size="12" fill="#2d3142">小原型</text>
+<path d="M55 40 V50 H140 V58" fill="none" stroke="#c5d0dc" stroke-width="1.5"/>
+<path d="M170 40 V58" fill="none" stroke="#c5d0dc" stroke-width="1.5"/>
+<path d="M285 40 V50 H200 V58" fill="none" stroke="#c5d0dc" stroke-width="1.5"/>
+<path d="M100 83 H111" fill="none" stroke="#c5d0dc" stroke-width="1.5"/>
+<path d="M240 83 H229" fill="none" stroke="#c5d0dc" stroke-width="1.5"/>
+<path d="M170 102 V130" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah6)"/>
+<rect x="70" y="134" width="200" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="170" y="156" text-anchor="middle" font-size="12" fill="#2d3142">每個新工作階段（session）先讀它</text>
+
+</svg></div><figcaption>把所有決定寫在同一個地方，每次開新對話，AI 都從同一個起點出發。</figcaption></figure>
+
+<h3>11. 把每次的糾正存成技能 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4838">1:20:38</a></h3>
+<p>Thariq 幫 Lauren 介紹她整理的 pstack，一組幫人跟 AI 代理（agent）合作的技能（skills）<a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4784">1:19:44</a>。但 Lauren 說，xQc 其實不需要裝那個外掛（plugin），他的風格就很好用。如果只帶走一件事，就是跟 AI 說：「每次我糾正你，就把它存成一個技能。」這樣同樣的錯不用糾正第二次。xQc 的理解是「像在做我自己的字典」；Lauren 則說是你自己的咒語，例如存一個「試玩測試」咒語，之後隨時叫出來用 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=4873">1:21:13</a>。</p>
+<h3>12. 懂技術還是懂好玩？兩位來賓意見不同 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3641">1:00:41</a></h3>
+<p>這段是開放討論，沒有標準答案。Thariq 認為懂技術仍然很重要，因為知道東西怎麼運作，才知道該講什麼詞；他現在上大學還是會讀資訊工程，因為學到的是「怎麼學習」<a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3919">1:05:19</a>。Lauren 則說她可能會去讀電影製作：會用攝影機不代表會拍好電影，有創意才是差異所在；她甚至認為十年後玩很多遊戲會比學資訊工程更有用，因為「什麼好玩」很難學 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3873">1:04:33</a>。xQc 自己的看法是：什麼都不懂反而沒有框架，敢叫 AI 去試一兆件事 <a class="tc" href="https://www.youtube.com/watch?v=a-r0b7G6d6I&amp;t=3753">1:02:33</a>。</p>
+<h2>怎麼開始</h2>
+<ul>
+<li><strong>先找一張參考圖。</strong>下次請 AI 做任何有畫面的東西（網頁、海報、簡報），先附一張你喜歡的範例，叫它照著做，做完自己比對再修。</li>
+<li><strong>問它術語。</strong>直接打：「我不懂這方面的術語，請列出常見的風格和名稱，各舉一個例子。」挑出你要的那幾個詞，用在下一個提示詞（prompt）裡。</li>
+<li><strong>先做最小、能試的版本。</strong>只做最好玩或最核心的那一塊，試過再加東西；不確定方向時，請它一次給你三到五個粗糙版本挑。</li>
+<li><strong>把糾正存下來。</strong>如果你用的 AI 工具支援技能（skill）或自訂指示，下次同一件事糾正第二次時，就請它把這條規則存起來。</li>
+<li><strong>每做一輪就問一次：</strong>它好玩嗎？它真的是我要的嗎？</li>
+</ul>
+
+</div>
+<footer>繁體中文翻譯，僅供個人閱讀。原片：xQc（YouTube 轉載：ImStillxQc）；來賓 Lauren Tan（poteto）、Thariq（trq212）〈xQc Gets Coding Advice From the FINAL BOSSES of Programming… (feat. Lauren Tan)〉。</footer>
+</main></body></html>
