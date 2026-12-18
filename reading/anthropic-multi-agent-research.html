@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我們如何打造多代理研究系統（How we built our multi-agent research system）</title><meta name="date" content="2026-12-18"><meta name="category" content="build">
+<meta name="description" content="Anthropic 拆解多代理研究系統：架構、提示詞工程、評測與上線可靠性實戰">
+<meta name="keywords" content="原文學習, AI 代理, 多代理系統, 提示詞工程, 評測, Anthropic, Jeremy Hadfield, Barry Zhang, Kenneth Lien, Florian Scholz, Jeremy Fox, Daniel Ford">
+<meta name="kicker" content="Jeremy Hadfield、Barry Zhang、Kenneth Lien、Florian Scholz、Jeremy Fox 與 Daniel Ford">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}.meta p{margin:2px 0}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}h2 .en{display:block;font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}h3 .en{display:block;font-size:14.5px;color:#777;font-weight:500}
+figure{margin:22px 0}figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:6px}
+a{color:#1d6fb8}li{margin:6px 0}
+pre,code{font-family:'SFMono-Regular',Menlo,Consolas,monospace}pre{background:#0f1720;color:#e6edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.6}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}#r-tk:checked~#panel-takeaways{display:block}#r-tk:checked~#panel-translation{display:none}
+.meta a[href*="/status/"]{word-break:break-all}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+blockquote{margin:16px 0;padding:8px 14px;border-left:3px solid #1d9bf0;background:#f3f8fc;color:#1a1a1a}
+blockquote p{margin:6px 0}
+blockquote .src{font-size:14px;color:#666}
+.cta{background:#f3f8fc;border-left:3px solid #1d9bf0;padding:12px 14px;margin:22px 0;font-size:16px}
+.code{margin:16px 0}.code-lab{font-size:12.5px;color:#5a6580;margin:0 0 4px;font-weight:600}.code pre{margin:0;white-space:pre-wrap;word-break:break-word}
+p code,li code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.88em}
+h4{font-size:17px;margin:22px 0 8px}h4 .en{display:block;font-size:13.5px;color:#777;font-weight:500}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}.tbl{table-layout:fixed}.tbl th:nth-child(1){width:26%}.tbl th:nth-child(2){width:37%}.tbl td{overflow-wrap:anywhere}
+.tbl th,.tbl td{border:1px solid #e3e6ea;padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{background:#f3f8fc;font-weight:600}
+.tbl tr:nth-child(even) td{background:#fafbfc}
+.flow{background:#f3f8fc;border-radius:6px;padding:10px 12px;font-size:15px;line-height:1.7;color:#1d3a5c}
+figure img.img-sm{width:auto;max-width:100%;margin:0 auto}
+.zh-note{background:#f3f8fc;border-radius:6px;padding:8px 12px;margin:12px 0;font-size:15px}.zh-note summary{cursor:pointer;font-weight:600;color:#1d3a5c}
+.tn{font-size:14.5px;color:#5a6580;background:#fafbfc;border-left:3px solid #c9d3de;padding:6px 10px;margin:12px 0}
+.fit{font-size:15px;color:#3a4a5c;margin:4px 0 8px}
+.orig{display:block;font-size:14.5px;color:#666;margin-top:4px;font-style:italic}
+.tbl.t4{min-width:600px;table-layout:auto}.tbl.t4 th{width:auto!important}
+.lead{font-size:18px}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 暗色模式（原文學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) h4 .en,:root:not([data-theme="light"]) blockquote .src,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) hr{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .cta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root:not([data-theme="light"]) .fit{color:#a9a291}:root:not([data-theme="light"]) .orig{color:#8a8373}:root:not([data-theme="light"]) .qa-sub{color:#a9a291}:root:not([data-theme="light"]) .tweet .emb-note,:root:not([data-theme="light"]) .emb-note{color:#8a8373}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) th,:root:not([data-theme="light"]) td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th,:root:not([data-theme="light"]) .tbl td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .tbl tr:nth-child(even) td{background:#26231c}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note summary{color:#cfe0f2}:root:not([data-theme="light"]) th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .xpost{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .xpost .who{color:#a9a291}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [fill="#f5f8fb" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#e4e7ec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#9aa8bd" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#b9b2a6" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#d5d9e0" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8d99ae" i]{fill:#7a7466}:root:not([data-theme="light"]) svg [stroke="#8d99ae" i]{stroke:#7a7466}:root:not([data-theme="light"]) svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#eceff3" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#eceff3" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#d5dbe3" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#b9c3d3" i]{fill:#4a4d55}:root:not([data-theme="light"]) svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root:not([data-theme="light"]) svg [fill="#9fb0c8" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#8a93a6" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a93a6" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ad" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ad" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#6b7790" i]{fill:#9a9384}:root:not([data-theme="light"]) svg [stroke="#6b7790" i]{stroke:#9a9384}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#fafbfc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafbfc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#e8f2fc" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root:not([data-theme="light"]) svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root:not([data-theme="light"]) svg [fill="#7da9d6" i]{fill:#7db4e6}:root:not([data-theme="light"]) svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root:not([data-theme="light"]) svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root:not([data-theme="light"]) svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root:not([data-theme="light"]) svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [fill="#5b88a9" i]{fill:#8db4d4}:root:not([data-theme="light"]) svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root:not([data-theme="light"]) svg [fill="#ffb86b" i]{fill:#d9a066}:root:not([data-theme="light"]) svg [stroke="#ffb86b" i]{stroke:#d9a066}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#9ec3e6" i]{fill:#3d5a75}:root:not([data-theme="light"]) svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root:not([data-theme="light"]) svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [fill="#c9d3de" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#c9d3de" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#2e7d4f" i]{fill:#5fbf80}:root:not([data-theme="light"]) svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root:not([data-theme="light"]) svg [fill="#b23b3b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#b23b3b" i]{stroke:#ff7a63}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] h4 .en,:root[data-theme="dark"] blockquote .src,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer,:root[data-theme="dark"] hr{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta,:root[data-theme="dark"] .cta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root[data-theme="dark"] .fit{color:#a9a291}:root[data-theme="dark"] .orig{color:#8a8373}:root[data-theme="dark"] .qa-sub{color:#a9a291}:root[data-theme="dark"] .tweet .emb-note,:root[data-theme="dark"] .emb-note{color:#8a8373}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th,:root[data-theme="dark"] .tbl td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .tbl tr:nth-child(even) td{background:#26231c}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note summary{color:#cfe0f2}:root[data-theme="dark"] th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .xpost{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .xpost .who{color:#a9a291}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [fill="#f5f8fb" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#e4e7ec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#9aa8bd" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#b9b2a6" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#d5d9e0" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8d99ae" i]{fill:#7a7466}:root[data-theme="dark"] svg [stroke="#8d99ae" i]{stroke:#7a7466}:root[data-theme="dark"] svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#eceff3" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#eceff3" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#d5dbe3" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#b9c3d3" i]{fill:#4a4d55}:root[data-theme="dark"] svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root[data-theme="dark"] svg [fill="#9fb0c8" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#8a93a6" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a93a6" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ad" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ad" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#6b7790" i]{fill:#9a9384}:root[data-theme="dark"] svg [stroke="#6b7790" i]{stroke:#9a9384}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#fafbfc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafbfc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#e8f2fc" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root[data-theme="dark"] svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root[data-theme="dark"] svg [fill="#7da9d6" i]{fill:#7db4e6}:root[data-theme="dark"] svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root[data-theme="dark"] svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root[data-theme="dark"] svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root[data-theme="dark"] svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [fill="#5b88a9" i]{fill:#8db4d4}:root[data-theme="dark"] svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root[data-theme="dark"] svg [fill="#ffb86b" i]{fill:#d9a066}:root[data-theme="dark"] svg [stroke="#ffb86b" i]{stroke:#d9a066}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#9ec3e6" i]{fill:#3d5a75}:root[data-theme="dark"] svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root[data-theme="dark"] svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [fill="#c9d3de" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#c9d3de" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#2e7d4f" i]{fill:#5fbf80}:root[data-theme="dark"] svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root[data-theme="dark"] svg [fill="#b23b3b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#b23b3b" i]{stroke:#ff7a63}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs.stuck{padding:6px 0}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}function set(on){if(on===t.classList.contains("stuck"))return;var n=nx(),Y=function(){return n.getBoundingClientRect().top+window.pageYOffset},a=n?Y():0;t.classList.toggle("stuck",on);t.style.marginBottom="";if(!on||!n)return;var m=base;for(var i=0;i<3;i++){var d=a-Y();if(Math.abs(d)<.5)break;m+=d;t.style.marginBottom=m+"px"}}new IntersectionObserver(function(e){var r=e[0];set(!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-t.offsetHeight-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body>
+<main>
+<p class="eyebrow page-kicker">原文學習 · Jeremy Hadfield、Barry Zhang、Kenneth Lien、Florian Scholz、Jeremy Fox 與 Daniel Ford</p><h1>我們如何打造多代理研究系統</h1>
+<p class="en-title">原文標題：How we built our multi-agent research system</p>
+<div class="meta">
+<p><strong>作者：</strong>Jeremy Hadfield、Barry Zhang、Kenneth Lien、Florian Scholz、Jeremy Fox、Daniel Ford（Anthropic Engineering 團隊）</p>
+<p><strong>原文：</strong><a href="https://www.anthropic.com/research/multi-agent-research-system">https://www.anthropic.com/research/multi-agent-research-system</a></p>
+<p><strong>日期：</strong>2025-06-13（原文標示 Jun 13, 2025；Anthropic Engineering 團隊）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<nav class="tabs">
+<label for="r-tl" class="tl">原文翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</nav>
+<section class="panel" id="panel-translation" role="tabpanel">
+<figure>
+<img decoding="async" src="img/anthropic-multi-agent-research/4fa2f129ecb1.webp" width="1200" height="630" alt="Anthropic Engineering 封面主視覺：結合建築藍圖、圓規與玄武岩柱的拼貼插圖">
+<figcaption>原文封面圖：Anthropic Engineering 文章主視覺。</figcaption>
+</figure>
+
+<p>Claude 現在具備 <a href="https://www.anthropic.com/news/research">Research 功能</a>，能橫跨網路、Google Workspace 以及各種整合工具進行搜尋，完成複雜任務。</p>
+
+<p>這套多代理系統（multi-agent system）從原型（prototype）走向正式環境（production）的過程，教會了我們關於系統架構、工具設計與提示詞工程（prompt engineering）的關鍵課題。多代理系統是由多個協同運作的 AI 代理——也就是在迴圈（loop）中自主使用工具的大型語言模型（large language model，LLM）——所組成。我們的 Research 功能包含一個依據使用者查詢規劃研究流程的 AI 代理，接著再透過工具建立多個平行的 AI 代理，同步搜尋資訊。由多個 AI 代理組成的系統，在代理協調、評測（evaluation）與可靠性方面帶來了全新的挑戰。</p>
+
+<p>本文將拆解對我們行之有效的核心原則——希望你在打造自己的多代理系統（multi-agent system）時，也能派上用場。</p>
+
+<h2>多代理系統的優勢<span class="en">Benefits of a multi-agent system</span></h2>
+
+<p>研究工作涉及開放式問題，事前很難預測所需的步驟。你無法為探索複雜主題寫死一條固定路徑，因為這個過程本質上是動態且路徑相依（path-dependent）的。人類在做研究時，往往會根據新發現不斷調整做法，順著調查過程中浮現的線索往下追查。</p>
+
+<p>這種不可預測性，讓 AI 代理特別適合承擔研究任務。研究需要彈性，隨著調查展開隨時轉向，或探索旁支關聯。模型必須在多輪互動中自主運作，根據中途的發現決定接下來要往哪個方向推進。線性、一次到位的管線（pipeline）無法應付這類任務。</p>
+
+<p>搜尋的本質是壓縮：從龐大的語料庫中提煉洞見。子代理（subagents）能協助達成這種壓縮——它們各自擁有獨立的脈絡視窗（context window），平行運作，同時探索問題的不同面向，最後再將最重要的令牌（token）濃縮回傳給主導研究代理（lead research agent）。每個子代理（subagent）也提供了關注點分離（separation of concerns）——各自有獨立的工具、提示詞與探索執行軌跡（trajectories）——這降低了路徑相依性（path dependency），讓調查更徹底且彼此獨立。</p>
+
+<p>一旦智慧跨過某個門檻，多代理系統（multi-agent system）就成為放大效能的關鍵途徑。舉例來說，雖然過去十萬年來人類個體變得更聰明，但人類社會之所以在資訊時代展現出<em>指數級</em>的能力飛躍，靠的是我們的<em>集體</em>智慧與協作能力。即使是具備通用智慧的 AI 代理，單打獨鬥時依然有其極限；成群協作的 AI 代理能完成的事情遠比單一代理多得多。</p>
+
+<p>我們的內部評測（evals）顯示，多代理研究系統特別擅長廣度優先（breadth-first）的查詢——也就是需要同時朝多個獨立方向推進的任務。我們發現，在內部研究評測（eval）中，以 Claude Opus 4 作為主導 AI 代理（lead agent）、搭配 Claude Sonnet 4 子代理（subagents）的多代理系統（multi-agent system），表現比單一 AI 代理的 Claude Opus 4 高出 90.2%。例如，當被要求找出 S&amp;P 500 資訊科技類股所有公司的董事會成員時，多代理系統透過將任務拆解交給子代理（subagents）順利找到正確答案，而單一 AI 代理系統則因緩慢的循序搜尋而未能找到解答。</p>
+
+<p>多代理系統（multi-agent system）之所以有效，主要在於它能幫助系統投入足夠的令牌（token）來解決問題。在我們的分析中，有三個因素解釋了 <a href="https://openai.com/index/browsecomp/">BrowseComp</a> 評測（測試瀏覽型 AI 代理找出難尋資訊的能力）中 95% 的效能變異。我們發現，光是令牌（token）使用量本身就解釋了 80% 的變異，另外兩個解釋因素則是工具呼叫次數與模型選擇。這項發現驗證了我們的架構設計：把工作分散給擁有各自脈絡視窗（context window）的多個 AI 代理，能為平行推理擴充更多容量。最新的 Claude 模型則是令牌（token）使用效率的強力倍增器——升級到 Claude Sonnet 4 帶來的效能提升，甚至大於把 Claude Sonnet 3.7 的令牌（token）預算翻倍。對於超出單一 AI 代理極限的任務，多代理架構能有效地擴大令牌（token）投入規模。</p>
+
+<p>不過這也有代價：在實務上，這類架構消耗令牌（token）的速度很快。根據我們的數據，單一 AI 代理消耗的令牌（token）通常是聊天互動的約 4 倍，而多代理系統（multi-agent system）則約為聊天互動的 15 倍。為了在經濟上站得住腳，多代理系統需要用在任務價值夠高、足以支付額外效能成本的場景。此外，有些領域要求所有 AI 代理共享同一份脈絡（context），或代理之間存在大量相依性（dependencies），目前並不適合多代理系統。例如，多數程式開發任務中真正能平行化的子任務比研究少得多，而且 LLM 代理目前還不擅長即時與其他代理協調與分派工作。我們發現，多代理系統最擅長的，是高價值且高度需要平行化（parallelization）、資訊量超出單一脈絡視窗（context window），以及必須銜接大量複雜工具的任務。</p>
+
+<h2>Research 的架構總覽<span class="en">Architecture overview for Research</span></h2>
+
+<p>我們的 Research 系統採用編排者－工作者模式（orchestrator-worker pattern）的多代理架構：由一個主導 AI 代理（lead agent）負責統籌整個流程，同時將任務委派給平行運作的專門子代理（subagents）。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/anthropic-multi-agent-research/6a10a0d435e7.webp" width="1600" height="900" alt="進階研究功能的高層次架構圖：左側為 Claude.ai 聊天介面送出使用者請求，右側為多代理研究系統，包含主導代理（編排者）、記憶模組、引用子代理與三個平行搜尋子代理">
+<figcaption>運作中的多代理架構：使用者的查詢流經主導 AI 代理（lead agent），由它建立專門的子代理（subagents），平行搜尋不同面向的資訊。（圖中標示：左側 Claude.ai chat 送出 User request「列出 2025 年美國所有做 AI 代理的公司，至少 100 家，含名稱、網站、產品、描述、代理類型與產業」；右側 Multi-agent research system 由 Lead agent (orchestrator) 透過搜尋工具、MCP 工具、memory、run_subagent、complete_task 協調 Memory、Citations subagent 與多個 Search subagent，最後回傳 Final report。）</figcaption>
+</figure>
+
+<p>當使用者提交查詢時，主導 AI 代理（lead agent）會分析問題、擬定策略，並啟動多個子代理（subagents）同時探索不同面向。如上圖所示，子代理（subagents）扮演智慧過濾器的角色，透過反覆呼叫搜尋工具蒐集資訊（在此範例中為 2025 年的 AI 代理公司），再將公司清單回傳給主導 AI 代理（lead agent），讓它彙整出最終答案。</p>
+
+<p>傳統採用檢索增強生成（Retrieval Augmented Generation，RAG）的做法使用的是靜態檢索（retrieval）——也就是抓取一批與輸入查詢最相似的文字區塊，再用這些區塊生成回覆。相較之下，我們的架構採用多步驟搜尋，能動態尋找相關資訊、隨新發現調整方向，並分析結果以產出高品質答案。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/anthropic-multi-agent-research/92c25bd29f55.webp" width="1600" height="1600" alt="多代理系統流程時序圖：依序呈現 User、System、LeadResearcher、Subagent1、Subagent2、Memory 與 CitationAgent 之間的迭代研究迴圈與引用標註流程">
+<figcaption>呈現我們多代理 Research 系統完整工作流的流程圖。當使用者提交查詢時，系統會建立一個 LeadResearcher 代理，進入迭代研究流程。LeadResearcher 首先思考研究做法，並將計畫存入 Memory 以保存脈絡（context）——因為一旦脈絡視窗（context window）超過 200,000 個令牌（token）就會被截斷，保留研究計畫至關重要。接著它會建立專門的子代理（Subagents，圖中繪出兩個，但實際上可以是任意數量）並指派具體研究任務。每個子代理（Subagent）獨立執行網路搜尋，透過<a href="https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking#interleaved-thinking">交錯思考（interleaved thinking）</a>評估工具回傳的結果，並將發現回傳給 LeadResearcher。LeadResearcher 綜合這些結果並判斷是否需要更多研究——如果需要，它可以建立更多子代理（subagents）或調整策略。一旦蒐集到足夠資訊，系統就會跳出研究迴圈，把所有發現交給 CitationAgent，由它處理原始文件與研究報告，找出需要加註引用的具體位置，確保每項主張都正確標明來源。最後，附有完整引用的研究結果便會回傳給使用者。</figcaption>
+</figure>
+
+<h2>研究代理的提示詞工程與評測<span class="en">Prompt engineering and evaluations for research agents</span></h2>
+
+<p>多代理系統（multi-agent system）與單一代理系統有幾個關鍵差異，其中包括協調複雜度的急遽攀升。早期的 AI 代理常犯下各種錯誤，像是為了一個簡單查詢就啟動 50 個子代理（subagents）、為了根本不存在的來源無止盡地搜遍全網，或是因為過度頻繁地回報進度而彼此干擾。由於每個 AI 代理都是由提示詞所驅動，提示詞工程（prompt engineering）成了我們改善這些行為的主要槓桿。以下是我們在為 AI 代理撰寫提示詞時歸納出的原則：</p>
+
+<ol>
+<li><strong>像你的 AI 代理一樣思考（Think like your agents）。</strong>要反覆微調提示詞，你必須理解它們實際產生的效果。為了做到這一點，我們在 <a href="https://console.anthropic.com/">Console</a> 中使用系統裡完全相同的提示詞與工具建立模擬，接著一步步觀察 AI 代理的運作過程。這立刻揭露了各種失敗模式：AI 代理明明已經拿到足夠結果卻還繼續搜尋、使用過於冗長的搜尋關鍵字，或是選錯工具。有效的提示詞撰寫仰賴於對 AI 代理建立準確的心智模型（mental model），有了這個模型，最具影響力的改進方向往往一目了然。</li>
+<li><strong>教導編排者如何委派任務（Teach the orchestrator how to delegate）。</strong>在我們的系統中，主導 AI 代理（lead agent）負責將查詢拆解為子任務，並向子代理（subagents）說明。每個子代理（subagent）都需要明確的目標、輸出格式、該使用的工具與來源指引，以及清楚的任務邊界。少了詳盡的任務描述，AI 代理就會重複做工、留下缺口，或找不到必要資訊。我們一開始允許主導 AI 代理（lead agent）下達簡短指令，例如「研究半導體短缺」，卻發現這類指令太過模糊，導致子代理（subagents）誤解任務，或與其他代理執行完全一樣的搜尋。舉例來說，沒有妥善分工時，一個子代理（subagent）跑去研究 2021 年的車用晶片危機，另外兩個則重複調查 2025 年當前的供應鏈。</li>
+<li><strong>依查詢複雜度調整投入規模（Scale effort to query complexity）。</strong>AI 代理不擅長自行判斷不同任務該花多少力氣，因此我們把規模調整規則直接寫進提示詞裡。簡單的事實查核只需要 1 個 AI 代理、3 到 10 次工具呼叫；直接比較類的問題可能需要 2 到 4 個子代理（subagents）、各呼叫 10 到 15 次工具；複雜研究則可能需要超過 10 個職責劃分清楚的子代理（subagents）。這些明確的準則能幫助主導 AI 代理（lead agent）有效率地分配資源，避免在簡單查詢上過度投入——這正是我們早期版本最常見的失敗模式之一。</li>
+<li><strong>工具設計與選擇至關重要（Tool design and selection are critical）。</strong>AI 代理與工具之間的介面，就跟人機介面一樣關鍵。用對工具不僅有效率，很多時候甚至是絕對必要。例如，如果一個 AI 代理去公開網路上搜尋只存在於 Slack 裡的脈絡（context），從一開始就註定失敗。當導入能讓模型存取外部工具的 <a href="https://modelcontextprotocol.io/introduction">MCP 伺服器</a>後，這個問題更加放大，因為 AI 代理會碰到從未見過、描述品質參差不齊的各種工具。我們為 AI 代理設計了明確的啟發式原則（heuristics）：例如先檢視所有可用工具、將工具使用對應到使用者意圖、廣泛的外部探索用網路搜尋，或優先選用專用工具而非通用工具。糟糕的工具描述會把 AI 代理引向完全錯誤的方向，因此每個工具都需要獨特的用途與清楚的描述。</li>
+<li><strong>讓 AI 代理自我改進（Let agents improve themselves）。</strong>我們發現 Claude 4 模型可以是極為出色的提示詞工程師。只要給它們一份提示詞與一種失敗模式，它們就能診斷出 AI 代理失敗的原因並提出改進建議。我們甚至打造了一個工具測試代理（tool-testing agent）——給它一個有缺陷的 MCP 工具，它會實際嘗試使用該工具，接著重寫工具描述以避免失敗。透過反覆測試同一個工具數十次，這個 AI 代理找出了許多關鍵細節與臭蟲。這套改善工具人體工學（tool ergonomics）的流程，讓後續使用新描述的 AI 代理在任務完成時間上縮短了 40%，因為它們能避開大多數錯誤。</li>
+<li><strong>先廣搜、再聚焦（Start wide, then narrow down）。</strong>搜尋策略應該效法資深人類研究者的做法：先掌握全局，再深入細節。AI 代理常常預設使用過長、過於精細的搜尋語句，結果只查到寥寥無幾的資料。為了扭轉這種傾向，我們在提示詞中引導 AI 代理先從簡短、寬泛的查詢著手，評估市面上有哪些資料，再逐步縮小焦點。</li>
+<li><strong>引導思考過程（Guide the thinking process）。</strong><a href="https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking">延伸思考模式（extended thinking mode）</a>會讓 Claude 在可見的思考過程中輸出額外令牌（token），可以當作一個可控的草稿區（scratchpad）來使用。主導 AI 代理（lead agent）透過思考來規劃做法：評估哪些工具適合這項任務、判斷查詢複雜度與子代理（subagent）數量，並定義每個子代理（subagent）的角色。我們的測試顯示，延伸思考（extended thinking）提升了指令遵循度、推理品質與效率。子代理（subagents）同樣會先做規劃，並在收到工具結果後運用<a href="https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking#interleaved-thinking">交錯思考（interleaved thinking）</a>評估資料品質、找出資訊缺口，並微調下一次查詢。這讓子代理（subagents）能更有效地適應各種任務。</li>
+<li><strong>平行工具呼叫徹底改變速度與效能（Parallel tool calling transforms speed and performance）。</strong>複雜的研究任務天然需要探索大量來源。我們早期的 AI 代理採循序搜尋，慢得令人煎熬。為了提速，我們導入了兩種平行化（parallelization）：（1）主導 AI 代理（lead agent）一次平行啟動 3 到 5 個子代理（subagents），而不是一個接一個排隊；（2）每個子代理（subagent）一次平行呼叫 3 個以上的工具。這兩項改動讓複雜查詢的研究時間最多縮短了 90%，使 Research 能在幾分鐘內完成過去需要數小時的工作，同時涵蓋比其他系統更廣的資訊量。</li>
+</ol>
+
+<p>我們的提示詞策略著重於灌輸良好的啟發式原則（heuristics），而非死板的規則。我們研究了熟練的人類研究者如何處理研究任務，並把這些策略編寫進提示詞裡——例如把困難問題拆解成小任務、審慎評估來源品質、根據新資訊調整搜尋方向，以及辨識何時該專注於深度（深入調查單一主題）而非廣度（平行探索多個主題）。我們也主動透過設定明確的防護欄（guardrails），預防非預期的副作用，避免 AI 代理失控暴走。最後，我們專注於建立結合可觀測性（observability）與測試案例的快速迭代迴圈。</p>
+
+<h2>有效評測 AI 代理<span class="en">Effective evaluation of agents</span></h2>
+
+<p>良好的評測（evals）是打造可靠 AI 應用的基石，AI 代理也不例外。然而，評測多代理系統（multi-agent system）有其獨特的挑戰。傳統評測往往假設 AI 每次都走相同的步驟：給定輸入 X，系統應該沿著路徑 Y 產出輸出 Z。但多代理系統不是這樣運作的。即使起點完全相同，AI 代理也可能走上截然不同卻同樣合理的路徑來達成目標。一個 AI 代理可能搜尋三個來源，另一個可能搜尋十個，或者兩者用不同的工具找到同一個答案。既然我們不見得總是知道「正確」步驟是什麼，通常也就無法只檢查 AI 代理有沒有照我們預先寫死的步驟走。相反地，我們需要彈性的評測方法，既判斷 AI 代理是否達成正確結果，也檢視過程是否合理。</p>
+
+<p><strong>從小樣本立刻開始評測（Start evaluating immediately with small samples）。</strong>在 AI 代理開發初期，每次改動往往會帶來戲劇性的影響，因為到處都是唾手可得的成果（low-hanging fruit）。一個提示詞微調就可能把成功率從 30% 拉升到 80%。當效果幅度這麼大時，只要幾個測試案例就能看出變化。我們一開始只用大約 20 筆代表真實使用情境的查詢。頻繁測試這批查詢，就足以清楚看出每次改動的成效。我們常聽見 AI 開發團隊遲遲不建立評測（evals），因為他們以為只有包含數百筆測試案例的大型評測（evals）才有用。但實際上，最好的做法是馬上用少量範例展開小規模測試，而不是一路拖延到能做出更龐大完整的評測（evals）才動手。</p>
+
+<p><strong>做得好時，以 LLM 作為評審的評測具高度擴展性（LLM-as-judge evaluation scales when done well）。</strong>研究報告的輸出很難用程式規則評分，因為它是自由格式的文字，而且很少有單一標準答案。LLM 天然適合用來批改這類輸出。我們採用一個 LLM 評審（LLM judge），依據評分準則（rubric）中的各項標準評估每份輸出：事實準確性（主張是否符合來源？）、引用準確性（引用的來源是否對應主張？）、完整性（是否涵蓋所有要求的面向？）、來源品質（是否優先採用第一手來源，而非品質較低的二手來源？），以及工具使用效率（是否在合理的次數內使用了正確的工具？）。我們曾嘗試用多個評審分別評估各個面向，但結果發現，單次 LLM 呼叫搭配單一提示詞、輸出 0.0 到 1.0 的分數與通過／不通過（pass-fail）判定，最為穩定一致，也最貼近人類判斷。當評測（eval）測試案例<em>確實</em>有明確答案時，這個方法尤其有效，我們可以直接讓 LLM 評審檢查答案是否正確（例如：是否準確列出研發預算前三高的製藥公司？）。採用以 LLM 作為評審（LLM-as-judge）的做法，讓我們得以規模化地評估數百份輸出。</p>
+
+<p><strong>人工評測能抓出自動化漏掉的問題（Human evaluation catches what automation misses）。</strong>真人測試 AI 代理時，往往能發現自動化評測（evals）漏接的邊緣案例（edge cases），包括罕見查詢下的幻覺答案、系統故障，或隱微的來源選擇偏誤。以我們為例，人工測試者注意到早期 AI 代理總是一再選擇經過 SEO 最佳化的內容農場，而忽略權威但搜尋排名較低的來源（例如學術 PDF 或個人部落格）。在提示詞中加入來源品質的啟發式原則（heuristics）後，這個問題便迎刃而解。即使在自動化評測盛行的時代，人工測試依然不可或缺。</p>
+
+<p>多代理系統（multi-agent system）會產生湧現行為（emergent behaviors）——也就是未經刻意編程卻自然浮現的行為。例如，對主導 AI 代理（lead agent）的一點小改動，就可能以難以預期的方式改變子代理（subagents）的行為。要做好這類系統，不能只看單一 AI 代理的表現，還必須理解互動模式。因此，給這些 AI 代理最好的提示詞不只是嚴格指令，而是協作框架，用來定義分工、解題方式與投入預算。要把這件事做對，靠的是細心的提示詞與工具設計、紮實的啟發式原則（heuristics）、可觀測性（observability），以及緊密的回饋迴圈。我們系統的範例提示詞，可參考我們在 <a href="https://platform.claude.com/cookbook/patterns-agents-basic-workflows">Cookbook 中開源的提示詞</a>。</p>
+
+<h2>正式環境的可靠性與工程挑戰<span class="en">Production reliability and engineering challenges</span></h2>
+
+<p>在傳統軟體中，一個臭蟲可能會弄壞某項功能、拖慢效能或引發服務中斷。但在代理式系統（agentic systems）裡，微小的改動會連鎖放大成巨大的行為變化，這讓為必須在長時間運作流程中維持狀態（state）的複雜 AI 代理撰寫程式碼變得格外棘手。</p>
+
+<p><strong>AI 代理是有狀態的，且錯誤會不斷累積（Agents are stateful and errors compound）。</strong>AI 代理可能會長時間持續運作，在多次工具呼叫之間維持狀態（state）。這意味著我們需要具備持久性的程式碼執行方式，並妥善處理中途發生的錯誤。如果沒有有效的緩解機制，微小的系統故障對 AI 代理而言都可能是災難性的。出錯時，我們不能只是從頭重來：重跑既昂貴又會讓使用者感到挫折。因此，我們打造的系統能從錯誤發生當下 AI 代理所在的進度接續執行。我們也善用模型本身的智慧來優雅應對問題：例如，直接告訴 AI 代理某個工具正在故障並讓它自行應變，效果出乎意料地好。我們把建立在 Claude 之上的 AI 代理應變能力，與重試（retry）邏輯、定期檢查點（checkpoints）這類確定性（deterministic）防護機制結合起來。</p>
+
+<p><strong>除錯需要全新的方法（Debugging benefits from new approaches）。</strong>AI 代理會動態做決策，且每次執行都具非確定性（non-deterministic）——就算提示詞完全相同也一樣。這讓除錯變得更困難。例如，使用者可能會回報 AI 代理「找不到顯而易見的資訊」，但我們無從得知原因。是 AI 代理下了糟糕的搜尋關鍵字？選了劣質來源？還是遇到工具故障？加入完整的正式環境追蹤（tracing）後，我們就能診斷 AI 代理失敗的原因，並有系統地修復問題。除了標準的可觀測性（observability）之外，我們也監控 AI 代理的決策模式與互動結構——全程不監看個別對話的內容，以維護使用者隱私。這種高層次的可觀測性（observability）幫助我們診斷根本原因、發現意料之外的行為，並修掉常見故障。</p>
+
+<p><strong>部署需要審慎協調（Deployment needs careful coordination）。</strong>AI 代理系統是由提示詞、工具與執行邏輯交織而成的高度有狀態（stateful）網路，幾乎全年無休地運轉。這意味著每當我們部署更新時，各個 AI 代理可能正處於流程中的任何階段。因此，我們必須避免善意的程式碼改動破壞正在執行的 AI 代理。我們不能一次把所有 AI 代理都切換到新版本；相反地，我們採用<a href="https://brandon.dimcheff.com/2018/02/rainbow-deploys-with-kubernetes/">彩虹部署（rainbow deployments）</a>來避免中斷正在運作的 AI 代理——讓新舊版本同時並存，再逐步將流量從舊版本轉移到新版本。</p>
+
+<p><strong>同步執行會造成瓶頸（Synchronous execution creates bottlenecks）。</strong>目前，我們的主導 AI 代理（lead agents）是以同步方式執行子代理（subagents），必須等待整批子代理（subagents）全部完成後才會往下一步走。這簡化了協調工作，卻在代理之間的資訊流動上造成瓶頸。例如，主導 AI 代理（lead agent）無法中途引導子代理（subagents），子代理（subagents）彼此之間也無法協作，而且整個系統可能因為苦等單一個子代理（subagent）搜完而卡住。非同步執行（asynchronous execution）能解鎖更高程度的平行化（parallelization）：讓 AI 代理並行運作，並在需要時隨時建立新的子代理（subagents）。但這種非同步性也會在結果協調、狀態（state）一致性與子代理（subagents）之間的錯誤傳遞上帶來新挑戰。隨著模型能應付更長、更複雜的研究任務，我們預期這背後的效能收益終將值得承擔這份複雜度。</p>
+
+<h2>結語<span class="en">Conclusion</span></h2>
+
+<p>在打造 AI 代理時，最後一哩路往往占了整趟旅程的大半。在開發者筆電上跑得通的程式碼庫，還需要投入大量工程心力，才能成為可靠的正式環境系統。代理式系統（agentic systems）中錯誤累積（compounding errors）的特性，意味著對傳統軟體來說微不足道的小問題，就足以讓 AI 代理徹底偏離軌道。只要一個步驟失敗，就可能讓 AI 代理走上完全不同的執行軌跡（trajectories），導致無法預測的結果。基於本文所述的所有原因，原型（prototype）與正式環境之間的鴻溝，往往比預期還要寬闊。</p>
+
+<p>儘管挑戰重重，多代理系統（multi-agent system）已經在開放式研究任務上證明了自身價值。使用者分享，Claude 幫他們找到了過去沒想過的商業機會、釐清複雜的醫療選項、解決棘手的技術臭蟲，並透過挖出他們單靠自己難以發現的研究關聯，省下多達數天的工作時間。只要結合審慎的工程實作、全面測試、講究細節的提示詞與工具設計、紮實的維運實踐，以及對現階段 AI 代理能力有深刻理解的研究、產品與工程團隊之間的緊密合作，多代理研究系統就能在規模化下穩定運作。我們已經看見這些系統正在改變人們解決複雜問題的方式。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/anthropic-multi-agent-research/5861b5787d60.webp" width="1600" height="1295" alt="Clio 向量嵌入分布圖：以黑色背景與彩色散點呈現使用者目前最常運用 Claude Research 功能的各類情境群集">
+<figcaption>一張 <a href="https://www.anthropic.com/research/clio">Clio</a> 向量嵌入分布圖（embedding plot），呈現人們目前最常使用 Research 功能的方式。前五大使用情境類別依序為：跨專業領域開發軟體系統（10%）、開發與最佳化專業與技術內容（8%）、擬定商業成長與營收創造策略（8%）、協助學術研究與教材開發（7%），以及調查並查核人物、地點或組織的相關資訊（5%）。（圖中其餘群集亦包含法律文件撰擬與合規建議、金融市場分析、視覺內容設計、腦科學與心理學研究、語言翻譯與學習、技術故障排除等。）</figcaption>
+</figure>
+
+<h2>附錄<span class="en">Appendix</span></h2>
+
+<p>以下是關於多代理系統（multi-agent system）的幾項額外實用建議。</p>
+
+<p><strong>針對在多輪對話中改變狀態的 AI 代理，採用最終狀態評測（End-state evaluation of agents that mutate state over many turns）。</strong>評測（evaluating）會在多輪對話中修改持久狀態（state）的 AI 代理，會面臨獨特挑戰。與唯讀的研究任務不同，每一個動作都可能改變後續步驟所處的環境，製造出傳統評測方法難以處理的相依性（dependencies）。我們發現，把焦點放在最終狀態評測（end-state evaluation）而非逐輪分析，效果相當好。與其評斷 AI 代理有沒有走過某套特定流程，不如評測它最後有沒有達成正確的最終狀態（state）。這種做法承認 AI 代理可能透過其他替代路徑達成同一目標，同時仍確保它們交付了預期結果。對於複雜的工作流，可以把評測拆成數個離散的檢查點（checkpoints），驗證特定狀態（state）變化是否確實發生，而不是試圖驗證每一個中間步驟。</p>
+
+<p><strong>長程對話管理（Long-horizon conversation management）。</strong>正式環境中的 AI 代理常會進行橫跨數百輪的對話，因此需要審慎的脈絡（context）管理策略。隨著對話拉長，標準的脈絡視窗（context window）將不敷使用，必須仰賴智慧壓縮與記憶機制。我們實作的模式是：讓 AI 代理在進入新任務前，先摘要已完成的工作階段，並把關鍵資訊存進外部記憶。當接近脈絡（context）上限時，AI 代理可以啟動擁有乾淨脈絡（context）的新子代理（subagents），同時透過妥善的交接維持連貫性。此外，它們也能從記憶中取回先前保存的脈絡（context，例如研究計畫），而不是在撞上脈絡（context）上限時遺失先前的工作。這種分散式做法能在防止脈絡（context）溢位的同時，於長時間互動中保持對話的連貫一致。</p>
+
+<p><strong>讓子代理直接輸出到檔案系統，減少「傳話遊戲」失真（Subagent output to a filesystem to minimize the ‘game of telephone.’）。</strong>對於特定類型的結果，讓子代理（subagent）的輸出直接繞過主協調者，能同時提升保真度與效能。與其要求子代理（subagents）把所有內容都透過主導 AI 代理（lead agent）轉傳，不如實作產出物系統（artifact systems），讓專門的 AI 代理建立能獨立保存的產出物。子代理（subagents）呼叫工具將工作成果存進外部系統，再把輕量的參照（references）傳回給協調者。這既能防止多階段處理過程中的資訊流失，也能減少把龐大輸出複製進對話歷史所產生的令牌（token）開銷。這套模式特別適合程式碼、報告或資料視覺化等結構化輸出——在這類任務上，子代理（subagent）透過專門提示詞產出的結果，往往比經過通用協調者轉手過濾還要好。</p>
+
+<h2>誌謝<span class="en">Acknowledgments</span></h2>
+
+<h3>撰稿者<span class="en">Contributors</span></h3>
+
+<p>本文由 Jeremy Hadfield、Barry Zhang、Kenneth Lien、Florian Scholz、Jeremy Fox 與 Daniel Ford 撰寫。</p>
+
+<h3>誌謝<span class="en">Acknowledgments</span></h3>
+
+<p>這項成果凝聚了 Anthropic 內部多個團隊的集體心血，才讓 Research 功能得以實現。特別感謝 Anthropic 應用工程團隊（apps engineering team），正因為他們的投入，這套複雜的多代理系統（multi-agent system）才得以順利登上正式環境。我們也非常感謝早期使用者提供極為寶貴的回饋。</p>
+
+</section>
+<section class="panel tk" id="panel-takeaways" role="tabpanel">
+<p class="note">以下為譯者整理，非原文內容。</p>
+
+<h2>這篇在說什麼</h2>
+<p class="lead">Anthropic 公開了打造 Claude Research 功能的完整實戰筆記：他們不是靠單一個大型語言模型（LLM）埋頭苦查，而是讓一個主導 AI 代理（lead agent）拆解問題，同時派出多個子代理（subagents）平行搜尋、各自消化資訊，最後再彙整並補上來源引用。這套多代理系統（multi-agent system）在複雜研究上的表現比單一 AI 代理高出 90.2%，但也帶來 15 倍令牌（token）消耗、協調失控與正式環境難以除錯等新難題。</p>
+
+<h2>為什麼值得學</h2>
+<p>就算你不寫程式，這篇文章也是理解「AI 團隊協作」的最佳教材。它把多代理架構從神話拉回現實：什麼任務值得多派幾個 AI 同時做、怎麼寫清楚任務交辦才不會重複做工、為什麼 20 題小測試就足以開始把關品質，以及為什麼「原型（prototype）跑得通」到「每天穩定服務使用者」之間，藏著最關鍵的工程差距。無論你是規劃 AI 工作流的產品人，還是日常使用研究型 AI 的知識工作者，都能直接借用裡面的判斷框架。</p>
+
+<h2>你可以帶走的重點</h2>
+
+<div class="pt">
+<h3>1. 搜尋的本質是壓縮：多代理靠「平行分頭看」突破單一腦容量</h3>
+<p>複雜研究沒有固定路線，查到新線索就要隨時轉彎。單一 AI 代理只有一個脈絡視窗（context window），邊查邊塞容易滿載又慢。多代理系統（multi-agent system）讓每個子代理（subagent）擁有獨立的脈絡視窗（context window），同時朝不同方向探索，把大量資料濃縮成重點再回報給主導 AI 代理（lead agent）。Anthropic 的分析發現，在 BrowseComp 評測（eval）中，光是投入的令牌（token）量就解釋了 80% 的效能差距，搭配 Claude Opus 4 主導、Claude Sonnet 4 當子代理（subagents），整體表現比單一 Opus 4 高出 90.2%。</p>
+<p class="eg">生活化舉例（譯者補充）：就像辦一場跨國市調，讓一位研究員獨自依序翻 50 份報告，看到第 30 份時早就忘記前面細節；改成一位總編拆成 5 條線、派 5 位助理分頭看再交一頁摘要，不只快上許多，也不會漏掉彼此沒注意到的線索。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 164" role="img" aria-labelledby="dg1-t dg1-d">
+<title id="dg1-t">單一 AI 代理與多代理系統搜尋方式對照</title>
+<desc id="dg1-d">左側為單一 AI 代理循序搜尋三個主題，脈絡視窗容易擁擠；右側為主導 AI 代理平行派出三個子代理各自壓縮重點後彙整，內部研究評測高出 90.2%。</desc>
+<rect x="8" y="8" width="144" height="148" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="80" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#5a6580">單一 AI 代理</text>
+<rect x="26" y="40" width="108" height="24" rx="6" fill="#fff" stroke="#c9d3de"/>
+<text x="80" y="56" text-anchor="middle" font-size="12" fill="#1a1a1a">依序查面向 A</text>
+<path d="M80 64 V74" stroke="#5a6580" stroke-width="1.2"/>
+<rect x="26" y="74" width="108" height="24" rx="6" fill="#fff" stroke="#c9d3de"/>
+<text x="80" y="90" text-anchor="middle" font-size="12" fill="#1a1a1a">再查面向 B、C</text>
+<path d="M80 98 V108" stroke="#5a6580" stroke-width="1.2"/>
+<rect x="22" y="108" width="116" height="36" rx="6" fill="#f0f2f5" stroke="#c9d3de"/>
+<text x="80" y="124" text-anchor="middle" font-size="11.5" fill="#5a6580">單一脈絡視窗</text>
+<text x="80" y="139" text-anchor="middle" font-size="11.5" fill="#5a6580">速度慢、易遺漏</text>
+
+<rect x="164" y="8" width="168" height="148" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="248" y="28" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">多代理系統（+90.2%）</text>
+<rect x="194" y="38" width="108" height="24" rx="6" fill="#1d6fb8"/>
+<text x="248" y="54" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">主導 AI 代理</text>
+<path d="M248 62 V72 M194 72 H302 M194 72 V80 M248 72 V80 M302 72 V80" fill="none" stroke="#1d6fb8" stroke-width="1.3"/>
+<rect x="172" y="80" width="44" height="28" rx="6" fill="#fff" stroke="#1d6fb8"/>
+<text x="194" y="98" text-anchor="middle" font-size="11.5" fill="#1a1a1a">子 A</text>
+<rect x="226" y="80" width="44" height="28" rx="6" fill="#fff" stroke="#1d6fb8"/>
+<text x="248" y="98" text-anchor="middle" font-size="11.5" fill="#1a1a1a">子 B</text>
+<rect x="280" y="80" width="44" height="28" rx="6" fill="#fff" stroke="#1d6fb8"/>
+<text x="302" y="98" text-anchor="middle" font-size="11.5" fill="#1a1a1a">子 C</text>
+<path d="M194 108 V116 H302 V108 M248 116 V122" fill="none" stroke="#1d6fb8" stroke-width="1.3"/>
+<rect x="176" y="122" width="144" height="24" rx="6" fill="#e8f2fc" stroke="#1d6fb8"/>
+<text x="248" y="138" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1d3a5c">平行壓縮回報，擴充容量</text>
+</svg>
+</div><figcaption>多代理透過獨立脈絡視窗平行壓縮資訊，克服單一代理循序搜尋的極限。</figcaption></figure>
+</div>
+
+<div class="pt">
+<h3>2. 威力越大越燒錢：15 倍令牌（token）成本，只該用在對的任務</h3>
+<p>多代理系統（multi-agent system）不是所有問題的預設解。Anthropic 實測指出，單一 AI 代理消耗的令牌（token）約是一般聊天的 4 倍，多代理系統更高達 15 倍。如果任務需要所有角色共享同一份脈絡（context），或步驟間緊密相扣（例如多數寫程式任務），硬拆成多代理反而協調不良。只有「高價值、可大幅平行化（parallelization）、資料量超出單一脈絡視窗（context window）、需要接多種工具」的任務，才划算用多代理。</p>
+<p class="eg">生活化舉例（譯者補充）：查今天天氣或改一段措辭，問單一對話就好，沒必要找一整個研究小組開會；但如果是併購前的競品全盤調查，多花 15 倍算力換來省下幾天人工與避免漏網之魚，就非常划算。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 162" role="img" aria-labelledby="dg2-t dg2-d">
+<title id="dg2-t">令牌消耗倍數與適用場景對照</title>
+<desc id="dg2-d">一般聊天為 1 倍令牌基準，單一代理約 4 倍，多代理系統約 15 倍；下方列出適合多代理的三項條件與不適合的兩項條件。</desc>
+<text x="16" y="24" font-size="12.5" font-weight="700" fill="#1a1a1a">令牌（token）消耗量比較</text>
+<text x="16" y="47" font-size="12" fill="#5a6580">一般聊天</text>
+<rect x="96" y="36" width="14" height="14" rx="4" fill="#c9d3de"/>
+<text x="116" y="47" font-size="12" fill="#5a6580">1×</text>
+
+<text x="16" y="70" font-size="12" fill="#5a6580">單一代理</text>
+<rect x="96" y="59" width="56" height="14" rx="4" fill="#7da9d6"/>
+<text x="158" y="70" font-size="12" fill="#1a1a1a">約 4×</text>
+
+<text x="16" y="93" font-size="12" font-weight="700" fill="#1d6fb8">多代理系統</text>
+<rect x="96" y="82" width="194" height="14" rx="4" fill="#1d6fb8"/>
+<text x="296" y="93" font-size="12" font-weight="700" fill="#1d6fb8">約 15×</text>
+
+<rect x="12" y="108" width="152" height="44" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="88" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">適合多代理</text>
+<text x="88" y="143" text-anchor="middle" font-size="11.5" fill="#1a1a1a">高價值、可平行、多工具</text>
+
+<rect x="176" y="108" width="152" height="44" rx="6" fill="#fafbfc" stroke="#c9d3de"/>
+<text x="252" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#5a6580">暫不適合</text>
+<text x="252" y="143" text-anchor="middle" font-size="11.5" fill="#5a6580">強相依、須共享同脈絡</text>
+</svg>
+</div><figcaption>多代理約消耗一般聊天 15 倍的令牌（token），必須用在報酬夠高且能平行拆解的任務。</figcaption></figure>
+</div>
+
+<div class="pt">
+<h3>3. 編排者－工作者架構：先存計畫防遺忘，最後專人補引用</h3>
+<p>Claude Research 採用編排者－工作者模式（orchestrator-worker pattern）：使用者發問後，主導研究代理 LeadResearcher 先思考策略，並立刻把研究計畫存進外部 Memory，避免脈絡視窗（context window）一旦超過 200,000 個令牌（token）遭到截斷而忘記原訂計畫。接著它派出多個子代理（subagents）各自搜尋並用交錯思考（interleaved thinking）即時評估結果；資訊不夠就繼續派人補查，夠了才交給專門的 CitationAgent 核對文件、補上來源引用，最後交付報告。</p>
+<p class="eg">生活化舉例（譯者補充）：這就像新聞專題室的標準流程——主編先把採訪大綱貼在白板上（Memory），記者分頭採訪回報、缺料就補採，完稿後再交給專職事實查核員（CitationAgent）逐句掛上出處。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 198" role="img" aria-labelledby="dg3-t dg3-d">
+<title id="dg3-t">Research 多代理系統完整工作流</title>
+<desc id="dg3-d">使用者查詢進入主導代理，將計畫存入 Memory 以免超過 200K 令牌被截斷，接著派子代理平行搜尋與交錯思考；資訊不足則虛線回到主導代理續查，充足後交給 CitationAgent 補上引用並回傳報告。</desc>
+<rect x="14" y="14" width="66" height="32" rx="6" fill="#fff" stroke="#c9d3de"/>
+<text x="47" y="34" text-anchor="middle" font-size="12" fill="#1a1a1a">使用者</text>
+<path d="M80 30 H106" stroke="#1d6fb8" stroke-width="1.4"/>
+<polygon points="106,30 100,26 100,34" fill="#1d6fb8"/>
+
+<rect x="106" y="12" width="118" height="36" rx="6" fill="#1d6fb8"/>
+<text x="165" y="28" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">主導代理</text>
+<text x="165" y="42" text-anchor="middle" font-size="11" fill="#e8f2fc">規劃與綜合判斷</text>
+
+<path d="M224 30 H248" stroke="#1d6fb8" stroke-width="1.3"/>
+<rect x="248" y="12" width="78" height="36" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="287" y="28" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">Memory</text>
+<text x="287" y="42" text-anchor="middle" font-size="11" fill="#5a6580">防 200K 截斷</text>
+
+<path d="M165 48 V66 M92 66 H238 M92 66 V76 M238 66 V76" fill="none" stroke="#1d6fb8" stroke-width="1.4"/>
+<rect x="34" y="76" width="116" height="34" rx="6" fill="#fff" stroke="#1d6fb8"/>
+<text x="92" y="92" text-anchor="middle" font-size="12" fill="#1a1a1a">子代理 A</text>
+<text x="92" y="105" text-anchor="middle" font-size="11" fill="#5a6580">搜尋＋交錯思考</text>
+
+<rect x="180" y="76" width="116" height="34" rx="6" fill="#fff" stroke="#1d6fb8"/>
+<text x="238" y="92" text-anchor="middle" font-size="12" fill="#1a1a1a">子代理 B…</text>
+<text x="238" y="105" text-anchor="middle" font-size="11" fill="#5a6580">搜尋＋交錯思考</text>
+
+<path d="M92 110 V124 H238 V110 M165 124 V136" fill="none" stroke="#1d6fb8" stroke-width="1.4"/>
+<path d="M34 93 H18 V128 H84" fill="none" stroke="#5a6580" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="16" y="143" font-size="11" fill="#5a6580">資料不足再迴圈</text>
+
+<rect x="98" y="136" width="134" height="32" rx="6" fill="#e8f2fc" stroke="#1d6fb8"/>
+<text x="165" y="156" text-anchor="middle" font-size="12" font-weight="600" fill="#1d3a5c">CitationAgent 補引用</text>
+
+<path d="M232 152 H256" stroke="#1d6fb8" stroke-width="1.4"/>
+<polygon points="256,152 250,148 250,156" fill="#1d6fb8"/>
+<rect x="256" y="136" width="70" height="32" rx="6" fill="#fff" stroke="#c9d3de"/>
+<text x="291" y="156" text-anchor="middle" font-size="12" fill="#1a1a1a">最終報告</text>
+</svg>
+</div><figcaption>主導代理先存計畫、再平行派工並依結果決定是否續查，最後由 CitationAgent 統一標註出處。</figcaption></figure>
+</div>
+
+<div class="pt">
+<h3>4. 帶好 AI 團隊的提示詞心法：教會分工、訂好預算、先廣後深</h3>
+<p>早期系統曾為了簡單問題一口氣派出 50 個子代理（subagents），或讓兩個子代理（subagents）重複查同一件事。Anthropic 靠提示詞工程（prompt engineering）定下明確協作框架：交辦子任務必須寫清「目標、輸出格式、工具與來源、任務邊界」四件事；按題目難度寫死投入規模（簡單查核 1 代理 3–10 次呼叫、直接比較 2–4 子代理、複雜研究 10 個以上）；搜尋先從簡短寬泛關鍵字著手再聚焦；同時開啟平行啟動（3–5 子代理）與平行呼叫（3 個以上工具），讓複雜研究時間最多縮短 90%。</p>
+<p class="eg">生活化舉例（譯者補充）：對實習生只說「去查半導體缺貨」，有人可能查 2021 年車用晶片、有人查 2025 年現況還互相撞題；改成「你負責 2025 年車用晶片產能、輸出三欄比較表、以官方財報為主、不要碰消費性電子」，交辦品質立刻天差地遠。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 166" role="img" aria-labelledby="dg4-t dg4-d">
+<title id="dg4-t">依查詢複雜度調整子代理投入規模與交辦四要件</title>
+<desc id="dg4-d">上方三階呈現簡單事實查核用 1 代理、直接比較用 2 到 4 子代理、複雜研究用 10 個以上子代理；下方列出交辦必備的四個要素：目標、格式、工具來源、任務邊界。</desc>
+<rect x="12" y="12" width="98" height="68" rx="6" fill="#fafbfc" stroke="#c9d3de"/>
+<text x="61" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#5a6580">簡單查核</text>
+<text x="61" y="51" text-anchor="middle" font-size="12" fill="#1a1a1a">1 代理</text>
+<text x="61" y="68" text-anchor="middle" font-size="11.5" fill="#5a6580">3–10 次呼叫</text>
+
+<rect x="121" y="12" width="98" height="68" rx="6" fill="#f3f8fc" stroke="#7da9d6"/>
+<text x="170" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">直接比較</text>
+<text x="170" y="51" text-anchor="middle" font-size="12" fill="#1a1a1a">2–4 子代理</text>
+<text x="170" y="68" text-anchor="middle" font-size="11.5" fill="#5a6580">各 10–15 次</text>
+
+<rect x="230" y="12" width="98" height="68" rx="6" fill="#e8f2fc" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="279" y="32" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">複雜研究</text>
+<text x="279" y="51" text-anchor="middle" font-size="12" font-weight="600" fill="#1a1a1a">10+ 子代理</text>
+<text x="279" y="68" text-anchor="middle" font-size="11.5" fill="#1d3a5c">明確劃分職責</text>
+
+<rect x="12" y="94" width="316" height="60" rx="6" fill="#fff" stroke="#1d6fb8"/>
+<text x="170" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">每次交辦必備四要件</text>
+<text x="52" y="138" text-anchor="middle" font-size="12" fill="#1a1a1a">① 明確目標</text>
+<text x="130" y="138" text-anchor="middle" font-size="12" fill="#1a1a1a">② 輸出格式</text>
+<text x="210" y="138" text-anchor="middle" font-size="12" fill="#1a1a1a">③ 工具來源</text>
+<text x="288" y="138" text-anchor="middle" font-size="12" fill="#1a1a1a">④ 任務邊界</text>
+</svg>
+</div><figcaption>明確的投入預算與分工邊界，能防止 AI 代理在簡單題目過度投入或在難題上重複做工。</figcaption></figure>
+</div>
+
+<div class="pt">
+<h3>5. 工具說明書決定成敗：甚至可以讓 AI 自己測試並重寫說明</h3>
+<p>AI 代理用工具就像人類用介面，工具描述寫得含糊，代理就會走錯路（例如跑去公開網路找只存在於 Slack 的內部資訊）。透過 MCP 接入大量外部工具後，說明品質參差不齊更成痛點。Anthropic 的做法很巧妙：他們打造了一個專門的「工具測試代理」，把有問題的 MCP 工具交給它反覆試用數十次、找出臭蟲並重寫工具描述。結果後續使用新版說明書的 AI 代理，任務完成時間直接縮短了 40%。</p>
+<p class="eg">生活化舉例（譯者補充）：就像公司新系統常被員工按錯按鈕，與其怪大家不用心，不如找一位測試員照著手冊實際操作幾十遍、把容易誤解的欄位改寫清楚，之後每位同事都能一次上手。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 132" role="img" aria-labelledby="dg5-t dg5-d">
+<title id="dg5-t">工具測試代理自我改進工具描述的循環</title>
+<desc id="dg5-d">有缺陷的 MCP 工具交由工具測試代理反覆測試數十次，診斷臭蟲並重寫工具描述，讓後續 AI 代理的任務完成時間縮短 40%。</desc>
+<rect x="12" y="24" width="82" height="44" rx="6" fill="#fafbfc" stroke="#c9d3de"/>
+<text x="53" y="43" text-anchor="middle" font-size="12" fill="#1a1a1a">有缺陷的</text>
+<text x="53" y="59" text-anchor="middle" font-size="12" fill="#5a6580">MCP 工具</text>
+
+<path d="M94 46 H116" stroke="#1d6fb8" stroke-width="1.4"/>
+<polygon points="116,46 110,42 110,50" fill="#1d6fb8"/>
+
+<rect x="116" y="18" width="106" height="56" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="169" y="39" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">工具測試代理</text>
+<text x="169" y="55" text-anchor="middle" font-size="11.5" fill="#1a1a1a">試用數十次</text>
+<text x="169" y="68" text-anchor="middle" font-size="11" fill="#5a6580">抓細節與臭蟲</text>
+
+<path d="M222 46 H244" stroke="#1d6fb8" stroke-width="1.4"/>
+<polygon points="244,46 238,42 238,50" fill="#1d6fb8"/>
+
+<rect x="244" y="24" width="84" height="44" rx="6" fill="#1d6fb8"/>
+<text x="286" y="43" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">重寫描述</text>
+<text x="286" y="59" text-anchor="middle" font-size="11.5" fill="#e8f2fc">耗時 -40%</text>
+
+<path d="M286 68 V104 H53 V68" fill="none" stroke="#5a6580" stroke-width="1.2" stroke-dasharray="4 3"/>
+<polygon points="53,68 49,74 57,74" fill="#5a6580"/>
+<text x="170" y="120" text-anchor="middle" font-size="11.5" fill="#5a6580">反覆迭代改善工具人體工學，避開常見錯誤</text>
+</svg>
+</div><figcaption>讓 AI 代理反覆試用並改寫工具說明，可大幅降低後續代理踩雷的機率。</figcaption></figure>
+</div>
+
+<div class="pt">
+<h3>6. 評測（evals）別等大陣仗：20 題就開跑，LLM 評審配真人把關</h3>
+<p>多代理系統（multi-agent system）每次走的路徑都不同，不能只檢查「有沒有照標準步驟走」，而要看「結果對不對、過程合不合理」。Anthropic 強調三件事：第一，別等湊滿幾百題才開始評測（evals），初期改動幅度大（成功率可能一次從 30% 跳到 80%），用 20 筆真實查詢就能立刻看出差別；第二，用單一 LLM 評審（LLM-as-judge）依評分準則（rubric）打分（事實、引用、完整度、來源品質、工具效率），就能規模化批改數百份報告；第三，真人測試絕不能省——正是人工測試揪出了早期 AI 愛挑 SEO 內容農場、忽略權威 PDF 的毛病。</p>
+<p class="eg">生活化舉例（譯者補充）：餐廳試新菜不必先辦千人試吃會——先找 20 位熟客試吃（小樣本）就能馬上改掉太鹹或太油；量產後用標準化評分表抽檢（LLM 評審）；同時主廚仍要親自試吃（人工把關），才抓得出分數表沒寫到的微妙怪味。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 164" role="img" aria-labelledby="dg6-t dg6-d">
+<title id="dg6-t">多代理評測的三層把關</title>
+<desc id="dg6-d">第一層 20 題小樣本快速驗證大改動；第二層單一 LLM 評審依五大評分準則規模化評估數百份輸出；第三層人工測試捕捉 SEO 內容農場偏誤與邊緣案例。</desc>
+<rect x="14" y="10" width="312" height="40" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="28" y="28" font-size="12" font-weight="700" fill="#1d6fb8">① 20 題小樣本立刻開跑</text>
+<text x="28" y="43" font-size="11.5" fill="#1a1a1a">初期進步幅度大（30% → 80%），不拖延</text>
+
+<path d="M170 50 V60" stroke="#1d6fb8" stroke-width="1.4"/>
+
+<rect x="14" y="60" width="312" height="44" rx="6" fill="#e8f2fc" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="28" y="78" font-size="12" font-weight="700" fill="#1d6fb8">② 以 LLM 作為評審（規模化）</text>
+<text x="28" y="95" font-size="11.5" fill="#1a1a1a">單次呼叫依五大準則打 0–1 分＋通過／不通過</text>
+
+<path d="M170 104 V114" stroke="#1d6fb8" stroke-width="1.4"/>
+
+<rect x="14" y="114" width="312" height="40" rx="6" fill="#fafbfc" stroke="#5a6580"/>
+<text x="28" y="132" font-size="12" font-weight="700" fill="#1a1a1a">③ 人工測試補漏</text>
+<text x="28" y="147" font-size="11.5" fill="#5a6580">抓出幻覺、故障與偏愛 SEO 內容農場等偏誤</text>
+</svg>
+</div><figcaption>結合小樣本快測、LLM 規模評分與人工抓漏，才能穩住多代理的輸出品質。</figcaption></figure>
+</div>
+
+<div class="pt">
+<h3>7. 從原型到上線的最後一哩：防錯誤累積、保進度、少傳話</h3>
+<p>在筆電上跑得通的多代理原型（prototype），搬到正式環境後，一個小步驟出錯就可能引發連鎖偏離。Anthropic 分享了四道工程防線：（1）把重試（retry）與檢查點（checkpoints）結合模型應變，出錯從斷點續跑而非從頭來過；（2）建立正式環境追蹤（tracing）與不看對話隱私的高層次可觀測性（observability），查清代理為什麼找不到明顯資訊；（3）用彩虹部署（rainbow deployments）讓新舊版本並存、逐步切流量，不打斷正在跑長任務的代理；（4）讓子代理（subagents）把報告或程式碼直接寫進檔案系統（filesystem）產出物，只把輕量連結傳回主導代理，避免「傳話遊戲」越傳越失真。</p>
+<p class="eg">生活化舉例（譯者補充）：寫長報告時要隨時存檔（檢查點），公司翻修系統時先讓舊線跑完再切換（彩虹部署），而且設計師做好的圖檔直接存進共享資料夾傳連結給主管（檔案系統），不要用口頭轉述圖長什麼樣子。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 156" role="img" aria-labelledby="dg7-t dg7-d">
+<title id="dg7-t">多代理上線必備的四道工程防線</title>
+<desc id="dg7-d">四格卡片分別呈現：檢查點與斷點續跑、追蹤與可觀測性、彩虹部署平滑切換、子代理直接輸出到檔案系統減少傳話失真。</desc>
+<rect x="12" y="12" width="152" height="60" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="88" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">檢查點＋斷點續跑</text>
+<text x="88" y="54" text-anchor="middle" font-size="11.5" fill="#1a1a1a">出錯不重頭、模型自應變</text>
+
+<rect x="176" y="12" width="152" height="60" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="252" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">追蹤與可觀測性</text>
+<text x="252" y="54" text-anchor="middle" font-size="11.5" fill="#1a1a1a">看決策模式、護隱私除錯</text>
+
+<rect x="12" y="84" width="152" height="60" rx="6" fill="#fafbfc" stroke="#5a6580"/>
+<text x="88" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">彩虹部署平滑切換</text>
+<text x="88" y="126" text-anchor="middle" font-size="11.5" fill="#5a6580">新舊並存，不中斷長任務</text>
+
+<rect x="176" y="84" width="152" height="60" rx="6" fill="#e8f2fc" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="252" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">直寫檔案系統</text>
+<text x="252" y="126" text-anchor="middle" font-size="11.5" fill="#1a1a1a">傳連結不傳話、省令牌</text>
+</svg>
+</div><figcaption>四道工程防線守住長程多代理系統的穩定性、可維護性與輸出保真度。</figcaption></figure>
+</div>
+
+<h2>怎麼開始</h2>
+<ol>
+<li><strong>先判斷任務值不值得拆成多代理：</strong>挑一個你本週要做的開放式調查（例如比較多個方案或整理產業清單），確認它資訊量大、能拆成幾個互不干擾的子題，再動用多代理或研究模式，簡單問題繼續用單一對話就好。</li>
+<li><strong>用「四要件」改寫你交辦給 AI 的提示詞：</strong>下次請 AI 做研究或拆工時，明確補上「目標、輸出格式、優先看哪些來源（避開內容農場）、不要碰的範圍」，觀察結果是不是少了很多廢話與重複。</li>
+<li><strong>幫自己存一份 5–20 題的小評測清單：</strong>把你最常交給 AI 處理的真實問題記下來；每次調整提示詞或換工具，都拿這幾題重跑一遍並親自檢查出處，不必等完美制度才開始。</li>
+<li><strong>長任務先存計畫、大檔案直接存外部：</strong>做跨多輪的大任務時，先請 AI 寫出計畫並存起來（避免脈絡（context）被截斷），大型產出物直接存檔傳參照，不要反覆貼回對話裡。</li>
+</ol>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 120" role="img" aria-labelledby="dg8-t dg8-d">
+<title id="dg8-t">今天就能開始的四步驟</title>
+<desc id="dg8-d">從左到右四個步驟：篩選可平行的高價值任務、用四要件寫清楚交辦、建立 5 到 20 題小測試清單、長任務存計畫並把產出物存檔。</desc>
+<rect x="8" y="20" width="72" height="76" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="44" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">步驟 1</text>
+<text x="44" y="62" text-anchor="middle" font-size="11.5" fill="#1a1a1a">篩選高價值</text>
+<text x="44" y="78" text-anchor="middle" font-size="11.5" fill="#1a1a1a">可平行任務</text>
+
+<path d="M80 58 H92" stroke="#1d6fb8" stroke-width="1.4"/>
+<rect x="92" y="20" width="72" height="76" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="128" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">步驟 2</text>
+<text x="128" y="62" text-anchor="middle" font-size="11.5" fill="#1a1a1a">寫清目標、</text>
+<text x="128" y="78" text-anchor="middle" font-size="11.5" fill="#1a1a1a">格式與邊界</text>
+
+<path d="M164 58 H176" stroke="#1d6fb8" stroke-width="1.4"/>
+<rect x="176" y="20" width="72" height="76" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="212" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">步驟 3</text>
+<text x="212" y="62" text-anchor="middle" font-size="11.5" fill="#1a1a1a">建 5–20 題</text>
+<text x="212" y="78" text-anchor="middle" font-size="11.5" fill="#1a1a1a">小評測清單</text>
+
+<path d="M248 58 H260" stroke="#1d6fb8" stroke-width="1.4"/>
+<rect x="260" y="20" width="72" height="76" rx="6" fill="#1d6fb8"/>
+<text x="296" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">步驟 4</text>
+<text x="296" y="62" text-anchor="middle" font-size="11.5" fill="#e8f2fc">存外部計畫</text>
+<text x="296" y="78" text-anchor="middle" font-size="11.5" fill="#e8f2fc">與直接存檔</text>
+</svg>
+</div><figcaption>四個今天就用得上的小步驟，把 Anthropic 的多代理經驗落實到日常 AI 協作。</figcaption></figure>
+
+</section>
+<footer>原文：Jeremy Hadfield、Barry Zhang、Kenneth Lien、Florian Scholz、Jeremy Fox、Daniel Ford（Anthropic）〈How we built our multi-agent research system〉。繁體中文翻譯，僅供個人閱讀。</footer>
+</main>
+</body>
+</html>
