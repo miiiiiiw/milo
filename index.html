@@ -41,8 +41,15 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
 
 /* ---------- Sidebar ---------- */
-aside{display:flex;flex-direction:column;border-right:1px solid var(--rule);min-height:0;background:var(--paper)}
-.mast{padding:22px 22px 16px;border-bottom:1px solid var(--rule)}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--rule);min-height:0;background:var(--paper);overflow-y:auto;overscroll-behavior:contain;--brand-h:52px}
+aside > *{flex:none}
+aside::-webkit-scrollbar{width:8px}aside::-webkit-scrollbar-thumb{background:var(--rule);border-radius:8px}
+.mast{padding:22px 22px 16px}
+.mast-k{padding-bottom:0}
+.mast-b{padding-top:0;border-bottom:1px solid var(--rule)}
+.brand{position:sticky;top:0;z-index:4;height:var(--brand-h);display:flex;align-items:center;padding:0 22px;margin:0;background:var(--paper);font-family:var(--serif);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.02em}
+.brand em{font-style:normal;color:var(--accent)}
+.brand a{color:inherit;text-decoration:none}
 .mast .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);display:flex;justify-content:space-between}
 .mast h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.02em;margin:10px 0 6px}
 .mast h1 em{font-style:normal;color:var(--accent)}
@@ -51,7 +58,16 @@ aside{display:flex;flex-direction:column;border-right:1px solid var(--rule);min-
 .stats{display:flex;gap:18px;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--ink-2)}
 .stats b{display:block;font-family:var(--serif);font-weight:600;font-size:20px;color:var(--ink);line-height:1.1}
 
-.tools{padding:12px 14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--rule)}
+.tools{position:sticky;top:var(--brand-h);z-index:3;background:var(--paper);padding:10px 14px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--rule)}
+.row2{display:flex;align-items:center;gap:8px;min-width:0}
+.row2 .seg{flex:none;width:108px}
+.row2 .seg button{padding:4px 0}
+.row2 .opts{flex:1;min-width:0;flex-wrap:nowrap;justify-content:flex-end;gap:6px}
+.row2 .chip{white-space:nowrap;padding:3px 9px;height:30px}
+.row2 select{height:30px;padding:0 4px}
+#tree-ctl{padding:8px 14px 0}
+/* 固定列底下：點資料夾或文章時捲到的位置要讓出固定列的高度 */
+.list [data-dir],.list [data-open]{scroll-margin-top:calc(var(--brand-h) + 112px)}
 .search{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--paper-2);border-radius:8px;padding:7px 10px}
 .search input{flex:1;border:0;background:none;outline:none;font:inherit;color:var(--ink);min-width:0}
 .search kbd{font-family:var(--mono);font-size:10px;color:var(--ink-3);border:1px solid var(--rule);border-radius:4px;padding:0 5px}
@@ -61,8 +77,7 @@ aside{display:flex;flex-direction:column;border-right:1px solid var(--rule);min-
 .minor{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
 .minor button:hover{color:var(--accent)}
 
-.list{flex:1;overflow:auto;padding:8px 8px 40px;min-height:0}
-.list::-webkit-scrollbar{width:8px}.list::-webkit-scrollbar-thumb{background:var(--rule);border-radius:8px}
+.list{flex:1 0 auto;padding:8px 8px 40px}
 
 /* tree */
 .folder > .row{font-weight:500}
@@ -241,9 +256,12 @@ body.locked .menu-btn,body.locked #full{display:none!important}
 <body>
 
 <aside id="side">
-  <div class="mast">
+  <!-- 側欄整欄一起捲動：品牌名與搜尋／篩選列用 sticky 固定在上方，其餘（小標、副標、統計、全部展開／收合）自然捲走 -->
+  <div class="mast mast-k">
     <div class="kicker"><span id="site-kicker">Working Notes</span><button id="theme" title="切換明暗" aria-label="切換明暗">◐</button></div>
-    <h1><a id="site-title" href="./" title="回首頁">Cabinet<em>.</em></a></h1>
+  </div>
+  <h1 class="brand"><a id="site-title" href="./" title="回首頁">Cabinet<em>.</em></a></h1>
+  <div class="mast mast-b">
     <p id="site-sub">工作與生活裡，做過、想過的事。</p>
     <div class="stats">
       <div><b id="s-files">–</b>頁面</div>
@@ -257,6 +275,7 @@ body.locked .menu-btn,body.locked #full{display:none!important}
       <input id="q" placeholder="搜尋標題、路徑、標籤…" autocomplete="off">
       <kbd>/</kbd>
     </label>
+    <div class="row2">
     <div class="seg" role="group" aria-label="檢視方式">
       <button data-view="tree" aria-pressed="true">資料夾</button>
       <button data-view="time" aria-pressed="false">時間軸</button>
@@ -270,10 +289,11 @@ body.locked .menu-btn,body.locked #full{display:none!important}
       <button class="chip" id="f-star" aria-pressed="false">★ 有星</button>
       <button class="chip" id="f-saved" aria-pressed="false">收藏</button>
     </div>
-    <div class="minor" id="tree-ctl">
-      <button id="expand">全部展開</button>
-      <button id="collapse">全部收合</button>
     </div>
+  </div>
+  <div class="minor" id="tree-ctl">
+    <button id="expand">全部展開</button>
+    <button id="collapse">全部收合</button>
   </div>
   <nav class="list" id="list"></nav>
 </aside>
