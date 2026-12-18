@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>睡覺時也在學習：從記憶到做夢｜Lamis Mukta（Lamis Mukta - Learning while you sleep: Beyond memory to dreaming - AI Native DevCon June 2026）</title><meta name="date" content="2026-12-17"><meta name="category" content="build">
+<meta name="description" content="Anthropic 的 Lamis Mukta 談 AI 代理記憶怎麼演進、上正式環境要哪些規矩，以及用「做夢」在背景整理記憶">
+<meta name="keywords" content="影片學習, AI 代理, AI 代理記憶, 脈絡工程, Lamis Mukta">
+<meta name="kicker" content="Lamis Mukta">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}
+.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}
+.meta p{margin:2px 0}
+.meta a{word-break:break-all}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}
+h2 .en{font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border-radius:10px;display:block;background:#111}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:0}
+a{color:#1d6fb8}
+li{margin:6px 0}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}
+#r-tk:checked~#panel-takeaways{display:block}
+#r-tk:checked~#panel-translation{display:none}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}
+.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li,.tk ul li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}
+.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+.tc{font-variant-numeric:tabular-nums;font-weight:600;color:#1d6fb8;text-decoration:none;margin-right:.45em;white-space:nowrap}
+.tc:hover{text-decoration:underline}
+.seg{margin:14px 0}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 暗色模式（影片學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .tc{color:#7db4e6}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#5b6b82" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5b6b82" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#7a8ba3" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#e8f2fa" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#f7fafc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7fafc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f7f7f7" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#555" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#555" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#888" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#888" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#eee" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#eee" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root:not([data-theme="light"]) svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root:not([data-theme="light"]) svg [fill="#2e7d32" i]{fill:#7fcf86}:root:not([data-theme="light"]) svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root:not([data-theme="light"]) svg [fill="#fdecea" i]{fill:#2e1d1a}:root:not([data-theme="light"]) svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#fafafa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafafa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#e5e5e5" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#f2f2f2" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#111" i]{fill:#0f0e0a}:root:not([data-theme="light"]) svg [stroke="#111" i]{stroke:#0f0e0a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .tc{color:#7db4e6}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#5b6b82" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5b6b82" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#7a8ba3" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#e8f2fa" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#f7fafc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7fafc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f7f7f7" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#555" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#555" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#888" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#888" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#eee" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#eee" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root[data-theme="dark"] svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root[data-theme="dark"] svg [fill="#2e7d32" i]{fill:#7fcf86}:root[data-theme="dark"] svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root[data-theme="dark"] svg [fill="#fdecea" i]{fill:#2e1d1a}:root[data-theme="dark"] svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#fafafa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafafa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#e5e5e5" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#f2f2f2" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#111" i]{fill:#0f0e0a}:root[data-theme="dark"] svg [stroke="#111" i]{stroke:#0f0e0a}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs.stuck{padding:6px 0}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}function set(on){if(on===t.classList.contains("stuck"))return;var n=nx(),Y=function(){return n.getBoundingClientRect().top+window.pageYOffset},a=n?Y():0;t.classList.toggle("stuck",on);t.style.marginBottom="";if(!on||!n)return;var m=base;for(var i=0;i<3;i++){var d=a-Y();if(Math.abs(d)<.5)break;m+=d;t.style.marginBottom=m+"px"}}new IntersectionObserver(function(e){var r=e[0];set(!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-t.offsetHeight-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body><main>
+<p class="eyebrow page-kicker">影片學習 · Lamis Mukta</p><h1>睡覺時也在學習：從記憶到做夢｜Lamis Mukta</h1>
+<p class="en-title">Lamis Mukta - Learning while you sleep: Beyond memory to dreaming - AI Native DevCon June 2026</p>
+<div class="meta">
+<p><strong>頻道／作者：</strong>AI Native Dev（AI Native DevCon 2026 倫敦場演講，講者 Lamis Mukta；X 轉載：Hux @huxlab）</p>
+<p><strong>原片：</strong><a href="https://x.com/huxlab/status/2133364107047031029">https://x.com/huxlab/status/2133364107047031029</a></p>
+<p><strong>原始影片：</strong><a href="https://www.youtube.com/watch?v=tTcxVv8HHNw">https://www.youtube.com/watch?v=tTcxVv8HHNw</a>〈Lamis Mukta - Learning while you sleep: Beyond memory to dreaming - AI Native DevCon June 2026〉，YouTube，31:58；X 轉載版未加速，剪掉開頭約 22 秒的主持人引言，片尾也略短</p>
+<p><strong>日期：</strong>原片 2026-06-22；轉載 2026-12-17</p>
+<p><strong>片長：</strong>31 分 27 秒</p>
+<p><strong>逐字稿來源：</strong>人工字幕（英文原片 YouTube；時間軸依語音辨識；已對照語音辨識、投影片與轉載方燒錄字幕校對）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。時間碼以 X 轉載版為準、連到轉載貼文（X 不支援跳秒）；對應 YouTube 原片約加 22 秒。轉載方燒錄的中英字幕只當參考。原片開頭主持人的引言不在轉載版中，未譯。問答段的主持人與提問者在片中沒有具名。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<div class="tabs">
+<label for="r-tl" class="tl">逐字稿翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</div>
+<div id="panel-translation">
+<h2>開場：脈絡工程是今天的主題 <span class="en">Opening: context engineering</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">00:00</a>大家好！很高興今天見到各位，希望大家在 AI Native DevCon 到目前為止都過得很愉快，我自己是很愉快。希望各位的脈絡視窗（context window）還沒塞滿，還有一點空間，可以再裝一些關於脈絡（context）的資訊。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">00:17</a>先自我介紹，我叫 Lamis，是 Anthropic 的技術人員（member of technical staff）。我在應用 AI 團隊（applied AI team），這個團隊介於研究、產品和市場推廣之間，所以我們一方面做內部專案，一方面直接和在最前沿打造 AI 代理的客戶合作。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">00:38</a>我自己主要和新創公司與創辦人合作，我相信今天在場就有不少位。我覺得我坐在全場最好的位置，因為這些使用者總是把我們推到模型和產品目前能做到的極限，所以我們就能一起搭上這波指數成長。</p>
+<figure><img decoding="async" width="1280" height="720" src="img/lamis-mukta-agent-dreaming/52b8dfd22027.webp" alt="AI DevCon 開場投影片，講者 Lamis Mukta"><figcaption>開場投影片：AI DevCon（Tessl 主辦），講題〈Learning while you Sleep: Beyond Memory to Dreaming〉（睡覺時也在學習：從記憶（memory）到做夢），講者 Lamis Mukta，Anthropic 技術人員。下方中英字幕為轉載方燒錄。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">00:55</a>有一件事一直被提起，我相信大家也都知道：要怎麼把我們今天擁有的原始模型智慧，轉化成耐用、可擴充（scalable）、真正有用的產品。而我們手上最主要的槓桿之一，就是脈絡工程（context engineering），這也是我今天演講的重點。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">01:15</a>在這趟旅程裡，我想先快速回顧脈絡工程（context engineering）過去一年走到哪裡。這個領域整個爆發了，我們會從中提煉出哪些基本元件（primitives）被證明真的很有用，哪些比較沒那麼有用。第二，我們會談今天記憶（memory）管理的最新做法是什麼。第三，在這個基礎上，我們不只談漂亮的理論原則，也談真正在正式環境（production）把這些系統做出來需要什麼。最後，我們會談這條路會怎麼通往持續學習（continual learning），特別會提到一種叫做「做夢（dreaming）」的典範。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/4bc5e2078e58.webp" alt="本場內容大綱投影片"><figcaption>投影片「WHAT WE'LL COVER」（本場內容）：01 至今的脈絡工程（context engineering）：從提示詞（prompt）到能管理自己脈絡（context）的 AI 代理；02 今天記憶（memory）的最新做法：CLAUDE.md、skills，以及 AI 代理自己管理的記憶（memory）目錄；03 以做夢鋪出持續學習（continual learning）之路：在工作階段（session）之間、於帶外（out-of-band）整併記憶（memory）。</figcaption></figure>
+<h2>瓶頸一：光有智慧不會累積 <span class="en">Bottleneck 1: intelligence alone doesn't compound</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">02:05</a>這我們之前說過了。我們一直在發表新模型，它們越來越聰明。但真的要把這些模型部署到你的 AI 代理、你的環境、你的組織裡，光靠智慧並不會自己累積，因為模型需要脈絡（context）來幫它完成你要它做的特定任務。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">02:28</a>尤其是，這些脈絡（context）很多時候和模型的智慧是互不相干的，對吧？就像我們剛發表的最新模型，它不會一拿出來就清楚知道，在你的組織裡、做你要的那些任務，怎樣才算成功。所以投資在脈絡工程（context engineering）上非常划算，因為長期下來，即使模型越來越聰明，它還是有放大智慧的效果。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">02:55</a>我相信大家對這些問題都很熟悉：AI 代理在程式碼庫裡找不到路，或對你自己的使用者偏好了解不夠。另外，你也得不到「AI 代理下次做同一件事會做得更好」的效果，它們可能不會從錯誤中學習。所以你就得不到這種持續學習（continual learning）的效果。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/193ca706378e.webp" alt="瓶頸一投影片：光有智慧不會累積"><figcaption>投影片「BOTTLENECK 01 · CONTINUAL LEARNING」（瓶頸（bottleneck）一：持續學習（continual learning））：光有智慧不會累積。01 冷啟動（每個任務從零開始，上一輪辛苦得來的脈絡（context）都不見了）；02 領域特定（讓 AI 代理在你的工作上表現出色的東西，不會單靠更大的模型就冒出來）；03 沒有複利（沒有記憶（memory），第 50 個任務不會比第 1 個好）。</figcaption></figure>
+<h2>AI 代理記憶的演進 <span class="en">How agent memory evolved</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">03:18</a>簡單回顧一下我們在脈絡工程（context engineering）這條路上走到哪裡。在 Anthropic，我們常說「做行得通的簡單做法」（do the simple thing that works）。這條時間軸其實只涵蓋過去一年。我們的起點是隨 Claude Code 一起推出的 CLAUDE.md 檔案。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">03:39</a>我們從中學到的是，它的效果好得有點不合理。就是一個 Markdown 檔，給 AI 代理幾條指示，大概是你的程式碼庫怎麼走、組織的情況、你自己的使用者偏好，在工作階段（session）一開始注入模型脈絡（context）的開頭，就非常能把它導向重要的事，幫它找路，讓它的行動對齊你的偏好。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">04:04</a>不過，我們也學到幾件在這裡行不通的事。在工作階段（session）一開始把這些注入脈絡（context），顯然會開始遇到脈絡（context）膨脹（context bloat）之類的問題，例如這個寫滿重要偏好的檔案變得非常非常長時怎麼辦？長期下來要怎麼管理？所以我們回到原點，分頭想辦法改進。但有一點是對的：只要一個非常簡單、人看得懂、AI 代理能寫、你也能寫的 Markdown 檔，就真的非常有效。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/169b77ae1262.webp" alt="AI 代理記憶的演進投影片"><figcaption>投影片「How agent memory evolved」（AI 代理記憶（memory）的演進）：CLAUDE.md（單一檔案記憶（memory））→ memory tool（把記憶（memory）當工具，memory_read()、memory_write()、memory_edit()）→ skills（程序性記憶（memory），例如 pdf/SKILL.md）→ memory/（由 AI 代理讀寫的檔案，例如 notes/、deploy.md、team-rules.md）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">04:35</a>我們研究的第二條路是記憶（memory）工具（memory tool）。這很有意思，因為它往這個方向走：如果讓 AI 代理自主管理自己的記憶（memory）系統，會怎麼樣？我們讓它們自己決定何時讀、何時寫、何時更新記憶（memory）。這些全都發生在帶內（in-band），也就是在一個工作階段（session）的脈絡（context）之內。所以在工作階段（session）裡，AI 代理會想：記憶（memory）裡有什麼值得拉出來、有什麼值得寫進去。結果證明，自主性在這裡效果很好。隨著時間，我們把它發展成對工具長相更不設限的系統，等一下會講到。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">05:25</a>這趟旅程的下一站是技能（skills），我相信大家今天已經聽了很多。它解決的是脈絡（context）不斷膨脹的問題。這裡有個很聰明的概念叫漸進揭露（progressive disclosure）。我喜歡先從 skill 擅長什麼想起：擅長的是有程序的工作流程，也就是你對整個流程從頭到尾怎麼跑有自己的看法、想要 AI 代理照著做的事。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">06:00</a>很聰明的是，AI 代理在載入 skill 之前，只看檔案最上方幾句話的前置資料（frontmatter），但你仍然可以在檔案主體放進想要的任何細節。所以你能同時擁有非常深入的細節，又不會塞爆模型的脈絡（context）。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">06:20</a>我喜歡這樣想：好比我房間裡有個書架，每次有人跟我說話，我可以掃一眼書單，看有沒有哪本書名跟這段對話有關，需要時就從架上拿下來讀。例如有人走過來開始跟我講法文，我發現我有一本法文字典，就可以把它拿出來，在對話當下給我脈絡（context）、幫上我的忙，而不必我在學校上了大概七年法文課、還把那些全部預先裝在我的脈絡（context）裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">06:35</a>所以這是非常非常棒的創新。但它可能有一個瓶頸（bottleneck）：它仍然是由人和 AI 代理一起推動的。即使你是用 AI 代理跟你一起寫 skill，哪些事需要 skill，還是由你來主觀決定。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">07:10</a>這就帶到這條路的最後一步，也就是我們認為今天記憶（memory）系統的最新做法。我們做的、也認為是最佳實踐（best practice）的，是把這些記憶（memory）系統直接建模成檔案系統。這等於彙整了這條路上的幾個心得。檔案系統很好用，你可以直接往裡面放 Markdown。AI 代理其實就很擅長用 bash、grep 這些一般的檔案系統工具。所以就讓它們在檔案系統上搜尋，不必規定它們讀寫記憶（memory）要用哪些特定工具。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">07:48</a>然後，這種搜尋也呼應了漸進揭露（progressive disclosure）的概念。你可以把這些記憶（memory）系統建好索引，讓 AI 代理能聰明地搜尋。這就是我們目前走到的地方。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">08:01</a>總結一下這段的關鍵心得：讀取記憶（memory）用 Markdown 很好。讓記憶（memory）長大沒關係，但要給 AI 代理能快速索引、找到相關內容的工具。最後，寫入記憶（memory）時給 AI 代理自主權。如果你照這樣去打造一個系統，效果會很好。你會感受到持續學習（continual learning），因為你的 AI 代理在你做的每一項任務上都會越做越好。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/4caa9f4757c5.webp" alt="目前為止的心得投影片"><figcaption>投影片「The lessons so far」（目前為止的心得：每種留下來的記憶（memory）做法都有的三條主線）：格式（Markdown 行得通，留下來的做法都靠人看得懂的脈絡（context）；CLAUDE.md · skills · memory/*.md）；讀取（漸進載入，前置資料加搜尋只拉進相關的部分，絕不一次全部載入；frontmatter + grep, not the whole store）；寫入（自主性勝出，讓 AI 代理自由記下它認為相關的東西、用它覺得合適的方式；the agent decides what's worth keeping）。</figcaption></figure>
+<h2>瓶頸二：把記憶擴展到正式環境 <span class="en">Bottleneck 2: productionising memory</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">08:32</a>不過，就像所有事情一樣，這個很漂亮的想法一旦要擴展到正式環境（production），就會遇到一些問題。我們有一套理論上行得通的概念，但當我們想把它擴展到正式環境：很多 AI 代理同時協作、跑上很長一段時間、程式碼庫可能變得非常複雜，各式各樣的問題就冒出來了。我們在正式環境裡一再看到這些問題。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">09:07</a>舉幾個例子激發一下大家的想像。想想多個 AI 代理同時要寫入同一個記憶（memory）檔，你要怎麼管理？想想某個 AI 代理遇到一個問題，決定寫進全組織共用的脈絡（context），而其他所有 AI 代理此刻都在讀它。如果那裡寫錯了，錯誤就會擴散到你所有的 AI 代理，後果相當慘。再想想人和 AI 代理一起協作同一份記憶（memory）脈絡（context）時，你要怎麼追蹤發生了什麼？</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">09:41</a>最後一個問題是記憶（memory）會過時。當然，過去相關的東西今天不一定相關。也可能它一開始就寫錯了，甚至是有人想用提示注入（prompt injection）讓你的 AI 代理把壞東西寫進記憶（memory），惡意塞進去的。所以你得有很多護欄（guardrails），才能確保這些漂亮的自主記憶（memory）系統在正式環境真的行得通。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/e9f4516aa69e.webp" alt="瓶頸二投影片：把記憶擴展到正式環境"><figcaption>投影片「BOTTLENECK 02 · PRODUCTIONISING MEMORY」（瓶頸（bottleneck）二：讓記憶（memory）上正式環境）：把記憶（memory）擴展到正式環境中大量、長時間運作的 AI 代理。01 同時寫入（很多 AI 代理同時編輯同一批記憶（memory）檔）；02 來源不明（哪條記憶（memory）是誰寫的，你還是 AI 代理，什麼時候寫的？）；03 過時與範圍混雜（組織知識和工作筆記糾纏在一起，舊脈絡（context）汙染執行結果）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">10:08</a>接下來我要講幾個我們在正式環境設計記憶（memory）系統時採用的關鍵原則，確保我們真的能享受到剛才講的那些好處。</p>
+<h3>版本控管與並行控制 <span class="en">Versioning and concurrency</span></h3>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">10:20</a>第一件事是版本控管（versioning）。設計任何記憶（memory）系統時，你都要能保存版本，追蹤發生了什麼，萬一新的更新不太好，可以回滾（rollback）。另外，你大概也要想：這次更新是根據什麼脈絡（context）做的？是哪個 AI 代理的工作階段（session）、哪份紀錄稿（transcripts）讓我想做這次更新？還有，你可能也想追蹤是誰做的：哪個 AI 代理、哪個人等等。這非常重要。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">10:56</a>第二件事是並行控制（concurrency）。我們剛才講到，如果我部署幾千個 AI 代理，全都使用同一個記憶（memory）系統，會怎麼樣？我們採用的解法是一套雜湊（hash）機制。當 AI 代理決定要對某條記憶（memory）寫入更新時，它先取一次雜湊（hash），接著擬好它的修改，然後在寫入更新之前再取一次雜湊（hash）。如果兩次不一致，AI 代理就不能寫入，因為這表示這段期間有別人做了更新。為了處理這種情況，AI 代理會重新拉取記憶（memory）、重新擬好更新，再試著提交（commit）一次。這些就是讓你能擴展多 AI 代理架構、把記憶（memory）擴展到這類架構的工程實務。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/ce3c7ec4538c.webp" alt="版本控管與並行控制投影片"><figcaption>投影片「SCALING TO PRODUCTION · Versioning &amp; concurrency」（擴展到正式環境：版本控管（versioning）與並行控制（concurrency））：01 版本控管（versioning）：每次寫入都記下作者、工作階段（session）與時間，留有完整歷史可檢查與回滾（rollback）；02 並行控制（concurrency）：每次寫入前先檢查內容雜湊（hash）這個前置條件，這件事放在代理工作環境（harness）裡，不靠模型。右側範例 team/deploy.md：版本 v1～v4（head），寫入者是某個工作階段（session），前置條件 content_sha256，內容「Deploy via make ship, not ./deploy.sh.」（用 make ship 部署，不要用 ./deploy.sh；原因：使用者在第 412、418、431 號 PR 都糾正過）。</figcaption></figure>
+<h3>權限與可攜性 <span class="en">Permissions and portability</span></h3>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">11:49</a>另外還有幾個關鍵原則。權限（permissions）非常重要。記憶（memory）庫（memory base）很大時，裡面大概混著各種層級：最上層是全組織的知識，可能是你的組織想達成什麼，或關於程式碼庫、你精心整理過的關鍵原則；一路往下到 AI 代理的草稿區（scratchpad），它在那裡寫下工作中的記憶（memory），非常個人化；中間還有各種層級，可以有給特定組織或跨部門的內容。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">12:24</a>所以在這些記憶（memory）的權限（permissions）上設好護欄（guardrails）非常重要。就像我說的，你不會希望某個 AI 代理自己決定去更新全組織的脈絡（context），那部分你大概會設成唯讀（read-only）。但它自己的草稿區（scratchpad），你就會給它寫入權限（permissions）。對，這就是權限（permissions）。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lamis-mukta-agent-dreaming/367452d26a01.webp" alt="為多 AI 代理系統而建投影片"><figcaption>全螢幕投影片「SCALING TO PRODUCTION · Built for multi-agent systems」（擴展到正式環境：為多 AI 代理系統而建）：03 權限（permissions）設定：共用的組織知識唯讀（read-only），AI 代理自己的工作記憶（memory）可讀寫；04 可攜性（portability）：就是檔案，上面加一層獨立的 API，記憶（memory）跟著你走。右圖：Agent A／B／C 三個工作階段（session）同時連到 read-only 的 org-conventions（style-guide.md、security.md 等）和 read-write 的 team-memory（deploy.md、flaky-tests.md、repo-layout.md）。下方字幕為轉載方燒錄。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">12:45</a>最後一件事有點周邊，但設計記憶（memory）系統時仍然非常重要，就是可攜性（portability）。就像我之前提過的，你對記憶（memory）系統的整理，未來會變得非常重要。這是非常重要的組織、使用者或工作任務專屬的脈絡（context）。所以如果你投入很多心力整理它，你大概會希望它能在多個產品介面上使用，也能讓多個系統存取。所以把它設計成有乾淨的 API、可攜（portable）、存取得到，非常重要。</p>
+<h3>正式環境的成效 <span class="en">Results in production</span></h3>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">13:31</a>把這些全部放在一起，就有了兩樣東西：一是讓 AI 代理有創意地管理自己記憶（memory）所學到的心得，二是這些正式環境等級的護欄（guardrails），讓它們能在實務上合理運用那些原則。這樣做，效果會非常好。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">13:50</a>這裡分享幾個我們在正式環境部署這些大規模記憶（memory）系統看到的心得。例如，我們看到準確度變好了。也就是 AI 代理第二次做同一個任務時，真的做得更好、結果更高，因為它記下了所有出錯的地方。其次，這對你的 AI 代理執行的速度和延遲（latency），抱歉，是速度和成本，帶來二階效應：因為花的令牌（token）更少，它們更容易一次做對（one shot）這些任務，因為它們真的知道自己在做什麼。各種不同的流程都看得到這種情況，AI 代理就是能把任務做得更好、更快。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">14:35</a>最後，讓你的 AI 代理開始自主寫自己的記憶（memory），能替身為產品開發者的你空出心力和脈絡（context），也許可以專心在產品上取勝。同時你知道 AI 代理正在背景跑這種自我學習、持續學習（continual learning）的迴圈。一旦這套基礎設施建好，兩者會配合得非常好。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/3cc82ad2c0f7.webp" alt="團隊用了記憶之後看到的成效投影片"><figcaption>投影片「IN PRODUCTION · What teams see with memory」（正式環境：團隊用了記憶（memory）之後看到的成效），三則客戶引言：首次產出錯誤少 97%（全球電商平台 AI for Business 總經理：「記憶（memory）讓我們能大規模把持續學習（continual learning）放進正式環境，成本降低 27%、延遲（latency）降低 34%，學習過程仍在我們掌控之下。」）；驗證快 30%（文件 AI 平台機器學習主管：「在我們的文件驗證流程裡，跨工作階段（session）的記憶（memory）讓 AI 代理記得常見問題，包括我們沒想到的。」）；專注在產品上（早期 AI 新創創辦人：「記憶（memory）讓我們不必自己建記憶（memory）基礎設施，能專注在產品本身。」）。這些數字只出現在投影片上，講者口頭沒有逐一唸出。</figcaption></figure>
+<h2>瓶頸三：帶內記憶的極限 <span class="en">Bottleneck 3: in-band memory reaches its limits</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">15:02</a>一如往常，我們接著又碰到新的瓶頸（bottleneck），這次是關於帶內（in-band）記憶（memory）。帶內（in-band）記憶（memory）就像我之前說的，是 AI 代理在某個特定工作階段（session）之內讀寫記憶（memory）。想想 Claude Code，你開一個新的工作階段（session）時，它讀寫記憶（memory）時主要聚焦在那個特定的脈絡（context）上。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">15:30</a>不論從架構上還是從理念上，這對整個 AI 代理群的持續學習（continual learning）目標都有侷限。主要有兩個原因。第一，注意力和資源天生就會分散。你要 AI 代理完成一項任務，同時又要它投入整理記憶（memory），好讓它下一次表現更好。把這兩件事擺在一起，就是一個很難的最佳化問題：AI 代理該花多少心力幫未來的自己，又該花多少做你真正交代的任務？另外還有其他影響，例如延遲（latency）。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">16:12</a>第二，AI 代理天生就有視野上的限制。它們只有自己工作階段（session）裡發生了什麼的脈絡（context），所以看不到跨工作階段（session）發生的模式。當你因為 AI 代理在不同工作階段（session）一再犯同樣的錯而抓狂時，它根本不懂這有多讓人火大，因為每次它都是一個全新的脈絡視窗（context window）。再者，當你在不同環境裡跑好幾群 AI 代理時，單一 AI 代理根本不知道其他 AI 代理遇到了哪些失敗。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">16:44</a>因為這兩個原因，我們引進了帶外（out-of-band）記憶（memory）整理的概念，讓這些問題消失。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/84fe97489e1a.webp" alt="瓶頸三投影片：帶內記憶到了極限"><figcaption>投影片「BOTTLENECK 03 · MEMORY OVER TIME」（瓶頸（bottleneck）三：記憶（memory）隨時間的變化）：帶內（in-band）記憶（memory）到了極限。01 注意力分散（每個工作階段（session），AI 代理都要在完成任務和維護記憶（memory）之間分配注意力，是個困難的最佳化）；02 模式被遮蔽（在帶內（in-band）寫記憶（memory）的 AI 代理，看不到跨工作階段（session）、跨 AI 代理的模式）；03 記憶（memory）過時（互相矛盾的重複內容、過時的筆記，錯了還很有自信）。</figcaption></figure>
+<h2>用學校來比喻 <span class="en">The school analogy</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">16:54</a>為了說明這在理論上為什麼行得通，我想用一個比喻：想像一所學校，有很多學生交很多作業，也有負責批改的老師，還有一位審閱一切的校長。現實世界有這套制度是有道理的：當某些人有專門的心力幫別人學習，這很有效；當有人能看到整群 AI 代理，或者說整群學習者，能看出模式，再去調整脈絡（context），在這個例子裡就是課綱，這也非常有效。所以一如往常，我們會參考現實世界來思考怎麼打造這些系統。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">17:38</a>抱歉，我還漏講了最後一個侷限：記憶（memory）會過時。所以你需要某個流程去檢查寫在那裡的東西是不是都還正確。</p>
+<h2>引進「做夢」 <span class="en">Introducing dreaming</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">17:50</a>所以我們引進了做夢（dreaming）這個概念，它像是建立在記憶（memory）之上的二階流程（second-order process）。如果我們看整個結構怎麼組成：最底下是 AI 代理參考的實際脈絡（context），裡面有有用的資訊；再來是記憶（memory）流程，讓 AI 代理能自主管理那份脈絡（context）；然後是做夢，一個以批次、非同步方式執行、有自己專屬資源的流程，確保那些記憶（memory）本身有效、是最新的，並幫助 AI 代理隨時間學習。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/a32350285039.webp" alt="引進做夢投影片"><figcaption>投影片「The resolution · A second-order process」（解法：二階流程）：引進做夢（Introducing Dreaming）。一個在帶外（out-of-band）執行的批次流程，唯一的目標是整理記憶（memory）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">18:31</a>那做夢長什麼樣子？基本上，我們拿一份既有的記憶儲存（memory store），也就是一批記憶（memory），再拿一段時間內 AI 代理互動的一批工作階段（session），也就是紀錄稿（transcripts），把兩者一起交給一個 AI 代理。它會審閱所有紀錄稿（transcripts）、看過記憶儲存，開始找出記憶（memory）可以改進的模式。接著它輸出一份新的記憶儲存，或對既有記憶儲存提出修改建議。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">19:11</a>就像我說的，這個 AI 代理能做的，是把令牌（token）花在「讓 AI 代理學得更好」這個問題上：找出 AI 代理一再失敗的模式，再提出怎樣的記憶儲存會更有效的修改建議，讓隔天你再跑這些 AI 代理時，它們真的感覺更聰明、跑得更好。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/e2a36d4d67c7.webp" alt="做夢如何運作投影片"><figcaption>投影片「How dreaming works」（做夢如何運作）：AI 代理每天工作階段（session）的紀錄稿（transcripts），加上你的 AI 代理的記憶（memory）狀態，進入「做夢」（定期批次流程），產出更新後的記憶（memory）狀態（新洞見、整理過的結構），再回饋成記憶（memory）狀態；右側寫「隔天的 AI 代理工作階段（session）會自動變得更聰明」。</figcaption></figure>
+<h3>校長會看出什麼 <span class="en">What the head teacher notices</span></h3>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">19:33</a>回到我的比喻，描繪一下實際上可能是什麼樣子。假設審閱所有紀錄稿（transcripts）的校長發現，每個地理科學生都答錯了某一題，全都寫得一塌糊塗。校長在這個例子裡分析記憶儲存，發現其實整個主題都不在課綱裡。所以校長能做的，就是注意到這個模式、查看記憶儲存，然後建議修改課綱，讓隔天這些 AI 代理執行時，就有它們需要的資訊。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">20:12</a>再舉一個例子，老師可能發現某次數學考試所有答案都錯了，而且錯法一樣：所有學生都輸出弧度，但題目要的是角度。不知道有沒有人在英國中學會考（GCSE）數學也遇過這個問題。這時老師能做的，就是給一條指示：計算機應該這樣設定。換到 AI 代理身上，就像從紀錄稿（transcripts）裡發現工具設定有問題，例如你可能注意到某個工具呼叫一直失敗。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">20:43</a>這裡重要的是，我們看那些紀錄稿（transcripts）時，不只看 AI 代理和系統或使用者之間一來一往的回應，也會仔細檢查那些工具呼叫，以及其他所有對 AI 代理表現至關重要的中繼資料（metadata）。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">21:03</a>最後，你也可能發現整群 AI 代理、或者全組織都有的問題。例如大家都用了太多破折號，而你不喜歡，你就會想加一則全組織的公告，或修改脈絡（context），說不要這樣做。希望這讓大家看出，為什麼這可能非常非常有效。</p>
+<h2>在正式環境設計做夢流程 <span class="en">Designing dreaming in production</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">21:25</a>接下來我講一下，在正式環境要怎麼設計這樣的系統。你會有一個記憶儲存的概念，也就是一批記憶（memory）。記憶（memory）本身可能就是放在這個目錄裡的 Markdown 檔。接著你拿一批紀錄稿（transcripts）。就像我說的，裡面混著 AI 代理之間一來一往的內容，以及工具、所用的其他 skill 等等的中繼資料（metadata）。我們的設計是由協調者（orchestrator）派出一群子代理（subagent），去分析所有紀錄稿（transcripts）。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lamis-mukta-agent-dreaming/8012fe061e53.webp" alt="一次做夢的內部流程投影片"><figcaption>全螢幕投影片「Inside a dreaming pass」（一次做夢的內部流程）：① 把輸入記憶儲存（$MEM）複製（clone）成輸出記憶儲存（$MEM_OUT）；② 協調者（Orchestrator）每個工作階段（session）派一個子代理（Subagent），分別讀 Session 1／2／3 的紀錄稿（transcripts）；③ 子代理（subagent）讀寫輸出記憶儲存來重新整理。下方字幕為轉載方燒錄。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">22:07</a>這裡值得一提的是，設計這些系統時，你可以引導這些 AI 代理（不論是寫記憶（memory）的，還是協調做夢的）怎麼處理問題。引導的意思是，你可以告訴它們：在你這個特定情況下，哪些東西我認為重要、相關，哪些不重要、不相關。所以你確實能開始依你的組織去調整記憶（memory）和做夢的流程。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">22:37</a>接著協調者（orchestrator）審閱所有子代理（subagent）的回覆，再判斷哪些模式夠普遍、值得改動記憶（memory）。之後它對記憶儲存逐條提出修改。在我們這邊，正式環境的設計是 AI 代理還會額外附上它發現這個模式的紀錄稿（transcripts），以及一些統計數字，說明這個問題有多普遍、為什麼值得真的去更新記憶儲存。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">23:11</a>這一切都運作得很順。你拿到這份輸出，個人就能決定哪些記憶（memory）修改要接受、哪些要拒絕等等。這樣效果非常好。</p>
+<h3>記憶與做夢並行 <span class="en">Memory and dreaming in parallel</span></h3>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">23:30</a>所以我們有兩個並行的流程。第一個是記憶（memory）：這些 AI 代理用一部分帶內（in-band）的脈絡（context）和帶內（in-band）資源，在它們認為重要的地方寫入記憶（memory）。這樣很好，因為下一次執行、下一個工作階段（session），那個 AI 代理就會更好，所以看到改變的時間比較短。但這些 AI 代理天生就面臨資源互相競爭：要分多少給記憶（memory）、分多少給完成任務，而且視野也不足。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">24:10</a>另一邊是做夢，也就是帶外（out-of-band）流程。它同樣帶來更廣的視野和專屬的資源，也就是專門用來幫 AI 代理學得更好的令牌（token）花費。你可能會想：聽起來好貴，我為什麼要多砸資源在這上面？但如果回頭看剛才建好有效記憶儲存之後看到的改善，其實你會看到不少成本下降，因為 AI 代理更能一次做對（one shot），它們有完成任務需要的更多資訊。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lamis-mukta-agent-dreaming/b791a4493298.webp" alt="統一的記憶系統投影片"><figcaption>全螢幕投影片「A unified memory system」（統一的記憶系統（memory system））：左邊是 Memory（AI 代理工作時即時更新），Agent A／B／C 三個工作階段（session）和 team-memory（deploy.md、flaky-tests.md、repo-layout.md）雙向讀寫；右邊是 Dreaming（工作階段（session）之間的定期批次更新），讀入工作階段（session）紀錄稿（transcripts），負責 Verify（驗證）、Organize（整理）、Enrich（充實）。下方字幕為轉載方燒錄。</figcaption></figure>
+<h2>總結 <span class="en">Summary</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">24:50</a>總結一下。至少，做行得通的簡單做法。脈絡（context）管理對 AI 代理的表現影響非常大。導入像 CLAUDE.md 檔、像 skill 這些東西（相信大家已經聽了很多），再讓 AI 代理自主管理這些系統，就能走得很遠。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">25:16</a>當你考慮把這些擴展到有大量 AI 代理的架構、長時間運作的 AI 代理、會在同一個工作區或程式碼庫上長期持續開發的情況，或非常複雜的領域時，就該開始考慮加一些功能或護欄（guardrails），讓這些 AI 代理能以安全、可驗證、可稽核的方式管理記憶（memory）。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">25:47</a>這裡我也要說，這類做法雖然在程式開發任務上非常有效，但絕不只限於程式開發。像我做簡報時就一直在用記憶（memory），它有我喜歡怎麼寫東西、喜歡什麼樣的投影片等等的脈絡（context），而且會隨時間累積。所以這真的不限於程式開發。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">26:08</a>最後，如果你真的想把迴圈閉起來，就考慮再加一個像我們所說的做夢這樣的帶外（out-of-band）流程，去整併你的記憶（memory）、刪掉不再相關的東西、補上 AI 代理缺少的東西，並清理、整理記憶（memory）系統。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/d73d03f515bf.webp" alt="三個重點投影片"><figcaption>投影片「Three takeaways」（三個重點）：做行得通的簡單做法：一份好的 CLAUDE.md、定義清楚的 skills、AI 代理自己寫的記憶（memory），就能走很遠；為大量、長時間運作的 AI 代理而設計：要上線給一整群 AI 代理用？權限（permissions）設定、版本控管（versioning）、並行控制（concurrency）、可攜性（portability）；加上做夢，在帶外（out-of-band）整併記憶（memory）：在工作階段（session）之間於帶外（out-of-band）整併、整理記憶（memory），也就是驗證、整理、充實。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">26:30</a>最後我想說，我們在脈絡工程（context engineering）上走的這段路，很多事都是在過去這一年才發生的。這仍是一個非常開放的研究與開發領域，我們認為未來有巨大的價值。我們非常期待看到大家為這個領域做出的各種東西和貢獻。所以我鼓勵大家：繼續思考，繼續學習，繼續做夢。謝謝。</p>
+<figure><img loading="lazy" decoding="async" width="1400" height="804" src="img/lamis-mukta-agent-dreaming/821b995c1484.webp" alt="結尾投影片"><figcaption>結尾投影片：「Keep thinking, keep learning, keep dreaming.」（繼續思考，繼續學習，繼續做夢。）Lamis Mukta · Anthropic 技術人員。</figcaption></figure>
+<h2>問答 <span class="en">Q&amp;A</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">27:00</a><strong>主持人：</strong>謝謝，太精彩了，謝謝 Lamis，講得太好了。現場有人要提問嗎？喔，天啊。我先從這邊開始。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">27:14</a><strong>提問者 A：</strong>謝謝您的演講。您有沒有推薦的記憶儲存實作？有沒有哪種記憶儲存的實作想推薦給我們？</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">27:28</a><strong>Lamis：</strong>抱歉，您是說論文，還是……記憶儲存的實作？好。想推薦的。是要解決什麼問題？</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">27:38</a><strong>提問者 A：</strong>嗯，一種是把東西放進我筆電上的檔案，但我在找的是比較企業級的東西。那種情況您建議用什麼解決方案？</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">27:46</a><strong>Lamis：</strong>好。嗯，我在演講裡可能講得比較保留，因為我們不能在演講裡做產品宣傳。不過既然您問了：這些內容很多是參考我們為託管 AI 代理方案打造的記憶（memory）基礎設施所用的架構。所以我講到正式環境記憶（memory）的那些東西，像版本控管（versioning）、雜湊（hash）等等，都可以透過 Claude Managed Agents 的記憶（memory）與做夢 API 使用。如果你想要現成可用的解決方案，我會建議你看那裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">28:33</a><strong>提問者 B：</strong>您前面講到護欄（guardrails）和權限（permissions）。我想我們大多數人大概都讀過 Claude Code 外洩事件和裡面的記憶（memory）部分，做夢那部分絕對是最有意思的內容之一。但如果你有幾百個使用者、各自有不同的權限（permissions）組合，在企業裡要怎麼擴展？做夢是在帶外（out-of-band）進行，脈絡（context）和使用者使用 AI 代理時的脈絡（context）不一樣，要怎麼確保做夢也遵守同樣的護欄（guardrails）？</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">29:08</a><strong>Lamis：</strong>我確認一下我有沒有聽懂：我們對 AI 代理能存取哪些記憶（memory）有一些權限（permissions）設定，然後另外還有一個……</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">29:18</a><strong>Lamis：</strong>嗯，我覺得這兩者可以搭配得很好，因為你在設定做夢流程時，就是由你決定要附上哪些工作階段（session）的紀錄稿（transcripts）。所以你可以建一個流程，對應你在 AI 代理上設的任何權限（permissions）。也就是說，並不是你一啟動做夢工作，它就把某段時間內的所有東西都拿進來。你可以那樣設定，但你也可以只搜尋權限（permissions）組合和你的記憶儲存相同的那些紀錄稿（transcripts），確保兩者一致，不知道這樣說清楚嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">29:55</a><strong>提問者 C：</strong>嗨，謝謝，這場真的非常非常有意思。您前面講到版本控管（versioning）、並行控制（concurrency）、持久性（durability）這些，我覺得很有意思。我們到什麼時候會變成又從第一性原理（first principles）重新發明一次資料庫？</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">30:10</a><strong>Lamis：</strong>對，這是個有意思的觀點。這也提醒了我一件剛才沒講的事：我們在這裡想做的，是找到恰當的分界：哪些讓 AI 代理自主行動，哪些就應該是寫死在代理工作環境（harness）裡的程式化機制。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">30:38</a><strong>Lamis：</strong>所以我想您指的是：一開始我們就只是讓這些 AI 代理寫 Markdown 檔、想提交（commit）什麼就提交（commit）什麼；現在看過哪些基本元件真的好用之後，我們開始考慮把它們寫進代理工作環境（harness）裡。所以講到雜湊（hash）或版本控管（versioning），對，我們是在回到過去證明好用的軟體工程原則，只是用一種讓自主 AI 代理能有效運作、有效互動的方式。所以某種程度上，我們確實又回歸到那些做法。但那是因為我們現在已經有足夠的訊號，知道那些事就應該用非常確定性的方式來做，沒必要重新發明輪子。希望這回答了您的問題。</p>
+<p class="seg"><a class="tc" href="https://x.com/huxlab/status/2133364107047031029">31:20</a><strong>主持人：</strong>太好了。時間已經完全用完了。再次謝謝，請大家再給 Lamis 一次熱烈掌聲。</p>
+</div>
+<div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
+<h2>這支影片在說什麼</h2>
+<p>Anthropic 應用 AI 團隊的 Lamis Mukta 在 AI Native DevCon 倫敦場，講 AI 代理怎麼「記住」事情：從一份 CLAUDE.md 說明檔，一路演進到讓 AI 代理自己讀寫一整個資料夾的記憶（memory）。最後她介紹 Anthropic 的新做法「做夢（dreaming）」：趁 AI 代理沒在工作時，另外派 AI 代理回頭看過去的工作紀錄，整理、修正記憶（memory），讓隔天的 AI 代理變聰明。</p>
+<h2>為什麼值得學</h2>
+<p>很多人覺得 AI 不夠好用，是因為每次都要從頭交代一遍，同樣的錯也一犯再犯。這場演講解釋了原因：模型再聰明，也不知道你的習慣和你公司的規矩，這些要靠脈絡（context）補上。她談的不是怎麼寫提示詞（prompt），而是一套「怎麼讓 AI 越用越懂你」的結構，從個人用到上千個 AI 代理都適用。</p>
+<p class="note">轉載貼文的中文導讀寫「我們內部已經不怎麼寫 prompt 了，寫的是循環」，這不是講者原話；演講本身談的是記憶（memory）與做夢。另外，講者在問答時說明，她講的正式環境做法可透過自家的 Claude Managed Agents 使用，立場上有推廣自家產品的成分。</p>
+<h2>你可以帶走的重點</h2>
+<h3>1. 先做最簡單的：一份寫給 AI 看的說明檔 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">03:18</a></h3>
+<p>Anthropic 的口號是「做行得通的簡單做法」。他們最早的做法，只是一個叫 CLAUDE.md 的 Markdown 文字檔，寫幾條「程式碼放哪裡、我喜歡怎麼做」，在每次開工時塞給 AI 代理看，效果就好得出奇。之後雖然一路演進，但核心沒變：用人看得懂、人和 AI 都能改的純文字檔來當記憶（memory）。就像新同事報到時給他一張「本部門注意事項」，比讓他自己摸索快得多。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
+<title id="t-lt1">AI 代理記憶的四個階段</title>
+<desc id="d-lt1">由上到下四個階段：CLAUDE.md 單一說明檔、記憶工具、skills 技能、整個資料夾由 AI 代理自己讀寫；最後一個階段以藍色強調為目前的最佳做法</desc>
+<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="20" y="10" width="300" height="36" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="36" y="33" font-size="13" fill="#2d3142">① CLAUDE.md</text>
+<text x="310" y="33" text-anchor="end" font-size="12" fill="#5b6b82">一份說明檔</text>
+<path d="M170 46 V56" stroke="#7a8ba3" fill="none"/>
+<rect x="20" y="56" width="300" height="36" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="36" y="79" font-size="13" fill="#2d3142">② memory tool</text>
+<text x="310" y="79" text-anchor="end" font-size="12" fill="#5b6b82">AI 自己決定讀寫</text>
+<path d="M170 92 V102" stroke="#7a8ba3" fill="none"/>
+<rect x="20" y="102" width="300" height="36" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="36" y="125" font-size="13" fill="#2d3142">③ skills</text>
+<text x="310" y="125" text-anchor="end" font-size="12" fill="#5b6b82">需要時才翻開</text>
+<path d="M170 138 V148" stroke="#1d6fb8" fill="none"/>
+<rect x="20" y="148" width="300" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="36" y="173" font-size="13" fill="#1d6fb8">④ memory/ 資料夾</text>
+<text x="310" y="173" text-anchor="end" font-size="12" fill="#2d3142">AI 用 grep 自己找</text>
+
+</svg></div><figcaption>四個階段都用純文字檔，差別在誰來寫、怎麼找。</figcaption></figure>
+
+<h3>2. 書架原則：只看書名，需要才翻開 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">06:20</a></h3>
+<p>說明檔越寫越長，會把 AI 的腦袋塞爆。技能（skills）用的是漸進揭露（progressive disclosure）：AI 代理平常只看每份 skill 開頭幾句的簡介（前置資料，frontmatter），覺得用得上才把整份讀進來。Lamis 的比喻是房間裡的書架：有人突然跟她講法文，她看到架上有本法文字典就拿下來查，不必把七年法文課全背在腦子裡。你整理給 AI 的資料也一樣：每份文件開頭寫清楚「這是什麼、什麼時候用」，比全部貼進對話有效。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
+<title id="t-lt2">書架原則</title>
+<desc id="d-lt2">左邊是書架上的三本書，只看書名；中間箭頭；右邊是打開的一本法文字典，以藍色強調只在需要時才讀全文</desc>
+<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="14" y="20" width="140" height="110" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="84" y="42" text-anchor="middle" font-size="12" fill="#5b6b82">平常：只看書名</text>
+<rect x="30" y="54" width="108" height="20" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="84" y="68" text-anchor="middle" font-size="12" fill="#2d3142">簡報風格</text>
+<rect x="30" y="78" width="108" height="20" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="84" y="92" text-anchor="middle" font-size="12" fill="#1d6fb8">法文字典</text>
+<rect x="30" y="102" width="108" height="20" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="84" y="116" text-anchor="middle" font-size="12" fill="#2d3142">部署步驟</text>
+<path d="M156 88 H182" stroke="#1d6fb8" stroke-width="2" fill="none" marker-end="url(#ah2)"/>
+<rect x="188" y="20" width="140" height="110" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="258" y="42" text-anchor="middle" font-size="12" fill="#1d6fb8">需要時：讀全文</text>
+<text x="258" y="74" text-anchor="middle" font-size="13" fill="#2d3142">法文字典</text>
+<text x="258" y="96" text-anchor="middle" font-size="12" fill="#5b6b82">對話當下才拿出來</text>
+<text x="258" y="116" text-anchor="middle" font-size="12" fill="#7a8ba3">不必背七年法文課</text>
+<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+
+</svg></div><figcaption>平常只掃書名，用得上才讀全文，腦袋不會被塞爆。</figcaption></figure>
+
+<h3>3. 很多 AI 共用一份記憶（memory），就要像管帳一樣有規矩 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">10:56</a></h3>
+<p>一個人用沒問題，但幾千個 AI 代理同時改同一份記憶（memory），就會出事：兩個同時寫會互相蓋掉；某個 AI 寫錯了全公司的共用規則，錯誤會傳給所有 AI 代理；有人用提示注入（prompt injection）故意塞壞東西。她提出四條規矩：版本控管（versioning），每次修改都記下誰、根據哪段對話改的，可以回滾（rollback）；並行控制（concurrency），寫入前後各比對一次雜湊（hash），對不上就重抓再改；權限（permissions），公司共用規則唯讀（read-only），AI 自己的草稿區才能寫；可攜性（portability），記憶（memory）就是檔案加一層 API，換系統也帶得走。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
+<title id="t-lt3">寫入前先比對雜湊</title>
+<desc id="d-lt3">流程：取雜湊、擬好修改、再取一次雜湊、比對是否一致；一致就寫入，以藍色強調；不一致就重新拉取最新內容，用虛線箭頭回到開頭重來</desc>
+<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="20" y="12" width="130" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="85" y="34" text-anchor="middle" font-size="12" fill="#2d3142">① 取雜湊（hash）</text>
+<rect x="190" y="12" width="130" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="255" y="34" text-anchor="middle" font-size="12" fill="#2d3142">② 擬好修改</text>
+<path d="M150 29 H184" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
+<path d="M255 46 V70" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
+<rect x="190" y="76" width="130" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="255" y="98" text-anchor="middle" font-size="12" fill="#2d3142">③ 再取雜湊（hash）</text>
+<path d="M255 110 V134" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
+<rect x="190" y="140" width="130" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="255" y="160" text-anchor="middle" font-size="12" fill="#1d6fb8">一致 → 寫入</text>
+<text x="255" y="178" text-anchor="middle" font-size="12" fill="#5b6b82">不一致 → 不准寫</text>
+<rect x="20" y="140" width="130" height="48" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="85" y="160" text-anchor="middle" font-size="12" fill="#2d3142">重新拉取</text>
+<text x="85" y="178" text-anchor="middle" font-size="12" fill="#5b6b82">最新內容</text>
+<path d="M190 176 H156" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
+<path d="M85 140 V52" stroke="#7a8ba3" stroke-dasharray="4 3" fill="none" marker-end="url(#ah3)"/>
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+
+</svg></div><figcaption>寫入前確認沒人搶先改過；被搶先就重抓最新版再改。</figcaption></figure>
+
+<h3>4. 邊工作邊記筆記，有三個天生的盲點 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">15:30</a></h3>
+<p>讓 AI 代理在工作中順手寫記憶（memory），這叫帶內（in-band）記憶（memory）。它有侷限：第一，AI 一邊趕任務、一邊還要替未來的自己記筆記，兩頭分心；第二，它只看得到這一次對話，看不出「每次都犯同一個錯」這種跨工作階段（session）的模式，也不知道其他 AI 代理踩過什麼坑；第三，記憶（memory）會過時，舊規則沒人清。就像只靠學生自己寫錯題本，永遠看不出全班都錯同一題。</p>
+<h3>5. 「做夢」：下班後，有人專門回頭整理 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">17:50</a></h3>
+<p>解法是另開一個帶外（out-of-band）流程，Anthropic 叫它做夢。它定期批次執行：把現有的記憶（memory）和一段時間內的工作紀錄稿（transcripts）一起交給一個協調者（orchestrator），協調者（orchestrator）派子代理（subagent）各讀一份紀錄稿（transcripts），找出反覆出現的問題，再提出修改建議，附上發生在哪些紀錄稿（transcripts）、有多普遍的統計，最後由人決定接受或拒絕。Lamis 用學校比喻：校長看完全校考卷，發現地理科全班都答錯同一題，原來是課綱漏了這個主題，就補進課綱；數學全班都用弧度不用角度，就發一條「計算機要這樣設定」的通知。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 230" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
+<title id="t-lt4">做夢的循環</title>
+<desc id="d-lt4">循環流程：白天 AI 代理工作，留下紀錄稿；晚上做夢，由協調者派子代理分析，以藍色強調；提出修改並附證據；人審核接受或拒絕；更新記憶；隔天 AI 代理更聰明，虛線箭頭回到白天工作</desc>
+<rect x="4" y="4" width="332" height="222" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="20" y="12" width="140" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="90" y="30" text-anchor="middle" font-size="12" fill="#2d3142">白天：AI 代理工作</text>
+<text x="90" y="45" text-anchor="middle" font-size="12" fill="#7a8ba3">留下工作紀錄</text>
+<path d="M160 32 H186" stroke="#7a8ba3" fill="none" marker-end="url(#ah4)"/>
+<rect x="190" y="12" width="130" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="255" y="32" text-anchor="middle" font-size="13" fill="#1d6fb8">晚上：做夢</text>
+<text x="255" y="49" text-anchor="middle" font-size="12" fill="#2d3142">主 AI 分派多個 AI</text>
+<text x="255" y="64" text-anchor="middle" font-size="12" fill="#2d3142">逐份分析紀錄</text>
+<path d="M255 70 V96" stroke="#1d6fb8" fill="none" marker-end="url(#ah4)"/>
+<rect x="190" y="100" width="130" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="255" y="118" text-anchor="middle" font-size="12" fill="#2d3142">提出修改</text>
+<text x="255" y="133" text-anchor="middle" font-size="12" fill="#7a8ba3">附證據與統計</text>
+<path d="M255 140 V166" stroke="#7a8ba3" fill="none" marker-end="url(#ah4)"/>
+<rect x="190" y="170" width="130" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="255" y="188" text-anchor="middle" font-size="12" fill="#2d3142">人審核</text>
+<text x="255" y="203" text-anchor="middle" font-size="12" fill="#7a8ba3">接受或拒絕</text>
+<path d="M190 190 H164" stroke="#7a8ba3" fill="none" marker-end="url(#ah4)"/>
+<rect x="20" y="170" width="140" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="90" y="188" text-anchor="middle" font-size="12" fill="#2d3142">更新筆記</text>
+<text x="90" y="203" text-anchor="middle" font-size="12" fill="#7a8ba3">隔天直接用上</text>
+<path d="M90 170 V58" stroke="#7a8ba3" stroke-dasharray="4 3" fill="none" marker-end="url(#ah4)"/>
+<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+
+</svg></div><figcaption>白天做事、晚上整理，隔天的 AI 代理自動用上整理好的筆記。</figcaption></figure>
+
+<h3>6. 多花的錢，可能從「一次做對」省回來 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">24:10</a></h3>
+<p>做夢要另外花令牌（token），聽起來很貴。她的回答是：記憶（memory）整理好之後，AI 代理更常一次做對（one shot），花的令牌（token）反而變少，速度和成本都下降。投影片上也列了客戶的說法，例如首次產出的錯誤少 97%，但這些是投影片引用，講者沒有口頭展開。</p>
+<h3>7. 不只寫程式能用 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">25:47</a></h3>
+<p>她特別強調，這套做法不限於程式開發。她自己做簡報也一直用記憶（memory），裡面記著她喜歡的寫法和投影片風格，越用越合她的口味。你給 AI 寫文章、整理會議紀錄、回客服信，都可以這樣累積。</p>
+<h3>8. 規則穩定了，就寫死，不必讓 AI 每次自己判斷 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">30:10</a></h3>
+<p>有觀眾問：版本、並行、持久性這些，不就是在重新發明資料庫嗎？她說是，某種程度上確實在回到軟體工程的老原則。關鍵是找到分界：哪些讓 AI 自己決定，哪些已經證明好用、就應該用固定的程式寫進代理工作環境（harness），不用重新發明輪子。</p>
+<h2>怎麼開始</h2>
+<ol>
+<li>今天就替你最常用的 AI 工具寫一份說明檔（例如 Claude Code 的 CLAUDE.md，或你用的工具裡的自訂指令欄），先寫三條：你是誰、你要的語氣、你最常糾正它的一件事。</li>
+<li>文件多了，就拆成幾份，每份開頭用一兩句寫清楚「這是什麼、什麼時候用」，讓 AI 只在需要時才讀。</li>
+<li>每週找一天幫 AI 「做夢」：把這週的對話翻一遍，找出你重複糾正的地方，補進說明檔；同時刪掉已經過時的規則。</li>
+<li>每次改說明檔前留一份帶日期的舊版，改壞了可以回去，這就是最陽春的版本控管（versioning）。</li>
+</ol>
+
+</div>
+<footer>繁體中文翻譯，僅供個人閱讀。原片：AI Native Dev（AI Native DevCon 2026 倫敦場演講，講者 Lamis Mukta；X 轉載：Hux @huxlab）〈Lamis Mukta - Learning while you sleep: Beyond memory to dreaming - AI Native DevCon June 2026〉。</footer>
+</main></body></html>
