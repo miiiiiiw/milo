@@ -23,7 +23,7 @@ Grok Bot ──寫入──▶ grokbot-inbox 的 insights/<slug>/（index.html�
 |---|---|
 | `sync.mjs` | 檢查與轉換。用法：`node _insights/sync.mjs <收件匣的 insights 資料夾> <報告.md>`，在 repo 根目錄執行 |
 | `dest-map.json` | Claude 維護的對照表：`"slug": "資料夾"`，依 slug 排序 |
-| `sources.json` | 已上架的洞見：放在哪個資料夾、收件匣版本的 sha256、上傳的圖檔；沒變就略過 |
+| `sources.json` | 已上架的洞見：放在哪個資料夾、收件匣版本的 sha256、網站上的圖檔（`files`）；沒變就略過 |
 | `rejected.json` | 目前未通過的洞見與原因 |
 
 交件規格（給 Grok Bot）在收件匣的 `insights/README.md`；改 `sync.mjs` 的檢查規則時兩邊要一起改。
@@ -59,6 +59,8 @@ Grok Bot ──寫入──▶ grokbot-inbox 的 insights/<slug>/（index.html�
 - **不橫向捲動**：段落、表格裡的行內程式碼與連結在手機上自動斷行。
 - **進度條、標籤**：沿用共用的 `PROGRESS_CSS`／`PROGRESS_JS`／`TAGS_CSS`，標籤放在頁首最後面。**共用的 `scripts/page-enhance.mjs` 不修改。**
 - **暗色模式**：改寫範本的 CSS 變數（`--bg`、`--card`、`--ink`、`--mute`、`--line`、`--acc`、`--acc2`、`--good`、`--warn`，另有 `--tint`、`--th`、`--code-bg`、`--code-ink`），配色取自導覽頁暗色；圖片降到 0.88 亮度。跟著導覽頁 ◐ 切換（`localStorage` 的 `cab:theme`），沒設定時跟隨系統。報告出現「⚠️ 暗色模式可能未涵蓋」時，在 `DARK_EXTRA` 補規則或把顏色加進 `DARK_OK`，用 Playwright（colorScheme: dark）截圖確認。
+- **圖片轉 WebP**：jpg／png 用 sharp 轉成 WebP（最寬 1600px，jpg 品質 80、png 90），和原文學習同一套做法；轉完反而變大就保留原檔。網站檔名是 `<slug>-<原檔名>.webp`，`<img>` 補上寬高。收件匣的原檔不動，Grok 照常交 jpg／png（2026-12-19，圖片太大造成手機載入很慢、甚至失敗）。
+- **第一張圖優先**：第一張（通常是封面）`loading="eager" fetchpriority="high"`，其餘捲到才載入。
 - **圖片捲到才載入**：每個 `<img>` 都加 `loading="lazy"`（燈箱裡的大圖也是），打開頁面只先下載眼前那幾張。
 - **洞見互連**：收件匣的 `../<slug>/`（或 `../<slug>/index.html`）改成 `../<資料夾>/<slug>.html`。連到收件匣沒有的洞見時報告會提醒。
 - **系列**：交件寫 `<meta name="series" content="系列名稱">` 與 `<meta name="series-order" content="1">`，同名的洞見組成一個系列（依 order，再依 slug 排序；只收已上線或這次會通過的洞見）。同步時在標題下方加「系列：名稱（n/N）」、正文最後加系列目錄，系列名稱也自動加進標籤。系列的名稱、順序或任一篇標題變了，同系列的每一篇都會重新產生目錄，報告標「系列目錄更新」。系列可以跨資料夾。

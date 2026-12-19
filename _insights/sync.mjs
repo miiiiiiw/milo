@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
+import sharp from "sharp";
 import { FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS } from "../scripts/page-enhance.mjs";
 
 const [inboxDir, reportPath] = process.argv.slice(2);
@@ -33,7 +34,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的洞見下次執行會重新套用
-const VERSION = 5;
+const VERSION = 6;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -223,10 +224,12 @@ function folderSha(dir) {
 }
 
 // ── 轉換 ──
-function transform(html, { slug, folderName, topic, date, description, keywords, destOf, series }) {
+function transform(html, { slug, folderName, topic, date, description, keywords, destOf, series, imgs }) {
   let s = publicHtml(html);
   // 圖片捲到才載入：燈箱裡的大圖平常是藏起來的，沒有 lazy 會在一打開頁面就全部下載，和眼前的圖搶頻寬
   s = s.replace(/<img\b(?![^>]*\sloading=)/gi, '<img loading="lazy" decoding="async"');
+  // 第一張圖（通常是封面）立刻載入並優先下載
+  s = s.replace(/<img loading="lazy" decoding="async"/i, '<img loading="eager" fetchpriority="high" decoding="async"');
   // 洞見互連：收件匣的 ../<slug>/ 或 ../<slug>/index.html → milo 的 ../<資料夾>/<slug>.html（頁面都在第一層資料夾）
   s = s.replace(/(\shref=["'])\.\.\/([a-z0-9-]+)\/(?:index\.html)?(#[^"']*)?(["'])/gi, (m, a, t, h = "", b) => `${a}../${destOf(t)}/${t}.html${h}${b}`);
   s = setMeta(s, "date", date);
@@ -238,7 +241,13 @@ function transform(html, { slug, folderName, topic, date, description, keywords,
   if (KICKER_RE.test(s)) s = s.replace(KICKER_RE, kick);
   else s = s.replace(/<h1[\s>]/i, (m) => `${kick}\n${m}`);
   // 攤平：web/xx.jpg → img/<slug>-xx.jpg
-  s = s.replace(/(\s(?:src|href)=["'])web\/([^"']+)(["'])/gi, (m, a, n, b) => `${a}img/${slug}-${n}${b}`);
+  // 檔名依轉檔結果（多半變成 .webp）；<img> 補上寬高，下載過程中版面不跳動
+  s = s.replace(/(\s(?:src|href)=["'])web\/([^"']+)(["'])/gi, (m, a, n, b) => `${a}img/${imgs[n]?.file || `${slug}-${n}`}${b}`);
+  s = s.replace(/<img\b[^>]*>/gi, (tag) => {
+    const src = (tag.match(/\ssrc=["']img\/([^"']+)["']/i) || [])[1];
+    const im = src && Object.values(imgs).find((x) => x.file === src);
+    return im && !/\swidth=/i.test(tag) ? tag.replace(/^<img\b/i, `<img width="${im.w}" height="${im.h}"`) : tag;
+  });
   // 表格：寫入欄名，讓手機版能排成卡片（只加屬性，內容不動）
   s = s.replace(/<table(\s[^>]*)?>([\s\S]*?)<\/table>/gi, (m, a = "", body) => {
     const trs = [...body.matchAll(/<tr[^>]*>[\s\S]*?<\/tr>/gi)].map((x) => x[0]);
@@ -364,22 +373,41 @@ for (const slug of ls(inboxDir)) {
   const description = metaOf(html, "description") || (tldr ? strip(tldr).slice(0, 120) : "");
   const kw = [...(metaOf(html, "keywords") || "").split(/[,，]/), seriesFor[slug]?.name || ""].map((x) => x.trim())
     .filter((x, i, a) => x && a.findIndex((y) => norm(y) === norm(x)) === i);
-  const out = transform(html, { slug, folderName, topic, date, description, keywords: kw.join(", "), destOf, series: seriesFor[slug] });
+  // 圖片：jpg／png 轉成 WebP（最寬 1600px，和原文學習同一套做法）；轉完反而變大就保留原檔。頁面沒用到的圖不上傳
+  const srcImgs = ls(path.join(dir, "web"));
+  const keep = srcImgs.filter((n) => c.used.has(n));
+  const imgs = {};
+  let before = 0, after = 0;
+  for (const n of keep) {
+    const src = path.join(dir, "web", n);
+    const orig = fs.readFileSync(src);
+    const base = n.replace(/\.[a-z]+$/i, "");
+    let buf = orig, file = `${slug}-${n}`;
+    if (/\.(jpe?g|png)$/i.test(n)) {
+      const webp = await sharp(orig).rotate().resize({ width: 1600, withoutEnlargement: true }).webp({ quality: /\.png$/i.test(n) ? 90 : 80 }).toBuffer();
+      if (webp.length < orig.length) { buf = webp; file = `${slug}-${base}.webp`; }
+    }
+    const meta = await sharp(buf).metadata();
+    imgs[n] = { file, buf, w: meta.width, h: meta.height };
+    before += orig.length; after += buf.length;
+  }
+  const out = transform(html, { slug, folderName, topic, date, description, keywords: kw.join(", "), destOf, series: seriesFor[slug], imgs });
   for (const [, t] of html.matchAll(/\shref=["']\.\.\/([a-z0-9-]+)\//gi)) if (!isDir(path.join(inboxDir, t))) notes.push(`- \`${slug}\`：⚠️ 連到 \`../${t}/\`，但收件匣沒有這則洞見，連結會失效`);
 
   // 寫入：<資料夾>/<slug>.html 與 <資料夾>/img/<slug>-*（移除收件匣已不存在的舊圖）
   const imgDir = path.join(dest, "img");
   fs.mkdirSync(imgDir, { recursive: true });
-  const srcImgs = ls(path.join(dir, "web"));
-  const keep = srcImgs.filter((n) => c.used.has(n));
-  for (const n of prev?.images || []) if (!keep.includes(n)) { const p = path.join(imgDir, `${slug}-${n}`); if (fs.existsSync(p)) fs.rmSync(p); }
-  // 頁面沒用到的圖不上傳（圖會永久留在 git 歷史裡）
-  for (const n of srcImgs) if (c.used.has(n)) fs.copyFileSync(path.join(dir, "web", n), path.join(imgDir, `${slug}-${n}`));
+  const files = Object.values(imgs).map((x) => x.file);
+  // 移除上一版留下、這次不再使用的圖（舊紀錄 images 是收件匣檔名，files 是網站檔名）
+  const prevFiles = prev?.files || (prev?.images || []).map((n) => `${slug}-${n}`);
+  for (const f of prevFiles) if (!files.includes(f)) { const p = path.join(imgDir, f); if (fs.existsSync(p)) fs.rmSync(p); }
+  for (const x of Object.values(imgs)) fs.writeFileSync(path.join(imgDir, x.file), x.buf);
+  if (after < before) notes.push(`- \`${slug}\`：圖片 ${(before / 1024).toFixed(0)} KB → ${(after / 1024).toFixed(0)} KB`);
   fs.writeFileSync(page, out);
   for (const n of srcImgs) if (!c.used.has(n)) notes.push(`- \`${slug}\`：\`web/${n}\` 沒有被頁面使用，不上傳`);
 
   const formatOnly = prev?.sha256 === sha;
-  sources[slug] = { dest, sha256: sha, v: VERSION, ...(sig ? { series: sig } : {}), images: keep, synced: taipeiDay(new Date()) };
+  sources[slug] = { dest, sha256: sha, v: VERSION, ...(sig ? { series: sig } : {}), files, synced: taipeiDay(new Date()) };
   changed++;
   const kind = !exists ? "新增" : !formatOnly ? "內容更新" : prev?.v === VERSION ? "系列目錄更新" : "格式重新套用";
   rows.push(`| ✓ | \`${slug}\` | ${esc(c.title)} | ${esc(folderName)}（\`${dest}/\`） | ${kind}（${date}） |`);
