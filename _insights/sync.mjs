@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { PROGRESS_CSS, PROGRESS_JS, TAGS_CSS } from "../scripts/page-enhance.mjs";
+import { FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS } from "../scripts/page-enhance.mjs";
 
 const [inboxDir, reportPath] = process.argv.slice(2);
 if (!inboxDir || !reportPath) { console.error("用法：node _insights/sync.mjs <收件匣的 insights 資料夾> <報告.md>"); process.exit(2); }
@@ -33,7 +33,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的洞見下次執行會重新套用
-const VERSION = 4;
+const VERSION = 5;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -92,6 +92,16 @@ const CSS =
   ".ins-series-nav ol{margin:8px 0 0;padding-left:1.4em}.ins-series-nav li{margin:4px 0;line-height:28px}" +
   ".ins-series-nav a{color:var(--acc,#B5532E)}.ins-series-nav li[aria-current]{font-weight:700;color:var(--ink,#2A2522)}\n" +
   ".page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:var(--mute,#7A7066)}\n";
+
+// 字型與字級：直接沿用原文學習／影片學習的 TYPE_CSS（2026-12-19 與使用者確認），
+// 再補洞見範本特有的地方：標題與引文原本用襯線字、表格與參考文獻用 em 縮放，一律改回規範的字型與字級
+const INS_TYPE_CSS =
+  "/* ── 激盪洞見：補齊 milo 字型規範（收件匣同步自動加入，請勿手改） ── */\n" +
+  "h1,h2,h3,h4,blockquote,blockquote p,.meta,.sub,.tldr,figcaption{font-family:inherit}\n" +
+  ".sub{font-size:16px;line-height:28px;font-weight:400}\n" +
+  "table{font-size:14px;line-height:22px}\n" +
+  "ol.refs,.refs{font-size:14px;line-height:24px}\n" +
+  "blockquote p:last-child{font-size:14px;line-height:24px}\n";
 
 // 暗色配色：取自 milo 導覽頁的暗色變數，對應洞見範本（insights/_template）的 CSS 變數。
 // 範本以外寫死的顏色，報告會列出「⚠️ 暗色模式可能未涵蓋」，在 DARK_EXTRA 補（選擇器 → 暗色樣式）。
@@ -272,8 +282,8 @@ function transform(html, { slug, folderName, topic, date, description, keywords,
   // 進度條以整篇正文計算（共用腳本會找 id 以 panel- 開頭的元素）
   s = s.replace(/<article(\s[^>]*)?>/i, (m, a = "") => (/\sid=/.test(a) ? m : `<article id="panel-article"${a}>`));
   const i = s.search(/<\/style>/i);
-  s = s.slice(0, i) + CSS + DARK_CSS + PROGRESS_CSS + TAGS_CSS + s.slice(i);
-  s = s.replace(/<\/head>/i, THEME_JS + PROGRESS_JS + TAGS_JS + "\n</head>");
+  s = s.slice(0, i) + CSS + TYPE_CSS + INS_TYPE_CSS + DARK_CSS + PROGRESS_CSS + TAGS_CSS + s.slice(i);
+  s = s.replace(/<\/head>/i, FONT_LINK + THEME_JS + PROGRESS_JS + TAGS_JS + "\n</head>");
   return s;
 }
 
