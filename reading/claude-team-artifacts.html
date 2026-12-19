@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude Code 團隊如何使用 Artifacts（How the Claude Code team uses Artifacts）</title><meta name="date" content="2026-12-18"><meta name="category" content="build">
+<meta name="description" content="Claude Code 團隊說明如何區分短期產物與長效產物，並用例行任務與即時資料讓長效產物保持最新">
+<meta name="keywords" content="原文學習, Claude Code, 產物, Artifacts, 例行任務, Kevin Martin, ClaudeDevs">
+<meta name="kicker" content="Kevin Martin">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}.meta p{margin:2px 0}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}h2 .en{display:block;font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}h3 .en{display:block;font-size:14.5px;color:#777;font-weight:500}
+figure{margin:22px 0}figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:6px}
+a{color:#1d6fb8}li{margin:6px 0}
+pre,code{font-family:'SFMono-Regular',Menlo,Consolas,monospace}pre{background:#0f1720;color:#e6edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.6}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}#r-tk:checked~#panel-takeaways{display:block}#r-tk:checked~#panel-translation{display:none}
+.meta a[href*="/status/"]{word-break:break-all}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+blockquote{margin:16px 0;padding:8px 14px;border-left:3px solid #1d9bf0;background:#f3f8fc;color:#1a1a1a}
+blockquote p{margin:6px 0}
+blockquote .src{font-size:14px;color:#666}
+.cta{background:#f3f8fc;border-left:3px solid #1d9bf0;padding:12px 14px;margin:22px 0;font-size:16px}
+.code{margin:16px 0}.code-lab{font-size:12.5px;color:#5a6580;margin:0 0 4px;font-weight:600}.code pre{margin:0;white-space:pre-wrap;word-break:break-word}
+p code,li code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.88em}
+h4{font-size:17px;margin:22px 0 8px}h4 .en{display:block;font-size:13.5px;color:#777;font-weight:500}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}.tbl{table-layout:fixed}.tbl th:nth-child(1){width:26%}.tbl th:nth-child(2){width:37%}.tbl td{overflow-wrap:anywhere}
+.tbl th,.tbl td{border:1px solid #e3e6ea;padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{background:#f3f8fc;font-weight:600}
+.tbl tr:nth-child(even) td{background:#fafbfc}
+.flow{background:#f3f8fc;border-radius:6px;padding:10px 12px;font-size:15px;line-height:1.7;color:#1d3a5c}
+figure img.img-sm{width:auto;max-width:100%;margin:0 auto}
+.zh-note{background:#f3f8fc;border-radius:6px;padding:8px 12px;margin:12px 0;font-size:15px}.zh-note summary{cursor:pointer;font-weight:600;color:#1d3a5c}
+.tn{font-size:14.5px;color:#5a6580;background:#fafbfc;border-left:3px solid #c9d3de;padding:6px 10px;margin:12px 0}
+.fit{font-size:15px;color:#3a4a5c;margin:4px 0 8px}
+.orig{display:block;font-size:14.5px;color:#666;margin-top:4px;font-style:italic}
+.tbl.t4{min-width:600px;table-layout:auto}.tbl.t4 th{width:auto!important}
+.lead{font-size:18px}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 暗色模式（原文學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) h4 .en,:root:not([data-theme="light"]) blockquote .src,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) hr{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .cta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root:not([data-theme="light"]) .fit{color:#a9a291}:root:not([data-theme="light"]) .orig{color:#8a8373}:root:not([data-theme="light"]) .qa-sub{color:#a9a291}:root:not([data-theme="light"]) .tweet .emb-note,:root:not([data-theme="light"]) .emb-note{color:#8a8373}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) th,:root:not([data-theme="light"]) td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th,:root:not([data-theme="light"]) .tbl td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .tbl tr:nth-child(even) td{background:#26231c}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note summary{color:#cfe0f2}:root:not([data-theme="light"]) th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .xpost{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .xpost .who{color:#a9a291}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [fill="#f5f8fb" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#e4e7ec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#9aa8bd" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#b9b2a6" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#d5d9e0" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8d99ae" i]{fill:#7a7466}:root:not([data-theme="light"]) svg [stroke="#8d99ae" i]{stroke:#7a7466}:root:not([data-theme="light"]) svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#eceff3" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#eceff3" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#d5dbe3" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#b9c3d3" i]{fill:#4a4d55}:root:not([data-theme="light"]) svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root:not([data-theme="light"]) svg [fill="#9fb0c8" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#8a93a6" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a93a6" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ad" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ad" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#6b7790" i]{fill:#9a9384}:root:not([data-theme="light"]) svg [stroke="#6b7790" i]{stroke:#9a9384}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#fafbfc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafbfc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#e8f2fc" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root:not([data-theme="light"]) svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root:not([data-theme="light"]) svg [fill="#7da9d6" i]{fill:#7db4e6}:root:not([data-theme="light"]) svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root:not([data-theme="light"]) svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root:not([data-theme="light"]) svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root:not([data-theme="light"]) svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [fill="#5b88a9" i]{fill:#8db4d4}:root:not([data-theme="light"]) svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root:not([data-theme="light"]) svg [fill="#ffb86b" i]{fill:#d9a066}:root:not([data-theme="light"]) svg [stroke="#ffb86b" i]{stroke:#d9a066}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#9ec3e6" i]{fill:#3d5a75}:root:not([data-theme="light"]) svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root:not([data-theme="light"]) svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [fill="#c9d3de" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#c9d3de" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#2e7d4f" i]{fill:#5fbf80}:root:not([data-theme="light"]) svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root:not([data-theme="light"]) svg [fill="#b23b3b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#b23b3b" i]{stroke:#ff7a63}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] h4 .en,:root[data-theme="dark"] blockquote .src,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer,:root[data-theme="dark"] hr{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta,:root[data-theme="dark"] .cta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root[data-theme="dark"] .fit{color:#a9a291}:root[data-theme="dark"] .orig{color:#8a8373}:root[data-theme="dark"] .qa-sub{color:#a9a291}:root[data-theme="dark"] .tweet .emb-note,:root[data-theme="dark"] .emb-note{color:#8a8373}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th,:root[data-theme="dark"] .tbl td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .tbl tr:nth-child(even) td{background:#26231c}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note summary{color:#cfe0f2}:root[data-theme="dark"] th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .xpost{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .xpost .who{color:#a9a291}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [fill="#f5f8fb" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#e4e7ec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#9aa8bd" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#b9b2a6" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#d5d9e0" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8d99ae" i]{fill:#7a7466}:root[data-theme="dark"] svg [stroke="#8d99ae" i]{stroke:#7a7466}:root[data-theme="dark"] svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#eceff3" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#eceff3" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#d5dbe3" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#b9c3d3" i]{fill:#4a4d55}:root[data-theme="dark"] svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root[data-theme="dark"] svg [fill="#9fb0c8" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#8a93a6" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a93a6" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ad" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ad" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#6b7790" i]{fill:#9a9384}:root[data-theme="dark"] svg [stroke="#6b7790" i]{stroke:#9a9384}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#fafbfc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafbfc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#e8f2fc" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root[data-theme="dark"] svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root[data-theme="dark"] svg [fill="#7da9d6" i]{fill:#7db4e6}:root[data-theme="dark"] svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root[data-theme="dark"] svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root[data-theme="dark"] svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root[data-theme="dark"] svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [fill="#5b88a9" i]{fill:#8db4d4}:root[data-theme="dark"] svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root[data-theme="dark"] svg [fill="#ffb86b" i]{fill:#d9a066}:root[data-theme="dark"] svg [stroke="#ffb86b" i]{stroke:#d9a066}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#9ec3e6" i]{fill:#3d5a75}:root[data-theme="dark"] svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root[data-theme="dark"] svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [fill="#c9d3de" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#c9d3de" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#2e7d4f" i]{fill:#5fbf80}:root[data-theme="dark"] svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root[data-theme="dark"] svg [fill="#b23b3b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#b23b3b" i]{stroke:#ff7a63}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body>
+<main>
+<p class="eyebrow page-kicker">原文學習 · Kevin Martin</p><h1>Claude Code 團隊如何使用 Artifacts</h1>
+<p class="en-title">原文標題：How the Claude Code team uses Artifacts</p>
+<div class="meta">
+<div class="meta">
+<p><strong>作者：</strong>Kevin Martin（Claude Code @ Anthropic）</p>
+<p><strong>原文：</strong><a href="https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts">https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts</a></p>
+<p><strong>日期：</strong>2026-12-16</p>
+<p><strong>來源貼文：</strong>ClaudeDevs（<a href="https://x.com/ClaudeDevs/status/2133640119160598638">@ClaudeDevs</a>）2026-12-18 03:07（台北時間）的 X 貼文，內容是指向本文的連結；貼文全文也已翻譯於文首</p>
+<p><strong>備註：</strong>原文為英文。繁體中文翻譯，僅供個人閱讀。</p>
+</div>
+
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<nav class="tabs">
+<label for="r-tl" class="tl">原文翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</nav>
+<section class="panel" id="panel-translation" role="tabpanel">
+<blockquote>
+<p>Claude Code 團隊使用產物（artifacts）來檢驗假設、敲定設計決策、追蹤即時 KPI，並運作一個會自行更新的審查佇列（review queue）。</p>
+<p>我們整理了範例，以及我們如何決定哪些產物（artifacts）要保留：</p>
+<p><a href="https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts">https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts</a></p>
+<p class="src">——ClaudeDevs（<a href="https://x.com/ClaudeDevs/status/2133640119160598638">@ClaudeDevs</a>）的 X 貼文，2026-12-18 03:07（台北時間）</p>
+</blockquote>
+<p class="tn">譯者說明：這則貼文只是一個指向 claude.com 官方文章的連結，上面是貼文全文的翻譯；以下接著翻譯它所連結的文章〈How the Claude Code team uses Artifacts〉全文。原文頁面底部的「Keep exploring」推薦文章、銷售與電子報訂閱區塊屬於網站版位，未納入。</p>
+<figure>
+<img decoding="async" src="img/claude-team-artifacts/9a5ea73e30c6.webp" width="1600" height="840" alt="文章封面：米色底上的白色幾何圖形，搭配黑色手繪線條">
+<figcaption>原文封面圖（社交分享圖），為抽象插畫，圖中沒有文字。</figcaption>
+</figure>
+
+<p class="lead">有些產物（artifacts）只在短時間內派得上用場，有些則會成為團隊一再回頭使用的長期工具。本文說明 Claude Code 團隊如何區分這兩者，並讓長期使用的那些保持最新。</p>
+
+<p>十月時，Claude Code 團隊建立並分享了一個「Project Tracker」產物（artifact），裡面記錄了團隊的整體目標、里程碑、負責人和規則。同一天，我們請 Claude 做了另一個產物（artifact）：一份會議簡報（meeting brief），幫我們為專案的第一階段做準備。那場會議之後，我們就再也沒打開過那份會議簡報（meeting brief），但我們持續更新並查閱那個追蹤表。它是一個持續更新的單一事實來源（source of truth）。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/793b7a8d183f.webp" width="920" height="575" alt="Project Tracker 產物截圖：以地形圖為背景的 Fennimoor Offline mode 專案路線圖，列出行動項目、變更紀錄與團隊規則">
+<figcaption>一個 Project Tracker 產物（artifact），顯示團隊的目標、里程碑、負責人和規則。圖中文字：FENNIMOOR · PROJECT ROUTE · 55 DAYS IN, 57 TO GO＝FENNIMOOR · 專案路線 · 已進行 55 天，還剩 57 天；Offline mode＝離線模式；change by the routine／by a person／action item due＝由例行任務（routine）變更／由人變更／行動項目到期；Today Mon Nov 30＝今天，11 月 30 日週一；3 Shared notebooks offline＝3 共用筆記本離線；A-17 at risk＝A-17 有風險；opened a note offline＝開啟離線筆記；of weekly users · goal 40%＝佔每週使用者 · 目標 40%；edits lost＝遺失的編輯；sync success · goal 100%＝同步成功率 · 目標 100%；to sync after reconnect＝重新連線後完成同步；goal under 5 s · met＝目標 5 秒內 · 已達成；ACTION ITEMS＝行動項目；CHANGE LOG＝變更紀錄；next run＝下次執行；changes since Oct 6＝10 月 6 日以來的變更；Refreshed today, 8:00 AM, by the weekday routine in Claude Tag＝今天上午 8:00 由 Claude Tag 的平日例行任務（routine）重新整理；TEAM RULES＝團隊規則；Cite items by number＝以編號引用項目；Link this page, never paste a copy＝連結到這一頁，絕不要貼上副本；Change it here first＝先在這裡修改。</figcaption>
+</figure>
+
+<p>在 Claude 為我們建立產物（artifact）之前，我們會先問它能保持相關多久。長效產物（living artifact），也就是團隊仰賴的那種，需要有負責人和維護，而我們常透過例行任務（routine）（Claude 按排程執行的任務）把這件事交給 Claude。短期產物（ephemeral artifact）下週就沒人會打開，不需要這種程度的關注。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/f1e2fa60ca93.webp" width="920" height="575" alt="會議簡報產物截圖：左側是 Phase 1 kickoff brief 的三項決策，右側是會議計時錶面">
+<figcaption>一份用來準備專案第一階段的會議簡報（meeting brief）產物（artifact）。圖中文字：Phase 1 kickoff brief＝第一階段啟動會議簡報；START TIMER＝開始計時；Can anyone open a note with no signal by November 3?＝到 11 月 3 日之前，任何人都能在沒有訊號的情況下打開筆記嗎？；THREE DECISIONS 20 MIN, FROM 10:15 AM＝三項決策，20 分鐘，從上午 10:15 開始；LEAD＝負責人；Which notes go on the phone?＝哪些筆記要放進手機？；How do we show you're offline?＝我們要怎麼顯示你處於離線狀態？；What counts as working?＝什麼才算有效？；Snapshot Oct 6, 9:10 AM＝快照（snapshot），10 月 6 日上午 9:10；Owners and dates＝負責人與日期；Goals and rules＝目標與規則；Decision 2 starts＝決策 2 開始；Quiet banner＝低調橫幅；Field team feedback＝現場團隊回饋。</figcaption>
+</figure>
+
+<p>本文介紹我們團隊製作的兩種產物（artifacts）、各自的例子、例行任務（routines）和即時資料如何讓長效產物（living artifacts）保持最新，以及丟棄短期產物（ephemeral artifacts）之前應該從中保存什麼。</p>
+
+<h2 id="ask-how-long">先問產物能保持相關多久<span class="en">Ask how long an artifact will stay relevant</span></h2>
+
+<p><a href="https://claude.com/features/artifacts">產物（artifact）</a>（在新分頁開啟）是 Claude 為你做的任何東西。它可以是文件、儀表板（dashboard）、原型（prototype），或一個小型互動工具。雖然你可以建立的產物（artifacts）類型很多，但我們發現它們通常可以分成兩類：</p>
+<ol>
+<li>短期產物（ephemeral artifacts）只在短時間內有用，不會被維護，隨著時間推移就被擱置了。</li>
+<li>長效產物（living artifacts）在很長一段時間內都能提供持續的價值，會經常被維護或連接到即時資料，並且常被查閱或檢視。</li>
+</ol>
+
+<p>要快速判斷一個產物（artifact）屬於哪一類，只要問：「這個產物（artifact）會保持相關多久？」</p>
+
+<p>兩種產物（artifacts）我們都做了很多，有時它們會從一類開始，後來逐漸變成另一類。下表顯示它們的差異：</p>
+
+<div class="tbl-wrap"><table class="tbl">
+<caption>比較短期與長效產物（Comparing ephemeral vs living artifacts）</caption>
+<thead><tr><th></th><th>短期（Ephemeral）</th><th>長效（Living）</th></tr></thead>
+<tbody>
+<tr><td>用途（Job）</td><td>支援單一時刻，例如一場會議或一次審查</td><td>支援持續進行的工作，例如一個專案或一次產品推出</td></tr>
+<tr><td>誰會打開（Who opens it）</td><td>你和其他少數幾個人，而且只在那個時間點</td><td>有人會持續回頭查看，即使只有你自己</td></tr>
+<tr><td>資料（Data）</td><td>一份快照（snapshot）</td><td>透過 Claude Data 保持即時，或由例行任務（routine）重新整理，並顯示上次重新整理的時間</td></tr>
+<tr><td>維護（Upkeep）</td><td>不需要</td><td>一位指定的負責人，或一個例行任務（routine）</td></tr>
+<tr><td>何時結束（Ends when）</td><td>有人根據它採取行動之後</td><td>產物（artifact）所支援的計畫結束時</td></tr>
+<tr><td>例子（Examples）</td><td>會議簡報（meeting brief）或頁面、推出時程表、審查簡報（review brief）、模擬稿（mockup）</td><td>計畫或專案追蹤表、常設儀表板（standing dashboard）、參考頁面</td></tr>
+</tbody>
+</table></div>
+
+<h2 id="ephemeral">短期產物服務短期目的<span class="en">Ephemeral artifacts serve a short-term purpose</span></h2>
+
+<p>我們為單一、通常很短暫的目的建立短期產物（ephemeral artifacts），例如檢驗一個假設或向審查者做簡報。以下是幾個例子：</p>
+
+<h3 id="testing-a-hypothesis">檢驗假設<span class="en">Testing a hypothesis</span></h3>
+
+<p>我們團隊的一位工程師想看看產品推出時，時間都花在哪裡。Claude 建立了一個時程表產物（artifact）幫他視覺化。有些長條比其他長條長很多，這讓那位工程師提出了一個假設，但當他請 Claude 檢查他的假設時，結果發現假設是錯的。</p>
+
+<p>這個產物（artifact）在 Claude 檢查假設時重新整理了一次，然後就沒有再更新過。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/802737644756.webp" width="920" height="575" alt="時程表產物截圖：行動產品推出的九項變更，從 PR 開啟到推送給 100% 使用者的時間軸">
+<figcaption>一個時程表產物（artifact），顯示產品推出期間時間如何分配。圖中文字：MOBILE ROLLOUTS＝行動版推出；Nine changes, from PR opened to 100% of users＝九項變更，從 PR 開啟到推送給 100% 的使用者；Order by Opened／Length／Size＝排序方式：開啟時間／長度／大小；The slow ones weren't big. They missed the train.＝慢的那些並不大，它們是錯過了班次；DANIEL'S HUNCH＝Daniel 的直覺；The long ones are big changes stuck in review.＝拖很久的是卡在審查中的大變更；CLAUDE'S CHECK＝Claude 的檢查；days the slow three waited for a cut＝最慢的三項等待發布批次的天數；average days in review, slow three vs the rest＝平均審查天數，最慢的三項與其他項相比；longest of nine: where the three biggest changes rank＝九項中最長的：三個最大的變更排在哪裡；Lines changed＝變更行數；days waiting＝等待天數；Review／QA／Waiting for the cut／Staged rollout＝審查／QA／等待發布批次／分階段推出；Source: PR history and the release log, mobile repo＝來源：行動版儲存庫的 PR 紀錄與發布紀錄；Snapshot … refreshed once at 3:40 PM＝快照（snapshot）……於下午 3:40 重新整理過一次。</figcaption>
+</figure>
+
+<h3 id="temporary-catch-all">暫時的彙整處<span class="en">A temporary catch-all</span></h3>
+
+<p>十月時，我們邀請一些 Claude Code 社群成員到我們的辦公室。我們想直接聽使用者說說他們如何運用 Claude Code，以及產品可以在哪些方面改進。當來賓提供意見回饋時，我們讓 Claude 把它加進同一個產物（artifact）。到了晚上結束時，所有意見都集中在同一個地方，並按類別整理好，讓我們能找出共同的主題並開始採取行動。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/fa2ad79e56b2.webp" width="920" height="575" alt="社群活動意見回饋產物截圖：63 則來賓意見依時間排列，並分流到離線與同步、照片與地圖、分享、搜尋四個主題">
+<figcaption>一個彙整社群活動意見回饋的產物（artifact）。圖中文字：Community night feedback＝社群之夜意見回饋；Offline won the night.＝離線是今晚的贏家；63 notes from 24 guests＝來自 24 位來賓的 63 則意見；Just added＝剛剛新增；If two of us edit one note offline, whose edit wins?＝如果我們兩人在離線時編輯同一則筆記，誰的編輯會勝出？；Offline and sync＝離線與同步；Photos and maps＝照片與地圖；Sharing＝分享；Search＝搜尋；One thread is one note.＝一條線代表一則意見。</figcaption>
+</figure>
+
+<p>我們在 Claude Meetings（beta）的白板（whiteboard）上也這樣做。當我們和 Claude 一起加入通話時，我們會請它開一個白板（whiteboard），這樣我們就能把正在進行的討論視覺化，並追蹤大家共同的想法。白板（whiteboard）通常會成為另一個工作階段（session）的原始輸入，處理完之後我們就把它丟棄。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/cf32b7f663b1.webp" width="920" height="575" alt="Claude Meetings 白板截圖：左側是通話逐字稿，右側白板畫出兩支離線手機重新連線後合併或保留兩版的流程">
+<figcaption>一個 Claude Meetings（beta）白板（whiteboard），把通話中的討論視覺化。圖中文字：Offline edit conflicts＝離線編輯衝突；Transcript＝逐字稿；Two offline edits, one note＝兩次離線編輯，一則筆記；Back in range, merge per paragraph. Same paragraph changed twice? Keep both.＝回到訊號範圍後，逐段合併。同一段被改了兩次？兩版都保留；Surveyor／Ranger＝測量員／巡守員；no signal＝沒有訊號；Back in range＝回到訊號範圍；Different paragraphs → Merge＝不同段落 → 合併；Same paragraph → Keep both＝同一段落 → 兩版都保留。</figcaption>
+</figure>
+
+<h3 id="review-briefs">審查簡報<span class="en">Review briefs</span></h3>
+
+<p>有時我們會讓 Claude 建立一個產物（artifact），說明一批送出審查的變更。它會從基本原理開始介紹那些變更，對象是通常只有很少脈絡、甚至完全沒有脈絡的審查者。那批變更合併之後，這個產物（artifact）就會被丟棄。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/3af5050159fa.webp" width="920" height="575" alt="審查簡報產物截圖：說明 #482 到 #485 這批變更如何處理兩人離線編輯同一則筆記，並列出各 PR 的前後差異">
+<figcaption>一個把一批變更視覺化的審查簡報（review brief）。圖中文字：REVIEW BRIEF＝審查簡報；EDITED ON A／EDITED ON B／UNCHANGED＝在 A 上編輯／在 B 上編輯／未變更；DELETED WHEN THE BATCH MERGES＝這批變更合併時刪除；Two people edit one note offline. Whose words survive?＝兩人在離線時編輯同一則筆記。誰的文字會保留下來？；BEFORE The last phone to reconnect wins.＝之前：最後重新連線的手機勝出；AFTER A note is a list of paragraphs.＝之後：一則筆記是一串段落；READ IN ORDER＝依序閱讀；RISKIEST＝風險最高；for a person to pick＝讓人來挑選；Give paragraphs an ID＝給段落一個 ID；Merge by paragraph＝逐段合併；Keep both on a clash＝衝突時兩版都保留；Let a person choose＝讓人來選擇；Example: one field note, three paragraphs.＝範例：一則現場筆記，三個段落。</figcaption>
+</figure>
+
+<h3 id="midputs">中間產物，介於輸入與輸出之間<span class="en">Midputs, between an input and output</span></h3>
+
+<p>我們的使用者研究（UXR）團隊把 Claude 在輸入與輸出之間做出的半成品稱為「中間產物（midputs）」。</p>
+
+<p>在軟體開發中，輸入通常是一個想法或假設，中間產物（midput）是一個原型（prototype）產物（artifact），而輸出是一份正式的 CR，前提是原型（prototype）經得起考驗。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/f8d28e9dfb59.webp" width="920" height="575" alt="原型中間產物截圖：三支手機畫面展示離線編輯衝突的兩種版本如何被保留">
+<figcaption>一個幫助團隊測試想法的原型（prototype）中間產物（midput）。圖中文字：Edit conflict prototype＝編輯衝突原型；Two edits. Keep both.＝兩次編輯，兩版都保留；A midput: past an idea, not yet a PR.＝一個中間產物（midput）：已超越想法，還不是 PR；Tap through how the app settles two offline edits to one line.＝點選瀏覽 App 如何把兩次離線編輯同一行的結果處理好；Variant＝版本；Screen＝畫面；Idea／Prototype／PR＝想法／原型／PR；Edit with no signal＝沒有訊號時編輯；Back online, two versions＝重新上線，出現兩個版本；Settled, nothing lost＝已處理，沒有任何內容遺失；Two versions of one line＝同一行的兩個版本；Keep both＝兩版都保留；Both kept／Undo＝兩版都已保留／復原。</figcaption>
+</figure>
+
+<p>在打造一個有很多未定設計選擇的東西之前，我們團隊的一位工程師請 Claude 把每一個設計決策都放在同一個產物（artifact）上。每個決策都有說明、圖示、範例，以及 Claude 附上佐證的建議。</p>
+
+<p>隔天早上，那位工程師提交了自己的選擇，其中有幾項推翻了 Claude 的建議，接著 Claude 就開始在儲存庫（repo）裡打造它。這個中間產物（midput）已經完成了它的任務，而那位工程師很喜歡這個格式，於是請 Claude 把它存成一個技能（skill），之後可以再次執行。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/2098558b74d8.webp" width="920" height="575" alt="設計決策產物截圖：左側列出八項離線模式設計決策與 Claude 建議，右側顯示第三項決策的三個選項與被推翻的紀錄">
+<figcaption>一個設計決策產物（artifact），附有 Claude 對每個選擇的建議，後來被存成一個技能（skill）。圖中文字：RECOMMENDED＝建議；MADE／SNAPSHOT＝製作／快照（snapshot）；DECISION 03 OF 08＝決策 03，共 08；CLAUDE OVERRULED＝Claude 的建議被推翻；Same paragraph edits＝同一段落的編輯；Two people rewrite one paragraph, both offline. Whose words survive?＝兩人在離線時改寫同一段。誰的文字會保留下來？；Keep the newest＝保留最新的；CLAUDE RECOMMENDS＝Claude 建議；Keep both, then ask＝兩版都保留，再詢問；DANIEL'S PICK＝Daniel 的選擇；Merge word by word＝逐字合併；Online edits＝線上編輯；kept the newer text＝保留較新的文字；went back＝回頭修改；"Four people would have lost work."＝「本來會有四個人的成果遺失。」；PICKED＝已選擇；OVERRULED＝已推翻；FORMAT SAVED AS A SKILL＝格式已存成技能（skill）；Submit picks＝提交選擇。</figcaption>
+</figure>
+
+<h2 id="living">長效產物讓人有理由回來<span class="en">Living artifacts give people a reason to come back</span></h2>
+
+<p>有些產物（artifacts）只要它們所支援的工作還在進行，就一直有用。以下每個例子都透過例行任務（routine），或來自連接器（connectors）的即時資料來保持最新。</p>
+
+<h3 id="up-to-date-document">保持最新的文件<span class="en">An up-to-date document</span></h3>
+
+<p>當團隊討論某個專案或計畫的進度時，他們會指向它的追蹤表。他們用編號指稱行動項目，並在每週回顧中連結回這個追蹤表。Claude Tag 中的例行任務（routines）讓它保持最新，我們也會記錄每一次變更，因此我們有一份隨時間變化的歷史紀錄。</p>
+
+<h3 id="standing-dashboard">常設儀表板<span class="en">A standing dashboard</span></h3>
+
+<p>當我們推出產品時，我們的資料科學團隊會用 Claude Data 建立一個儀表板（dashboard）產物（artifact）。這個儀表板（dashboard）透過連接器（connectors）拉取即時資料，讓我們能追蹤 KPI 和趨勢線。這個儀表板（dashboard）產物（artifact）成為團隊了解該產品所知資訊的參考依據，我們會不斷回來查看。當我們想追蹤另一個指標時，就請 Claude 把它加上去。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/d300e11f5530.webp" width="920" height="575" alt="常設儀表板產物截圖：Offline mode launch 儀表板顯示採用率、同步成功率與同步時間，右側列出來源與計算">
+<figcaption>一個常設儀表板（standing dashboard）產物（artifact），透過連接器（connectors）拉取即時資料。圖中文字：Updated now＝剛剛更新；LIVE SINCE NOV 3＝自 11 月 3 日起上線；Offline mode launch＝離線模式推出；Four weeks in, adoption is 1.8 points short of the 40% target and still climbing.＝推出四週後，採用率距離 40% 的目標還差 1.8 個百分點，而且仍在上升；Sync has stayed under 5 s for 13 days straight.＝同步時間已連續 13 天維持在 5 秒以內；Weekly adoption＝每週採用率；Sync success＝同步成功率；Sources＝來源；Each viewer＝每位檢視者；Load new data＝載入新資料；On each visit＝每次造訪時。</figcaption>
+</figure>
+
+<h3 id="personal-review-queue">個人審查佇列<span class="en">A personal review queue</span></h3>
+
+<p>我們有一位工程師要審查很多關鍵變更，他保有一個產物（artifact），列出所有等待他審查的變更。這個產物（artifact）顯示每項變更的前後狀態，包括 UX 流程的短片。Claude 透過定時任務（scheduled tasks）（先前稱為例行任務〔routines〕，目前為研究預覽）讓它保持最新。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/7d1d192ce76c.webp" width="920" height="575" alt="個人審查佇列產物截圖：列出五項等待審查的 PR，並排顯示變更前後的畫面與 UX 流程短片">
+<figcaption>一個個人審查佇列（review queue），顯示每項變更的前後狀態。圖中文字：My review queue＝我的審查佇列；5 waiting on you＝5 項等待你處理；Oldest first＝最舊的優先；Updated today, 9:30 AM · hourly routine in Claude Tag＝今天上午 9:30 更新 · Claude Tag 中的每小時例行任務（routine）；Show edits waiting to sync＝顯示等待同步的編輯；blocks Dec 15＝擋住 12 月 15 日；days since Fri 9:10 AM＝自週五上午 9:10 起已等待的天數；Start review＝開始審查；Open PR＝開啟 PR；BEFORE／AFTER＝之前／之後；3 to sync＝3 項待同步；Edit offline, then sync＝離線編輯，然後同步。</figcaption>
+</figure>
+
+<h3 id="keeping-current">讓長效產物保持最新<span class="en">Keeping a living artifact current</span></h3>
+
+<ul>
+<li><strong>一個連結。</strong>每次<a href="https://code.claude.com/docs/en/artifacts">發布的更新</a>（在新分頁開啟）都會在同一個網址上成為新版本，而且新的工作階段（session）可以更新既有的產物（artifact）。</li>
+<li><strong>即時資料。</strong>產物（artifact）可以在每次有人造訪時<a href="https://code.claude.com/docs/en/artifacts#pull-live-data-with-mcp-connectors">呼叫連接器（connectors）</a>（在新分頁開啟）。預設情況下，這些呼叫使用每位檢視者自己的連接器（connectors），而不是發布者的。</li>
+<li><strong>儲存的資料。</strong>產物（artifacts）可以<a href="https://support.claude.com/en/articles/17153992-what-are-artifacts-and-how-do-i-use-them">在多次造訪之間儲存資訊</a>（在新分頁開啟），可以是每位檢視者個人的，也可以是團隊成員之間共享的。儲存空間預設上限為 100MB。如果你需要更多空間，我們鼓勵你使用獨立的後端，並透過連接器（connector）把它開放出來。</li>
+<li><strong>定時任務（scheduled task）（先前稱為例行任務〔routine〕）。</strong>你可以把一個<a href="https://code.claude.com/docs/en/routines">定時任務（scheduled task）</a>（在新分頁開啟）指向你已經發布的產物（artifact），讓它保持最新。請<a href="https://code.claude.com/docs/en/claude-code-on-the-web">在雲端</a>（在新分頁開啟）執行例行任務（routine），這樣負責人的筆電闔上時它仍會繼續執行。</li>
+</ul>
+
+<p>這些功能大多在 Claude Code，以及網頁版和桌面版的 Claude app 中都能使用，適用於付費方案。</p>
+
+<h2 id="before-discard">丟棄短期產物之前，先保存提示詞或版面<span class="en">Before you discard an ephemeral artifact, save the prompt or layout</span></h2>
+
+<p>在我們上面列出的幾個例子中，那些產物（artifacts）的保存期限有限，但我們保留了其中的部分內容，以便日後重複使用。</p>
+
+<p>那位請 Claude 把每個設計決策都放在同一個產物（artifact）上的工程師（見「中間產物（Midputs）」一節），把那個格式保留成一個可以再次執行的技能（skill）。一位使用者研究員建立了一個產物（artifact），用來探索開放式問卷回答。它一開始是一份快照（snapshot），但主題清單和篩選條件值得保留，所以隔天它們就被移進團隊的常設研究工具。</p>
+<figure>
+<img loading="lazy" decoding="async" src="img/claude-team-artifacts/da0e9d9a2f45.webp" width="920" height="575" alt="問卷探索產物截圖：1,284 則開放式問卷回答依主題分成星團，右側顯示所選主題的回答與引用">
+<figcaption>一個依主題探索開放式問卷回答的產物（artifact）。圖中文字：Offline mode survey explorer＝離線模式問卷探索器；SNAPSHOT＝快照（snapshot）；"What gets in your way when you're offline?"＝「離線時，有什麼會妨礙你？」；1,284 answers, one star each.＝1,284 則回答，每則一顆星；Platform／Role／Plan＝平台／角色／方案；Search answers＝搜尋回答；Topic＝主題；SELECTED TOPIC＝所選主題；Not sure what's downloaded＝不確定下載了什麼；Topics and filters moved to the research hub on Nov 13.＝主題與篩選條件已於 11 月 13 日移至研究中心。</figcaption>
+</figure>
+
+<p>在你放掉一個短期產物（ephemeral artifact）之前，先看看它的提示詞（prompt）或版面配置（layout）是否值得保留。</p>
+
+<h2 id="getting-started">開始使用<span class="en">Getting started</span></h2>
+
+<p>要製作一個產物（artifact），請向 Claude 要一個，並描述你想看到什麼。拿到第一版之後，你可以用日常語言要求修改。</p>
+
+<p>如果你從沒做過，從這裡開始：</p>
+<div class="code">
+<p class="code-lab">提示詞（英文原文）</p>
+<pre><code>Make an artifact that shows [what you want to see].</code></pre>
+</div>
+<div class="code">
+<p class="code-lab">繁體中文對照</p>
+<pre><code>做一個產物（artifact），顯示［你想看到的內容］。</code></pre>
+</div>
+
+<p>長效產物（living artifacts）也需要維護。你可以用兩種方式設定：</p>
+<ul>
+<li>連接器（connectors）會在每次有人打開產物（artifact）時帶入<a href="https://code.claude.com/docs/en/artifacts#pull-live-data-with-mcp-connectors">即時資料</a>（在新分頁開啟）。</li>
+<li>定時任務（scheduled tasks）會讓 Claude 按固定週期<a href="https://code.claude.com/docs/en/routines">更新產物（artifact）</a>（在新分頁開啟）。</li>
+</ul>
+
+<p>要求一個長效產物（living artifact）的方式如下：</p>
+<div class="code">
+<p class="code-lab">提示詞（英文原文）</p>
+<pre><code>Make an artifact my team can use daily. Pull live data from [connector], and show when the data was last refreshed.</code></pre>
+</div>
+<div class="code">
+<p class="code-lab">繁體中文對照</p>
+<pre><code>做一個我的團隊每天都能使用的產物（artifact）。從［連接器（connector）］拉取即時資料，並顯示資料上次重新整理的時間。</code></pre>
+</div>
+
+<p>如果你的團隊會製作產物（artifacts），歡迎告訴我們你們保留了哪些、丟棄了哪些，以及我們能做些什麼，讓產物（artifacts）對你和你的團隊更好用。</p>
+
+<p>感謝 Erik Olesund、Jane Leibrock、Celeste Ridlen、JB Lau、Euan Lau 和 Lily Zhao 讓我描述他們的工作，也感謝 Aleksandra Todorova、Addy Osmani 和 Lydia Hallie 的審閱。</p>
+
+<p>本部落格中的所有圖片僅供示意，不包含真實資料或資訊。</p>
+
+<p>© 2026 Anthropic PBC</p>
+
+</section>
+<section class="panel tk" id="panel-takeaways" role="tabpanel">
+<p class="note">以下為譯者整理，非原文內容。</p>
+
+<h2>這篇在說什麼</h2>
+<p class="lead">Claude Code 團隊的 Kevin Martin 說明，他們請 Claude 做出來的東西——文件、儀表板（dashboard）、原型（prototype）或小工具，統稱產物（artifact）——大致分成兩類：用過就丟的短期產物（ephemeral artifacts），和團隊會一直回來使用的長效產物（living artifacts）。</p>
+<p>文章用團隊自己的例子說明兩類各自長什麼樣子，也說明長效產物（living artifacts）如何靠例行任務（routine）或連接器（connectors）的即時資料保持最新，以及丟棄短期產物（ephemeral artifacts）之前，可以留下哪些值得重複使用的東西。</p>
+
+<h2>為什麼值得學</h2>
+<p>AI 讓「做一份東西」變得很快，於是真正的問題變成：哪些值得花力氣維護，哪些用完就可以放掉。這篇給了一個簡單的判斷問題，也示範了團隊如何把一次性的成果，轉成之後能反覆使用的格式。就算你不寫程式，這套分法也能用在報告、簡報和各種 AI 產出上。</p>
+
+<h2>你可以帶走的重點</h2>
+
+<div class="pt"><h3>1. 先問一句：它會保持相關多久？</h3>
+<p>文章的核心判斷很簡單：在請 Claude 做產物（artifact）之前，先問「這個產物（artifact）會保持相關多久？」只服務一場會議或一次審查的，是短期產物（ephemeral artifacts），不需要維護。團隊會持續回頭使用的，是長效產物（living artifacts），需要一位指定的負責人，或交給例行任務（routine）維護。兩類也可能互相轉變。</p>
+<p class="eg">譯者補充：像會議紀錄和公司規章。會議紀錄開完會就很少再看；公司規章大家會一直查，所以要有人負責更新。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 150" role="img" aria-labelledby="g1-t g1-d">
+<title id="g1-t">先問：這個產物會保持相關多久？</title>
+<desc id="g1-d">從一個問題分出兩條路：只服務一時的歸為短期產物，不需維護；會被持續使用的歸為長效產物，需要負責人或例行任務。</desc>
+<defs><marker id="g1-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g1-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs>
+<rect x="70" y="8" width="200" height="34" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="30" text-anchor="middle" font-size="13" font-weight="600" fill="#1d6fb8">會保持相關多久？</text>
+<path d="M170 42 V56 H85 V68" fill="none" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g1-g)"/>
+<path d="M170 56 H255 V68" fill="none" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g1-g)"/>
+<rect x="10" y="70" width="150" height="70" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="85" y="92" text-anchor="middle" font-size="13" font-weight="600" fill="#2d3142">短期產物</text>
+<text x="85" y="112" text-anchor="middle" font-size="12" fill="#5a6580">只服務一時，下週沒人打開</text>
+<text x="85" y="130" text-anchor="middle" font-size="12" fill="#5a6580">不需要維護</text>
+<rect x="180" y="70" width="150" height="70" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="255" y="92" text-anchor="middle" font-size="13" font-weight="600" fill="#1d6fb8">長效產物</text>
+<text x="255" y="112" text-anchor="middle" font-size="12" fill="#2d3142">團隊會持續回頭使用</text>
+<text x="255" y="130" text-anchor="middle" font-size="12" fill="#2d3142">需要負責人或例行任務</text>
+</svg></div><figcaption>一個問題，把產物（artifact）分成兩類。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>2. 短期產物：為一個時刻而做</h3>
+<p>原文舉了幾種短期產物（ephemeral artifacts）。檢驗假設：一位工程師用時程表產物（artifact）看產品推出的時間花在哪裡，Claude 檢查後發現他的假設是錯的，這個產物只重新整理了一次。暫時的彙整處：社群活動的來賓意見被收進同一個產物（artifact），按類別整理；Claude Meetings（beta）的白板（whiteboard）也一樣，處理完就丟棄。審查簡報（review brief）：向缺少脈絡的審查者說明一批變更，那批變更合併後就丟棄。</p>
+<p class="eg">譯者補充：像旅行前做的一張行程表，出發那天用完就不再需要，但它在出發前幫你做了決定。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 118" role="img" aria-labelledby="g2-t g2-d">
+<title id="g2-t">短期產物的四種用途</title>
+<desc id="g2-d">四個並列的框：檢驗假設、暫時的彙整處、審查簡報、中間產物。</desc>
+<defs><marker id="g2-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g2-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs>
+<rect x="8" y="10" width="156" height="44" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="86" y="37" text-anchor="middle" font-size="12.5" fill="#2d3142">檢驗假設</text>
+<rect x="176" y="10" width="156" height="44" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="254" y="37" text-anchor="middle" font-size="12.5" fill="#2d3142">暫時的彙整處</text>
+<rect x="8" y="64" width="156" height="44" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="86" y="91" text-anchor="middle" font-size="12.5" fill="#2d3142">審查簡報</text>
+<rect x="176" y="64" width="156" height="44" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="254" y="84" text-anchor="middle" font-size="12.5" fill="#1d6fb8">中間產物</text>
+<text x="254" y="100" text-anchor="middle" font-size="11.5" fill="#5a6580">原型或設計決策</text>
+</svg></div><figcaption>原文舉的四種短期產物（ephemeral artifacts）。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>3. 中間產物：想法和成果之間的半成品</h3>
+<p>使用者研究（UXR）團隊把 Claude 在輸入與輸出之間做出的半成品稱為「中間產物（midputs）」。在軟體開發中，輸入常是想法或假設，中間產物（midput）是原型（prototype）產物（artifact），輸出則是正式的 CR，前提是原型（prototype）經得起考驗。另一位工程師請 Claude 把每個設計決策放在同一個產物（artifact）上，附上說明、圖示、範例和 Claude 的建議；他做出選擇後，Claude 就開始在儲存庫（repo）裡打造。</p>
+<p class="eg">譯者補充：像裝修前先看的 3D 示意圖，確認格局後才真正施工。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 140" role="img" aria-labelledby="g3-t g3-d">
+<title id="g3-t">從想法到正式變更</title>
+<desc id="g3-d">想法或假設經過原型中間產物，若原型經得起考驗，才成為正式的 CR。</desc>
+<defs><marker id="g3-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g3-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs>
+<rect x="8" y="36" width="92" height="56" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="54" y="60" text-anchor="middle" font-size="12.5" fill="#2d3142">輸入</text>
+<text x="54" y="78" text-anchor="middle" font-size="12" fill="#5a6580">想法或假設</text>
+<path d="M100 64 H120" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g3-g)"/>
+<rect x="122" y="30" width="98" height="68" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="171" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1d6fb8">中間產物</text>
+<text x="171" y="72" text-anchor="middle" font-size="12" fill="#2d3142">原型</text>
+<text x="171" y="88" text-anchor="middle" font-size="11.5" fill="#5a6580">先拿來試</text>
+<path d="M220 64 H240" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g3-g)"/>
+<rect x="242" y="36" width="90" height="56" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="287" y="60" text-anchor="middle" font-size="12.5" fill="#2d3142">輸出</text>
+<text x="287" y="78" text-anchor="middle" font-size="12" fill="#5a6580">正式的 CR</text>
+<text x="230" y="122" text-anchor="middle" font-size="12" fill="#5a6580">前提：原型經得起考驗</text>
+</svg></div><figcaption>中間產物（midput）夾在輸入與輸出之間。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>4. 長效產物：讓人有理由回來</h3>
+<p>長效產物（living artifacts）只要所支援的工作還在，就一直有用。原文的例子包括：專案追蹤表，團隊用編號指稱行動項目，每次變更都有紀錄；常設儀表板（standing dashboard），透過連接器（connectors）拉取即時資料，追蹤 KPI 和趨勢線；個人審查佇列（review queue），列出等待某位工程師審查的變更與前後狀態，由定時任務（scheduled tasks）保持最新。</p>
+<p class="eg">譯者補充：像家裡貼在冰箱上的行事曆，每個人都會回來確認，所以內容必須一直是新的。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 160" role="img" aria-labelledby="g4-t g4-d">
+<title id="g4-t">長效產物的三種例子</title>
+<desc id="g4-d">三欄：保持最新的文件、常設儀表板、個人審查佇列；下方說明它們靠例行任務或連接器的即時資料保持最新。</desc>
+<defs><marker id="g4-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g4-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs>
+<rect x="6" y="10" width="104" height="84" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="58" y="34" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">最新的文件</text>
+<text x="58" y="56" text-anchor="middle" font-size="11.5" fill="#5a6580">專案追蹤表</text>
+<text x="58" y="76" text-anchor="middle" font-size="11.5" fill="#5a6580">記錄每次變更</text>
+<rect x="118" y="10" width="104" height="84" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="34" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">常設儀表板</text>
+<text x="170" y="56" text-anchor="middle" font-size="11.5" fill="#5a6580">追蹤 KPI</text>
+<text x="170" y="76" text-anchor="middle" font-size="11.5" fill="#5a6580">與趨勢線</text>
+<rect x="230" y="10" width="104" height="84" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="282" y="34" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">個人審查佇列</text>
+<text x="282" y="56" text-anchor="middle" font-size="11.5" fill="#5a6580">等待審查的變更</text>
+<text x="282" y="76" text-anchor="middle" font-size="11.5" fill="#5a6580">含前後狀態</text>
+<path d="M58 94 V110 H282 V94 M170 94 V110" fill="none" stroke="#5a6580" stroke-width="1.2"/>
+<rect x="60" y="116" width="220" height="32" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="137" text-anchor="middle" font-size="12.5" fill="#1d6fb8">例行任務或連接器的即時資料</text>
+</svg></div><figcaption>長效產物（living artifacts）靠例行任務（routine）或即時資料保持最新。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>5. 四種讓長效產物保持最新的方式</h3>
+<p>一個連結：每次發布的更新都在同一個網址上成為新版本。即時資料：每次有人造訪時呼叫連接器（connectors），預設使用每位檢視者自己的連接器（connectors）。儲存的資料：可在多次造訪之間保存，預設上限 100MB，需要更多空間時可用獨立後端並透過連接器（connector）開放。定時任務（scheduled task）：指向已發布的產物（artifact）定期更新，在雲端執行時，負責人的筆電闔上仍會繼續。</p>
+<p class="eg">譯者補充：像訂閱的報紙，地址不變，但內容每天更新。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 176" role="img" aria-labelledby="g5-t g5-d">
+<title id="g5-t">讓長效產物保持最新的四種方式</title>
+<desc id="g5-d">四列：同一個連結下的新版本、每次造訪呼叫連接器、在造訪之間儲存資料、指向已發布產物的定時任務。</desc>
+<defs><marker id="g5-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g5-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs>
+<g font-size="12.5">
+<rect x="8" y="8" width="324" height="34" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="20" y="30" font-weight="600" fill="#2d3142">一個連結</text><text x="104" y="30" fill="#5a6580">每次更新都是同網址的新版本</text>
+<rect x="8" y="50" width="324" height="34" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="20" y="72" font-weight="600" fill="#2d3142">即時資料</text><text x="104" y="72" fill="#5a6580">每次造訪呼叫檢視者自己的連接器</text>
+<rect x="8" y="92" width="324" height="34" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="20" y="114" font-weight="600" fill="#2d3142">儲存資料</text><text x="104" y="114" fill="#5a6580">造訪之間保存，預設上限 100MB</text>
+<rect x="8" y="134" width="324" height="34" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="20" y="156" font-weight="600" fill="#1d6fb8">定時任務</text><text x="104" y="156" fill="#2d3142">在雲端執行，筆電闔上仍會更新</text>
+</g>
+</svg></div><figcaption>原文列出的四種保持最新的方式。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>6. 丟棄之前，先留下可重用的部分</h3>
+<p>短期產物（ephemeral artifacts）保存期限有限，但其中的部分內容可以留著。那位做設計決策產物（artifact）的工程師，把格式存成之後可以再次執行的技能（skill）。一位使用者研究員做了探索開放式問卷回答的產物（artifact），主題清單和篩選條件值得保留，隔天被移進團隊的常設研究工具。文章建議：放掉之前，先看看提示詞（prompt）或版面配置（layout）是否值得保留。</p>
+<p class="eg">譯者補充：像活動結束後拆掉布置，但把好用的座位圖存起來，下次活動直接套用。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 150" role="img" aria-labelledby="g6-t g6-d">
+<title id="g6-t">丟棄之前先留下可重用的部分</title>
+<desc id="g6-d">短期產物在丟棄前分成兩路：提示詞或版面值得保留就存成技能或移入常設工具，否則直接丟棄。</desc>
+<defs><marker id="g6-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g6-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs>
+<rect x="8" y="48" width="96" height="54" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="56" y="71" text-anchor="middle" font-size="12.5" fill="#2d3142">短期產物</text>
+<text x="56" y="89" text-anchor="middle" font-size="11.5" fill="#5a6580">即將丟棄</text>
+<path d="M104 75 H124" stroke="#5a6580" stroke-width="1.3"/>
+<path d="M124 75 V35 H146" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#g6-b)"/>
+<path d="M124 75 V116 H146" fill="none" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g6-g)"/>
+<rect x="148" y="12" width="184" height="46" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="240" y="32" text-anchor="middle" font-size="12.5" fill="#1d6fb8">提示詞或版面值得保留</text>
+<text x="240" y="49" text-anchor="middle" font-size="11.5" fill="#2d3142">存成技能，或移入常設工具</text>
+<rect x="148" y="94" width="184" height="44" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="240" y="121" text-anchor="middle" font-size="12.5" fill="#5a6580">否則，就可以放掉</text>
+</svg></div><figcaption>放掉之前，先檢查提示詞（prompt）或版面配置（layout）。</figcaption></figure>
+</div>
+
+<h2>怎麼開始</h2>
+<p>原文建議：向 Claude 要一個產物（artifact），並描述你想看到什麼；拿到第一版後，可以用日常語言要求修改。如果從沒做過，可以從這句開始：「做一個產物（artifact），顯示［你想看到的內容］。」若要團隊每天使用，可以說：「做一個我的團隊每天都能使用的產物（artifact）。從［連接器（connector）］拉取即時資料，並顯示資料上次重新整理的時間。」長效產物（living artifacts）的維護，可以用連接器（connectors）在每次打開時帶入即時資料，或用定時任務（scheduled tasks）按固定週期更新。</p>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 150" role="img" aria-labelledby="g7-t g7-d">
+<title id="g7-t">開始使用的步驟</title>
+<desc id="g7-d">三步：請 Claude 做一個產物並描述想看到什麼；用日常語言要求修改；若要長期使用，接上連接器或定時任務。</desc>
+<defs><marker id="g7-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g7-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs>
+<rect x="10" y="10" width="320" height="34" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="32" text-anchor="middle" font-size="12.5" fill="#2d3142">1　向 Claude 要一個產物，描述想看到什麼</text>
+<path d="M170 44 V56" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g7-g)"/>
+<rect x="10" y="58" width="320" height="34" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="80" text-anchor="middle" font-size="12.5" fill="#2d3142">2　拿到第一版後，用日常語言要求修改</text>
+<path d="M170 92 V104" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g7-g)"/>
+<rect x="10" y="106" width="320" height="34" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="128" text-anchor="middle" font-size="12.5" fill="#1d6fb8">3　要長期使用：接上連接器或定時任務</text>
+</svg></div><figcaption>從做一個產物（artifact），到讓它長期保持最新。</figcaption></figure>
+
+</section>
+<footer>原文：Kevin Martin（Claude Code @ Anthropic）〈How the Claude Code team uses Artifacts〉。繁體中文翻譯，僅供個人閱讀。</footer>
+</main>
+</body>
+</html>
