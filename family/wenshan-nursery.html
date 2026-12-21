@@ -234,7 +234,9 @@ let MY = {}, MYPRI = 5;
 const rivals = c => (c.list || []).filter(x => x[3] === 1 && x[2] <= MYPRI && !(MY[c._key] && x[0] >= MY[c._key]));
 // 第一到第三序位中，在托人數還沒達到核定名額的序位：之後才登記的這些序位可能排到二寶前面
 const openPri = c => [1, 2, 3].filter(i => i < MYPRI && c.quota && c.enrolled_by_priority && c.enrolled_by_priority[i - 1] < c.quota[i - 1]);
-const total = o => o.older + o.middle + o.baby;
+const total = o => o ? o.older + o.middle + o.baby : null;
+const MISS = '缺資料';
+const frac = (a, b) => a == null ? MISS : `${a} / ${b}`;
 
 // 和前一筆完整資料比對：同學年度才算差額
 function withPrev(snaps, key) {
@@ -289,11 +291,11 @@ function render(data) {
     : `${child.birth_basis}：${fmt(child.assumed_birth)} 前後`;
 
   // 結論
-  const vacancy = W.seats ? total(W.seats) - total(W.enrolled) : null;
+  const vacancy = W.seats && W.enrolled ? total(W.seats) - total(W.enrolled) : null;
   const flowRows = withPrev(snaps, 'wenshan').filter(r => r.s.status === 'ok');
   const lastFlow = flowRows[flowRows.length - 1];
   const lf = left(lastFlow);
-  $('verdict').innerHTML = `<strong>二寶前面目前有 ${rv.length} 位同齡候補，文山托嬰中心${vacancy > 0 ? `有 ${vacancy} 個空位` : '沒有空位'}。</strong>` +
+  $('verdict').innerHTML = `<strong>二寶前面目前有 ${rv.length} 位同齡候補，文山托嬰中心${vacancy == null ? '這期在托人數缺資料' : vacancy > 0 ? `有 ${vacancy} 個空位` : '沒有空位'}。</strong>` +
     (lf == null
       ? `這是第一筆完整資料，下個月起才算得出每月有幾位同齡候補離開清冊。在那之前，先把備援托育和家園登記準備好。`
       : `和 ${fmt(lastFlow.prev.s.date)} 相比，有 ${lf} 位同齡候補離開清冊。`);
@@ -303,33 +305,38 @@ function render(data) {
   // 競爭隊伍
   $('rival-cards').innerHTML = [
     ['同齡候補', rv.length, '事實', `第四序位 ${rv4} 人，第一到第三序位 ${rv.length - rv4} 人；第五序位排在二寶後面，不算`],
-    ['小寶班在托', `${W.enrolled.baby}<span style="font-size:1rem"> / ${W.seats.baby}</span>`, '事實', '在托人數 / 核定席次'],
-    ['全中心空位', vacancy, '事實', `在托 ${total(W.enrolled)} 人，核定 ${total(W.seats)} 席`],
+    ['小寶班在托', W.enrolled ? `${W.enrolled.baby}<span style="font-size:1rem"> / ${W.seats.baby}</span>` : MISS, '事實', '在托人數 / 核定席次'],
+    ['全中心空位', vacancy ?? MISS, '事實', W.enrolled ? `在托 ${total(W.enrolled)} 人，核定 ${total(W.seats)} 席` : `官網查詢頁這期沒有顯示在托人數；核定 ${total(W.seats)} 席`],
     ['候補總人數', W.A, '事實', '所有年齡，僅供參考'],
   ].map(([k, v, t, d]) => `<div class="card"><div class="k">${k}<span class="tag">${t}</span></div><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
 
   const oq = data.open_questions[0];
-  const riskParts = data.targets.filter(t => last.centers[t.key] && openPri(last.centers[t.key]).length)
-    .map(t => `${t.key === 'wenshan' ? '文山' : t.name.replace('社區公共托育家園', '')}的${priNames(last.centers[t.key])}序位`);
+  // 這期沒有各序位在托人數時，用最近一筆有資料的快照，並標出日期
+  const priSnap = key => last.centers[key] && last.centers[key].enrolled_by_priority ? last : ok.filter(s => s.centers[key] && s.centers[key].enrolled_by_priority).at(-1);
+  const riskTargets = data.targets.filter(t => priSnap(t.key) && openPri(priSnap(t.key).centers[t.key]).length);
+  const riskParts = riskTargets.map(t => `${t.key === 'wenshan' ? '文山' : t.name.replace('社區公共托育家園', '')}的${priNames(priSnap(t.key).centers[t.key])}序位`);
+  const riskDates = [...new Set(riskTargets.map(t => priSnap(t.key)).filter(s => s !== last).map(s => fmt(s.date)))];
   const risk = riskParts.length
-    ? `<br><b>插隊風險：</b>${riskParts.join('、')}在托人數還沒達到核定名額。之後才登記的這些序位，即使序號比二寶大，也可能排到前面，所以同齡候補的人數可能變多。`
+    ? `<br><b>插隊風險：</b>${riskParts.join('、')}在托人數還沒達到核定名額${riskDates.length ? `（${riskDates.join('、')} 的資料，這期官網查詢頁沒有顯示）` : ''}。之後才登記的這些序位，即使序號比二寶大，也可能排到前面，所以同齡候補的人數可能變多。`
     : '';
   $('assumption').innerHTML = (oq.answer
     ? `<b>已確認：</b>${esc(oq.answer)}`
     : `<b>待確認：</b>${esc(oq.q)}<br>${esc(oq.assumed)}`) + risk;
 
   const flowTable = key => `<thead><tr><th>日期</th><th class="r">同齡候補</th><th class="r">其中第四序位</th><th class="r">離開清冊</th><th class="r">小寶班在托</th><th class="r">全部在托</th></tr></thead><tbody>` +
-    withPrev(snaps, key).filter(r => r.s.status === 'ok' && r.c).map(r => { const x = rivals(r.c), l = left(r); return `<tr><td>${fmt(r.s.date)}</td><td class="r">${x.length}</td><td class="r">${x.filter(v => v[2] === 4).length}</td><td class="r">${l ?? '—'}</td><td class="r">${r.c.enrolled.baby} / ${r.c.seats.baby}</td><td class="r">${total(r.c.enrolled)} / ${total(r.c.seats)}</td></tr>`; }).join('') + '</tbody>';
+    withPrev(snaps, key).filter(r => r.s.status === 'ok' && r.c).map(r => { const x = rivals(r.c), l = left(r); return `<tr><td>${fmt(r.s.date)}</td><td class="r">${x.length}</td><td class="r">${x.filter(v => v[2] === 4).length}</td><td class="r">${l ?? '—'}</td><td class="r">${frac(r.c.enrolled?.baby, r.c.seats.baby)}</td><td class="r">${frac(total(r.c.enrolled), total(r.c.seats))}</td></tr>`; }).join('') + '</tbody>';
   $('flow').innerHTML = flowTable('wenshan');
   const chosen = data.targets.find(t => t.chosen);
   if (chosen) $('flow-home').innerHTML = flowTable(chosen.key);
 
   // 各班在托
-  $('class-meta').textContent = `${fmt(last.date)} 文山托嬰中心在托人數（直線為核定席次）`;
+  const lastE = ok.filter(s => s.centers.wenshan && s.centers.wenshan.enrolled).at(-1);
+  const E = lastE.centers.wenshan;
+  $('class-meta').textContent = `${fmt(lastE.date)} 文山托嬰中心在托人數（直線為核定席次）${lastE !== last ? `；${fmt(last.date)} 這期官網查詢頁沒有顯示在托人數` : ''}`;
   const max = 24;
   $('bars').innerHTML = [['大寶班', 'older', '1 歲 2 月～2 歲'], ['中寶班', 'middle', '8 個月～1 歲 2 月'], ['小寶班', 'baby', '2～8 個月']].map(([n, k, a]) =>
-    `<div class="bar-row"><span>${n}<br><span class="small">${a}</span></span><div class="bar-track" role="img" aria-label="${n}在托 ${W.enrolled[k]} 人，核定 ${W.seats[k]} 席"><div class="bar-fill" style="width:${W.enrolled[k] / max * 100}%"></div><div class="bar-cap" style="left:${W.seats[k] / max * 100}%"></div></div><span class="num">${W.enrolled[k]} / ${W.seats[k]}</span></div>`).join('');
-  $('class-note').innerHTML = `大寶班比核定多 ${W.enrolled.older - W.seats.older} 人、小寶班少 ${W.seats.baby - W.enrolled.baby} 人，表示各班人數會隨孩子的實際年齡調整，總數不超過 ${total(W.seats)} 席。<span class="tag">推估</span> 小寶班有空床但全中心已滿，要等孩子進幼兒園離托才會空出名額。孩子滿 2 歲不用離開，可以待到進幼兒園，所以主要的離托潮在每年 8 月。本學年度到 2027/8/31 預計畢業 ${W.G} 人。`;
+    `<div class="bar-row"><span>${n}<br><span class="small">${a}</span></span><div class="bar-track" role="img" aria-label="${n}在托 ${E.enrolled[k]} 人，核定 ${E.seats[k]} 席"><div class="bar-fill" style="width:${E.enrolled[k] / max * 100}%"></div><div class="bar-cap" style="left:${E.seats[k] / max * 100}%"></div></div><span class="num">${E.enrolled[k]} / ${E.seats[k]}</span></div>`).join('');
+  $('class-note').innerHTML = `大寶班比核定多 ${E.enrolled.older - E.seats.older} 人、小寶班少 ${E.seats.baby - E.enrolled.baby} 人，表示各班人數會隨孩子的實際年齡調整，總數不超過 ${total(E.seats)} 席。<span class="tag">推估</span> 小寶班有空床但全中心已滿，要等孩子進幼兒園離托才會空出名額。孩子滿 2 歲不用離開，可以待到進幼兒園，所以主要的離托潮在每年 8 月。本學年度到 2027/8/31 預計畢業 ${W.G} 人。`;
 
   // 備案家園
   const homes = data.targets.filter(t => t.role === 'backup');
@@ -337,7 +344,7 @@ function render(data) {
     homes.map(t => {
       const c = last.centers[t.key];
       if (!c) return `<tr class="dim"><td>${esc(t.name)}</td><td colspan="6">本期沒有資料</td></tr>`;
-      return `<tr><td>${esc(t.name.replace('社區公共托育家園', ''))}<br><span class="small">${esc(t.address)}・${esc(t.phone)}</span></td><td class="r">${t.distance_km} km</td><td>${esc(t.rating)}</td><td class="r">${total(c.enrolled)} / ${total(c.seats)}</td><td class="r">${c.enrolled.baby} / ${c.seats.baby}</td><td class="r">${c.A}</td><td class="r">${rivals(c).length}</td></tr>`;
+      return `<tr><td>${esc(t.name.replace('社區公共托育家園', ''))}<br><span class="small">${esc(t.address)}・${esc(t.phone)}</span></td><td class="r">${t.distance_km} km</td><td>${esc(t.rating)}</td><td class="r">${frac(total(c.enrolled), total(c.seats))}</td><td class="r">${frac(c.enrolled?.baby, c.seats.baby)}</td><td class="r">${c.A}</td><td class="r">${rivals(c).length}</td></tr>`;
     }).join('') + '</tbody>';
   $('private').innerHTML = `<thead><tr><th>托嬰中心</th><th class="r">距離</th><th>評鑑</th><th class="r">實際 / 核定</th></tr></thead><tbody>` +
     data.private_options.map(o => `<tr><td>${esc(o.name)}<br><span class="small">${esc(o.address)}・${esc(o.phone)}</span>${o.reply ? `<br><span class="small"><strong>回覆（${fmt(o.reply_date || '')}）：</strong>${esc(o.reply)}</span>` : ''}</td><td class="r">${o.distance_km} km</td><td>${esc(o.rating)}</td><td class="r">${o.enrolled} / ${o.capacity}</td></tr>`).join('') + '</tbody>';
