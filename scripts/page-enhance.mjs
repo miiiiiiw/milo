@@ -41,15 +41,15 @@ export const TABS_JS =
 // 原文學習、影片學習、激盪洞見共用這組色碼；改了之後 reading／watching／_insights 三邊 sync.mjs 的 VERSION 都要 +1。
 // 只在淺色時套用（系統淺色且沒切成暗色，或導覽頁切成淺色），規則與暗色規則互不重疊，暗色模式完全不受影響。
 export const PAPER = {
-  desk: "#e7e6e1",   // 頁面外圍（方格紙，帶一點暖的淺灰）
-  page: "#f4f3ef",   // 內文紙張，取代純白 #fff（2026-12-21 依使用者意見從米色 #f3efe6 調成偏灰）
-  panel: "#e9e7e2",  // 中性小區塊：圖說、分頁按鈕、行內程式碼
-  soft: "#eeece8",   // 推文框等次一層的底
-  rule: "#d8d6cf",   // 分隔線
+  desk: "#f0efeb",   // 頁面外圍（方格紙，帶一點暖的淺灰）
+  page: "#f8f7f4",   // 內文紙張，取代純白 #fff（2026-12-21 依使用者意見：米色 #f3efe6 → 偏灰 #f4f3ef → 再調淺）
+  panel: "#eeede9",  // 中性小區塊：圖說、分頁按鈕、行內程式碼
+  soft: "#f2f1ed",   // 推文框等次一層的底
+  rule: "#e0ded8",   // 分隔線
   mute: "#65635d",   // 次要文字（取代 #777／#888，在紙張與小區塊上都達 WCAG AA 4.5:1）
   link: "#1a63a5",   // 連結（原 #1d6fb8 在藍底資訊框上只有 4.2:1，略加深到 4.9:1 以上）
-  grid: "rgba(60,58,52,.09)",    // 外圍方格線
-  gridIn: "rgba(60,58,52,.04)",  // 紙張內方格線（更淡，不干擾閱讀）
+  grid: "rgba(60,58,52,.07)",    // 外圍方格線
+  gridIn: "rgba(60,58,52,.035)",  // 紙張內方格線（更淡，不干擾閱讀）
 };
 export const GRID_SIZE = 24;
 export const gridBg = (line, size = GRID_SIZE) =>
