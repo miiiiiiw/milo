@@ -37,6 +37,54 @@ export const TABS_JS =
   'if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}' +
   'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script>';
 
+// ── 淺色模式紙張與方格線（2026-12-21）：純白底看久刺眼，改成帶一點暖的淺灰紙張＋很淡的方格線 ──
+// 原文學習、影片學習、激盪洞見共用這組色碼；改了之後 reading／watching／_insights 三邊 sync.mjs 的 VERSION 都要 +1。
+// 只在淺色時套用（系統淺色且沒切成暗色，或導覽頁切成淺色），規則與暗色規則互不重疊，暗色模式完全不受影響。
+export const PAPER = {
+  desk: "#f5f4f1",   // 頁面外圍（方格紙，帶一點暖的淺灰）
+  page: "#fbfaf8",   // 內文紙張，取代純白 #fff（2026-12-21 依使用者意見：米色 #f3efe6 → 偏灰 #f4f3ef → #f8f7f4 → 再調淺）
+  panel: "#f1f0ec",  // 中性小區塊：圖說、分頁按鈕、行內程式碼
+  soft: "#f5f4f0",   // 推文框等次一層的底
+  rule: "#e6e4df",   // 分隔線
+  mute: "#65635d",   // 次要文字（取代 #777／#888，在紙張與小區塊上都達 WCAG AA 4.5:1）
+  link: "#1a63a5",   // 連結（原 #1d6fb8 在藍底資訊框上只有 4.2:1，略加深到 4.9:1 以上）
+  grid: "rgba(60,58,52,.06)",    // 外圍方格線
+  gridIn: "rgba(60,58,52,.03)",  // 紙張內方格線（更淡，不干擾閱讀）
+};
+export const GRID_SIZE = 24;
+export const gridBg = (line, size = GRID_SIZE) =>
+  `background-image:linear-gradient(${line} 1px,transparent 1px),linear-gradient(90deg,${line} 1px,transparent 1px);background-size:${size}px ${size}px;background-position:-1px -1px`;
+// 把規則包成「只在淺色時」：選擇器只能用逗號分隔，不要在選擇器裡放含逗號的 :is()、rgba() 等。
+// 前綴包在 :where() 裡不加權重，所以只會蓋過模板裡同樣寫法的規則，模板裡更具體的規則照舊有效。
+const prefix = (sel, rules) => rules.replace(/(^|\})\s*([^{}]+)\{/g, (_, b, s) => `${b}${s.split(",").map((x) => `:where(${sel}) ${x.trim()}`).join(",")}{`).trim();
+export const lightOnly = (rules) =>
+  `@media (prefers-color-scheme:light){${prefix(':root:not([data-theme="dark"])', rules)}}\n${prefix(':root[data-theme="light"]', rules)}\n`;
+const varsOnly = (vars) => `@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){${vars}}}\n:root[data-theme="light"]{${vars}}\n`;
+export const lightVars = varsOnly;
+
+// 原文學習與影片學習共用的 Grok 翻譯頁模板（body #fafafa、main #fff、#f3f8fc 藍底區塊）
+const P = PAPER;
+const LIGHT_RULES = `
+body{background-color:${P.desk};${gridBg(P.grid)}}
+main{background-color:${P.page};${gridBg(P.gridIn)}}
+.tabs{background:${P.page};border-color:${P.rule}}
+.tabs a,.tabs label{background:${P.panel}}
+figcaption,.lbl{background:${P.panel}}
+code,p code,li code{background:${P.panel}}
+pre code{background:none}
+.meta,.cta,blockquote,.flow,.zh-note,th,.tbl th,.callout,.callout.pin{background:rgba(29,111,184,.07)}
+blockquote.q{background:rgba(29,111,184,.045)}
+.tn,.tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}
+.tweet,.xpost{background:${P.soft}}
+.callout.warn{background:rgba(201,122,44,.10)}
+.callout.ok{background:rgba(47,125,74,.09)}
+h2,footer,hr{border-color:${P.rule}}
+.note,footer,h2 .en,h3 .en,h4 .en,.tweet .when{color:${P.mute}}
+a,.tc{color:${P.link}}
+`;
+export const LIGHT_CSS =
+  "\n/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */\n" + lightOnly(LIGHT_RULES);
+
 // ── 字型規範（2026-11-19 與使用者確認；影片學習同日套用）：英數用 Saira、中文用系統黑體；字級用偶數、行高用 4 的倍數 ──
 export const FONT_LINK =
   '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
