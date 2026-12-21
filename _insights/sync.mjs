@@ -14,7 +14,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import sharp from "sharp";
-import { FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS } from "../scripts/page-enhance.mjs";
+import { FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS, PAPER, gridBg, lightOnly, lightVars } from "../scripts/page-enhance.mjs";
 
 const [inboxDir, reportPath] = process.argv.slice(2);
 if (!inboxDir || !reportPath) { console.error("用法：node _insights/sync.mjs <收件匣的 insights 資料夾> <報告.md>"); process.exit(2); }
@@ -34,7 +34,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的洞見下次執行會重新套用
-const VERSION = 6;
+const VERSION = 7;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -104,6 +104,16 @@ const INS_TYPE_CSS =
   "ol.refs,.refs{font-size:14px;line-height:24px}\n" +
   "blockquote p:last-child{font-size:14px;line-height:24px}\n";
 
+// 淺色紙張與方格線（2026-12-21）：與原文學習、影片學習共用 scripts/page-enhance.mjs 的 PAPER 色碼。
+// 頁面外圍是方格紙，正文 article 是一張米色紙；只在淺色時套用，暗色模式不受影響。
+const LIGHT_CSS =
+  "\n/* ── milo 淺色模式紙張與方格線（激盪洞見收件匣同步自動加入，請勿手改） ── */\n" +
+  lightVars(`--bg:${PAPER.desk};--card:${PAPER.page};--tint:#e9e3d6;--th:#e5ded0;--line:#d6cdbb`) +
+  lightOnly(`
+body{${gridBg(PAPER.grid)}}
+article{background-color:var(--card);${gridBg(PAPER.gridIn)}}
+figure img{background:var(--card)}
+`);
 // 暗色配色：取自 milo 導覽頁的暗色變數，對應洞見範本（insights/_template）的 CSS 變數。
 // 範本以外寫死的顏色，報告會列出「⚠️ 暗色模式可能未涵蓋」，在 DARK_EXTRA 補（選擇器 → 暗色樣式）。
 const DARK_VARS = "--bg:#16150f;--card:#1f1d17;--ink:#ece6d8;--mute:#b3aa9a;--line:#3a362b;--acc:#d9b443;--acc2:#b8963a;--good:#9cbf86;--warn:#e39274;--tint:#2a2617;--th:#2c2921;--code-bg:#1e1c16;--code-ink:#ece6d8";
@@ -291,7 +301,7 @@ function transform(html, { slug, folderName, topic, date, description, keywords,
   // 進度條以整篇正文計算（共用腳本會找 id 以 panel- 開頭的元素）
   s = s.replace(/<article(\s[^>]*)?>/i, (m, a = "") => (/\sid=/.test(a) ? m : `<article id="panel-article"${a}>`));
   const i = s.search(/<\/style>/i);
-  s = s.slice(0, i) + CSS + TYPE_CSS + INS_TYPE_CSS + DARK_CSS + PROGRESS_CSS + TAGS_CSS + s.slice(i);
+  s = s.slice(0, i) + CSS + TYPE_CSS + INS_TYPE_CSS + LIGHT_CSS + DARK_CSS + PROGRESS_CSS + TAGS_CSS + s.slice(i);
   s = s.replace(/<\/head>/i, FONT_LINK + THEME_JS + PROGRESS_JS + TAGS_JS + "\n</head>");
   return s;
 }

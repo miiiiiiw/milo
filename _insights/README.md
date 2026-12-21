@@ -58,6 +58,7 @@ Grok Bot ──寫入──▶ grokbot-inbox 的 insights/<slug>/（index.html�
 - **meta**：`date` 依序取 meta →「寫於 YYYY-MM-DD」→ 收件日期，更新時保留原日期；`description` 沒有時取 `.tldr` 第一段。
 - **不橫向捲動**：段落、表格裡的行內程式碼與連結在手機上自動斷行。
 - **進度條、標籤**：沿用共用的 `PROGRESS_CSS`／`PROGRESS_JS`／`TAGS_CSS`，標籤放在頁首最後面。**共用的 `scripts/page-enhance.mjs` 不修改。**
+- **淺色模式紙張與方格線**（2026-12-21）：淺色時把 `--bg` 換成方格紙外圍 `#e8e2d4`（24px 淡方格線），正文 `article` 放在一張 `#f3efe6` 米色紙上（`--card`），`--tint`、`--th`、`--line` 一起調深一點。色碼取自 `scripts/page-enhance.mjs` 的 `PAPER`，與原文學習、影片學習共用；暗色模式不受影響。
 - **暗色模式**：改寫範本的 CSS 變數（`--bg`、`--card`、`--ink`、`--mute`、`--line`、`--acc`、`--acc2`、`--good`、`--warn`，另有 `--tint`、`--th`、`--code-bg`、`--code-ink`），配色取自導覽頁暗色；圖片降到 0.88 亮度。跟著導覽頁 ◐ 切換（`localStorage` 的 `cab:theme`），沒設定時跟隨系統。報告出現「⚠️ 暗色模式可能未涵蓋」時，在 `DARK_EXTRA` 補規則或把顏色加進 `DARK_OK`，用 Playwright（colorScheme: dark）截圖確認。
 - **圖片轉 WebP**：jpg／png 用 sharp 轉成 WebP（最寬 1600px，jpg 品質 80、png 90），和原文學習同一套做法；轉完反而變大就保留原檔。網站檔名是 `<slug>-<原檔名>.webp`，`<img>` 補上寬高。收件匣的原檔不動，Grok 照常交 jpg／png（2026-12-19，圖片太大造成手機載入很慢、甚至失敗）。
 - **第一張圖優先**：第一張（通常是封面）`loading="eager" fetchpriority="high"`，其餘捲到才載入。
