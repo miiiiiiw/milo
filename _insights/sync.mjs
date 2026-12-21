@@ -108,7 +108,7 @@ const INS_TYPE_CSS =
 // 頁面外圍是方格紙，正文 article 是一張淺灰紙；只在淺色時套用，暗色模式不受影響。
 const LIGHT_CSS =
   "\n/* ── milo 淺色模式紙張與方格線（激盪洞見收件匣同步自動加入，請勿手改） ── */\n" +
-  lightVars(`--bg:${PAPER.desk};--card:${PAPER.page};--tint:#efeee9;--th:#ebe9e4;--line:#dcd9d2`) +
+  lightVars(`--bg:${PAPER.desk};--card:${PAPER.page};--tint:#f2f1ed;--th:#efeee9;--line:#e2e0da`) +
   lightOnly(`
 body{${gridBg(PAPER.grid)}}
 article{background-color:var(--card);${gridBg(PAPER.gridIn)}}
