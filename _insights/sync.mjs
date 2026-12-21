@@ -34,7 +34,7 @@ const MAX_HTML = 1024 * 1024;
 const SITE = "https://miiiiiiw.github.io/milo/";
 
 // 轉換版本：改了 transform 就 +1，所有已上線的洞見下次執行會重新套用
-const VERSION = 7;
+const VERSION = 8;
 
 const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
 const sources = readJSON(SOURCES, {});
@@ -108,7 +108,7 @@ const INS_TYPE_CSS =
 // 頁面外圍是方格紙，正文 article 是一張淺灰紙；只在淺色時套用，暗色模式不受影響。
 const LIGHT_CSS =
   "\n/* ── milo 淺色模式紙張與方格線（激盪洞見收件匣同步自動加入，請勿手改） ── */\n" +
-  lightVars(`--bg:${PAPER.desk};--card:${PAPER.page};--tint:#f2f1ed;--th:#efeee9;--line:#e2e0da`) +
+  lightVars(`--bg:${PAPER.desk};--card:${PAPER.page};--tint:#f0efeb;--th:#edece7;--line:#dfddd7`) +
   lightOnly(`
 body{${gridBg(PAPER.grid)}}
 article{background-color:var(--card);${gridBg(PAPER.gridIn)}}
