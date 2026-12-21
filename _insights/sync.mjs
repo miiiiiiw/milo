@@ -105,10 +105,10 @@ const INS_TYPE_CSS =
   "blockquote p:last-child{font-size:14px;line-height:24px}\n";
 
 // 淺色紙張與方格線（2026-12-21）：與原文學習、影片學習共用 scripts/page-enhance.mjs 的 PAPER 色碼。
-// 頁面外圍是方格紙，正文 article 是一張米色紙；只在淺色時套用，暗色模式不受影響。
+// 頁面外圍是方格紙，正文 article 是一張淺灰紙；只在淺色時套用，暗色模式不受影響。
 const LIGHT_CSS =
   "\n/* ── milo 淺色模式紙張與方格線（激盪洞見收件匣同步自動加入，請勿手改） ── */\n" +
-  lightVars(`--bg:${PAPER.desk};--card:${PAPER.page};--tint:#e9e3d6;--th:#e5ded0;--line:#d6cdbb`) +
+  lightVars(`--bg:${PAPER.desk};--card:${PAPER.page};--tint:#eae8e3;--th:#e6e4de;--line:#d5d2ca`) +
   lightOnly(`
 body{${gridBg(PAPER.grid)}}
 article{background-color:var(--card);${gridBg(PAPER.gridIn)}}
