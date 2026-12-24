@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我們如何在 ChatGPT 打造 Intelligent UI（How we built Intelligent UI in ChatGPT）</title><meta name="date" content="2026-12-20"><meta name="category" content="build">
+<meta name="description" content="OpenAI 說明如何以新回應格式、編譯器與原生渲染器，讓 ChatGPT 為每個答案打造專屬介面">
+<meta name="keywords" content="原文學習, OpenAI, ChatGPT, Intelligent UI, 回應格式, 編譯器, 執行階段, Andrew Chen, Ethan Kay">
+<meta name="kicker" content="Andrew Chen、Ethan Kay">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}.meta p{margin:2px 0}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}h2 .en{display:block;font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}h3 .en{display:block;font-size:14.5px;color:#777;font-weight:500}
+figure{margin:22px 0}figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:6px}
+a{color:#1d6fb8}li{margin:6px 0}
+pre,code{font-family:'SFMono-Regular',Menlo,Consolas,monospace}pre{background:#0f1720;color:#e6edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.6}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}#r-tk:checked~#panel-takeaways{display:block}#r-tk:checked~#panel-translation{display:none}
+.meta a[href*="/status/"]{word-break:break-all}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+blockquote{margin:16px 0;padding:8px 14px;border-left:3px solid #1d9bf0;background:#f3f8fc;color:#1a1a1a}
+blockquote p{margin:6px 0}
+blockquote .src{font-size:14px;color:#666}
+.cta{background:#f3f8fc;border-left:3px solid #1d9bf0;padding:12px 14px;margin:22px 0;font-size:16px}
+.code{margin:16px 0}.code-lab{font-size:12.5px;color:#5a6580;margin:0 0 4px;font-weight:600}.code pre{margin:0;white-space:pre-wrap;word-break:break-word}
+p code,li code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.88em}
+h4{font-size:17px;margin:22px 0 8px}h4 .en{display:block;font-size:13.5px;color:#777;font-weight:500}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}.tbl{table-layout:fixed}.tbl th:nth-child(1){width:26%}.tbl th:nth-child(2){width:37%}.tbl td{overflow-wrap:anywhere}
+.tbl th,.tbl td{border:1px solid #e3e6ea;padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{background:#f3f8fc;font-weight:600}
+.tbl tr:nth-child(even) td{background:#fafbfc}
+.flow{background:#f3f8fc;border-radius:6px;padding:10px 12px;font-size:15px;line-height:1.7;color:#1d3a5c}
+figure img.img-sm{width:auto;max-width:100%;margin:0 auto}
+.zh-note{background:#f3f8fc;border-radius:6px;padding:8px 12px;margin:12px 0;font-size:15px}.zh-note summary{cursor:pointer;font-weight:600;color:#1d3a5c}
+.tn{font-size:14.5px;color:#5a6580;background:#fafbfc;border-left:3px solid #c9d3de;padding:6px 10px;margin:12px 0}
+.fit{font-size:15px;color:#3a4a5c;margin:4px 0 8px}
+.orig{display:block;font-size:14.5px;color:#666;margin-top:4px;font-style:italic}
+.tbl.t4{min-width:600px;table-layout:auto}.tbl.t4 th{width:auto!important}
+.lead{font-size:18px}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（原文學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) h4 .en,:root:not([data-theme="light"]) blockquote .src,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) hr{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .cta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root:not([data-theme="light"]) .fit{color:#a9a291}:root:not([data-theme="light"]) .orig{color:#8a8373}:root:not([data-theme="light"]) .qa-sub{color:#a9a291}:root:not([data-theme="light"]) .tweet .emb-note,:root:not([data-theme="light"]) .emb-note{color:#8a8373}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) th,:root:not([data-theme="light"]) td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th,:root:not([data-theme="light"]) .tbl td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .tbl tr:nth-child(even) td{background:#26231c}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note summary{color:#cfe0f2}:root:not([data-theme="light"]) th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .xpost{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .xpost .who{color:#a9a291}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [fill="#f5f8fb" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#e4e7ec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#9aa8bd" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#b9b2a6" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#d5d9e0" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8d99ae" i]{fill:#7a7466}:root:not([data-theme="light"]) svg [stroke="#8d99ae" i]{stroke:#7a7466}:root:not([data-theme="light"]) svg [fill="#f3f5f8" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#e6ebf1" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e6ebf2" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e3e6ea" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="#9aa6b8" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ab" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ab" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#eceff3" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#eceff3" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#d5dbe3" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#b9c3d3" i]{fill:#4a4d55}:root:not([data-theme="light"]) svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root:not([data-theme="light"]) svg [fill="#9fb0c8" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#8a93a6" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a93a6" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ad" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ad" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#6b7790" i]{fill:#9a9384}:root:not([data-theme="light"]) svg [stroke="#6b7790" i]{stroke:#9a9384}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#fafbfc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafbfc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#e8f2fc" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root:not([data-theme="light"]) svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root:not([data-theme="light"]) svg [fill="#7da9d6" i]{fill:#7db4e6}:root:not([data-theme="light"]) svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root:not([data-theme="light"]) svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root:not([data-theme="light"]) svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root:not([data-theme="light"]) svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [fill="#5b88a9" i]{fill:#8db4d4}:root:not([data-theme="light"]) svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root:not([data-theme="light"]) svg [fill="#ffb86b" i]{fill:#d9a066}:root:not([data-theme="light"]) svg [stroke="#ffb86b" i]{stroke:#d9a066}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#9ec3e6" i]{fill:#3d5a75}:root:not([data-theme="light"]) svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root:not([data-theme="light"]) svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [fill="#c9d3de" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#c9d3de" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#2e7d4f" i]{fill:#5fbf80}:root:not([data-theme="light"]) svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root:not([data-theme="light"]) svg [fill="#b23b3b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#b23b3b" i]{stroke:#ff7a63}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] h4 .en,:root[data-theme="dark"] blockquote .src,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer,:root[data-theme="dark"] hr{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta,:root[data-theme="dark"] .cta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root[data-theme="dark"] .fit{color:#a9a291}:root[data-theme="dark"] .orig{color:#8a8373}:root[data-theme="dark"] .qa-sub{color:#a9a291}:root[data-theme="dark"] .tweet .emb-note,:root[data-theme="dark"] .emb-note{color:#8a8373}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th,:root[data-theme="dark"] .tbl td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .tbl tr:nth-child(even) td{background:#26231c}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note summary{color:#cfe0f2}:root[data-theme="dark"] th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .xpost{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .xpost .who{color:#a9a291}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [fill="#f5f8fb" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#e4e7ec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#9aa8bd" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#b9b2a6" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#d5d9e0" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8d99ae" i]{fill:#7a7466}:root[data-theme="dark"] svg [stroke="#8d99ae" i]{stroke:#7a7466}:root[data-theme="dark"] svg [fill="#f3f5f8" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#e6ebf1" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e6ebf2" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e3e6ea" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="#9aa6b8" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ab" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ab" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#eceff3" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#eceff3" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#d5dbe3" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#b9c3d3" i]{fill:#4a4d55}:root[data-theme="dark"] svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root[data-theme="dark"] svg [fill="#9fb0c8" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#8a93a6" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a93a6" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ad" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ad" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#6b7790" i]{fill:#9a9384}:root[data-theme="dark"] svg [stroke="#6b7790" i]{stroke:#9a9384}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#fafbfc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafbfc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#e8f2fc" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root[data-theme="dark"] svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root[data-theme="dark"] svg [fill="#7da9d6" i]{fill:#7db4e6}:root[data-theme="dark"] svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root[data-theme="dark"] svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root[data-theme="dark"] svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root[data-theme="dark"] svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [fill="#5b88a9" i]{fill:#8db4d4}:root[data-theme="dark"] svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root[data-theme="dark"] svg [fill="#ffb86b" i]{fill:#d9a066}:root[data-theme="dark"] svg [stroke="#ffb86b" i]{stroke:#d9a066}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#9ec3e6" i]{fill:#3d5a75}:root[data-theme="dark"] svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root[data-theme="dark"] svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [fill="#c9d3de" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#c9d3de" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#2e7d4f" i]{fill:#5fbf80}:root[data-theme="dark"] svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root[data-theme="dark"] svg [fill="#b23b3b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#b23b3b" i]{stroke:#ff7a63}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body>
+<main>
+<p class="eyebrow page-kicker">原文學習 · Andrew Chen、Ethan Kay</p><h1>我們如何在 ChatGPT 打造 Intelligent UI</h1>
+<p class="en-title">原文標題：How we built Intelligent UI in ChatGPT</p>
+<div class="meta">
+<p><strong>作者：</strong>Andrew Chen 與 Ethan Kay，技術團隊成員（Members of Technical Staff）</p>
+<p><strong>原文：</strong><a href="https://openai.com/index/how-we-built-intelligent-ui/">https://openai.com/index/how-we-built-intelligent-ui/</a></p>
+<p><strong>日期：</strong>2026-12-18</p>
+<p><strong>備註：</strong>原文為英文。繁體中文翻譯，僅供個人閱讀。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<nav class="tabs">
+<label for="r-tl" class="tl">原文翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</nav>
+<section class="panel" id="panel-translation" role="tabpanel">
+<p class="lead">我們的新回應系統讓 ChatGPT 具備更豐富的視覺溝通格式，能為每個答案打造合適的介面。（Our new response system equips ChatGPT with richer visual communication formats to build the right interface for each answer.）</p>
+
+<figure>
+<img decoding="async" src="img/openai-intelligent-ui/86f2a25f3301.webp" width="1600" height="723" alt="文章封面：How we built Intelligent UI in ChatGPT">
+<figcaption>封面：〈How we built Intelligent UI in ChatGPT〉，2026 年 12 月 18 日，Engineering。左側「回應來源（RESPONSE SOURCE）」列出三個區塊（03 BLOCKS）：Markdown「# How we built」、JavaScript「const [ui, build] = useState()」、JSX「&lt;Heading state={ui} /&gt;」。</figcaption>
+</figure>
+
+<nav aria-label="目錄">
+<p><strong>目錄</strong></p>
+<ul>
+<li><a href="#moving-beyond-markdown">超越 Markdown（Moving beyond Markdown）</a></li>
+<li><a href="#creating-a-new-response-format">打造新的回應格式（Creating a new response format）</a>
+<ul>
+<li><a href="#the-format-supports-highly-expressive-and-interactive-answers">這個格式支援高度豐富且可互動的答案（The format supports highly expressive and interactive answers）</a></li>
+<li><a href="#familiar-syntax-lets-us-focus-training-on-judgment">熟悉的語法讓我們能把訓練重心放在判斷力（Familiar syntax lets us focus training on judgment）</a></li>
+<li><a href="#good-defaults-give-the-model-fewer-decisions-to-get-right">良好的預設值讓模型需要做對的決定變少（Good defaults give the model fewer decisions to get right）</a></li>
+<li><a href="#rich-answers-can-be-token-efficient">豐富的答案也能節省令牌（Rich answers can be token-efficient）</a></li>
+<li><a href="#answers-can-be-useful-while-incomplete">答案在尚未完成時就能派上用場（Answers can be useful while incomplete）</a></li>
+<li><a href="#html-gives-the-model-an-escape-hatch">HTML 給模型一個逃生口（HTML gives the model an escape hatch）</a></li>
+</ul></li>
+<li><a href="#how-chatgpt-renders-an-answer">ChatGPT 如何渲染一個答案（How ChatGPT renders an answer）</a>
+<ul>
+<li><a href="#the-server-side-compiler-builds-a-program-for-each-response">伺服器端編譯器為每個回應建立一個程式（The server-side compiler builds a program for each response）</a></li>
+<li><a href="#the-client-runtime-manages-execution-state-and-interaction">用戶端執行階段（runtime）管理執行、狀態（state）與互動（The client runtime manages execution, state, and interaction）</a></li>
+<li><a href="#platform-native-renderers-adapt-the-same-answer-to-each-platform">平台原生渲染器（renderers）讓同一個答案適應各個平台（Platform-native renderers adapt the same answer to each platform）</a></li>
+</ul></li>
+<li><a href="#a-new-vision-for-software">軟體的新願景（A new vision for software）</a></li>
+</ul>
+</nav>
+
+<p>人們帶到 ChatGPT 的問題和任務，種類幾乎沒有上限。自 ChatGPT 推出以來的四年間，我們的模型在回答問題和把事情完成方面變得更有能力，而這大多是以文字進行的。最後，答案的格式本身成了充分發揮模型用途的限制。舉例來說，一個理解了某個困難概念的模型，應該要能畫出一張圖，讓人豁然開朗。一個理解你想做什麼的模型，應該要能打造一個工具，幫助你採取行動。</p>
+
+<p>為了讓 ChatGPT 擁有表達上的自由，同時保有聊天的速度和原生的感覺，我們打造了 Intelligent UI。這是一套系統，讓 ChatGPT 能用專為該答案設計的使用者介面來回答問題。在這篇文章中，我們會說明如何打造 Intelligent UI：我們引入了一種新的、更具表現力的回應格式，它同時決定使用者看到什麼，以及使用者能如何與之互動。為了支援這個格式，我們的團隊必須在 ChatGPT 的回應堆疊（response stack）中，打造新的伺服器端編譯器（compiler）、用戶端執行階段（runtime）和平台原生渲染器（renderers）。這些變更是 ChatGPT 回應系統自最初推出以來最大規模的更新之一。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/7e0b9a4e149e.webp" width="1600" height="1552" alt="六張彩色卡片，各代表一種 ChatGPT 回答形式">
+<figcaption>ChatGPT 的答案現在可以呈現許多不同的樣貌。六張卡片的標題依序是：為什麼星軌會彎曲？（Why do star trails curve?）、這份草稿改了什麼？（What changed in this draft?）、教我用三對二的節奏拍手。（Teach me to clap three against two.）、把我的食譜從 3 個貝果調整成 7 個。（Scale my recipe from 3 bagels to 7.）、我們什麼時候都醒著？（When are we both awake?）、畫出我最近八次 5 公里跑的成績。（Plot my last eight 5Ks.）</figcaption>
+</figure>
+
+<h2 id="moving-beyond-markdown">超越 Markdown<span class="en">Moving beyond Markdown</span></h2>
+
+<p>在 ChatGPT 最初的幾年裡，Markdown 作為預設回應格式運作得很好。它讓模型能以精簡、節省令牌（token）的方式設定文字格式，而它在語法上的簡單，也讓我們能在答案串流（streamed）輸出時逐步渲染。Markdown 在我們的預訓練資料中也有充分的代表性，所以我們的模型本來就知道怎麼寫。然而，Markdown 只能做出純文字回應和基本格式，例如表格和標題。我們很早就知道，我們想讓答案更視覺化、更具互動性，因為即使模型給出了好答案，單靠文字有時仍讓人難以理解資訊，或難以加以運用。為了超越文字回應，我們先從兩種擴充 Markdown 的常見做法著手：1）讓模型直接撰寫 HTML；2）讓模型設定並放置一張我們事先設計好的回答卡片（answer card）。</p>
+
+<p>行內 HTML 是顯而易見的第一步。我們的模型本來就會寫 HTML，而且在瀏覽器或行動裝置的 WebView 中顯示也很直接——我們不需要為此重寫產品程式碼。我們推出了一個版本，讓模型能直接在 ChatGPT 回應中撰寫行內 HTML，給了它相當大的自由，可以針對特定請求打造視覺化或互動內容。然而，HTML 有兩個重要限制，使我們無法把它廣泛用作 ChatGPT 回應的預設格式：</p>
+<ul>
+<li>HTML 生成速度慢。即使是一個小型的行內體驗，也可能需要大量令牌（token），只為了描述它的版面、樣式和行為。我們把 HTML 保留給那種使用者可以開始作業、先去做別的事、之後再回來看結果的請求。</li>
+<li>在行動裝置上，我們必須在 WebView 中渲染 HTML。這造成了效能限制——當同時開啟多個 WebView 時，我們的 app 有時會當掉——而且即使答案看起來正確，感覺仍像是嵌在對話中的一個網頁。HTML 和 ChatGPT 其他部分之間的接縫很明顯。</li>
+</ul>
+
+<p>事實證明，HTML 非常適合一次性的迷你應用程式、網站建置，甚至某些行內圖表。但我們無法合理化把它放進我們提供的每一個回應的路徑中。它太慢，也太彆扭。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/d90970913adc.webp" width="1354" height="730" alt="四種回應格式的比較表">
+<figcaption>我們在 ChatGPT 用過的每一種回應格式，都有各自的取捨。表格比較 Markdown、預先建好的卡片（Prebuilt card）、HTML / JS 與 Intelligent UI 在五個面向的表現：模型表現力（Model expressivity）、請求範圍（Range of requests）、回應速度（Response speed）、平台原生渲染（Platform-native rendering）、串流（Streaming）。圖例：空心圓＝有限（Limited）、半滿圓＝部分（Partial）、實心圓＝強（Strong）。</figcaption>
+</figure>
+
+<p>預先建好的回答卡片（answer cards）帶給我們的是另一種取捨。我們的團隊事先設計並打造每一張卡片，決定它能顯示什麼、看起來如何。對於格式可預期的常見請求，例如查天氣或顯示某支股票的價格走勢，回答卡片又快又漂亮。模型只要用幾個令牌（token）指定參數，我們的用戶端就能渲染出精緻的原生介面。然而，只要使用者的要求有一點點變化，回答卡片就可能變得沒那麼有用。舉例來說，我們預先建好的天氣卡片顯示的是單一地點的天氣預報。如果有人想比較兩個城市的天氣，ChatGPT 可以把卡片顯示兩次，但無法把兩地的預報並排，讓比較更容易。為每一種新的使用者請求投資設計、打造和測試一張卡片，並不合理。在使用者每天傳給 ChatGPT 的<a href="https://openai.com/global-affairs/new-economic-analysis/">數十億則訊息</a>中，其多樣性和範圍所需要的介面，遠超過我們能合理預期並事先打造的數量。即使我們把這些介面全部打造出來（也許透過 AI 代理的方式），模型仍需要做更多工作，判斷每個請求是否能從某張卡片受益，如果可以，又該用哪一張。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/c50f0a2a9947.webp" width="1588" height="2226" alt="同一天氣問題：預先建好的卡片與 Intelligent UI 的比較">
+<figcaption>ChatGPT 用預先建好的卡片和用 Intelligent UI 回答同一個問題。問題：「比較西雅圖和波特蘭週日的天氣。」之前・預先建好的回答卡片（Before · Prebuilt answer cards）：「兩座城市週日都很涼爽，波特蘭比西雅圖暖幾度。」兩張卡片上下排列，分別顯示西雅圖、波特蘭的溫度、天氣與溫度曲線。之後・Intelligent UI（After · Intelligent UI）：「週日西雅圖和波特蘭看起來都會乾燥宜人，陽光在一天中逐漸露臉。波特蘭會稍微暖一點，也更早放晴。」接著是「西雅圖 vs. 波特蘭」並排比較（溫度、天氣、最低溫、降雨機率、最佳日照時段）、「哪座城市勝出？勝出者：波特蘭」、比較重點（較暖、日照較多、較乾燥、早晨較涼），以及「我的建議」。</figcaption>
+</figure>
+
+<p>我們嘗試用 Markdown、HTML 和回答卡片打造更豐富答案的經驗，讓我們釐清了我們對 ChatGPT 回應的期待：</p>
+<ul>
+<li>HTML 的表現範圍，能為每個答案打造合適的介面。</li>
+<li>回答卡片的精緻度，讓即使是我們從未預料過的介面，在每個平台上都能自然融入 ChatGPT。</li>
+<li>日常聊天的即時反應，讓使用者能以他們已經習慣的速度得到豐富的答案。</li>
+</ul>
+
+<p>我們對 Intelligent UI 的賭注是，我們能三者兼得：保留 HTML 的能力，同時仍讓它在每個平台上都感覺快速又精緻，彷彿它本來就是 ChatGPT 的一部分。</p>
+
+<h2 id="creating-a-new-response-format">打造新的回應格式<span class="en">Creating a new response format</span></h2>
+
+<p>在考量模型的新回應格式時，我們謹記幾個原則，最後得到一組選擇的組合，讓我們能在多個彼此獨立的優先事項之間取得平衡——例如表現力、速度、精緻度、原生感、熟悉的語法和令牌（token）效率等因素。結果是一種能以豐富而新穎的方式傳達模型智慧的格式。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/72721ff546c5.webp" width="1354" height="640" alt="由 Markdown、JavaScript 和 JSX 組成的最小 Intelligent UI 回應">
+<figcaption>一個最小的 Intelligent UI 回應可以由 Markdown、JavaScript 和 JSX 組成。左側依序是 Markdown「## Bake sale」、JavaScript「const [n, setN] = useState(10)」、JSX「${n * 2} raised」與一個「Sell a cookie」按鈕；右側是渲染出的卡片「Bake sale／$20 raised／Sell a cookie」。Markdown 原文意思：## 義賣；JavaScript 設定初始數量為 10；JSX 顯示募得金額與「賣一個餅乾」按鈕。</figcaption>
+</figure>
+
+<h3 id="the-format-supports-highly-expressive-and-interactive-answers">這個格式支援高度豐富且可互動的答案<span class="en">The format supports highly expressive and interactive answers</span></h3>
+
+<p>我們的北極星是在需要時達到 HTML 的表現力，同時透過預設值，讓即使是複雜的介面看起來、用起來都像 ChatGPT 自然的一部分。簡單的對話式提示可能需要文字回應，而尋找資訊的查詢可能需要圖片、比較、圖表或小測驗。我們需要回應格式具備足以支援所有這些用途的範圍。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/46f36063b964.webp" width="1161" height="545" alt="手錶尺寸說明回答，依捲動位置並排">
+<figcaption>原文此處為可捲動的互動示範。捲動每個答案，看看如何測量手錶，或試試日落模擬器。上圖：手錶回答依捲動位置並排。問題：「你能示範手錶的主要尺寸是怎麼測量的嗎？」說明：「手錶的四個主要尺寸是錶殼直徑、錶耳到錶耳長度、錶殼厚度和錶耳寬度。它們共同決定手錶看起來有多大，以及戴在手腕上有多舒適。」圖示標出 40 mm 錶殼直徑、48 mm 錶耳到錶耳長度、20 mm 錶耳寬度，以及側視圖的 12 mm 錶殼厚度（以典型的 40 mm 手錶示意）。「各項測量代表什麼」表格列出量法與典型範圍；「不同尺寸戴在手腕上的樣子」展示 36 mm（經典低調）、40 mm（均衡的日常尺寸）、44 mm（大膽有運動感）。結尾：「錶耳到錶耳長度可以說是影響合不合手的最重要尺寸。理想情況下，錶耳不應超出手腕邊緣。一支錶耳短的 42 mm 手錶，實際上可能比一支錶耳長的 40 mm 手錶更合手。」</figcaption>
+</figure>
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/8e7bd034e5af.webp" width="1552" height="545" alt="日落位置說明回答，依捲動位置並排">
+<figcaption>原文此處為可捲動的互動示範。下圖：日落回答依捲動位置並排。問題：「請向我解釋，為什麼我在海岸邊時，年中和年底看到的日落位置不一樣。」說明：「太陽在一年之中看起來從不同位置落下，是因為地球 23.4° 的地軸傾角。在北半球，太陽夏天在較偏西北的方向落下，冬天則較偏西南。在春分和秋分前後，它幾乎從正西方落下。」圖中有「一年之中日落如何移動」、「為什麼地球傾角會造成這個現象」（六月朝向太陽傾斜、十二月背離太陽；地球繞日公轉時，地軸方向保持不變），以及「它移動了多少？」（在舊金山灣區海岸，日落方向一年之中大約改變 60°）、可拖曳滑桿的日落方位模擬器，結尾說明海岸線視野無遮蔽、有固定地標可比對，所以這個現象特別明顯。</figcaption>
+</figure>
+
+<p>Intelligent UI 之所以能達到這樣的表現範圍，是因為它讓模型用 JSX 語法，以一組低階的基礎元件（primitive components）組合出介面，並透過 JavaScript 實現互動。如果瞇著眼看，這看起來像 HTML，只是你看到的不是 HTML 的 div 和 span，而是我們建立的一組元件，例如 box 和 text。選擇元件的顆粒度是有影響的——它們必須夠低階，讓模型能組合出我們未曾預料的介面；又必須夠抽象，讓模型不必每次都重新打造一整套 UI 系統的每個細節。在互動方面，模型可以用熟悉的 React 概念撰寫 JavaScript，例如狀態（state）、繫結（bindings）和回呼（callbacks）。這裡同樣地，顆粒度很重要。我們需要功能完整的 JavaScript，並具備足夠強大、且適合所有平台並對所有平台安全的狀態（state）基礎功能。</p>
+
+<h3 id="familiar-syntax-lets-us-focus-training-on-judgment">熟悉的語法讓我們能把訓練重心放在判斷力<span class="en">Familiar syntax lets us focus training on judgment</span></h3>
+
+<p>對我們來說，建立在模型從預訓練（pretraining，即在文字和程式碼上進行的廣泛初始訓練）中早已熟知的語法和程式設計結構之上，是很重要的。這意味著，當我們為 Intelligent UI 訓練每個模型時，它可以更多地仰賴熟悉的知識，讓我們把時間花在教導它品味和判斷力，而不是一套新語法。在大幅採用現有標準之前，我們嘗試過許多做法，例如更客製化的語言；最後採用的是 Markdown、JSX 和 JavaScript，任何偏離之處都謹慎地限制在安全或延遲（latency）需求的範圍內。我們最終得到的格式類似 MDX，但使用我們自己的元件庫。</p>
+
+<h3 id="good-defaults-give-the-model-fewer-decisions-to-get-right">良好的預設值讓模型需要做對的決定變少<span class="en">Good defaults give the model fewer decisions to get right</span></h3>
+
+<p>我們希望模型在如何安排答案版面方面有相當大的自由，同時讓結果一眼就能認出是 ChatGPT。一部分的視覺一致性來自後訓練（post-training），但我們把 ChatGPT 的大部分風格內建在元件的預設值中。每個元件在沒有設定任何屬性時都必須好看，無論是單獨使用，還是和答案中的其他元件組合使用。</p>
+
+<p>在一個需要像 ChatGPT 一樣快速又精緻的產品中，這些預設值很重要。工程師打造介面時，可以執行它、注意到間距看起來不對，然後在發布前修正。透過工具迴圈（tool loop）打造產物（artifact）的模型，也能做大致相同的事。但日常的 ChatGPT 答案在幾秒內就開始串流（streaming）輸出，使用者在模型還在撰寫介面時就會看到它。每個元件預設提供的版面、樣式和行為越多，模型在那單一次生成中需要做對的決定就越少，花在細節上的令牌（token）也越少。</p>
+
+<h3 id="rich-answers-can-be-token-efficient">豐富的答案也能節省令牌<span class="en">Rich answers can be token-efficient</span></h3>
+
+<p>延遲（latency）和運算成本都會隨著模型生成的令牌（token）數量而增加，所以無論是為了使用者，還是為了服務他們的基礎設施，我們都有動機讓這個格式節省令牌（token）。舉例來說，Markdown 和元件預設值都一舉兩得。我們的模型已經在 Markdown 上預訓練過，而且 Markdown 相當節省令牌（token）；強大的元件預設值則確保良好的 UI 風格，並讓打造介面所需的令牌（token）更少。在這裡省下令牌（token），讓我們能把更多令牌（token）花在最要緊的地方，也就是獨特的版面或互動，也讓較常見的答案和版面變得更快。</p>
+
+<h3 id="answers-can-be-useful-while-incomplete">答案在尚未完成時就能派上用場<span class="en">Answers can be useful while incomplete</span></h3>
+
+<p>為了確保回應可以串流（streamable），我們會自動補上 JSX 標籤和 Markdown 的結尾，讓我們能以小塊的方式傳送內容，使回應更流暢。這讓元件和版面即使只被模型寫了一部分，也能串流顯示。</p>
+
+<p>在模型撰寫的 HTML 回應中，任何互動往往要等到寫在回應結尾的 JavaScript 完成後才會出現。使用者必須等那段程式碼寫完，才能和答案互動。在 Intelligent UI 中，我們讓模型在 JavaScript 區塊前後寫入特殊的分隔符號，這樣模型就能在某個控制項出現之前，先寫好它所需的最少程式碼。這讓使用者能在答案其餘部分仍在串流時，就和其中一部分互動。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/b764590b9a86.webp" width="1192" height="920" alt="四種回應方式的串流時間軸">
+<figcaption>原文此處為動畫，此圖為動畫結束時的靜態畫面。有了 Intelligent UI，你可以在答案串流輸出時就看到並使用它。時間軸比較 Markdown、網站建置（Site building）、串流 HTML（Streaming HTML）與 Intelligent UI。圖例：內容（Content）、AI 代理作業（Agentic work）、模型撰寫的 UI 程式碼（Model-authored UI code）、內容出現（Content appears）、控制項可用（Control usable）。Intelligent UI 的時間軸最短，控制項在串流早期就變得可用。</figcaption>
+</figure>
+
+<h3 id="html-gives-the-model-an-escape-hatch">HTML 給模型一個逃生口<span class="en">HTML gives the model an escape hatch</span></h3>
+
+<p>最後，我們知道有些答案會需要超出我們所設計格式的能力。舉例來說，一款複雜的遊戲可能需要功能完整的 3D 函式庫，而和弦探索工具可能會受益於 Web Audio API。針對這些情況，我們讓模型撰寫行內 HTML，並把 ChatGPT 的共用樣式傳入其中，讓它感覺像是同一個答案的一部分。</p>
+
+<h2 id="how-chatgpt-renders-an-answer">ChatGPT 如何渲染一個答案<span class="en">How ChatGPT renders an answer</span></h2>
+
+<p>Intelligent UI 為 ChatGPT 的回應堆疊（response stack）引入了三個新元件：一個伺服器端編譯器（compiler），把模型的回應轉成 JavaScript 程式；一個用戶端執行階段（runtime），執行這個程式並處理使用者互動；以及平台原生渲染器（renderers），把程式的輸出轉成使用者看到並使用的介面。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/ca255c583fcd.webp" width="1354" height="590" alt="Intelligent UI 回應堆疊流程圖">
+<figcaption>原文此處為動畫流程圖，此圖為補上連線後的靜態畫面。Intelligent UI 回應堆疊把模型輸出轉成原生介面。模型（MODEL）：模型輸出（Model output），內容為啟動清單的 Markdown、核取方塊與完成數。伺服器（SERVER）：編譯器（Compiler），在令牌（token）抵達時建立 JS。用戶端（CLIENT）：執行階段（Runtime），執行 JS 並協調 UI；右側是渲染出的「Launch tasks」清單（QA pass、Draft notes、0/2 done）。箭頭標示：部分 JS 程式（Partial JS program）、渲染更新（Render updates）、使用者互動（User interaction，藍色）、伺服器動作（Server action，虛線）、已儲存狀態（Saved state）。清單原文意思：啟動任務；QA 檢查；草擬筆記；已完成 0/2。</figcaption>
+</figure>
+
+<h3 id="the-server-side-compiler-builds-a-program-for-each-response">伺服器端編譯器為每個回應建立一個程式<span class="en">The server-side compiler builds a program for each response</span></h3>
+
+<p>為了支援模型獲得的新表現力程度，我們的伺服器會把模型的回應編譯成一個 JavaScript 程式，讓它能在我們的每個用戶端上執行，以顯示輸出。</p>
+
+<p>編譯器（compiler）幫助答案顯示得更快，並在串流時感覺反應靈敏。舉例來說，一旦某個 JSX 起始標籤完成，編譯器就會補上一個隱含的結束標籤，讓用戶端能在模型仍在撰寫其子內容時，就顯示該元件。在伺服器端編譯，也讓我們能在模型一提出請求時，就開始非同步的伺服器端工作，例如圖片擷取。如果模型想顯示一張艾菲爾鐵塔的圖片，它可以在答案中圖片所在的位置寫入一個搜尋查詢。一旦那個標籤完成，我們就會在模型繼續撰寫的同時開始圖片搜尋，然後在結果準備好時把它補到定位。</p>
+
+<h3 id="the-client-runtime-manages-execution-state-and-interaction">用戶端執行階段（runtime）管理執行、狀態（state）與互動<span class="en">The client runtime manages execution, state, and interaction</span></h3>
+
+<p>一旦編譯器（compiler）把程式送到用戶端，我們就需要一個地方來執行它。每個用戶端都內建一個 JavaScript 執行階段（runtime），用來執行編譯後的程式、追蹤答案的本地狀態（state），並處理使用者的互動。當程式或狀態（state）改變時，執行階段（runtime）的自訂協調器（reconciler）會判斷介面的哪些部分改變了，並把這些更新送給渲染器（renderer）繪製。</p>
+
+<p>因為執行階段（runtime）執行的是模型撰寫的程式碼，所以它在一個隔離的沙箱（sandbox）中執行。如果直接在 <a href="http://chatgpt.com">chatgpt.com</a>（在新視窗開啟）上執行這段程式碼，它就會擁有頁面本身的權限，包括更改自身答案以外內容的能力。程式碼在沙箱（sandbox）中執行，並透過執行階段（runtime）把安全的 UI 更新送給渲染器（renderer），由渲染器套用到答案上。程式碼也可以透過一個受限的 API 執行動作。</p>
+
+<p>當模型串流傳送程式時，使用者可能已經在改變它的狀態（state），而這些改變應該在回應的其餘部分抵達時保留下來。舉例來說，如果使用者在答案仍在串流時移動滑桿，程式的下一個版本不應該讓滑桿彈回初始值。為了在串流期間保留這種互動性，執行階段（runtime）會在這些更新之間保留元件的身分與狀態（state），所以當介面的其餘部分抵達時，滑桿會停在使用者留下的位置。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/77844ebb7e37.webp" width="1354" height="524" alt="沙箱示意圖">
+<figcaption>模型撰寫的程式碼在沙箱中執行。左側「隔離的執行階段（runtime）」（ISOLATED RUNTIME）內是「模型撰寫的 JS」（Model-authored JS：程式碼與本地狀態）；透過「主機橋接」（Host bridge）與右側「應用程式主機」（APPLICATION HOST）中的「原生 app」（Native app）交換「UI 更新與允許的動作」（UI updates and allowed actions）；原生 app 負責套用 UI 更新、處理允許的動作。「直接網路請求」（Direct network request）在邊界被封鎖（Blocked at the boundary）：無法直接存取外部端點。</figcaption>
+</figure>
+
+<h3 id="platform-native-renderers-adapt-the-same-answer-to-each-platform">平台原生渲染器（renderers）讓同一個答案適應各個平台<span class="en">Platform-native renderers adapt the same answer to each platform</span></h3>
+
+<p>大多數 ChatGPT 對話是從行動裝置開始的，而我們的使用者期待回應有高度的精緻度。我們需要在 Intelligent UI 中繼續達到這個標準。因此，在行動用戶端上，元件會以原生視圖（native views）渲染，以便和平台的手勢、動畫、導覽模式、疊加層（overlays）、地圖、圖片檢視器，以及其他系統層級的體驗無縫整合。每個用戶端接收來自執行階段（runtime）的更新，並直接在對話中渲染介面。</p>
+
+<p>透過執行階段（runtime）和渲染器（renderer）執行模型撰寫的程式碼，也帶來了我們需要防守的新安全邊界。舉例來說，如果讓模型能從執行階段（runtime）發出擷取請求，模型就可能把資料送出 ChatGPT 之外。為了強化這個系統，我們讓啟用 <a href="https://openai.com/daybreak/">Daybreak</a> 的模型進行大規模自動化紅隊測試（red-teaming），其中包括嘗試把合成資料送到一個由我們控制的蜜罐（honeypot，誘餌）端點。任何成功的嘗試都會接著被強化，直到我們最先進的模型也無法成功為止。憑藉我們模型的網路防禦能力和鍥而不捨，儘管能力範圍擴大了，Intelligent UI 如今仍是我們測試最充分的程式碼庫之一。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/openai-intelligent-ui/930dd823d15b.webp" width="1354" height="526" alt="紅隊測試示意圖，與沙箱圖相同並附重播按鈕">
+<figcaption>原文此處為動畫，附「重播（Replay）」按鈕，此圖為靜態畫面。Daybreak 幫助我們擴大紅隊測試（red-teaming）的規模。圖中內容與上一張沙箱示意圖相同：模型撰寫的程式碼只能透過主機橋接傳送 UI 更新與允許的動作，直接網路請求在邊界被封鎖。</figcaption>
+</figure>
+
+<p>我們也使用 Codex 來優化這個新回應堆疊的效能。Intelligent UI 需要在每個 ChatGPT 請求的關鍵路徑中加入編譯器（compiler）、執行階段（runtime）和渲染器（renderer），但在早期的負載測試中，開啟這些元件後，我們嘗試的每一種工作負載，伺服器 CPU 使用量都增加了一倍以上。藉由 Codex AI 代理平行剖析堆疊的不同部分，我們的工程師在幾天內完成了數十項有時相當細微的優化。到了推出時，我們已把額外增加的 CPU 成本降到個位數百分比的低段。</p>
+
+<h2 id="a-new-vision-for-software">軟體的新願景<span class="en">A new vision for software</span></h2>
+
+<p>Intelligent UI 開啟了軟體在當下適應使用者的可能性。ChatGPT 可以打造為每位使用者個人化、針對手邊任務量身調整，並能回應使用者選擇的互動方式——文字、語音或觸控——的介面。</p>
+
+<p>這項技術也正在改變我們在 OpenAI 進行產品開發的方式。過去，我們的團隊會設計、打造並改良一組介面，讓模型從中選擇。有了 Intelligent UI，模型一旦理解你想做什麼，就能設計自己的介面。這從根本上改變了我們投入產品心力的地方。現在，我們打造並塑造創造這些介面的系統，教導模型良好設計與工程的原則，讓它們能把這些原則應用在我們從未預料到的情境中。</p>
+
+<p>展望未來，隨著模型進步，它們創造的介面也能隨之進步。隨著時間推移，我們的模型會找到比我們人工設計所能做到的、更個人化也更有效的方式與使用者溝通。Intelligent UI 是邁向這個通往 AGI 的介面的第一步，讓我們能在 ChatGPT 中更好地表達模型智慧的全貌。</p>
+
+</section>
+<section class="panel tk" id="panel-takeaways" role="tabpanel">
+<p class="note">以下為譯者整理，非原文內容。</p>
+
+<h2>這篇在說什麼</h2>
+<p class="lead">OpenAI 的兩位技術團隊成員說明，ChatGPT 推出 Intelligent UI：讓模型不再只回文字，而是為每一個答案設計一個專屬的使用者介面，可以有圖表、比較、互動控制項。</p>
+<p>文章從 Markdown、HTML 和預先建好的回答卡片各自的限制談起，接著介紹新的回應格式，以及為了顯示這種答案而新加入的伺服器端編譯器（compiler）、用戶端執行階段（runtime）和平台原生渲染器（renderers）。</p>
+
+<h2>為什麼值得學</h2>
+<p>我們常以為 AI 的進步只在「答得更對」。這篇提醒我們，答案「怎麼呈現」同樣決定它有沒有用：一段難懂的說明，配上一張圖可能就懂了；一件想完成的事，配上一個可以操作的小工具就能直接動手。它也說明，要讓這種介面又快、又精緻、又安全，背後需要哪些工程取捨。</p>
+
+<h2>你可以帶走的重點</h2>
+
+<div class="pt"><h3>1. 答案的格式，本身可能是限制</h3>
+<p>文章開宗明義：模型已經很會回答問題，但大多以文字呈現。理解了困難概念的模型，應該能畫圖讓人豁然開朗；理解你想做什麼的模型，應該能打造工具幫你行動。Intelligent UI 就是讓 ChatGPT 用「專為這個答案設計的介面」來回答。</p>
+<p class="eg">譯者補充：像問路時，對方只說「直走再右轉」和直接畫一張路線圖，內容一樣，但後者比較好懂。</p>
+<figure class="dgf"><div class="dg-wrap">
+<defs><marker id="g1-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g1-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs><svg class="dg" viewBox="0 0 340 170" role="img" aria-labelledby="g1-t g1-d">
+<title id="g1-t">從文字答案到為每個答案設計的介面</title>
+<desc id="g1-d">左邊是只能呈現文字的 Markdown 答案，右邊是 Intelligent UI 依問題打造的介面，例如圖表、比較表或可操作的工具。</desc>
+<rect x="10" y="30" width="130" height="110" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="75" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="#2d3142">Markdown 答案</text>
+<path d="M26 70 H124 M26 84 H124 M26 98 H110 M26 112 H118" stroke="#c9d3de" stroke-width="4"/>
+<text x="75" y="132" text-anchor="middle" font-size="12" fill="#5a6580">只有文字與基本格式</text>
+<path d="M144 85 H190" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#g1-b)"/>
+<rect x="196" y="30" width="134" height="110" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="263" y="52" text-anchor="middle" font-size="13" font-weight="600" fill="#1d6fb8">Intelligent UI</text>
+<rect x="208" y="62" width="50" height="30" rx="4" fill="#ffffff" stroke="#1d6fb8"/>
+<rect x="268" y="62" width="50" height="30" rx="4" fill="#ffffff" stroke="#1d6fb8"/>
+<text x="233" y="81" text-anchor="middle" font-size="12" fill="#2d3142">圖表</text>
+<text x="293" y="81" text-anchor="middle" font-size="12" fill="#2d3142">比較</text>
+<rect x="208" y="98" width="110" height="20" rx="4" fill="#ffffff" stroke="#1d6fb8"/>
+<text x="263" y="112" text-anchor="middle" font-size="12" fill="#2d3142">可操作的工具</text>
+<text x="263" y="134" text-anchor="middle" font-size="12" fill="#1d6fb8">為這個答案設計</text>
+</svg></div><figcaption>從純文字答案，走向為每個答案設計的介面。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>2. 舊格式各有取捨</h3>
+<p>Markdown 精簡、節省令牌（token）、能邊串流邊顯示，但只能呈現文字和基本格式。HTML 表現力高，但生成慢，在行動裝置上要放進 WebView，看起來像嵌在對話裡的網頁。預先建好的回答卡片快又精緻，但只能做出事先設計好的樣子；例如比較兩個城市的天氣時，只能把卡片顯示兩次，無法並排比較。</p>
+<p class="eg">譯者補充：像餐廳的套餐，做得精美，但客人想換一道菜就很難；單點自由，卻比較慢。</p>
+<figure class="dgf"><div class="dg-wrap">
+<defs><marker id="g2-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g2-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs><svg class="dg" viewBox="0 0 340 150" role="img" aria-labelledby="g2-t g2-d">
+<title id="g2-t">三種舊格式各有取捨</title>
+<desc id="g2-d">Markdown 快但只能呈現文字；HTML 表現力強但慢、在手機上像嵌入的網頁；預先建好的卡片精緻但遇到新需求就不夠用。</desc>
+<rect x="8" y="10" width="104" height="130" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="60" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#2d3142">Markdown</text>
+<text x="60" y="58" text-anchor="middle" font-size="12" fill="#1d6fb8">快、省令牌</text>
+<text x="60" y="82" text-anchor="middle" font-size="12" fill="#5a6580">只能呈現文字</text>
+<text x="60" y="106" text-anchor="middle" font-size="12" fill="#5a6580">表格、標題等</text>
+<text x="60" y="128" text-anchor="middle" font-size="12" fill="#5a6580">基本格式</text>
+<rect x="118" y="10" width="104" height="130" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#2d3142">HTML</text>
+<text x="170" y="58" text-anchor="middle" font-size="12" fill="#1d6fb8">表現力高</text>
+<text x="170" y="82" text-anchor="middle" font-size="12" fill="#5a6580">生成慢</text>
+<text x="170" y="106" text-anchor="middle" font-size="12" fill="#5a6580">手機要用 WebView</text>
+<text x="170" y="128" text-anchor="middle" font-size="12" fill="#5a6580">像嵌入的網頁</text>
+<rect x="228" y="10" width="104" height="130" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="280" y="32" text-anchor="middle" font-size="13" font-weight="600" fill="#2d3142">預先建好的卡片</text>
+<text x="280" y="58" text-anchor="middle" font-size="12" fill="#1d6fb8">快又精緻</text>
+<text x="280" y="82" text-anchor="middle" font-size="12" fill="#5a6580">只能做事先</text>
+<text x="280" y="106" text-anchor="middle" font-size="12" fill="#5a6580">設計好的樣子</text>
+<text x="280" y="128" text-anchor="middle" font-size="12" fill="#5a6580">需求一變就不夠用</text>
+</svg></div><figcaption>Markdown、HTML、預先建好的卡片，各自的優點與限制。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>3. 目標是三者兼得</h3>
+<p>團隊希望同時得到：HTML 的表現範圍、回答卡片的精緻度，以及日常聊天的速度。Intelligent UI 的賭注，就是保留 HTML 的能力，同時在每個平台上都感覺快速又精緻，彷彿本來就是 ChatGPT 的一部分。</p>
+<figure class="dgf"><div class="dg-wrap">
+<defs><marker id="g3-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g3-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs><svg class="dg" viewBox="0 0 340 140" role="img" aria-labelledby="g3-t g3-d">
+<title id="g3-t">Intelligent UI 想同時做到的三件事</title>
+<desc id="g3-d">三個目標並列：HTML 的表現範圍、回答卡片的精緻度、日常聊天的速度，三者匯向 Intelligent UI。</desc>
+<rect x="8" y="8" width="100" height="52" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="58" y="30" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">表現範圍</text>
+<text x="58" y="48" text-anchor="middle" font-size="12" fill="#5a6580">像 HTML 一樣自由</text>
+<rect x="120" y="8" width="100" height="52" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="30" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">精緻度</text>
+<text x="170" y="48" text-anchor="middle" font-size="12" fill="#5a6580">像回答卡片</text>
+<rect x="232" y="8" width="100" height="52" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="282" y="30" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">速度</text>
+<text x="282" y="48" text-anchor="middle" font-size="12" fill="#5a6580">像日常聊天</text>
+<path d="M58 60 V76 H170 M170 60 V76 M282 60 V76 H170 M170 76 V88" fill="none" stroke="#5a6580" stroke-width="1.3"/>
+<path d="M170 82 V90" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#g3-b)"/>
+<rect x="90" y="92" width="160" height="38" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="116" text-anchor="middle" font-size="13" font-weight="600" fill="#1d6fb8">Intelligent UI</text>
+</svg></div><figcaption>表現範圍、精緻度與速度，三者同時成立。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>4. 用模型熟悉的語言，把力氣花在判斷力</h3>
+<p>新格式結合 Markdown、JSX 和 JavaScript，類似 MDX，但使用 OpenAI 自己的元件庫，例如 box 和 text 這類低階基礎元件（primitive components）。因為模型在預訓練（pretraining）時就熟悉這些語法，訓練時可以少教語法，多教品味和判斷力。元件的預設值也內建了 ChatGPT 的風格，模型不必為每個細節花令牌（token）。</p>
+<p class="eg">譯者補充：像請一位本來就會中文的人寫報告，你不必先教他寫字，可以把時間花在教他怎麼寫得清楚。</p>
+<figure class="dgf"><div class="dg-wrap">
+<defs><marker id="g4-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g4-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs><svg class="dg" viewBox="0 0 340 130" role="img" aria-labelledby="g4-t g4-d">
+<title id="g4-t">新格式由三種熟悉的語言組成</title>
+<desc id="g4-d">Markdown 負責文字，JSX 用 box、text 等基礎元件組合介面，JavaScript 負責互動，三者合成 Intelligent UI 回應。</desc>
+<rect x="8" y="8" width="100" height="46" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="58" y="28" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">Markdown</text>
+<text x="58" y="45" text-anchor="middle" font-size="12" fill="#5a6580">文字內容</text>
+<rect x="120" y="8" width="100" height="46" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="28" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">JSX</text>
+<text x="170" y="45" text-anchor="middle" font-size="12" fill="#5a6580">box、text 等元件</text>
+<rect x="232" y="8" width="100" height="46" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="282" y="28" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">JavaScript</text>
+<text x="282" y="45" text-anchor="middle" font-size="12" fill="#5a6580">狀態與互動</text>
+<path d="M58 54 V70 H170 M170 54 V70 M282 54 V70 H170" fill="none" stroke="#5a6580" stroke-width="1.3"/>
+<path d="M170 66 V78" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#g4-b)"/>
+<rect x="80" y="80" width="180" height="40" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="98" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1d6fb8">Intelligent UI 回應</text>
+<text x="170" y="114" text-anchor="middle" font-size="12" fill="#2d3142">類似 MDX，用自家元件庫</text>
+</svg></div><figcaption>三種熟悉的語言，組成新的回應格式。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>5. 答案還沒寫完，就能先用</h3>
+<p>為了能串流（streaming），系統會自動補上尚未寫完的 JSX 標籤和 Markdown。模型撰寫的 HTML 常把 JavaScript 寫在最後，使用者得等它寫完才能互動；Intelligent UI 則讓模型在控制項出現之前，先寫好它需要的最少程式碼，所以使用者能在其餘部分仍在串流時，就操作答案的一部分。HTML 仍保留作為逃生口（escape hatch），處理 3D 函式庫或 Web Audio API 這類超出格式的需求。</p>
+<p class="eg">譯者補充：像看影片時邊下載邊播放，不必等整部片下載完。</p>
+<figure class="dgf"><div class="dg-wrap">
+<defs><marker id="g5-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g5-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs><svg class="dg" viewBox="0 0 340 150" role="img" aria-labelledby="g5-t g5-d">
+<title id="g5-t">串流途中就能使用控制項</title>
+<desc id="g5-d">模型撰寫的 HTML 要等結尾的 JavaScript 寫完才能互動；Intelligent UI 讓模型在控制項出現前先寫好所需程式碼，所以串流中就能操作。</desc>
+<text x="10" y="18" font-size="12.5" font-weight="600" fill="#2d3142">模型撰寫的 HTML</text>
+<rect x="10" y="26" width="220" height="18" rx="4" fill="#e6ebf1"/>
+<rect x="230" y="26" width="50" height="18" rx="4" fill="#ffffff" stroke="#c9d3de"/>
+<text x="255" y="39" text-anchor="middle" font-size="11.5" fill="#5a6580">JS</text>
+<path d="M284 35 H300" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g5-g)"/>
+<text x="326" y="39" text-anchor="middle" font-size="12" fill="#5a6580">可用</text>
+<text x="10" y="84" font-size="12.5" font-weight="600" fill="#1d6fb8">Intelligent UI</text>
+<rect x="10" y="92" width="150" height="18" rx="4" fill="#d6e6f5"/>
+<rect x="40" y="92" width="22" height="18" rx="3" fill="#1d6fb8"/>
+<text x="51" y="105" text-anchor="middle" font-size="11.5" fill="#ffffff">JS</text>
+<path d="M51 114 V128" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#g5-b)"/>
+<text x="118" y="136" text-anchor="middle" font-size="12" fill="#1d6fb8">控制項出現前先寫好程式碼，串流中即可操作</text>
+</svg></div><figcaption>把互動所需的程式碼提前，讓控制項在串流途中就能使用。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>6. 一個答案，經過三道新工序</h3>
+<p>伺服器端編譯器（compiler）把模型的回應轉成 JavaScript 程式，還會補上隱含的結束標籤，並提早開始圖片搜尋等工作。用戶端執行階段（runtime）執行程式、保存本地狀態（state），並在串流更新時保留使用者已經做的操作，例如滑桿停在原處。平台原生渲染器（renderers）在行動裝置上以原生視圖呈現，讓答案和手勢、動畫等系統體驗自然整合。</p>
+<figure class="dgf"><div class="dg-wrap">
+<defs><marker id="g6-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g6-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs><svg class="dg" viewBox="0 0 340 120" role="img" aria-labelledby="g6-t g6-d">
+<title id="g6-t">回應堆疊的三個新元件</title>
+<desc id="g6-d">模型輸出先經伺服器端編譯器轉成 JavaScript 程式，再由用戶端執行階段執行，最後由平台原生渲染器畫成使用者看到的介面。</desc>
+<rect x="6" y="30" width="74" height="56" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="43" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">模型輸出</text>
+<text x="43" y="72" text-anchor="middle" font-size="12" fill="#5a6580">新格式</text>
+<path d="M80 58 H90" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g6-g)"/>
+<rect x="92" y="30" width="74" height="56" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="129" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1d6fb8">編譯器</text>
+<text x="129" y="72" text-anchor="middle" font-size="12" fill="#2d3142">伺服器端</text>
+<path d="M166 58 H176" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g6-g)"/>
+<rect x="178" y="30" width="74" height="56" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="215" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1d6fb8">執行階段</text>
+<text x="215" y="72" text-anchor="middle" font-size="12" fill="#2d3142">用戶端</text>
+<path d="M252 58 H262" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g6-g)"/>
+<rect x="264" y="30" width="70" height="56" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="299" y="54" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1d6fb8">渲染器</text>
+<text x="299" y="72" text-anchor="middle" font-size="12" fill="#2d3142">平台原生</text>
+<text x="170" y="108" text-anchor="middle" font-size="12" fill="#5a6580">compiler → runtime → renderers</text>
+</svg></div><figcaption>模型輸出依序經過編譯器（compiler）、執行階段（runtime）與渲染器（renderers）。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>7. 模型寫的程式碼，關在沙箱裡執行</h3>
+<p>執行階段（runtime）執行的是模型撰寫的程式碼，所以放在隔離的沙箱（sandbox）中，只能把安全的 UI 更新交給渲染器（renderer），並透過受限的 API 執行動作。團隊用啟用 Daybreak 的模型做大規模自動化紅隊測試（red-teaming），包括嘗試把資料送到蜜罐（honeypot）端點，成功的漏洞都會修補到最先進的模型也無法成功。效能方面，早期負載測試中伺服器 CPU 使用量增加一倍以上，藉由 Codex AI 代理平行剖析，推出時額外的 CPU 成本已降到個位數百分比的低段。</p>
+<p class="eg">譯者補充：像把訪客安排在有玻璃窗的參觀室，他能看到、能透過窗口遞東西，但不能自己走到外面。</p>
+<figure class="dgf"><div class="dg-wrap">
+<defs><marker id="g7-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g7-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs><svg class="dg" viewBox="0 0 340 150" role="img" aria-labelledby="g7-t g7-d">
+<title id="g7-t">沙箱與主機橋接</title>
+<desc id="g7-d">模型撰寫的程式碼在隔離的沙箱中執行，只能透過主機橋接把 UI 更新和允許的動作交給原生 app；直接網路請求在邊界被封鎖。</desc>
+<rect x="8" y="10" width="180" height="130" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="98" y="30" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1d6fb8">隔離的沙箱（sandbox）</text>
+<rect x="24" y="42" width="148" height="36" rx="6" fill="#ffffff" stroke="#c9d3de"/>
+<text x="98" y="64" text-anchor="middle" font-size="12" fill="#2d3142">模型撰寫的 JS</text>
+<rect x="226" y="42" width="106" height="50" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="279" y="63" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">原生 app</text>
+<text x="279" y="81" text-anchor="middle" font-size="12" fill="#5a6580">套用 UI 更新</text>
+<path d="M172 58 H222" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#g7-b)"/>
+<text x="98" y="104" text-anchor="middle" font-size="12" fill="#5a6580">直接網路請求</text>
+<path d="M40 116 H150" stroke="#5a6580" stroke-width="1.3" stroke-dasharray="4 3"/>
+<circle cx="164" cy="116" r="8" fill="#ffffff" stroke="#2d3142" stroke-width="1.3"/>
+<path d="M160 112 L168 120 M168 112 L160 120" stroke="#2d3142" stroke-width="1.3"/>
+<text x="98" y="134" text-anchor="middle" font-size="12" fill="#2d3142">在邊界被封鎖</text>
+</svg></div><figcaption>程式碼在沙箱（sandbox）內執行，直接對外的網路請求會被擋下。</figcaption></figure>
+</div>
+
+<div class="pt"><h3>8. 產品開發的重心，從設計介面轉為設計「創造介面的系統」</h3>
+<p>過去團隊設計、打造並改良一組介面，讓模型從中選擇。現在模型理解使用者想做什麼後，可以自己設計介面。團隊因此改為打造並塑造創造介面的系統，教導模型良好設計與工程的原則。文章把 Intelligent UI 視為邁向「通往 AGI 的介面」的第一步。</p>
+<figure class="dgf"><div class="dg-wrap">
+<defs><marker id="g8-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g8-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs><svg class="dg" viewBox="0 0 340 150" role="img" aria-labelledby="g8-t g8-d">
+<title id="g8-t">產品開發重心的轉移</title>
+<desc id="g8-d">過去團隊設計一組介面讓模型挑選；現在團隊打造創造介面的系統，由模型依使用者想做的事設計介面。</desc>
+<rect x="8" y="10" width="324" height="56" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="20" y="32" font-size="12.5" font-weight="600" fill="#2d3142">過去</text>
+<text x="20" y="54" font-size="12" fill="#5a6580">團隊設計、打造一組介面 → 模型從中選擇</text>
+<rect x="8" y="80" width="324" height="60" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="20" y="102" font-size="12.5" font-weight="600" fill="#1d6fb8">現在</text>
+<text x="20" y="124" font-size="12" fill="#2d3142">團隊打造創造介面的系統 → 模型自己設計介面</text>
+</svg></div><figcaption>團隊的工作，從設計介面本身，轉為設計創造介面的系統。</figcaption></figure>
+</div>
+
+<h2>怎麼開始</h2>
+<ol>
+<li>挑一個你最近問過 ChatGPT 的問題，請它改用圖表、並排比較或可以操作的形式回答。</li>
+<li>比較純文字和這種形式，哪一種讓你比較快看懂，或比較容易採取行動。</li>
+<li>下次看到答案逐字出現時，留意它在還沒寫完時，是否已經可以閱讀或操作。</li>
+</ol>
+<figure class="dgf"><div class="dg-wrap">
+<defs><marker id="g9-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker><marker id="g9-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#5a6580"/></marker></defs><svg class="dg" viewBox="0 0 340 190" role="img" aria-labelledby="g9-t g9-d">
+<title id="g9-t">今天就能試的三個小步驟</title>
+<desc id="g9-d">三個步驟：同一個問題請 ChatGPT 用不同形式回答、比較哪種形式比較好懂、留意答案還沒寫完時能不能先操作。</desc>
+<rect x="30" y="8" width="280" height="46" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="28" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1d6fb8">1　同一個問題，請它換一種形式</text>
+<text x="170" y="46" text-anchor="middle" font-size="12" fill="#2d3142">例如請它畫圖、做比較表</text>
+<path d="M170 54 V66" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g9-g)"/>
+<rect x="30" y="68" width="280" height="46" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="88" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">2　比較哪種形式比較好懂</text>
+<text x="170" y="106" text-anchor="middle" font-size="12" fill="#5a6580">文字、圖表、並排比較</text>
+<path d="M170 114 V126" stroke="#5a6580" stroke-width="1.3" marker-end="url(#g9-g)"/>
+<rect x="30" y="128" width="280" height="46" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="148" text-anchor="middle" font-size="12.5" font-weight="600" fill="#2d3142">3　留意答案還沒寫完時</text>
+<text x="170" y="166" text-anchor="middle" font-size="12" fill="#5a6580">能不能先看、先操作</text>
+</svg></div><figcaption>從換一種回答形式開始，觀察介面如何影響理解。</figcaption></figure>
+
+</section>
+<footer>原文：Andrew Chen 與 Ethan Kay〈How we built Intelligent UI in ChatGPT〉。繁體中文翻譯，僅供個人閱讀。</footer>
+</main>
+</body>
+</html>
