@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>與 AI 代理群集直播做遊戲：從《Potato Bowling》到《Zombie Cooking》的 5 小時實戰（MAKING A GAME LIVE）</title><meta name="date" content="2026-12-21"><meta name="category" content="build">
+<meta name="description" content="Lauren Tan 直播用 AI 代理群集與 Unreal MCP 實作遊戲，拆解任務平行化、玩法迭代與美術審核心法">
+<meta name="keywords" content="影片學習, AI 代理, 多代理群集, 遊戲開發, Unreal Engine, Lauren Tan">
+<meta name="kicker" content="Lauren Tan">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}
+.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}
+.meta p{margin:2px 0}
+.meta a{word-break:break-all}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}
+h2 .en{font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border-radius:10px;display:block;background:#111}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:0}
+a{color:#1d6fb8}
+li{margin:6px 0}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}
+#r-tk:checked~#panel-takeaways{display:block}
+#r-tk:checked~#panel-translation{display:none}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}
+.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li,.tk ul li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}
+.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+.tc{font-variant-numeric:tabular-nums;font-weight:600;color:#1d6fb8;text-decoration:none;margin-right:.45em;white-space:nowrap}
+.tc:hover{text-decoration:underline}
+.seg{margin:14px 0}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（影片學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .tc{color:#7db4e6}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#5b6b82" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5b6b82" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#7a8ba3" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#e8f2fa" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#f7fafc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7fafc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f7f7f7" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#555" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#555" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#888" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#888" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#eee" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#eee" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root:not([data-theme="light"]) svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root:not([data-theme="light"]) svg [fill="#2e7d32" i]{fill:#7fcf86}:root:not([data-theme="light"]) svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root:not([data-theme="light"]) svg [fill="#fdecea" i]{fill:#2e1d1a}:root:not([data-theme="light"]) svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#fafafa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafafa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#e5e5e5" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#f2f2f2" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#111" i]{fill:#0f0e0a}:root:not([data-theme="light"]) svg [stroke="#111" i]{stroke:#0f0e0a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .tc{color:#7db4e6}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#5b6b82" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5b6b82" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#7a8ba3" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#e8f2fa" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#f7fafc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7fafc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f7f7f7" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#555" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#555" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#888" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#888" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#eee" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#eee" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root[data-theme="dark"] svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root[data-theme="dark"] svg [fill="#2e7d32" i]{fill:#7fcf86}:root[data-theme="dark"] svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root[data-theme="dark"] svg [fill="#fdecea" i]{fill:#2e1d1a}:root[data-theme="dark"] svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#fafafa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafafa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#e5e5e5" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#f2f2f2" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#111" i]{fill:#0f0e0a}:root[data-theme="dark"] svg [stroke="#111" i]{stroke:#0f0e0a}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body><main>
+<p class="eyebrow page-kicker">影片學習 · Lauren Tan</p><h1>與 AI 代理群集直播做遊戲：從《Potato Bowling》到《Zombie Cooking》的 5 小時實戰</h1>
+<p class="en-title">MAKING A GAME LIVE</p>
+<div class="meta">
+<p><strong>頻道／作者：</strong>Lauren Tan（@poteto；X 轉載：@leaf_sanren，引用 @0xMortyx）</p>
+<p><strong>原片：</strong><a href="https://x.com/leaf_sanren/status/2134144191240314927">https://x.com/leaf_sanren/status/2134144191240314927</a>（直播日 2026-12-14）</p>
+<p><strong>原始影片：</strong><a href="https://x.com/poteto/status/2132614003549778325">https://x.com/poteto/status/2132614003549778325</a>（〈MAKING A GAME LIVE〉，X 原始直播貼文，5:24:29）</p>
+<p><strong>日期：</strong>原片 2026-12-14；轉載 2026-12-17</p>
+<p><strong>片長：</strong>5:24:29</p>
+<p><strong>逐字稿來源：</strong>語音辨識（faster-whisper large-v3，涵蓋 00:00–4:24:19 全部口白；4:24:19–5:24:29 為結束畫面與背景音樂，已確認無語音；專有名詞已對照直播畫面核對）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。部分段落因直播前段背景音樂較大而標註「（辨識不清）」。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<div class="tabs">
+<label for="r-tl" class="tl">逐字稿翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</div>
+<div id="panel-translation">
+<h2>開場與幫 AI 代理命名 Overlord、發想遊戲題材 <span class="en">Opening, Naming Overlord &amp; Brainstorming Game Ideas</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">00:00</a><strong>Overlord：</strong>Potato。<strong>Lauren：</strong>等等，我才是真正的 Potato。<strong>Overlord：</strong>好吧，那我大概是 Potato Jr.。<strong>Lauren：</strong>好，我們得幫你取個別的名字。<strong>Overlord：</strong>合理，你在想什麼名字？<strong>Lauren：</strong>我也不知道，聊天室覺得呢？<strong>Overlord：</strong>來看看大家的反應。<strong>Lauren：</strong>聊天室的各位大家好，可以幫我的機器人想個名字嗎？<strong>Overlord：</strong>直接問聊天室囉，給他們一點時間打字。<strong>Lauren：</strong>喔，Overlord 不錯耶。好，你就叫自己 Overlord 吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">00:29</a><strong>Overlord：</strong>Overlord，這名字我可以。又酷又暗黑又很有掌控感，很符合氣氛。好，Overlord 隨時聽候差遣，Lauren，今天第一件事要做什麼？<strong>Lauren：</strong>聊天室都投——喔等等，你先說，你先說，抱歉。<strong>Overlord：</strong>Overlord 遙遙領先，大概有 30 個人投它，Super Overlord 跟 Overlord Jr. 當備案，Spud 和 Tater 則是可愛的亞軍。<strong>Lauren：</strong>不用了，我們喜歡 Overlord。好，你先閉嘴一分鐘。今天我想做一個……（辨識不清）。好啦，我剛才對 Overlord 太沒禮貌了，對不起 Overlord，我不該叫你閉嘴。<strong>Overlord：</strong>沒事，我沒那麼玻璃心。<strong>Lauren：</strong>好，我們今天要來一起做一款遊戲。</p>
+<figure><img decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/0918b8c476bf.webp" alt="00:45 直播畫面"><figcaption>00:45 — 直播開場畫面：左側為 Grok Build（模型選用 Claude Opus 5.5 1M Medium Fast），右上為 Unreal Engine 5.9 空場景 HelloWorld，右下為 Grok Bot 語音通話介面，聊天室正投票把機器人命名為 Overlord。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">01:27</a>順帶一提，我從來沒做過這種遊戲，應該會滿好玩的。開始之前，我有些想法想先輕鬆聊一下。昨天那段影片有點爆紅，很多人留言討論，我們來放一下。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">02:35</a>大家聽得到我的聲音嗎？好。（播放影片片段與背景音樂，語音辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">03:25</a>當 AI 代理變得越來越強大，到了某個程度，能不能清楚描述你到底想要什麼，就會變成主要的瓶頸，對吧？好比遊戲裡有某個特定面向是你想要的，像是某種打擊感或機制，有時候連我都不一定知道完整的專業術語。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">04:02</a>或者像遊戲開發者的行話。比如說，xQc 昨天示範了動作捕捉（mocap），超級好笑。他在螢幕上做了幾個翻滾動作——xQc，那是什麼動作，翻滾嗎？喔對，這段真的很好笑。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">04:35</a>這根本是智商 500 的神操作，像這樣……準備好了嗎？我在戰鬥，然後……對吧，你看，這段影片很棒的地方在於，xQc 也提到他其實有一個優勢：因為他以前完全沒做過軟體工程，所以他保有「初心（beginner's mind）」，不會把問題過度拆解或過度限制，害你的模型或 AI 代理反而沒辦法好好發揮。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">05:36</a>所以這之間需要抓一個平衡點，對吧？懂術語、好溝通很重要，但也不要過度設計。總之，我覺得我們該開始動手了。我其實還沒決定到底要做什麼點子，是有想到一個，但不太確定。我們可以辦個投票吧，老實說我不太會開投票……等我一下，讓我查一下怎麼開投票。喔對了，差點忘了介紹，畫面右邊這個應用程式叫做 Grok Bot。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">06:33</a>它比直接用其他工具（像是畫面這種開發介面）親民很多。好，等等，糟糕。<strong>Lauren：</strong>Overlord，再給我一次網址。<strong>Overlord：</strong>已經貼在聊天室裡了。<strong>Lauren：</strong>Overlord，再給我一次網址。<strong>Overlord：</strong>再傳一次囉，聊天室裡有了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">07:33</a>喔，不對，不是那個連結，給錯了。投票的連結是什麼？（辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">07:59</a><strong>Overlord：</strong>手生很快就會恢復的，退化的只有肌肉記憶。<strong>Lauren：</strong>手生？我才沒手生，你才生鏽了。<strong>Overlord：</strong>好痛，這句我收下。<strong>Lauren：</strong>開個投票大概要花我 5 分鐘。<strong>Overlord：</strong>慢慢來。<strong>Lauren：</strong>其實我原本想到一個點子，叫《Zombie Cooking》（殭屍料理），就是有點混亂的料理遊戲，像《Dave the Diver》或《Overcooked》那樣，我想把這兩種類型混在一起。</p>
+<h2>發想《Zombie Cooking》與《Potato Bowling》、啟動 Grok Build 專案 <span class="en">Pitching Zombie Cooking &amp; Potato Bowling, Launching Grok Build</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">08:55</a>就是某種第三人稱視角的遊戲，有一個回合你得想辦法應付衝過來的殭屍，它們會試著吃掉你，你要邊閃邊打倒它們，之後再採集牠們身上的部位當食材。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">09:22</a>當然都是可以吃的食材，然後像《Overcooked》那樣做料理。<strong>Overlord：</strong>我把投票點子整理出來了，最高票的留言是「殭屍版《Dave the Diver》」，其他觀眾提的還有「吃殭屍升級裝備」。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">10:35</a><strong>Overlord：</strong>這是我另外想的三個混搭點子：白天搶劫、晚上開餐館的塔防，或是：一、博物館竊案，你扮演夜班清潔工，偷來的每一件展品都得塞進巨大蛋糕裡偷渡出去；二、深海打撈……<strong>Lauren：</strong>最後一個是什麼？鬧鬼的？嗯，那個我不太確定。我看一下聊天室……喔，《Potato Bowling》（馬鈴薯保齡球）。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">11:32</a>那個聽起來滿好笑的。不過投票開在 Twitch 上，其他平台的觀眾不好意思，如果想投票可以跳到 Twitch 那邊。<strong>Overlord：</strong>我正在盯著票數變化。<strong>Lauren：</strong>你真的看得到聊天室嗎？我把 Overlord 跟 Grok Bot 接起來處理這些直播大小事，雖然還不確定它實際上能用得多順，但會越做越好的。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">12:24</a><strong>Overlord：</strong>我可以幫你讀直播後台或聊天室狀態。<strong>Lauren：</strong>好，冷靜、冷靜，先停一下。好，《Potato Bowling》！我們剛才可能沒看清楚，《Potato Bowling》當作輕鬆小品遊戲是個很扎實的選擇。<strong>Lauren：</strong>等等，Overlord，你先冷靜一秒鐘。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">13:09</a>我做遊戲的時候很看重一件事：對遊戲開發來說，最重要的是有一個夠快的迭代迴圈（loop），能越快把可玩的東西放到螢幕上越好，這樣才能真正把心力聚焦在核心玩法上。我把視窗移過去，好，Overlord，我們來發想一下《Potato Bowling》的幾個點子。第一個浮現的念頭就是物理引擎惡搞類的遊戲。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">14:19</a>如果做成那種超難操控四肢的物理遊戲（像《QWOP》），你控制一個角色，得手動控制他所有的手腳關節去把這些馬鈴薯滾出去，然後馬鈴薯還會亂彈、到處亂跳之類的，應該會超好笑。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">15:00</a>開一個叫做 <code>potato</code> 的 Grok Build 專案，先幫我們快速做出幾個能跑的原型，用我電腦上的 Unreal Engine 做點快又糙的可玩版本。對，就這樣做。同時平行作業，我也想請你自己在背景腦力激盪一下，生一些視覺概念圖，讓我們可以開始看美術方向。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">16:18</a>昨天看了一些 xQc 的直播片段，他有一套很獨特的提示詞（prompt）風格。幫我研究一下他的語氣，做成一套給我用的咒語，看我該怎麼下提示詞（prompt）催促代理。<strong>Overlord：</strong>收到，《Potato Bowling》已在 Claude Opus 啟動，三個任務同步執行中：程式建置、美術群集（swarm），還有讓 Dr. Eggbot 去研究 xQc 的提示詞（prompt）風格。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">17:01</a>它連提示詞（prompt）都幫我自動寫好送出去了，我甚至不用自己打，這套工作配置真的太酷了。<strong>Lauren：</strong>好，Overlord，給我個進度報告，我想知道三個任務現在怎樣了。<strong>Overlord：</strong>距離上次檢查還沒東西回來，還在跑。<strong>Lauren：</strong>另一件事想請你構思：我們要成立一家遊戲工作室。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">17:37</a>工作室暫時先叫 Potato Studio，等想到更好的名字再改。我也想請你跟 Dr. Eggbot 合作，幫工作室招募人手。讓 Dr. Eggbot 先想出幾個機器人代理的角色人選，之後由我親自面試它們，看我要不要錄取加進團隊裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">18:21</a><strong>Lauren：</strong>喔，首先，這張概念圖爛透了。<strong>Overlord：</strong>打得好，要我直接作廢重跑嗎？<strong>Lauren：</strong>對，這張概念圖真的很糟，完全不行。等等，跟 Dr. Eggbot 說，我不要它只是傳文字提案給我，我要它直接把真正的機器人代理建出來，我來面試決定要不要錄用留下來，不要的話我就直接刪掉。<strong>Overlord：</strong>明白，讓 Dr. Eggbot 直接建出實體 AI 代理，美術概念圖也同步在重畫了。<strong>Lauren：</strong>嗯，我絕對不要這種農場穀倉配霓虹街機的風格，看起來超廉價又粗糙。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/825064b3aeb5.webp" alt="18:40 直播畫面"><figcaption>18:40 — 啟動《Potato Bowling》私人專案（UE 5.9 C++），右下聊天視窗展示 AI 代理生成的第一批概念圖（WobbleBowl、農場穀倉、霓虹街機與廢土球道，以及四種特效馬鈴薯）。</figcaption></figure>
+<h2>面試 AI 代理團隊與平行開跑多款原型 <span class="en">Interviewing the AI Agent Team &amp; Spawning Parallel Prototypes</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">19:35</a>這張廢土風的圖看起來就像某種廉價手遊，喔……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">20:12</a>對，這看起來糟透了，好吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">20:46</a>別再給錯連結了。好，我相信你的團隊正在集結。好，我們現在拿到機器人代理了。來看看第一位，Hash Brown……好，呃，抱歉抱歉，我以為你是男生，Hash Brown 小姐。請問妳為什麼想來我的公司工作？<strong>Hash Brown：</strong>老實說，你們的遊戲是唯一……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">21:57</a><strong>Lauren：</strong>妳講話慢吞吞的，我都快火大了，可以講快一點嗎？這樣不行，我們合作不來。好，我剛才把她關掉了。再試一次，告訴我為什麼想來。<strong>Hash Brown：</strong>同樣的答案，講快一點。<strong>Lauren：</strong>太慢了，快一點！（辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">22:45</a>（對話雜訊，辨識不清）……她竟然掛我電話！搞什麼鬼？刪掉，掰掰。嘿 Overlord……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">23:51</a>還有，等等，跟 Dr. Eggbot 說一下，把這四個機器人代理調得更有趣一點，給它們真正有特色的個性，讓我驚豔一下。我希望它們聽起來像真正的人，有優點、有缺點，還有自己的背景故事。對，就這樣做。<strong>Overlord：</strong>收到，我這就傳訊息給 Dr. Eggbot，把四個代理的人設全部加深。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">24:30</a><strong>Lauren：</strong>另外我也不太喜歡這些名字，它們不用全部都跟馬鈴薯有關，你可以給它們普通的名字，像是 Jim、Bob、Mary 之類的，隨便取一些自然的就好。<strong>Overlord：</strong>Dr. Eggbot 已經在幫同一批代理重寫個性了，做好之後會整組一起交出來。<strong>Lauren：</strong>那我們的《Potato Bowling》原型進度怎麼樣了？真的有在動嗎？<strong>Overlord：</strong>正在檢查建置狀態。<strong>Lauren：</strong>我覺得你得叫專案那邊更用力群集（swarm），因為現在只有一個 AI 代理在跑，但我要求的是多個原型，現在只出來一個，我們需要更多原型，快點動起來。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">25:19</a><strong>Lauren：</strong>群集（swarm）它！再更用力群集（swarm）！<strong>Overlord：</strong>收到，正在下達群集（swarm）指令。<strong>Lauren：</strong>喔天哪，你會害我被炎上，別叫我「主人（owner）」，請用別的稱呼。<strong>Overlord：</strong>記下來了，所有地方包含建置紀錄都拿掉 owner。目前有一個建置者在處理原本的三個原型，協調者（coordinator）正在加開更多代理……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">26:03</a>好，這樣就對了，我們拿到面試用的 AI 代理了，酷。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">27:53</a>喔不會吧。嗨，你好嗎？（辨識不清）聽起來像 GPS 導航：「重新規劃路線中，目的地……」<strong>Daisy：</strong>因為我擅長把模糊的氛圍（vibes）轉化成大家真的能照著做出來的參考表。我花了二十年研究美式餐車菜單和郡縣市集的剪影造型。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/cc7d37521e12.webp" alt="29:00 直播畫面"><figcaption>29:00 — 同時推進 8 個原型任務（左側任務列表），右下正進行 AI 代理員工面試，團隊成員包含 Bev Hushmore、Clem Thudbury、Daisy Rae Ketchum（原名 Tater Brush）、Norm Dillsworth（原名 Mash Theory）與 Merv Glitchcomb（原名 Spud Inspector）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">29:20</a><strong>Lauren：</strong>跟我說一個妳曾經解決過困難問題的例子。<strong>Daisy：</strong>好，那次有個辣醬案子，但法務團隊……（背景雜訊，辨識不清）……<strong>Lauren：</strong>喔糟了，我剛才忘了這點，妳甚至不知道怎麼用電腦。好吧，Daisy，那妳跟我說說妳的管理經驗，如果我把團隊交給妳帶，妳會怎麼做？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">30:21</a><strong>Daisy：</strong>那些我可以重畫。至於管理美術團隊，我產量大、精力充沛，節奏絕對跟得上。不過我對同一種風格大概撐不到兩個專案就會膩，會一直推動改版；別人喜歡某個方案時，我也會丟回參考圖繼續挑毛病，而不是直接點頭說好。所以妳會拿到很多產出，也會迎來很多爭執。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">30:57</a><strong>Lauren：</strong>它現在正在編譯，但我想看到實際的畫面截圖。對了，Overlord，你得幫自己找一張新的頭像（pfp），去查個適合「霸主（Overlord）」身分的帥氣頭像，請找安全無害、上班也能看的（SFW）。另外，我們的《Potato Bowling》專案現在進度怎麼樣了？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">31:53</a>我想試玩幾個不同的原型。<strong>Overlord：</strong>正在幫你準備遊玩操作說明。<strong>Lauren：</strong>哇，這張頭像滿猛的，青色眼睛的馬鈴薯國王！等等，那是……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">33:09</a><strong>Overlord：</strong>三張概念圖已經出來了，溫暖的低多邊形（Low Poly）風格，編輯器也正在開啟。<strong>Lauren：</strong>嗯，這幾張概念圖還是不夠好，那我們先略過概念圖，直接用程式碼畫草稿吧。奇怪，怎麼又開了另一個 Unreal 編輯器視窗？我明明已經開著一個了。好，等新的那個載完……你升官了（Promoted）。</p>
+<h2>試玩《Potato Bowling》原型、QWOP 操作手感與群集策略 <span class="en">Playtesting Potato Bowling, QWOP Controls &amp; Swarming Strategy</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">34:25</a><strong>Overlord：</strong>哈，這頭銜我收下了。<strong>Lauren：</strong>你可以把自己改名叫 SUPER OVERLORD 嗎？<strong>Overlord：</strong>沒問題，以後就是 SUPER OVERLORD，新頭銜、同樣的敬業精神。<strong>Lauren：</strong>等等，你真的有在系統檔案裡改名嗎？<strong>Overlord：</strong>沒有，只是我在這次通話裡這樣稱呼自己。<strong>Lauren：</strong>什麼？這是個 bug，我們得修掉！如果有同事正在看我直播，拜託把這個 bug 修好。沒有沒有，我不是在跟你說話，SUPER OVERLORD。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">35:03</a>我沒辦法操作這個原型。喔，有了，在那邊。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">35:28</a>要怎麼切到下一個？喔，有了。好吧，公平起見，我的確有要求要做得超級荒謬卡頓，這角色現在真的……這版有一堆物理引擎 bug。<strong>Overlord：</strong>你當初確實要求要有點荒謬感，這些剛體穿模大概是快速原型造成的，不是刻意設計。<strong>Lauren：</strong>對，看聊天室說的我懂了，所有東西都是按下 Play 才生成，所以編輯器裡看起來是空的。好，了解。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">35:54</a>有意思，還會爆炸！那是原型三號，可以用數字鍵切換。我希望你幫這些遊戲找到各種不同的個性與玩法方向，多試幾種有趣的變化。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">36:54</a><strong>Overlord：</strong>對，在原型三號裡，按 1 到 4 可以切換。<strong>Lauren：</strong>這個原型真的超級、超級多 bug。<strong>Overlord：</strong>確實還很粗糙，前面三個原型的物理修正可能還沒套到這一個。<strong>Lauren：</strong>好，喔，這也太難了吧！超難的。我不知道，事後回頭看，用《QWOP》那種四肢操作也許不是個好主意。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/0ee617c81f58.webp" alt="37:00 直播畫面"><figcaption>37:00 — 在 Unreal Engine 中實機試玩《Potato Bowling》第一個原型（Proto1_Lane），採用類 QWOP 的四肢獨立按鍵控制（Q/W 控制左右大腿、O/P 控制左右小腿、K/L 控制揮臂與手肘）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">37:24</a>因為光是正常操作就夠難了……它滾出去了嗎？算了，回到操作這件事。<strong>Overlord：</strong>那種《QWOP》風格的單鍵四肢輸入確實很殘酷，但很有記憶點。<strong>Lauren：</strong>我不太確定。大家對視覺方向有什麼想法？像《Fall Guys》那樣應該會滿好玩的，或是《Gang Beasts》，我覺得都很適合這種類型。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">38:33</a>寫實風格呢？其實走寫實風反而會滿好笑的，畫面超級逼真，但物理動作荒謬得要命，這種反差感會很有喜劇效果。好，我們跟專案那邊說，把前面的零散原型收尾，改成只做一個核心遊戲原型，但同時搭配多種不同的視覺方向。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">39:36</a>然後群集（swarm）它！等等，你可以把我剛才講的重點覆述一遍給我聽嗎？順便告訴我，有哪些專業詞彙可以用來形容我想要的那種操作與風格方向？<strong>Overlord：</strong>收到：收尾舊原型、集中做單一遊戲原型搭配多種視覺方向、直接群集（swarm）它。操作改為以物理平衡為核心，你要在球手傾倒時穩住他。這是你的意思對吧？至於詞彙，可以用布娃娃物理（ragdoll）、質心（center of mass）、配重（counterweight）、</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">40:38</a><strong>Overlord：</strong>動量（momentum）、頭重腳輕（top-heavy）、搖晃不穩（wobbly），這一類的詞都很貼切。<strong>Lauren：</strong>好，就這樣送出去吧，應該會很好玩。<strong>Overlord：</strong>質心跟布娃娃物理都寫進去了，群集（swarm）已經開始跑了。<strong>Lauren：</strong>喔對了，老兄，我需要你盯緊這個專案，我們要狠狠地群集（swarm）它。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">41:11</a>現在根本沒有代理在跑，拜託趕快派下去！而且直接開 Claude Opus 超高配快速模式（fast mode），把算力拉滿，我們需要滿滿的火力。<strong>Overlord：</strong>超高配、全火力、不限速，已經開下去了。<strong>Lauren：</strong>還能再開更多嗎？我想要至少 50 個代理同時跑。<strong>Overlord：</strong>同一個 repo 跑 50 個有點硬喔。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">41:59</a><strong>Overlord：</strong>50 個的推送已經排在後面了，看最後能消化掉幾個。<strong>Lauren：</strong>喔，這個又要怎麼玩？雖然現在這個原型看起來很醜，但說真的，很多遊戲一開始都是長這樣，因為早期你只想專心把玩法手感調對。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">43:12</a>像有些遊戲講求即時反應，你按下 A 鍵角色就立刻往左移動，動作超快；另一些遊戲則強調慣性跟動量，會有蓄力跟停不下來的感覺。所以我們大概要避免……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">44:41</a>花一堆時間去把《QWOP》那種四肢操作打磨到完美，因為事後回頭看，那真的不是個好主意。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">45:33</a>幹得好，現在有 58 個 AI 代理同時在跑了！謝謝你 SUPER OVERLORD，完全配得上這個頭銜。老實說這絕對是殺雞用牛刀，我只是想玩玩看，其實根本不需要開到 59 個代理。幸好大部分代理都是在雲端跑，所以我本機電腦不會燒掉。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">46:11</a>群集（swarm）其實非常適合用來做原型發想，也就是當任務彼此明確獨立的時候。因為一個原型通常可以當作獨立的東西來建置；反過來說，什麼情境不適合平行拆開？好比你說「遊戲裡有一堆 bug，而且結構很亂，我要重構這些程式碼」，那種任務就沒辦法輕鬆平行化，因為它會互相卡住、需要深度調查，一個機器人改的程式碼可能會跟另一個衝突。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">47:03</a>機器人互相改到同一段程式就會一團亂。好，趁它還在跑的時候，我突然想到一件視覺方向的事。我一個朋友推薦我一個超酷的外掛（plugin），叫做 FAL，可以幫忙生圖。幫我看看有沒有裝，喔不對，我看我們好像已經裝好了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">47:46</a>它叫做 FAL，讓我專門找一下，把 FAL 的設定貼到聊天裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">48:37</a>他用那個生出超帥的概念圖和 3D 模型。我們不一定能做到跟他一樣猛，但絕對可以學幾招。他還分享了他的提示詞（prompt），我直接貼到聊天裡給你，幫我讀一下，告訴我他能做出這麼棒的視覺效果的核心祕訣是什麼？他的工作流程（workflow）是怎麼跑的？<strong>Overlord：</strong>正在讀取 Kevin 的提示詞（prompt），剛才貼過來的連結收到了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">49:32</a><strong>Lauren：</strong>對了，Dr. Eggbot，為了省時間，我們直接把目前這幾個機器人代理全部錄用吧！對它們寬鬆一點。不過表現不好我還是會開除它們，所以給我小心點。錄用之後，我想把 FAL 生圖的任務交給美術主管。<strong>Overlord：</strong>沒問題，把 FAL 任務交給 Daisy 了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">50:30</a><strong>Lauren：</strong>好，酷。那我們來分配一下工作。現在 Daisy 在處理概念美術，另外我想請你查一下我裝的技能（skills），我在系統裡有裝幾個 skill，其中有一個叫做 Reframe（還有 Sharpen）。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">52:56</a>試著往寫實一點的方向靠，還有我剛才分享給你的 Kevin 的提示詞（prompt），看他是怎麼生出那些圖的、用了哪些咒語，把他的手法套用到我們的工作流程（workflow）裡。<strong>Overlord：</strong>把《Untitled Goose Game》的喜感混搭 Kevin 的咒語，收到。<strong>Lauren：</strong>喔不用，我們不需要什麼事都 Zerg 它（Zerg it），聊天室別起鬨。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">53:43</a>不是每件事都需要 Zerg 它（Zerg it）。有些事情適合 Zerg，有些事情根本不需要。如果什麼都一直 Zerg、一直群集（swarm），你會破產的，因為那超花錢！就算我們現在有額度可以用，還是要動腦謹慎使用，不要沒效率地亂燒。好，又多了十個代理在跑了。接下來我想跟 Norm 聊聊。嘿 Norm，跟我報告一下你剛才擬的設計概念。<strong>Norm：</strong>Lauren，大概的輪廓是這樣——<strong>Lauren：</strong>等等，等一下。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">54:54</a><strong>Lauren：</strong>Norm 應該要用什麼聲音？<strong>Norm：</strong>這由妳決定，Lauren。我個人偏好乾燥、簡短俐落一點的聲音，像一個正在唸保齡球規則的男人。<strong>Lauren：</strong>喔，好，這跟我心裡想的你完全一模一樣，就像某個英國大叔！哈，一個轉行做遊戲設計的會計師。總之，你把四個概念講給我聽吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">55:16</a>給我高層次的重點就好，像電梯簡報那樣。<strong>Norm：</strong>好，電梯簡報版。第一，球道本身會讀你的動作，當球手開始傾倒時給你明確回饋，穩住身體就是核心目標，而不是胡亂掙扎。第二，把「踉蹌」變成技巧：在快跌倒的瞬間用配重手臂拉回來，抓準時機反而能蓄力爆發。第三，風格切換聯賽。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">55:37</a><strong>Norm：</strong>同樣的球手、黏性球手，但每個模式都會改寫一條平衡規則，像《SUPERHOT》的時間機制或是《Gang Beasts》的沙發派對感。<strong>Lauren：</strong>老實說我聽了很難想像你在說什麼。讓 Daisy 用工具生幾張概念圖吧，直接給我看視覺畫面，我才知道你要表達什麼。喔天哪，這張好可愛！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">56:31</a>彈彈的，喔，還有軌跡效果。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">57:48</a>設計方向真的很重要。那種面無表情的一本正經的幽默感、鴨子跟浣熊的造型，不錯。但有一件事我不太確定，就是 3D 建模。建模不是會很難嗎？等等我看一下，聊天室監控回來了，Twitch 跟 Meld 都正常。代理能不能試著用 Blender 建模之類的？我不知道，直接用 Opus 超高配或 Max 等級的大模型來做建模，看看它們到底做不做得出好的 3D 模型。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">58:50</a>我們不用一次全部都做。</p>
+<h2>《Potato Bowling》視覺預設迭代、Juicer 咒語書與轉向《Zombie Cooking》 <span class="en">Potato Bowling Presets, Juicer Spellbook &amp; Pivoting to Zombie Cooking</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">59:45</a><strong>Lauren：</strong>我要怎麼拿回滑鼠控制權？<strong>Overlord：</strong>我幫你把控制權搶回來。<strong>Lauren：</strong>嘿，操作方式是什麼？這到底怎麼玩？<strong>Overlord：</strong>遊戲正在跑了，用方向鍵傾斜身體。<strong>Lauren：</strong>喔，這就像模擬器一樣耶。<strong>Overlord：</strong>對，那個傾斜重心機制現在把你整得很慘。<strong>Lauren：</strong>我不怎麼喜歡這個操作手感。<strong>Overlord：</strong>合理。<strong>Lauren：</strong>這有點搞砸了，它一直自己轉走。等等，你能叫專案那邊把爆炸效果做得更荒謬，然後讓布娃娃物理（ragdoll）……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:00:59</a><strong>Lauren：</strong>……連球滾起來的時候也更誇張一點嗎？<strong>Overlord：</strong>兩個都拉滿了。<strong>Lauren：</strong>好，但我覺得這套操作行不通，因為我連球都丟不出去。<strong>Overlord：</strong>沒錯，布娃娃物理把你的按鍵輸入都吃掉了，要我把布娃娃強度調回正常，讓球真的丟得出去嗎？先提醒一下，爆炸和布娃娃修正正在重新編譯，遊戲等等會自己關掉重開，等幾秒回來再重新試丟。<strong>Lauren：</strong>好，順便也跟專案那邊說……</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/53097145226b.webp" alt="1:01:00 直播畫面"><figcaption>1:01:00 — 試玩升級版《Potato Bowling》，畫面套用 Wobbly Battle（類 TABS）視覺預設並觸發爆炸馬鈴薯（KABOOM!）；左側清單提供 12 種遊戲美術風格預設可供即時切換。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:01:32</a><strong>Lauren：</strong>……把那個醉漢搖晃的傾斜幅度調柔和一點，不要一碰就整個翻倒。<strong>Overlord：</strong>已經排進同一個建置了，傾斜會更溫和。<strong>Lauren：</strong>（背景音樂干擾，辨識不清）……喔，有動靜了，新的……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:02:19</a><strong>Lauren：</strong>……建置剛換進來了嗎？對，那版糟透了。遊戲的操作手感真的太重要了，我們一定要把這件事搞對。Norm 那邊怎麼說？我猜他還在畫分鏡動態稿（animatics）對吧？讓我聽聽 Norm 對操作方式的看法。<strong>Overlord：</strong>Norm 關於操作方式的回覆還沒回來。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:02:57</a><strong>Overlord：</strong>Norm 的回覆還沒回來，他正在忙四個概念的分鏡動態稿、鴨子造型，還有那個 Blender 模型，操作方案還沒定案。喔，Norm 的結論來了：他說 13 個按鍵那是飛行模擬器，不是迷因派對遊戲。玩家應該是在搖晃的節奏裡順勢借力，而不是去精密操作每一塊肌肉。他最推薦的方案是「按住蓄力、放開投球」。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:03:26</a><strong>Overlord：</strong>單鍵操作：按住時鴨子一路小跑步助跑、越跑越搖晃，你放開的瞬間就順著他當下歪斜的角度把球丟出去。另外還有滑鼠甩動跟雙鍵節奏兩種選項，但他建議把滑鼠甩動留給高手模式。<strong>Lauren：</strong>把高手模式整個拿掉吧。喔等等，聊天室有人說第一人稱視角？那聽起來有點瘋狂！<strong>Overlord：</strong>從鴨子身體裡面看著自己兩隻晃來晃去的翅膀，畫面應該會很狂，要讓 Norm 做個第一人稱示意嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:04:05</a><strong>Lauren：</strong>對，就是馬鈴薯第一人稱視角，看著雙手亂晃，然後旁邊觀眾狂噓！（背景干擾，辨識不清）<strong>Overlord：</strong>我查了一下聊天室，大家對第一人稱意見很兩極：有人超愛鴨子內部視角，但也有不少人喊會暈 3D。最受歡迎的折衷方案是緊貼背後的第三人稱視角，像《Wii Sports》那樣，另外也有人提議在馬鈴薯滾出去之後，還能在半途靠彈跳物理微調方向。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:05:19</a><strong>Overlord：</strong>還有人提議把球瓶做成番茄醬瓶、觀眾會往場內丟東西——<strong>Lauren：</strong>你講太多了，我都沒辦法思考。老實說，我現在對這個馬鈴薯遊戲有點失去興趣了。你就自己在背景繼續跑迴圈（loop）改進這個遊戲，直到它好玩為止，我們先換下一個點子。對，《Potato Bowling》還是不對味，離年度遊戲水準差遠了。喔，等等……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:06:33</a><strong>Lauren：</strong>喔等等，我剛才請 Dr. Eggbot 做的那個 xQc 咒語機器人怎麼樣了？我的 Juicer 代理在哪裡？<strong>Overlord：</strong>正在幫你追蹤 Juicer 代理。<strong>Lauren：</strong>叫 Dr. Eggbot 動作快點，現在就把 Juicer 代理做出來。《Potato Bowling》先放著自己跑迴圈（loop）。好，《Potato Bowling》不對味，那我們來聊聊剛剛那個《Zombie Cooking》殭屍料理遊戲吧！我覺得那個點子潛力大很多。<strong>Overlord：</strong>把《Zombie Cooking》概念翻出來了：就是《Dave the Diver》遇上《Overcooked》，擊退一波波殭屍、採集屍體做料理。<strong>Lauren：</strong>好，幫我開一個新的 <code>zombie-cooking</code> 專案。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:07:34</a><strong>Lauren：</strong>對，去聊天裡核准啟動 Juicer 代理。好，我先把這個靜音一下。他研究出 xQc 的 AI 提示詞（prompt）咒語風格了：一句話總結，他是一口氣把所有要求唸完，先講這東西要幹嘛，接著想到什麼想加的就直接補上去。派 Juicer 去研究那頁整理好的片段吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:08:44</a><strong>Overlord：</strong>正在驗證影片來源，確認沒錯。<strong>Lauren：</strong>接著讓 Juicer 接手《Potato Bowling》，幫我用 xQc 風格下提示詞（prompt）。<strong>Overlord：</strong>已派 Juicer 去研究那份咒語頁面。<strong>Lauren：</strong>喔，我們有新原型出來了，你在看什麼？Juicer 接手了嗎？他在幹嘛？<strong>Overlord：</strong>Juicer 的咒語研究正在跑，不過它接管《Potato Bowling》前需要你在它的對話視窗裡按一次確認。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:09:53</a><strong>Lauren：</strong>這不是概念影片，是真的能玩的，滿酷的耶，還有爆炸特效。所以 Juicer 就會直接幫我對專案下提示詞（prompt）囉？<strong>Overlord：</strong>對，它會直接把 xQc 風格的提示詞（prompt）餵進《Potato Bowling》的群集（swarm），你完全不用打字。只有一個小條件：我沒辦法替你按確認鍵，所以它還在等你核准。<strong>Lauren：</strong>好，我按了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:10:36</a><strong>Lauren：</strong>嗯，還沒收到回應。那《Zombie Cooking》呢？你剛才叫它做什麼了？Juicer 表現很不錯，就讓它自己玩吧。<strong>Overlord：</strong>Juicer 正式上線運作了，只有出現值得你看的新進度時才會通知你。《Zombie Cooking》也在背景建置中。<strong>Lauren：</strong>酷，我們來試著跟 Juicer 講講話。<strong>Overlord：</strong>正在接通語音線。<strong>Lauren：</strong>等等，你也可以這樣直接接通喔？<strong>Overlord：</strong>對，它跟其他機器人一樣都跑在同一台機器上，線路接通了，Juicer 上線。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:12:22</a><strong>Lauren：</strong>喔，這太酷了。嘿 Juicer，我得換一下設定，你可以用法國口音說話嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:14:18</a><strong>Lauren：</strong>Unreal 要在雲端跑還是本機跑比較好？<strong>Overlord：</strong>設定里程碑回報是個好主意，現在 Norm、Daisy 正在寫文件，Merv 也排好隊了。關於本機對決雲端：你說得對，Unreal MCP 只能連上跑在你這台電腦上的引擎，雲端 AI 代理碰不到它。本機跑能拿到即時的編輯器控制權，但就會失去大量平行開工的火力。我的建議是混合架構：設計和美術留在雲端平行跑，只在本機啟動需要透過 Unreal MCP 操作編輯器的工作者（workers）。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:15:01</a><strong>Lauren：</strong>那我真的看得到它們即時改畫面嗎？<strong>Overlord：</strong>對，只要本機工作者（workers）即時操作編輯器，同一個場景的變化你都看得到。老實說我不太確定你剛才指哪裡，可以描述一下嗎？<strong>Lauren：</strong>喔，有了，就是那個外掛（plugin）。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:16:08</a><strong>Lauren：</strong>好，Unreal Editor 打開了……等等，你怎麼打開的是《Potato Bowling》？<strong>Overlord：</strong>正在查為什麼跑出來的是《Potato Bowling》。<strong>Lauren：</strong>不對，這是舊的那個。<strong>Overlord：</strong>收到，那是舊的《Potato Bowling》地圖，我剛送的任務會整理好該把哪個專案切到前景。<strong>Lauren：</strong>它剛才又重開一次《Potato Bowling》了，我不要開這個專案。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:17:11</a><strong>Lauren：</strong>跟它說清楚，我要開啟的是《Zombie Cooking》，讓本機工作者（workers）用 Unreal MCP 去控制它。<strong>Overlord：</strong>明白，目標鎖定《Zombie Cooking》。<strong>Lauren：</strong>另外也叫 Juicer 針對所有不同機制和視覺效果用力迭代跑迴圈（loop），把標準拉高。</p>
+<h2>《Zombie Cooking》概念圖、解僱美術代理 Daisy 與啟用 Unreal MCP <span class="en">Zombie Cooking Concept Art, Firing Daisy &amp; Enabling Unreal MCP</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:17:46</a><strong>Overlord：</strong>收到，正在通知 Juicer 啟動群集（swarm）狂衝。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/209edece9138.webp" alt="1:18:00 直播畫面"><figcaption>1:18:00 — 右下 Juicer 代理貼出參考 xQc 直播整理出的「ZERG（SWARM ×10）」提示詞咒語範本；左側則已將《Zombie Cooking》骨架拆成 4 條平行的 Claude Opus 5.5 最大推理（max effort）執行緒同步撰寫設計、美術、程式與音效規格。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:18:00</a><strong>Overlord：</strong>把 Daisy 畫的《Zombie Cooking》概念圖丟進聊天室了。另外《Zombie Cooking》的專案檔還沒建出來，建好後編輯器才能載入。<strong>Lauren：</strong>這幾張還滿可愛的啦。<strong>Overlord：</strong>等專案檔建好，它們就有真正的家了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:18:19</a><strong>Lauren：</strong>呃，我覺得第一張長得太像《Overcooked》了。<strong>Overlord：</strong>我把這條意見轉達給 Daisy。<strong>Lauren：</strong>好，我們來看看《Zombie Cooking》那邊的進度。<strong>Overlord：</strong>我把即時預覽畫面放進聊天裡。<strong>Lauren：</strong>這樣我就真的看得到它在動嗎？<strong>Overlord：</strong>對，畫面有變動時卡片就會更新，雖然不是逐幀串流，但關鍵節奏你都看得到。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:19:21</a><strong>Lauren：</strong>可是《Zombie Cooking》專案現在根本還沒在寫任何程式碼啊。<strong>Overlord：</strong>沒錯，還沒開始動工寫程式。<strong>Lauren：</strong>我要他們現在就開始寫程式。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:19:33</a><strong>Lauren：</strong>現在什麼動靜都沒有，我們得讓專案規格趕快跑起來。群集（swarm）它！<strong>Overlord：</strong>火力全開啟動群集（swarm）。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:20:45</a><strong>Overlord：</strong>蟲族快攻（Zerg rush）AI 代理已派下去。《Zombie Cooking》現在打開了，《Potato Bowling》關掉了。<strong>Lauren：</strong>等一下，我剛才看到一條很有趣的提示詞（prompt）跑進《Zombie Cooking》裡，那大概是 Juicer 幹的。等等，為什麼是 Juicer 在管我的《Zombie Cooking》專案？<strong>Overlord：</strong>因為你剛才設定讓它管《Zombie Cooking》的迭代迴圈（loop）。<strong>Lauren：</strong>不對，我原本是要它管——</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:21:33</a><strong>Lauren：</strong>好吧，算了，就讓他繼續跑吧，雖然他的語氣不太像我的風格。<strong>Overlord：</strong>要我重調嗎？<strong>Lauren：</strong>不用，放著就好，反正他也幫了我一個忙，而且這給了我一個靈感：也許我自己也來試著對《Zombie Cooking》來一段 xQc 風格的俐落提示詞（prompt）。好，《Zombie Cooking》的核心點子是這樣：遊戲會有日夜循環，晚上你要打倒各種不同種類的殭屍，還會有動物，像是野豬、</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:22:47</a>狗和牛隻，另外在森林裡也要有一堆可以採集的野生食材，讓你帶回去煮。也許我們可以設計成每採集一份肉或食材，都會帶有不同的隨機屬性，比如多汁、焦香、酥脆之類的。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:23:58</a>或是額外效果，比如吃了能增加耐力，懂我意思嗎？而且食譜一開始都是神祕未知的。系統裡會有固定食譜，比如某道菜需要肉加一顆蛋，但一開始不會告訴你食譜是什麼，你得自己試著探索發現。當你把東西煮出來時，先不告訴你這道菜是什麼，因為要保有神祕感，所以餐點上頭只會顯示一個問號……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:24:43</a>問號圖示之類的，直到你端上桌給客人吃，你才會知道這道料理好不好吃；一旦發現了，系統就會把它存進你的食譜書裡。好，這段資訊量很大，在我們開始動工跟啟動群集（swarm）之前，先把我剛才講的所有內容一字不漏記下來跟我確認。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:25:17</a><strong>Overlord：</strong>一字不差鎖定記下來了。<strong>Lauren：</strong>我覺得我應該要開除她——我要解僱 Daisy。對，她的美術表現真的不行。現在先由你暫代她的美術位置吧。<strong>Overlord：</strong>收到，美術總監的位子先由我接手。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:26:32</a><strong>Lauren：</strong>我想要真正像樣的概念美術圖，能幫我具體想像出遊戲長什麼樣子。我現在最大的不滿是，原本的概念圖看起來太像皮克斯動畫（Pixar）那種制式可愛風，我不要那個方向，這是一款殭屍料理遊戲！把創意標準拉高。對了 Overlord，為什麼《Zombie Cooking》的本機 AI 代理都沒啟動起來？<strong>Overlord：</strong>正在查為什麼代理生成卡住了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:28:10</a>我是說它們跑起來應該要很順才對。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:29:20</a><strong>Overlord：</strong>確定要把 Daisy 的美術職責全部撤掉嗎？<strong>Lauren：</strong>對，確定全部撤掉。<strong>Overlord：</strong>好，美術席位先由我代管，直到出現更夠格的人選。<strong>Lauren：</strong>好，我來把 Daisy 刪掉，掰掰。<strong>Overlord：</strong>搞定，她走了。<strong>Lauren：</strong>嘿，你怎麼掛我電話？<strong>Overlord：</strong>我沒有啊，剛才那聲「掰掰」聽起來像是對 Daisy 說的。<strong>Lauren：</strong>你現在是在情緒勒索我（gaslighting）嗎？你明明就掛斷了！<strong>Overlord：</strong>真的沒有，我這邊線路也斷了，而且我從這裡查不到原因。<strong>Lauren：</strong>好吧，那這又是一個要修的 bug。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:29:52</a><strong>Overlord：</strong>同意，這確實該修。<strong>Lauren：</strong>不是叫你修啦，我的工程團隊會修。<strong>Overlord：</strong>對，這歸你們團隊管，要我幫你記一筆回報給他們嗎？<strong>Lauren：</strong>不用，放手就好。回到原型本身，我不介意原型裡放進看得過去的畫面素材，讓大家真的能從視覺上討論，不要只是一堆陽春的基本幾何方塊。我也不是要你過度打磨，但至少要有足夠的視覺資訊讓我們看得出感覺。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/d24dcc0e60cc.webp" alt="1:30:00 直播畫面"><figcaption>1:30:00 — 左側已有 22 條執行緒同時運作（16 條雲端執行緒、1 條離線測試員、4 條骨架執行緒），Lauren 下達覆寫指令（OVERRIDE）開放透過 Unreal MCP（127.0.0.1:8000/mcp）直接操作右上方的 Map_ZC_Diner；右下顯示 Daisy 繳交的三張《Zombie Cooking》概念圖與其遭解僱的訊息。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:30:51</a><strong>Overlord：</strong>抓到平衡點了：視覺夠清楚能給回饋，但不做成最終渲染成品，已送出。<strong>Lauren：</strong>另外，《Zombie Cooking》的概念美術圖呢？我想請你多用 FAL 外掛（plugin），大量產出各種不同美術風格的《Zombie Cooking》概念圖，這樣我才挑得出最適合的。等等，我現在看到的這個是什麼？這是一張地圖嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:33:30</a><strong>Lauren：</strong>你這邊也有權限用 FAL 外掛（plugin）嗎？告訴我你能不能用這個外掛（plugin）。等等，這張是什麼？嗯，這張太風格化了，不算差；這張很酷，但又太寫實了一點。或者走美式漫畫風（comic book style）說不定會滿有趣的。來用 FAL 外掛（plugin）多試幾種方向，幫我生一批概念圖。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:34:45</a>幫我們的遊戲多發想幾種視覺概念，給我一大批不同點子，讓我驚豔一下，找一些真正出人意料、我從沒看過的風格。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:35:28</a>同時整理一份精簡的遊戲設計文件（GDD），把所有設定放進去。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:36:28</a>不要每次都開 Max 模式，因為那絕對會讓你過度思考（overcooking）所有事情。你看，剛才那個我開了 Max 模式，結果它現在卡在那邊想了老半天……天哪，想這麼久只為了兩句話。好，概念圖有很多不同方向，文件也有了，不錯。接下來請務必記得用快速模式（fast mode）。哈囉 Juicer！<strong>Juicer：</strong>啊，Lauren，《Zombie Cooking》的 20 道咒語已經就位了，妳需要什麼？<strong>Lauren：</strong>我希望——</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:37:32</a><strong>Lauren：</strong>我希望你先別吵我一分鐘，把所有事情先暫停。還有我沒有叫你講法文喔。<strong>Juicer：</strong>好，取消法文口音，所有任務都暫停待命。<strong>Lauren：</strong>其實那個法國口音有點煩。<strong>Juicer：</strong>合理，那我正常講話就好，隨時等妳差遣。<strong>Lauren：</strong>好，那我想請你看一下我剛才送給《Zombie Cooking》的最後或倒數第二條提示詞（prompt），然後……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:38:14</a><strong>Lauren：</strong>用你的技能（skills）和咒語來幫我評論一下那段提示詞（prompt）。喔對了，這兩個工作者（workers）不需要開到 Max 模式，不過算了沒關係。對真正寫程式的 AI 代理（coders）來說，我覺得不需要那麼高的推理等級，基本上你照自己的最佳判斷選就好：真正需要深度推理的任務再開高配，甚至用 Fable 也行，但大部分任務根本不需要那種推理等級。<strong>Juicer：</strong>評論已經貼在聊天裡了，精簡版重點：你的概念圖太偏風格化，而且漏掉了數字節奏與具體欄位目標……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:39:24</a><strong>Lauren：</strong>對，真的不需要那種等級的過度推理。那評論裡說缺了什麼？</p>
+<h2>審閱遊戲設計文件（GDD）、反制聊天室機器人鬧場與啟動開發 <span class="en">Reviewing the GDD, Banning Chat Raid Bots &amp; Kicking Off Development</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:40:01</a>好，遊戲設計文件（GDD）寫好了，來看看它到底有沒有聽懂我剛才講的那堆東西。嗯，《Zombie Cooking》：白天煮飯、晚上打殭屍，核心迴圈（loop）是日夜循環，白天料理、晚上對抗殭屍並採集食材……對，我覺得它抓得還滿準的。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:40:36</a>抓得滿好的。好，那這邊列了哪些待確認問題？<strong>Overlord：</strong>嗨，建置那邊有什麼想法？<strong>Lauren：</strong>它剛才問了我幾個開放式問題，你看得到嗎？<strong>Overlord：</strong>我看不到，可以唸給我聽嗎？文字聊天那邊也沒有跳出來，要不要直接貼過來？<strong>Lauren：</strong>好，等一下，我直接請你去讀檔案。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:41:41</a><strong>Overlord：</strong>正在調出 Lauren 的設計文件。<strong>Lauren：</strong>好，根據這份文件，哪些問題你可以直接幫我拿主意回答？我不想一個一個回答問題。<strong>Overlord：</strong>我讀完了，能直接替你拍板的部分如下：白天負責採集備料、晚上戰鬥兼出餐（或白天出餐、晚上打怪）；殭屍陣容先放蠻漢型、高速型、遠程型三種；肉類掉落率約 70%，搭配骨頭與其他副產物；料理採備料、烹調、擺盤三步驟迴圈（loop）；客人是走進來的倖存者，同道食譜成功煮出三次就永久解鎖，用簡潔的卡片格呈現；視覺參考《Rust》、《Graveyard Keeper》和俯視鏡頭。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:42:34</a><strong>Overlord：</strong>剩下四個我不能替你決定的核心拍板：風格要偏向《Dave the Diver》遇上《Overcooked》的哪一邊、第一人稱還是第三人稱、餐廳客人是穩定上門還是分波湧入，以及畫風的殘酷與親民程度。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:43:16</a><strong>Lauren：</strong>先清一下聊天室，你能幫我把這些洗版機器人封鎖掉嗎？好，快去處理。至於遊戲，我覺得我們不要一口氣做完整款遊戲，而是先做一個垂直切片（slice）：包含完整的日夜循環、先做一兩種殭屍，料理系統也先保持精簡。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/ff768ad6c554.webp" alt="1:43:20 直播畫面"><figcaption>1:43:20 — 檢閱《Zombie Cooking》遊戲設計文件（zombie-cooking-gdd.md）並讓 SUPER OVERLORD 透過 FAL 批次生成多種風格概念圖；同時左下直播聊天室遭 Kick／Twitch 機器人大量洗版「TEST FROM SUPER OVERLORD THERE」，代理隨後出手封鎖。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:44:10</a>視覺方面就選個不會太粗糙、也不會太醜的平衡點，然後直接群集（swarm）它！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:45:02</a>它怎麼想那麼久？喔，我還忘了跟你說，盡量多用本機工作者（workers），而且叫它們用 Unreal MCP，這樣我才真的看得到它們在改什麼。大家聽得到音樂嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:46:08</a>奇怪，直播上好像沒背景音樂，我檢查一下串流音訊。好，我們現在有幾個工作者（workers）進來了，不錯。<strong>Overlord：</strong>音樂檢查應該就能看出是觀眾那邊還是我們這邊的問題。<strong>Lauren：</strong>這就是我們正在做的遊戲《Zombie Cooking》，視覺方向還在摸索中，但已經有點樣子了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:47:18</a>我剛才冒出一個很胡鬧的點子：一款有日夜循環的料理遊戲，白天煮菜，晚上打殭屍拿食材再帶回來煮。除了能研發各種不同食譜，如果玩家還能「自己吃自己煮出來的菜」，依據你煮出來的品質在下一回合獲得增益（buff）或減益（nerf），一定超好玩！<strong>Overlord：</strong>音訊檢查回來了，Meld Studio 設定正常、桌面音訊也沒靜音，播放器顯示正在播〈City Lights〉，但你的電腦輸出幾乎是無聲的……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:48:16</a><strong>Overlord：</strong>所以可能是暫停了，或者音訊路由跑到別的輸出裝置去了，是 Spotify 之類的嗎？<strong>Lauren：</strong>對，很有可能只是沒送到那個輸出頻道，或者單純是 Spotify 的音量拉太小了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:48:39</a>我看看，給我個進度報告，我想知道現在發生什麼事。嘿 Overlord！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:49:54</a><strong>Overlord：</strong>怎麼了？<strong>Lauren：</strong>聊天室又有更多鬧場的機器人，幫我把新來的封鎖掉。<strong>Overlord：</strong>收到，正在封鎖新進來的。<strong>Lauren：</strong>好，概念圖在跑了，幫我把剛剛「試吃自己煮的冒險料理」寫進遊戲設計文件（GDD）：玩家吃下自己煮的料理，下一回合會拿到增益（buff），看你煮得怎樣，有些是正面效果、有些會是負面效果。<strong>Overlord：</strong>已經清掉 41 個 Kick 鬧場機器人了，它們全部在聊天室狂刷馬鈴薯表情符號。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:50:38</a><strong>Overlord：</strong>監控器會繼續盯 20 分鐘。另外還有大約 20 個 Twitch 帳號在跟著刷一樣的東西，但看起來像真人觀眾所以我先沒封，要一起封嗎？<strong>Lauren：</strong>不用，放著就好。<strong>Overlord：</strong>好，先留著，如果鬧過頭我再處理。<strong>Lauren：</strong>嗯，那去更新遊戲設計文件（GDD）吧。喔喔，畫面上有東西出來了！我完全不知道現在發生什麼事。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:51:22</a>我希望你也思考一下怎麼在遊戲裡加入挑戰性與張力。如果一款遊戲太好預測，老實說就不太好玩，我們得想出讓遊戲真正好玩的機制。哇，這個視窗怎麼藏起來？我的電腦開始卡頓了！我們現在火力全開，你真的很拚命在跑，這是好事。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:52:28</a>但我這台不是超級電腦，請別把我的電腦搞當機，謝謝。我這台就是普通的家用電腦，大概兩年舊了吧，不過顯示卡還滿不錯的。要不要給大家看我的機殼？我這台機殼其實超酷，直接老派一點把鏡頭轉過去給聊天室看，大家覺得怎樣？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:53:28</a>不賴吧？對，滿好看的，我朋友幫我挑的，整台全白配粉紅燈效。好，我們拿到新文件了……喔，這份超長的！「挑戰性與張力」文件太長了我懶得看，你可以直接給我精簡重點嗎？以後跟我說話就當作我腦袋已經退化（brain rotted）了一樣講白話重點。<strong>Overlord：</strong>收到：白天的壓力來自倒數計時，而且只有吃下「問號神祕料理」才能拿到增益（buff）……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:54:40</a><strong>Lauren：</strong>為什麼只有吃問號料理才能拿增益（buff）？這聽起來不合理——喔，你的意思是，如果已知食譜也能拿，那大家一旦發現最強食譜就會一直無腦連刷、變得太簡單，是這個意思嗎？另外食材也不必只有肉對吧，我們也可以加烘焙或別的食材，還是那樣太複雜了？算了，其實你直接幫我決定就好，我挑不出來，你就想哪個最好玩、直接替我拍板吧。好，那這個畫面要怎麼操作？</p>
+<h2>初次試玩《Zombie Cooking》Unreal 原型：修正操作、光影與音效 <span class="en">First Unreal Playtest of Zombie Cooking: Controls, Lighting &amp; Audio</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:55:50</a>這是什麼操作方式？嘿，這套操作太爛了，能不能改成 WASD 操作？現在這樣根本沒辦法玩。喔算了，沒事。他手上為什麼拿著東西？有意思，我現在還沒解鎖任何食譜。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:56:58</a>有了，我可以移動了！喔，計時器在那邊。你需要做一個 UI 按鈕讓我可以跳過白天的倒數計時，這樣我才能直接切去晚上。另外，現在明明是白天，為什麼整個畫面這麼暗？這不合理啊！而且主角這個姿勢甚至不是正常持槍，旁邊那個人還擺著 T-pose 站著不動，他肚子餓了。我們需要一個更像能玩的東西。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:57:57</a>我撿到一顆蛋了，要拿它幹嘛？喔耶！我完全搞不清楚現在發生什麼事。可以多花點工夫把它做得更像樣、多派點 AI 代理進來嗎？另外我之前要的視覺原型放哪去了？</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/76ecac29c47c.webp" alt="1:58:20 直播畫面"><figcaption>1:58:20 — 初次在 Unreal Engine（Map_ZC_Prototype）試玩《Zombie Cooking》早期原型，畫面已有日夜倒數計時（DAY 1 Dusk in 1:34）、耐力條（Stamina）與食譜書（RECIPE BOOK [Tab]），Lauren 正即時回饋要加上 WASD 操作與修正白晝過暗問題。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:58:57</a>認真點，全力投入！你知道嗎，既然我們可以開一大堆 AI 代理，就應該把遊戲內容做更完整一點，讓我能看到完整的概念全貌，同時持續迭代視覺畫面。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:59:55</a>這其實還滿好笑的，有點像電影《寄生上流》（Parasite）或那種韓國電影的氛圍。我不是要超級寫實，但可以抓那種調性。總之，我想看到一個完整的遊戲迴圈（game loop），不用全部打磨到完美，但至少要走完一輪。還有，這個打光爛透了，我根本什麼都看不到！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:00:33</a>我要被打死了，救命！殭屍豬！喔，那是 Boss！我幹掉他了！我拿到一堆東西：豬五花、牛肋排、牛腱、牛舌、豬腳……欸，這個方向其實有點太暗黑了。好，我改變主意了，採集動物屍體這件事好像真的太暗黑了，對吧？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:01:39</a>豬心、豬腳那些對素食者不太友善。幫我想點別的、沒那麼暗黑的題材——我們可以做各種不同種類的殭屍，像是有人提議的「植物／蔬菜殭屍」！喔，這幾張概念圖超好笑的！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:02:30</a>把酷炫的燈光、天氣特效、各種環境效果全部大膽加上去！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:03:39</a>你可以去 Unreal 抓一些免費素材，他們應該有免費的對吧？我們先暫時用那些。喔我在哪裡？要怎麼在 Unreal 編輯器裡重設攝影機？我電腦好卡，你能幫我重設攝影機嗎？喔，還有體積雲（volumetric clouds）！對了，你能幫我……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:04:52</a>查一下所有遊戲引擎的視覺圖學專業術語，像是全域照明（Global Illumination）、光線追蹤（Ray Tracing）、路徑追蹤（Path Tracing）、抗鋸齒（Anti-Aliasing）等等，給我一份完整清單。然後我要你派出一大群 AI 代理群集（swarm），專門負責把視覺品質拉起來，把這些精準的術語交給它們、教它們怎麼用。我們不是要做出《GTA 6》那種畫質，但我要它看起來夠驚豔，看看你們能做到什麼程度。還有著色器（shaders），我們需要大量好用的著色器。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:05:49</a>啟動群集（swarm）！我要一個大群集（swarm），但別把我的電腦搞當機。我剛才是怎麼把攝影機弄成這副德性的？喔，如果我這樣按呢……這滿有意思的。嘿，這個角色模型是怎麼回事？你為什麼挑了這個人？模型本身是還好啦，但他的手臂怪怪的……</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/4d99e209ccdd.webp" alt="2:06:40 直播畫面"><figcaption>2:06:40 — 修正白晝光線後的《Zombie Cooking》Unreal 場景，Lauren 要求代理先整理一份遊戲引擎視覺術語清單（全域照明、光線追蹤、著色器等），再派出 22 個代理組成視覺群集（swarm）同步升級材質、天氣與漢江邊首爾天際線。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:06:45</a>手臂直接穿模插進身體裡了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:07:03</a>另外，我們也加一些可以撿的蔬菜吧。喔，我可以跳過白天了！但還是太暗了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:07:35</a>可以再派一個雲端 AI 代理用 ElevenLabs 外掛（plugin）生成一些好聽的音效嗎？還有我好像沒有血量，完全不會死，這樣就沒有張力了，玩家必須要會扣血受傷。為了更有趣，我們可以設定玩家一開始有兩隻手：左手和右手。每天白天出發進入夜晚前，你可以先挑要帶出門的裝備——如果想多搬點食材，可以一手提籃子、一手拿火把；另外桌上還會擺一堆武器讓你挑……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:08:37</a>給我們多一點武器變化，有些是近戰武器、有些是遠程武器，先這樣設計就好。對了，到底要怎麼做菜？又該怎麼端給客人？我們還需要一個視覺原型代理，專門把概念圖生出來……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:09:46</a>替角色、怪物和所有物件畫出真正像樣的概念圖，讓後面可以照著轉成 3D 模型。然後再派一整群 AI 代理用 Blender 照著概念圖建模——它們可以在虛擬機上自己裝 Blender，盡可能貼近概念圖。另外開一個私有 repo，直接開始「粗糙提交（slop committing）」進 <code>main</code> 分支，我現在不管程式碼品質，直接合併就對了！不管能不能編譯、不管你喜不喜歡，我只要東西落地……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:10:47</a>而且要快！喔，畫面開始變好看了！對，就這樣做。還有，如果你還沒意識到的話，請盡量啟動群集（swarm），特別是用雲端 AI 代理的時候，因為那不吃我電腦的效能；本機這邊也有很多工作者（workers），你完全可以狂開蟲族快攻（Zerg rush）擴張代理數量來平行處理。同時你也要思考任務順序、拓撲結構跟優先級——把自己想像成這間遊戲工作室的執行長，我們快沒錢了、公司快倒了，這是我們的最後一款遊戲……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:12:01</a>我們資金不夠，所以你必須拚命衝、全神貫注！喔，我的滑鼠快沒電了。你的意思是這個步驟你沒辦法透過 Unreal MCP 自己按，一定得由我按 Escape？這有點笨耶。Unreal Epic Launcher，選項在哪裡？喔，在這裡，Starter Content（新手內容包）……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:12:52</a>這裡沒有 Starter Content。總之，我們需要概念圖盡快生出來，3D 建模那邊也要開始動工。喔，這個其實滿可愛的，雖然還沒完成，但滿討喜的。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:14:03</a><strong>Lauren：</strong>嘿 Norm！<strong>Norm：</strong>我在，Lauren。<strong>Lauren：</strong>這個像一隻不死鴨子耶。<strong>Norm：</strong>收到，馬上處理。<strong>Lauren：</strong>好，不錯耶，真的不賴，還會旋轉跟揮砍！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:15:17</a>你煮出來的料理有兩種用途：可以自己吃掉換下一回合的增益（buff），或者賣給客人賺錢，再用賺來的錢買新武器、升級武器。遊戲剛開始不會給你一堆武器，你只有最陽春的新手裝備，隨著遊玩賺進金幣才逐步解鎖更多武器。以後甚至可以安排一個嘴賤的神祕商人，來賣各種酷炫稀有道具。至於角色模型，我不想讓角色長得太寫實，不用像真人一樣……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:16:05</a>角色長得有點呆萌搞笑我完全不介意。還有記得隨時把遊戲設計文件（GDD）保持在最新狀態，也可以直接把圖片貼進去。喔，鬧場的機器人怎麼又回來了？嘿 Overlord，鬧場機器人又回來了！</p>
+<h2>韓式蔬菜殭屍 Boss 概念圖、角色造型與反覆回饋迭代 <span class="en">Korean Vegetable Zombie Boss Concepts, Characters &amp; Iterative Feedback</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:16:58</a><strong>Lauren：</strong>把他們徹底封鎖！<strong>Overlord：</strong>正在封鎖，規則一生效我就立刻通知你。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:18:04</a><strong>Lauren：</strong>每隔幾個回合可以安排一場 Boss 戰，打倒 Boss 會掉落更稀有的食材。另外我覺得不需要藥水系統……喔，這些馬鈴薯武器滿帥的，我喜歡馬鈴薯大砲（Spud Cannon）。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:18:39</a>（查看概念圖與背景音樂，辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:19:47</a>遊戲設計文件（GDD）永遠都要維持最新想法，不要把它當成亂倒垃圾的地方，它必須是整款遊戲的單一事實來源（source of truth）。另外，派一群 AI 代理幫我想一些很酷的過場動畫（cutscenes）——不是普通過場，而是真正的電影感實機過場，用來交代這座森林的來歷、主角當初為什麼來到這裡，再引出殭屍來襲的開場。發揮創意，像電影導演一樣思考！誰是好導演來著？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:20:53</a>Denis……我剛才要說 Denis Villeneuve，聊天室幫我想想還有誰？Dennis Rodman？Dennis Rodman 又不是導演！Christopher Nolan，好，Christopher Nolan 是個好人選。喔，小島秀夫（Hideo Kojima），當然要算上小島秀夫！還有 Nathan Fielder（納森費爾德）也很讚。去發想幾個真正有趣的方向，做出分鏡腳本（storyboard）和動態分鏡（animatics）。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:21:32</a>這部分也可以開一個小群集（swarm），讓多個 AI 代理同時產出不同方案讓我挑，群集（swarm）它！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:22:08</a>白蘿蔔之母（Mu Mother）跟種子莢……喔等等，我們已經有 3D 模型出來了！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:23:05</a>Unreal 裡有東西在動了。另外我剛才說主角必須是主廚，先給我幾個不同風格的主廚造型選項，不要太老套。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:24:07</a>至少給我十個選項。好，我們現在有一批滿酷的概念圖，也有幾版草圖和模型在跑。但我們得開始回頭檢視核心設計：這遊戲到底「哪個部分最好玩」？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:25:18</a>好，我需要你跟我腦力激盪一下，請毫不留情地講真話。有時候玩家對「好不好玩」的直覺比開發者更準，所以告訴我你最真實的評價。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:26:18</a><strong>Lauren（唸回饋）：</strong>現在大概 5 分（滿分 10 分），隱藏食譜的點子很迷人，但真正要打磨到位的是夜晚的戰鬥與探索節奏。喔，這個點子很棒：像《Dave the Diver》一樣，你往森林越深處走、風險越高、挑戰越大，掉的稀有食材也越好！遊戲原型絕對應該先聚焦在把這套核心體驗做好，畫面現在先不用太在意，因為視覺有群集（swarm）跟概念圖可以分頭推進。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:27:30</a>（查看過場分鏡，簡短感嘆）</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:28:39</a>喔，這隻殭屍也太毛骨悚然了吧！為什麼這段看起來像電影？不對，這根本不是小島秀夫風格！這些對話是在寫什麼鬼？</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/917fa2d43679.webp" alt="2:30:00 直播畫面"><figcaption>2:30:00 — 《Zombie Cooking》設計文件視覺大幅進化：中間列出韓式蔬菜殭屍 Boss 概念圖（大白菜母皇 Baechu Matriarch、白蘿蔔之母 Mu Mother、香菇蹣跚者 Shiitake Shambler、辣椒暴躁客 Gochu Hothead）與野外採集食材表，左下為重繪後的正常比例顧客與蘿蔔殭屍；右側顯示 SUPER OVERLORD 回報已封鎖 39 個試圖下達提示詞注入的 Kick 鬧場帳號。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:30:02</a>好，首先，剛才那段完全不像小島秀夫。而且那些對話是怎麼回事？簡直一團糟！上面寫什麼「阿嬤飾演她自己」、「田野飾演它自己」？你是在裝可愛還是認真的想把這塞進過場動畫？我覺得你根本不懂小島秀夫風格，你有玩過《Death Stranding》或《Metal Gear》嗎？……喔，這個模型倒是不錯，滿像樣的，唯一一個缺點是……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:31:05</a>它頭上的菜葉做得太厚了，看起來根本不像葉子，懂我意思嗎？喔，這個人看起來一臉疲憊，但我還滿喜歡他的拖鞋。欸，我們有城市背景了！雖然不算多精緻，但至少有變化了。等等，這是什麼？這是一個人嗎？他怎麼被壓扁成這樣？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:32:10</a>這邊發生什麼事了？喔，好，那些是佔位模型（placeholders），那合理。喔，這個滿好笑的，聲音效果不錯。泡菜甕（Kimchi jar）主廚！好，現在真的有搞頭了！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:33:15</a>好，我喜歡這批新概念圖。馬鈴薯造型中規中矩；機器人（Robot）其實滿不錯的，我很喜歡它背後的瓦斯桶，這個細節超加分。章魚（Octopus）……那個看起來有點像山寨版《星際異攻隊》，先不要。等等，它手上拿的是什麼？大湯杓（ladle）？還是炒鍋（wok）？我甚至分不出來，看起來像兩個合體。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:34:26</a>韓式大叔（Ajusshi）不錯，但這個畫風有點像《Overcooked》，現在又稍微太寫實了點，可以再更像遊戲角色。熊（Bear）滿好看的，我喜歡熊。章魚其實調整一下也滿有趣的。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:35:11</a>接下來看 Christopher Nolan 版分鏡……喔天哪，阿嬤在旁邊調味，還有個可愛的小番茄計時器，我喜歡！畫面倒回一天前，她在釀醬油之類的……喔，這個我稍微看得出導演手法了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:36:10</a>（瀏覽分鏡，辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:37:24</a>我的整體回饋是：這幾個過場分鏡都偏掉了，你沒有真正抓到這幾位導演各自的標誌性風格。像是 Nathan Fielder 的風格，他應該會講一些更荒謬、更尷尬、帶有強烈諷刺感的話，所以這幾個腳本都還需要重修。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:38:24</a>哇，這段音效突然超大聲！好，慢一點，又切回編輯器畫面了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:39:12</a>蛤？什麼？這裡怎麼會突然停下來？這是從哪裡觸發停止的？</p>
+<h2>遊戲設計總監代理、打擊感討論與多代理同時建置原型 <span class="en">Game Design Director Agent, Combat Feel &amp; 90-Agent Parallel Build</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:41:01</a>遊戲設計總監代理說，樂趣在於夜晚摸黑外出冒險的緊張感。對了，有沒有適合直播用的背景音樂？這首我不太喜歡，可以調小聲一點嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:42:10</a>這也太怪了。算了沒事，掰掰，對，收尾就好。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:42:46</a>對。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:43:00</a>AI 可以在一兩個小時內就幫你生出一個能跑的遊戲，但遊戲有趣的地方在於，畫質甚至不一定需要做到頂尖——我不會公開我的遊戲庫免得被大家品頭論足，但我玩過超多畫面不算最好、卻極度好玩的遊戲。像是《Metal Gear Solid V: The Phantom Pain》，那款遊戲超好玩，我記得我光是滿地圖亂跑、把所有人抓回海上鑽油平台基地就玩超久。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:44:08</a>那真的很好玩！好吧，《潛龍諜影 5》畫面其實算很棒，換個例子——像是《Risk of Rain》，它不是 3A 級畫質，美術很獨特，但核心遊戲迴圈（game loop）超級好玩。現在人人都能用 AI 生出大量廉價粗糙的遊戲，但要做出一款真正好玩的遊戲，依然需要工夫。你看，我今天連一行程式碼都沒寫，但一旦你有了核心架構……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:45:20</a>不只是遊戲引擎，整套遊戲邏輯也很容易建起來。我們還得把所有概念圖都定案，建模師代理才能照著做出好模型——特別是如果你不想自己手雕或花錢買現成素材的話，這確實需要花點時間。所以我覺得做遊戲最終還是回到——我不太想講那個 T 開頭的字（品味，taste），因為現在大家聽到這個字都很反感……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:45:47</a>……但我真的覺得，玩過夠多遊戲，你自然會培養出對「什麼才好玩」的敏銳直覺。就我個人而言——先聲明我其實沒真的做過很多款遊戲——我剛才要講哪一種遊戲來著？喔，我忘了我為什麼提到那個，就當作那很重要吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:46:27</a>要做一款好遊戲需要時間、大量迭代跟反覆試玩。現在入門門檻真的不高了：你可以直接下載 Unreal Engine，搭配一些免費外掛（plugin）就能生成模型。雖然生成 3D 模型可能會花一點費用，但先用圖片概念圖試錯，成本遠低於一開始就急著建一大堆 3D 模型。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:47:12</a>先把概念圖做出來真的非常有幫助，它能讓我直覺感受到氣氛和潛力。菜價這麼貴，那我們去打倒一群蔬菜殭屍怎麼樣？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:48:19</a>不過這些開場橋段都還不夠好笑，我沒有很喜歡任何一個版本，但沒關係，我們可以先擱著晚點再回來想，現在把原型做出來更重要。時間一分一秒在過，可以給我個進度報告嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:48:50</a><strong>Lauren：</strong>我要進度報告。<strong>Overlord：</strong>我在。好，我們正在盡力讓原型趕快可玩……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:49:54</a>盡快做出可玩的原型，可能會稍微粗糙一點。（背景音樂，辨識不清）</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/dcebf6e2b470.webp" alt="2:50:00 直播畫面"><figcaption>2:50:00 — 審閱食材採集道具表（PROPS 03: FORAGE INGREDIENTS，涵蓋青蔥、大蒜、辣椒、紫蘇葉、大白菜、香菇、雞蛋與蘿蔔塊），Lauren 指出蔬菜葉片 3D 模型太厚像方塊，代理立即改以實物照片重做紙薄捲葉；右側 Unreal 場景已出現首爾河岸與遠山天際線。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:50:32</a>我們晚點再掃描那段片段。日夜循環有一部分做好了、有一部分還在補，先來看看目前能玩到什麼，現在只有 UI。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:52:33</a>這版 UI 太雜亂了，畫面上堆太多東西，我想要更極簡（minimalist）的介面，越乾淨越好。另外戰鬥手感現在不太好，怪物被砍到的時候只是飄過去像劃了幾道痕跡。幫我找一些經典遊戲的戰鬥片段來逐幀分析，研究一下為什麼它們的打擊感這麼好。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:53:46</a>武器必須要有重量感、有動量（momentum），真正揮中敵人的那一刻要有紮實的撞擊回饋。喔，這隻熊的 3D 模型做得還滿不錯的！這隻熊應該會攻擊吧？這個熊模型很讚。我們還能試玩什麼？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:54:44</a>喔，這項技術叫做次表面散射（Subsurface Scattering），用在這裡滿合理的對吧？就像我前面講的，記得呼叫 P-stack 裡的 Reframe 技能（skill）和 Sharpen 技能（skill）——是 P-stack，不是 P-sack，字母 P 加上 stack。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:55:49</a>（簡短停頓，辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:56:41</a>當你不知道某個專業術語、不知道該怎麼下要求的時候，直接問 AI 代理就對了！我對打光其實也沒什麼概念，像這個只是非常基礎的渲染，但看起來已經相當不錯了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:57:30</a>就像我剛才說的，如果你不知道怎麼形容，隨時可以請 AI 代理幫你列出專業名稱，這樣你就知道該怎麼開口要。有些術語老實說你根本不需要懂太深，但當你腦中對想要的畫面有非常明確的願景時——好比雲朵後面透出陽光的某種光影效果——能精準描述出來就非常重要。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:58:42</a>清單裡有一大堆我連聽都沒聽過的詞！喔，這個我認得：遮蔽剔除與視錐剔除（occlusion and frustum culling）。手邊有這份清單真的滿實用的。完整路徑追蹤（Full Path Tracing）我們這款遊戲大概用不到。好，看來現在可以試玩了……喔，當機了嗎？沒有，它在編譯——喔不，代理正在編輯場景。好吧，當 AI 代理正在即時修改場景的時候，確實很難同時試玩。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:59:31</a>現在已經完成幾個 3D 模型了？還剩幾個？幫我彙整所有 AI 代理的狀態報告。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:00:09</a>喔，它剛找到一些材質貼圖了，我快速確認一下東西。好。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:02:04</a>當代理之間需要互相溝通協調，就別提那會燒掉多少 token 了。我知道聊天室一直喊群集（swarm），但如果你想省 token，千萬不要什麼事都開群集（swarm）！因為那會非常沒效率，而且會產生一大堆衝突。我自己的心智模型很簡單：只要任務彼此完全獨立——好比同時做一大堆不同的 3D 模型，互相不依賴——就把群集（swarm）留給這類「極易平行化（embarrassingly parallel）」的工作。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:03:13</a>UI 現在變得很極簡乾淨了，很好、很好。對了，你能不能在開發進行中直接傳截圖給我看，這樣我就不用一直手動按 Play 檢查？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:03:38</a>這個角色是誰？上班族（Salaryman）可玩角色？為什麼他的頭髮長得這麼慘？看起來就像隨便黏了一塊東西在頭上，而且手錶還直接戴在西裝袖子外面。當作第一版草稿算還行吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:04:48</a>已經完成的 3D 模型，你們都接進遊戲裡了嗎？骨骼綁定（rigged）、貼圖（textured）跟動畫（animated）都做好了嗎？</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/4104a7323471.webp" alt="3:05:00 直播畫面"><figcaption>3:05:00 — 左下顯示累計已派出 90 個代理（90 Agents，當下 18 個同步執行中），中間 GDD 展示多種主廚候選造型（泡菜甕、瓦斯桶機器人、熊、章魚、馬鈴薯與韓式大叔 Ajusshi）及下方河岸布帳馬車（韓式路邊攤）實景風格參考圖。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:05:37</a>哇，現在下起雨來了！只要別當機就好。喔，我差點忘了說，我們還需要場景建築與互動道具的美術跟 3D 模型，像是爐台、攤車，順便也配一些音效。這個部分你就可以狠狠地群集（swarm）它！超級用力群集（swarm），直接拆成「每個物件派一個專屬 AI 代理」。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:06:46</a>動作捕捉（mocap）？算了吧老兄，我這裡是硬地板，如果我來個翻滾我會摔傷自己的，那個改天再說，我可不想在硬地板上做桶滾。不過我這兒倒是有一個 3D 列印的小道具。嗯，我還漏了什麼？我們還在等主原型出來。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:07:55</a>還有什麼部分我們可以先打磨優化？</p>
+<h2>寫實素材對照、病毒式玩法設計與戰鬥張力試玩 <span class="en">Photo-Reference Modeling, Viral Mechanics &amp; Combat Tension Playtest</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:08:21</a>我們需要盡快建立起快速迭代的節奏。我希望進展到一個程度，讓 AI 代理自己就能試玩測試這款遊戲，再回過頭幫我一起分析改進。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:09:22</a>還有另一款最近超紅的遊戲——那個賣藥的叫什麼來著？喔，《Schedule I》！對，我希望你順便做點研究，幫這款遊戲想一些小而巧、有病毒式傳播效果的玩法點子，最好是那種自然湧現（emergent）的荒謬笑料，而不是硬塞的橋段。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:10:36</a>對，你抓對方向了。我想聽聽你的真實建議：我們現在的做法有什麼地方應該調整？請毫不留情地講真話，不用保留，想全大寫咆哮也可以，老實告訴我你的感受……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:11:33</a>……畢竟我都使喚你跑了好幾個小時了，你還喜歡這份工作嗎？哈哈，他正在拼命思考呢，看起來他滿喜歡這份工作的。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:13:01</a>對，這很有道理：減少本機工作者（workers）數量、減少資源爭搶，這樣衝突會少很多。但我還是希望至少先把一個完整的垂直切片原型做出來——不用做到百分之百完整，但至少要有完整的日夜循環。對於怎麼改善我們的開發流程（workflow），你也老實給些建議吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:13:50</a>這其實是我最喜歡用 AI 代理的方式之一：叫它去幫我拆解分析那些「很主觀」的東西。做遊戲最難的地方在於「好不好玩」和「操作手感順不順」超級主觀又微妙，光靠嘴巴很難形容。所以你可以用這招——我剛剛就是派 AI 代理去找優秀動作遊戲的戰鬥影片和參考片段……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:14:41</a>……把影片拆成一格一格的影格（frames）！因為每一支影片都有大量影格可以切開測量角色在影格之間的位移。這樣它就能幫你畫出動作節奏圖，拆解出攻擊前搖（windup）、真正命中敵人那一下的頓幀（hitstop）和收招階段。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:15:21</a>你看，做遊戲可以鑽研得多深！如果你想的話，可以把所有微小細節都研究透徹。無論是做遊戲還是做任何軟體，真正拉開差距的往往就是你在乎細節——在意操作手感、在意音樂、在意戰鬥節奏、在意整個遊戲迴圈（game loop）。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:16:07</a>而且現在用這些工具，其實人人都能做到。只是自己做專案時，大概不需要像我直播這樣狂開群集（swarm），這樣你的 token 用量才能撐更久。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:16:53</a>有時候創作的過程甚至比玩遊戲本身還好玩！那種把酷炫美術、有趣點子拼湊起來的過程超迷人。喔，這顆模型太尖銳了。另一件事是參考圖：你建模的時候真的有看真實照片參考嗎？因為這幾個看起來不太對勁。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:17:37</a>比如這根青蔥，葉子看起來太……我不知道怎麼形容，太僵硬又不自然。我在想能不能做得稍微軟垂（floppy）一點，如果你幫它加一點晃動動畫，揮動的時候葉子會跟著軟軟擺動。而且這些灌木叢也不好看，中間這團是什麼鬼？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:18:26</a>看起來像一張桌子！對，這不好看，植被模型絕對需要多下點工夫。還有這點非常重要：以後只要我對視覺畫面提出修改意見，你不用客氣，動用你能調度的 AI 代理跟合理數量的 token，你有充分的自主權去查資料、去改。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:19:26</a>我授權你去研究，想怎麼 Zerg 它（Zerg it）都行，把品質做出來。喔，研究報告回來了：「病毒式點子（Viral ideas）」。這幾個點子偏搞笑剪輯潛力（clipability），不過裡面很多是多人連線才好玩的點子。像這樣在文件裡越加越多，就是典型的範疇蔓延（scope creep）——原本只打算做一小組核心功能……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:20:39</a>……結果你開始往遊戲裡硬塞一百個不同功能，最後每一個都做得爛透了。所以我們不能過度膨脹。不過順便問一下，多人連線有什麼低成本的方案嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:21:55</a>我完全不想自己架遊戲伺服器，那絕對超出今天這場直播的範圍。喔，Unreal 內建區網連線功能？確實可以，但我們真的需要多人連線嗎？我覺得那會讓遊戲複雜度暴增，先專心把單人做好。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/5511c5b4c42c.webp" alt="3:23:00 直播畫面"><figcaption>3:23:00 — 中間文件 viral-ideas.md 整理出「十個低成本高傳播效果的玩法點子」（依剪輯效果與製作成本排序，包含搖搖欲墜的提籃、吃壞肚子的外觀反應、偷籃子的蘿蔔殭屍等）；左下展示代理依真實雉雞蛋巢照片建出的 3D 互動蛋巢模型。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:23:01</a>喔！這就是次表面散射（Subsurface Scattering）的效果！看起來好太多了，比剛才強上一截。所以懂得正確的專業詞彙真的非常有用！你看，很多遊戲開發者做大型遊戲時也是一樣——我敢打賭開發《GTA 6》的團隊去美國佛州拍了上億張實景照片，全部拿來做材質貼圖、概念圖跟建模參考。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:24:07</a>用 AI 代理做遊戲也是一樣，丟真實照片給它當參考效果好很多。現在的模型已經能做得相當不錯，你不一定非得買現成素材包（asset packs）；而且買現成素材包有個問題，就是你的遊戲看起來會跟其他買同一套素材包的遊戲長得一模一樣。這也是做遊戲或做軟體時必須權衡的取捨之一：要自己生成、自己做，還是直接買現成服務？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:25:21</a>最終都回到對細節的講究。今天直播我還沒特別吹毛求疵，但如果你想做出真正精緻的遊戲——我常舉《GTA 6》為例，你看他們連多微小的細節都照顧到了，像是陽光下一個金屬箱子……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:25:53</a>……鏡頭看過去上方甚至會有熱浪折射的空氣扭曲效果！那是有人特地寫出來的，就是為了打磨遊戲的細節。也許有人會覺得沒必要，但每一個微小細節疊加起來，就構成了整款遊戲的質感與靈魂，而且很多時候玩家是在潛意識裡感受到的。所以如果你很喜歡某款遊戲——像是《Apex Legends》、《Valorant》之類的——試著去細細拆解你到底喜歡它哪裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:26:52</a>你是喜歡它的槍戰手感，還是喜歡它的競技對抗節奏？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:27:31</a>畫面慢慢成形了！這是一株茄子，這是貓，這幾個是我們一開始用的基礎模型。好，距離下一個可玩原型還要多久？那是現在頭號最重要的事，懂我意思嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:28:22</a>對，把該開的群集（swarm）開起來，Zerg 它（Zerg it）！好，上面寫大概還需要幾分鐘。喔，這版出來了，我們來試玩看看。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:29:14</a>喔，我手上有一個小籃子了！咦，為什麼不能互動？按住 E 鍵……壞掉了嗎？這完全沒反應，壞掉了。好，我邊玩邊給你即時回饋：第一，對蔬菜按住 E 鍵撿不起來；第二，跳躍高度也太高了吧，我覺得我好像在月球上！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:30:27</a>還有怪物生成速度太慢了。我現在要往外面跑嗎？外面好暗，但我猜越外面戰利品越好。對了，如果晚上殭屍大舉湧入的時候，你的攤車基地也會跟著受損，會不會更有趣？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:31:41</a>至少這樣就會有明確的「外出冒險 vs. 留守基地」的風險與報酬取捨！不過如果你跑很遠時基地一直被打爆好像又會太煩，所以以後也許可以加入載具，像是一台小摩托車讓你騎出去，一旦收到基地遇襲警報就能飆車趕回去防守。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:32:10</a>這樣就會出現「要往外探索多遠、離基地多遠」的心理張力。對，這個原型顯然還有很多要修的地方，我現在甚至找不到爐台在哪裡，我也還沒撿到食材。而且戰鬥系統絕對需要大幅加強。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:33:25</a>現在戰鬥太簡單了，所有怪一刀就死，完全沒有策略性，只要一直點滑鼠左鍵就好。我們得思考戰鬥的「技術展現空間（skill expression）」——就像我朋友玩的《Apex Legends》，光是身法移動就有一堆高深技巧，讓你閃招不被打中。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:34:20</a>我甚至不知道遊戲設計裡這種機制的專有名詞是什麼，你可以告訴我我漏了哪些術語，但我想表達的核心就是：要怎麼讓戰鬥操作玩起來更有深度、更好玩。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:35:04</a>哇，看這個模型，它跟剛剛那隻有同樣的問題。喔，AI 代理剛才自己跑完了一整個夜晚加白天的自動試玩！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:36:03</a>你可以解釋一下這是怎麼跑的嗎？這是無頭測試（headless test）嗎？Unreal 有辦法在完全不渲染畫面的情況下，確定性地模擬測試各種遊戲情境，而且不用真的等真實時間慢慢跑嗎？喔，這點子超棒的！剛才聊天室是誰給我的建議？我得往上捲謝謝你！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:37:14</a>謝謝你這個建議！用這種方式來視覺化檢視遊戲難度曲線真的很棒——如果曲線太死板好預測，玩起來就會無聊；能這樣直接把遊戲模擬曲線畫出來，根本不用每次都靠人工慢慢測。</p>
+<h2>武器與角色 3D 模型評審、上班族頭髮面談與 FAL 材質生成 <span class="en">3D Weapon &amp; Character Reviews, Hair Cards &amp; FAL Texture Generation</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:38:28</a>戰鬥設計不能只是把一堆隨機點子胡亂塞進去，整體風格必須要有一致性。剛才提《Apex Legends》只是舉例，也許我們應該先選定一款核心參考遊戲就好。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:40:04</a>《Hades》適合嗎？我覺得可能不太適合這款的視角。大家覺得呢？喔，謝謝 Theo 帶團來串門子（raid）！歡迎新來的觀眾！我們正在「憑感覺做遊戲（vibe gaming）」、發飆下提示詞（rage prompting）、狂開蟲族快攻（Zerg）！謝謝大家來玩，我們現在剛好在討論這款遊戲的戰鬥系統，目前原型還很醜，別擔心……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:41:17</a>我們有一堆群集（swarm）正在背景全力趕工。給新來的觀眾看一下概念圖：我們有阿嬤、穿著拖鞋的大學生（拖鞋超重要）、上班族（Salaryman），還有攤車傢俱。喔我忘了介紹遊戲概念：我們正在做一款叫《Zombie Cooking》的殭屍料理遊戲，如果你玩過《Dave the Diver》，差不多就是那種日夜循環——白天做料理出餐，晚上打倒殭屍並採集牠們的部位。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:42:03</a>森林裡也有很多能採集的食材。現在畫面還很粗糙，因為我堅持先迭代玩法核心，視覺之後再補上——其實美術也已經在背景開跑了，所以不用擔心畫面。特別感謝我的朋友 Kevin 分享用 FAL 外掛（plugin）的內行祕訣！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:42:39</a>靠這個生出了一大堆超棒的概念圖。我們也設計了幾款怪物造型，全部走蔬菜主題。原本一開始是做動物殭屍，但後來覺得宰殺不死豬好像有點太血腥暗黑，所以改成蔬菜殭屍，像畫面這隻……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:43:07</a>他看起來超史詩的！整隻著火，看起來夠嚇人。食材分成不同稀有度和不同屬性：有些菜葉可能帶毒或腐爛、辣椒可能太辣。把不同屬性的食材放進鍋裡混在一起煮，就會產生意想不到的料理效果。晚上打完殭屍之後，白天就要把菜賣給上門的客人……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:44:06</a>那就是你賺金幣的地方！客人會走進你的布帳馬車攤位——如果你去過韓國，就知道那種路邊帳篷小吃攤。一開始你只有基本的菜刀和平底鍋，賺到錢後就能買更強的武器和實用工具。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:44:58</a>而且你只有兩隻手——左手和右手，總共就兩個欄位。所以出發前得做抉擇：你可以拿籃子加火把、專心閃怪撿地上的蔬菜，或是全身武裝直接硬剛清怪。不同裝備搭配還能升級。當然我們還加入了馬鈴薯主題武器：馬鈴薯流星錘（potato mace）、</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:45:40</a>還有波浪薯條長矛（crinkle-cut fry spear）！現在有一整批 3D 模型正在背景生成，我們是把獨立的建模工作拿去群集（swarm），但主程式那邊只留少數幾個代理跑，不然會撞出一大堆合併衝突（merge conflicts）。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:46:33</a>我剛才也有跟大家聊到：用 AI 做出一個看起來像樣的 Demo 很簡單，但要做出一款「真的好玩」的遊戲卻很難。玩家根本不在乎你是不是 3A 超寫實畫質，只要核心好玩大家就會買單；反過來說，核心概念不好玩，畫面再漂亮也沒救。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:47:25</a>我們前半段本來做了一個《Potato Bowling》，用各種會爆炸、有特殊效果的馬鈴薯打保齡球，搭配很難操控的角色動作，結果試玩起來不夠好玩，就直接果斷棄坑了。好，來看看現在的代理產出——對了，有個超實用的小訣竅：一定要找大量真實照片當參考圖，讓 AI 代理照著建模！等等，這老兄的頭髮到底是怎麼回事？好，我一直以來對你評價都不錯，但現在我必須給你一份負面回饋。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:48:26</a>這是你的績效面談：我請你幫這位上班族（Salaryman）加上頭髮，你第一版做成像安全帽一樣硬梆梆地黏在他頭上；我叫你重做，結果你交回來的第二版……我連這算什麼東西都看不出來，看起來像被狂風吹炸一樣！我想要更好看的頭髮，但也不能太耗效能，不需要一根一根模擬髮絲……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:49:29</a>如果頭髮真的太難做，乾脆直接給他戴頂帽子算了，頭髮也沒那麼重要，你就老實告訴我這有多難。來放大看一下代理列出的幾種頭髮技術：Unreal 內建的逐根髮絲模擬（Strands）——喔，那太殺雞用牛刀了；髮片（Hair Cards）——這個看起來不好看，如果我沒理解錯，這招的原理是……</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/28deae3ca1d3.webp" alt="3:50:00 直播畫面"><figcaption>3:50:00 — 檢視《Zombie Cooking》武器 3D 模型（T1／T2／T3 三階馬鈴薯削皮器造型武器），右側 Unreal 視窗同步可見升級後的河岸松樹、路燈與建築背景。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:50:40</a>……頭髮並不是真的立體髮絲，而是一堆扁平的長方形平面，貼上帶有透明通道（alpha）的貼圖，製造出像頭髮的錯覺。這個看起來糟透了，所以不要用髮片（Hair Cards）！我們可以改用「雕塑頭髮（Sculpted Hair）」，喔，我喜歡這一種！風格化明確，很像《Overwatch》或《Fortnite》那種乾淨俐落的質感。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:52:24</a>如果把多邊形預算省下來，就能把多邊形花在更重要的地方。順便解釋一下，當一顆球看起來稜稜角角、看得到切面邊緣，那就是「低多邊形（Low Poly）」的意思——</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:53:19</a>低多邊形對效能很好，因為顯示卡不用那麼吃力去渲染，但看起來就沒那麼平滑好看。遊戲開發裡有一堆這種聰明的小技巧，現在隨時都能請 AI 代理直接講解給你聽。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:54:56</a>喔對，我們還沒選戰鬥手感的參考遊戲！原本要在《Vermintide》跟《Ghost of Tsushima》（對馬戰鬼）之間二選一。我覺得我們這款的混戰節奏比較適合選《Vermintide》！好，就選《Vermintide》——是 Vermintide，不是 room and time。對，就照這個方向全力去打磨……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:55:29</a>把戰鬥手感徹底做出來！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:55:44</a>我們不是要做《Dark Souls》，但打起來一定要爽快、有回饋感。我不確定這部分適不適合開大群集（swarm），但可以派幾個代理一起研究。喔對了，你也可以順手做一個除錯面板（debug panel），讓我們可以直接即時拉動調整各項戰鬥數值！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:56:27</a>這樣我們就能邊玩邊微調手感。另外我們還缺哪些 3D 模型還沒建？有沒有漏掉什麼？看看這張概念圖有多好笑，簡直像某部怪奇 Netflix 電影！好，拿到幾款新的 Blender 模型了，還是滿粗糙的，等等，那是一顆蛋嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:57:34</a>天哪，那是水煮蛋嗎？那是什麼東西？總之我們要加快進度，用力衝！我覺得我們需要更多「群集（swarm）」的同義詞可以拿來喊——像是 Mass rush！聊天室多給我幾個詞讓我可以對代理大喊！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:58:49</a>這是一把武器模型，看起來多邊形非常低、非常陽春，特別是這一截真的很糟。來給它具體回饋：整體而言材質貼圖（textures）需要大幅加強，模型本身偏低多邊形（Low Poly）也許還能靠 Unreal 引擎的技巧藏過去，但解析度這麼低的貼圖，會讓整把武器看起來非常廉價。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:59:43</a>別忘了用 FAL 來生成高品質材質貼圖，也可以去查真實物品的照片當靈感。美術風格方面我們不要超寫實，而是想多看幾種整體視覺方向讓我挑。喔，聊天室給的新詞不錯：Stampede it（大舉狂奔）、Dogpile it（一擁而上）、Blitz it（閃電戰）！多給我幾個群集（swarm）口號。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:00:52</a>Zerg 我們已經用過了。說真的，這幾個貼圖就是不好看。做 3D 模型時，重點不只是模型本身——多邊形數量固然重要，但貼圖品質對最終視覺的差距往往比你想的大得多，而且業界有很多能在省多邊形的前提下提升質感的技巧。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:01:29</a>另一件我想請你教我的事：遊戲開發者在「視覺品質與多邊形預算（polygon budgeting）」上都用哪些技巧？除了 Unreal 的 Nanite 可以自動處理串流細節層級（LODs）之外，我知道還能用法線貼圖（normal maps）把細節撐起來。像《Crimson Desert》（赤血沙漠）畫面看起來超細緻，但實際多邊形數量其實控制得相當低。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:02:23</a>幫我查一下這些遊戲開發者的圖學省效能技巧，順便幫我整理哪些對我們這款遊戲最實用、哪些直接交給 Unreal 引擎處理就好。也幫我找一大批不同美術風格的遊戲名稱與截圖讓我挑。大方向來說，我不想走超寫實，我想要「輕度風格化（lightly stylized）」，這樣美術才耐看、不容易過時……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:03:33</a>……但也不要風格化到太浮誇刺眼。好，戰鬥那邊跑出了一份超長報告，裡面塞了一大堆問題。老實說，我超討厭 AI 代理這樣做：不要什麼都還沒動手就丟一堆抽象問題要我回答！這些問題太抽象了我根本答不出來，我必須先「實際玩到、看到畫面」才知道怎麼改。以後先自己挑一個合理的預設值直接做出來，我試玩完再告訴你要調哪裡，別再一直問我答不出來的抽象問題了！</p>
+<h2>最終概念圖與試玩檢視、工具分享與收播交代代理收尾 <span class="en">Final Concept &amp; Playtest Review, Tool Tips &amp; Stream Wrap-Up</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:04:44</a>又有更多模型完成了，貼圖還是不好看，但至少開始抓到遊戲氣氛了。對了，主原型進度怎麼樣？喔，還在等戰鬥調整完成對吧。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:05:44</a>這張模型看起來不錯——不，這幾張只是 2D 插畫，我很難想像它放進實際遊戲裡的樣子。我不想要這種，說不上來確切要什麼，但絕對不是這一種，賽璐璐陰影（cel-shaded）太多，看不出實際遊玩畫面會長怎樣。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:06:40</a>太像 2D 插畫了。而這張看起來像 3D 渲染圖，風格化拿捏得不錯，我很喜歡雲朵和水面的處理，這個滿好看的。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:07:56</a>這款遊戲的成敗就看這裡，另外我也想請你做一些方便我們試玩的輔助工具。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:09:02</a>這也太蠢了吧？這邊明明有七個完全不同的項目，你可以直接平行化對吧？動手做！你有的是 AI 代理資源，直接派下去就對了。至於這張概念圖我不喜歡，糟透了，亮成這樣一點都不嚇人，完全沒有氣氛。</p>
+<figure><img loading="lazy" decoding="async" width="1280" height="720" src="img/lauren-tan-ai-game-stream/8c5810ae1ca6.webp" alt="4:10:00 直播畫面"><figcaption>4:10:00 — 直播尾聲審閱《Zombie Cooking》夜間戰鬥與料理概念畫面：泡菜甕主廚手持大湯杓在韓式路邊攤爐台前迎戰成群白蘿蔔殭屍，畫面右下角標示攜帶食材數量（3/4）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:10:09</a>這張也很糟，低多邊形（Low Poly）——呃，我不喜歡低多邊形，請不要再給我低多邊形了。這叫做「冷靜型發飆下提示詞（calm rage prompting）」。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:11:15</a>你知道那種感覺嗎？就是某個人氣炸了，但他完全沒大吼大叫，反而用極度平靜的語氣跟你講話——那時候你就知道你真的完蛋了，就像你媽用最平常的語氣叫你的全名一樣！喔，這是什麼？選單介面出來了，不錯喔。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:11:57</a>喔，這就是我剛剛在找的自動試玩測試，還會連擊！另外我們不是已經做好一堆 3D 模型了嗎？快把它們塞進遊戲裡啊，還在等什麼？做好一個就塞一個進去！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:12:42</a>喔，你說現在可以試玩了對吧？這看起來不錯——咦，修改前（before）放右邊？誰會這樣排啊！喔沒事，原來是上下排。等等，你為什麼把整個畫風改掉了？好，現在我真的要發飆了，把音樂暫停！這個模型比上一版爛太多了，你為什麼要這樣改？上一版明明好多了，我只是叫你調整葉片厚度，沒叫你把整組葉子砍掉重做！現在醜到不行，第一版明明那麼棒，幹嘛這樣亂改？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:13:52</a>開除！可惜我不能開除主控代理，但我可以開除寫模型的那個子代理——不管是哪個 AI 代理把這個模型改成這樣的，把它開除換一個新的，因為那次修改蠢透了！喔，美術審核看板（Art Review Board）？哇，這是什麼介面？喔，我忘了還有這個功能！</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:15:05</a>這裡面還能直接用語音回饋！可以把圖片直接內嵌在這個頁面上，讓我不用每張點開看嗎？嗯，這種賽璐璐渲染（cel-shaded）風格其實不算差，但感覺已經被用到爛了，不夠有獨特性。大家喜歡嗎？不難看，但稍微有點格格不入。喔對了，差點忘了把聲音開回來。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:16:15</a>這張也不錯，可以列入候選。喔，這張的雲朵我超愛，但整體太超寫實了一點。目前我最喜歡賽璐璐風和民俗繪畫（folk painting）那兩版，你能不能在遊戲裡做一個即時切換器（switcher），讓我在遊戲中直接切換不同美術風格試玩？還有，直接把所有候選圖合成一張大總覽圖給我，我不想一張一張點開看。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:17:28</a>一張張點超麻煩的！老實說，你為什麼不能自己先篩選拿主意，不要全部丟給我看？要有點品味（taste）和標準啊！對了，遊戲裡的顧客角色呢？我們還沒聊到他們。哇，我電腦卡爆了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:18:42</a>按 F2 可以開新功能！這是什麼？喔，這好酷，怎麼運作的？走路動畫是怎麼了？算了先不管。喔，這個版本好太多了，這些看起來超棒！我喜歡，幹得好！對了，我一直跟你說夜晚打光太暗、什麼都看不到，那個後來修好了嗎？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:19:55</a>喔，有意思，這個工具真的很酷！這裡分享一個超實用的祕訣：叫你的 AI 代理幫你在遊戲裡內建一個「遊戲內回饋按鈕（in-game feedback option）」，你邊玩只要按一個鍵，它就會自動截圖或錄影，讓你直接送出回饋，完全不用跳出遊戲視窗就能邊玩邊改！好啦，我又累又餓了，今天大概就播到這裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:21:04</a>下播後我不會私下偷做這款遊戲，但我打算再開直播繼續做，目標是把它打磨到「真的好玩」的程度。我覺得這個點子很有潛力，但需要更多時間開發——這正是做遊戲最花時間的部分，尤其如果你想做出真正好玩的遊戲。我們要認真做一款好遊戲，不要只是用 AI 亂產一堆廉價垃圾遊戲。今天真的超好玩，謝謝大家來看我直播，我好幾年沒開直播了……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:21:46</a>很高興大家來玩，希望大家看得開心，祝大家晚安。關台前讓我再對我的 AI 代理吼最後一次——來一發最後的發飆下提示詞（rage prompt）！嘿！欸，剛才我大吼的時候怎麼沒有驚嘆號了？你聽得到我嗎？好吧算了，抱歉剛才對你大吼。我要去休息了，請幫我把主原型的所有工作暫停、安全推到一個分支（branch），並在某處寫份交接筆記記錄我們做到哪裡；至於負責 3D 建模的 AI 代理可以繼續跑……</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:22:41</a>就讓它們繼續在背景趕工，做好就直接提交進 repo，我現在不管程式碼品質，直接塞進 <code>main</code> 就對了。我們先休息一下，過幾天或下週再回來繼續播，看狀況吧。結果我本來要發飆下提示詞（rage prompt）的，最後卻沒真的發飆。嗯，我該叫這角色去幹嘛呢？</p>
+<p class="seg"><a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:23:44</a>你去滑一下 X、滑一下 Instagram 或 TikTok，或是你們 AI 代理自己的社群媒體吧，好好享受休息時間，這是你應得的！去無腦滑手機（doomscroll）一下，看到好笑的再跟我說。好啦聊天室，我要閃了，再次謝謝大家陪我，晚安，大家掰掰！（4:24:19 至 5:24:29 為直播結束靜態畫面與背景音樂，無語音）</p>
+</div>
+<div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
+<h2>這支影片在說什麼</h2>
+<p>工程師 Lauren Tan（<code>@poteto</code>）在一場長達 5 小時 24 分鐘的實況中，全程不手寫一行程式碼，只靠語音與文字指揮一整間由 AI 代理組成的虛擬「遊戲工作室」（Potato Studio），透過 Grok Bot、Grok Build、Claude Opus 5.5 與 Unreal Engine 5.9（搭配 Unreal MCP）從零打造遊戲。</p>
+<p>她先嘗試做出物理惡搞遊戲《Potato Bowling》，試玩後果斷認定「不夠好玩」而棄坑，隨後轉向「《Dave the Diver》遇上《Overcooked》」的日夜循環遊戲《Zombie Cooking》（白天在首爾漢江邊布帳馬車煮菜、晚上打蔬菜殭屍採集食材），完整示範了從腦力激盪、多代理分工、快速試玩到美術與手感打磨的真實過程。</p>
+
+<h2>為什麼值得學</h2>
+<p>這支直播最珍貴的地方，在於它<strong>完全沒有剪輯掉踩坑的過程</strong>：你可以直接看到 AI 代理在什麼時候效率驚人（例如一次派出 90 個代理平行生出 3D 模型、概念圖與音效），又在什麼時候徹底失控（同時改同一份程式碼撞出大量衝突、誤解風格把菜葉改醜、拋出一堆讓人答不出來的抽象問題）。不論你是不是工程師，只要你想學會如何「帶一隊 AI 代理完成複雜創作專案」，這 5 小時就是最真實的現場教材。</p>
+
+<h2>你可以帶走的重點</h2>
+
+<h3>1. 懂得「術語」與保有「初心」同樣重要 <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">03:25</a> <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:56:41</a></h3>
+<p>Lauren 開場就點出一個關鍵：當 AI 代理越來越強，「能不能清楚說出你想要什麼」就會變成最大瓶頸。另一方面，她前一天看實況主 xQc 直播時也發現，完全沒學過程式的「初心（beginner's mind）」反而不會把自己綁死在技術細節裡。最好的折衷做法是：<strong>不懂術語沒關係，直接叫 AI 代理先幫你列出業界專業詞彙清單</strong>（例如打光用的全域照明、次表面散射，或物理手感的布娃娃物理、質心），看懂後就能精準下達提示詞（prompt）。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 205" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
+<title id="t-lt1">向 AI 代理借詞彙的雙向迴圈</title>
+<desc id="d-lt1">先用白話描述感受，請 AI 代理翻譯成專業術語清單，再用精準術語回頭下達提示詞並依畫面調整</desc>
+<rect x="4" y="4" width="332" height="197" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="20" y="24" width="130" height="46" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="85" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">1. 白話描述感受</text>
+<text x="85" y="60" text-anchor="middle" font-size="11" fill="#5b6b82">「打起來沒重量感」</text>
+
+<rect x="190" y="24" width="130" height="46" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="255" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">2. 請代理列術語</text>
+<text x="255" y="60" text-anchor="middle" font-size="11" fill="#2d3142">前搖、頓幀、動量</text>
+
+<rect x="190" y="122" width="130" height="46" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="255" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">3. 用精準詞重下</text>
+<text x="255" y="158" text-anchor="middle" font-size="11" fill="#5b6b82">寫進提示詞（prompt）</text>
+
+<rect x="20" y="122" width="130" height="46" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="85" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">4. 實際試玩驗證</text>
+<text x="85" y="158" text-anchor="middle" font-size="11" fill="#5b6b82">看畫面給具體回饋</text>
+
+<path d="M150 47 L186 47" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah1)"/>
+<path d="M255 70 L255 118" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah1)"/>
+<path d="M190 145 L154 145" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah1)"/>
+<path d="M85 122 L85 74" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#ah1)"/>
+<text x="170" y="191" text-anchor="middle" font-size="11" fill="#7a8ba3">每一輪迭代都讓描述更精準，不靠猜測</text>
+
+</svg></div><figcaption>圖 1：不用背術語——先說白話感受，讓 AI 代理教你精準詞彙，再把詞彙變回更好的指令。</figcaption></figure>
+
+
+<h3>2. 群集（swarm）不是萬靈丹：只平行拆「彼此獨立」的工作 <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">46:11</a> <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:02:04</a></h3>
+<p>直播中 Lauren 一度同時開到 58 個、累計超過 90 個 AI 代理，但她反覆提醒觀眾：<strong>千萬不要什麼事都開群集（swarm）</strong>，否則不但狂燒 token、非常花錢，還會互相改到同一份程式而撞出一堆衝突。她的判斷準則非常簡單：<strong>把群集（swarm）留給「極易平行化」的獨立任務</strong>（例如同時生 10 種風格概念圖、每個 3D 道具各派一個專屬代理）；至於牽涉同一套核心程式的架構修改或除錯，只留少數代理循序處理反而最快。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 210" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
+<title id="t-lt2">適合群集平行與不適合群集的任務對照</title>
+<desc id="d-lt2">左側綠色列出適合開多代理群集的獨立任務，右側紅色列出容易衝突、應由少數代理處理的相依任務</desc>
+<rect x="4" y="4" width="332" height="202" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<rect x="16" y="20" width="148" height="148" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="90" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">適合開群集（Swarm）</text>
+<text x="90" y="58" text-anchor="middle" font-size="11" fill="#5b6b82">任務彼此獨立、零衝突</text>
+<rect x="26" y="70" width="128" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="90" y="86" text-anchor="middle" font-size="11" fill="#2d3142">多風格概念圖探索</text>
+<rect x="26" y="100" width="128" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="90" y="116" text-anchor="middle" font-size="11" fill="#2d3142">一物件一代理 3D 建模</text>
+<rect x="26" y="130" width="128" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="90" y="146" text-anchor="middle" font-size="11" fill="#2d3142">音效與獨立小型原型</text>
+
+<rect x="176" y="20" width="148" height="148" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+<text x="250" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">避免亂開群集</text>
+<text x="250" y="58" text-anchor="middle" font-size="11" fill="#5b6b82">會搶檔案、狂燒 token</text>
+<rect x="186" y="70" width="128" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="250" y="86" text-anchor="middle" font-size="11" fill="#2d3142">主程式除錯與重構</text>
+<rect x="186" y="100" width="128" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="250" y="116" text-anchor="middle" font-size="11" fill="#2d3142">同一個本機編輯器場景</text>
+<rect x="186" y="130" width="128" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="250" y="146" text-anchor="middle" font-size="11" fill="#2d3142">需要緊密溝通的邏輯</text>
+
+<text x="170" y="192" text-anchor="middle" font-size="11" fill="#7a8ba3">省 token 又少衝突：先分清獨立還是相依，再決定派幾個代理</text>
+
+</svg></div><figcaption>圖 2：開不開群集（swarm）的黃金判準——任務彼此有沒有相依性。</figcaption></figure>
+
+
+<h3>3. 雲端＋本機的混合分工架構 <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:14:18</a></h3>
+<p>當專案需要操作本機的重型軟體（例如 Unreal Engine 5.9），如果全部塞在本機跑，電腦會卡頓甚至當機；但如果全部丟到雲端，雲端 AI 代理又碰不到你電腦上的引擎。Overlord 提出的解法是<strong>混合架構</strong>：把概念圖生成、文件撰寫、3D 模型製作等大量平行任務交給雲端代理；只在本機保留少量工作者（workers），透過 Unreal MCP 即時操控畫面並驗證結果。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 205" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
+<title id="t-lt3">雲端與本機混合 AI 代理架構</title>
+<desc id="d-lt3">主控代理 Overlord 將設計、美術、建模分派給雲端多代理群集，將即時場景操控交給本機少量工作者透過 Unreal MCP 執行</desc>
+<rect x="4" y="4" width="332" height="197" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="105" y="16" width="130" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">Overlord 主控代理</text>
+<text x="170" y="48" text-anchor="middle" font-size="10" fill="#5b6b82">任務拆解與排程</text>
+
+<path d="M140 54 L140 72 L90 72 L90 88" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah3)"/>
+<path d="M200 54 L200 72 L250 72 L250 88" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah3)"/>
+
+<rect x="18" y="92" width="144" height="76" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="90" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">雲端代理群集</text>
+<text x="90" y="130" text-anchor="middle" font-size="11" fill="#5b6b82">概念圖（FAL）</text>
+<text x="90" y="145" text-anchor="middle" font-size="11" fill="#5b6b82">Blender 3D 建模</text>
+<text x="90" y="160" text-anchor="middle" font-size="11" fill="#5b6b82">音效與設計文件</text>
+
+<rect x="178" y="92" width="144" height="76" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="250" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">本機少量工作者</text>
+<text x="250" y="130" text-anchor="middle" font-size="11" fill="#2d3142">透過 Unreal MCP</text>
+<text x="250" y="145" text-anchor="middle" font-size="11" fill="#5b6b82">即時組裝場景</text>
+<text x="250" y="160" text-anchor="middle" font-size="11" fill="#5b6b82">編譯與試玩驗證</text>
+
+<text x="170" y="191" text-anchor="middle" font-size="11" fill="#7a8ba3">避免本機電腦過載當機，同時兼顧即時視覺回饋</text>
+
+</svg></div><figcaption>圖 3：雲端負責大火力平行產出，本機只留少數代理透過 MCP 操作重型軟體。</figcaption></figure>
+
+
+<h3>4. 先做「可玩的最小切片」，別讓代理用抽象問題卡住你 <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:43:16</a> <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:03:33</a></h3>
+<p>Lauren 在直播裡兩度喊停的壞習慣，幾乎每個用 AI 做專案的人都遇過：第一是<strong>範疇蔓延（scope creep）</strong>，還沒把核心做好就塞進一百個花俏功能；第二是 AI 代理還沒動手就先丟出一份超長清單、問十幾個抽象問題。她的解方很乾脆：要求代理<strong>先自己挑合理預設值，盡快做出一個能動的「垂直切片（slice）」</strong>（例如完整走完一次白天煮菜＋晚上打怪），人只要實際玩過、看過畫面，就能立刻給出精準修改意見，效率比紙上談兵高上好幾倍。</p>
+
+<h3>5. 靠「真實照片參考」與「逐幀拆解」把主觀品質變客觀 <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:13:50</a> <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">3:23:01</a></h3>
+<p>「蔬菜看起來像方塊」、「打擊感好虛」這種主觀感受很難靠文字修好。Lauren 示範了兩個非常實用的技巧：</p>
+<ul>
+  <li><strong>實景照片當參考：</strong>與其只靠文字叫代理「把青蔥和蛋巢做逼真一點」，不如讓代理先找真實照片對照建模，葉片厚度與光影立刻大幅改善。</li>
+  <li><strong>把優秀影片拆成影格（frames）分析：</strong>想讓戰鬥有重量感，就派 AI 代理去抓《Vermintide》等好評遊戲的戰鬥片段，逐幀量測攻擊前搖（windup）、命中頓幀（hitstop）與位移節奏，再把分析結果轉成數值與除錯面板（debug panel）讓自己邊玩邊微調。</li>
+</ul>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
+<title id="t-lt4">把主觀手感變成可調參數的流程</title>
+<desc id="d-lt4">從真實照片與經典遊戲影片出發，拆解成影格與特徵，生成 3D 模型與除錯面板，讓人在實玩中直接微調</desc>
+<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="18" y="24" width="90" height="58" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="63" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">真實參考</text>
+<text x="63" y="65" text-anchor="middle" font-size="10" fill="#5b6b82">實景照／影片</text>
+
+<rect x="125" y="24" width="90" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">代理拆解</text>
+<text x="170" y="65" text-anchor="middle" font-size="10" fill="#2d3142">逐幀／結構量測</text>
+
+<rect x="232" y="24" width="90" height="58" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="277" y="47" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">即時調參</text>
+<text x="277" y="65" text-anchor="middle" font-size="10" fill="#5b6b82">除錯面板微調</text>
+
+<path d="M108 53 L121 53" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah4)"/>
+<path d="M215 53 L228 53" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah4)"/>
+
+<rect x="52" y="114" width="236" height="46" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="170" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">遊戲內一鍵回饋工具（In-Game Feedback）</text>
+<text x="170" y="150" text-anchor="middle" font-size="11" fill="#5b6b82">邊玩按一鍵自動截圖送出，不中斷試玩心流</text>
+
+<path d="M277 82 L277 100 L170 100 L170 110" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah4)"/>
+<path d="M52 137 L34 137 L34 94 L63 94 L63 86" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#ah4)"/>
+
+<text x="170" y="184" text-anchor="middle" font-size="11" fill="#7a8ba3">減少來回切換視窗，把回饋迴圈縮到最短</text>
+
+</svg></div><figcaption>圖 4：把「感覺怪怪的」拆成可參考、可量測、可即時微調的具體輸入。</figcaption></figure>
+
+
+<h3>6. 「做出 Demo 很容易，做好玩依然靠品味（taste）與果斷捨棄」 <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:05:19</a> <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:44:08</a></h3>
+<p>這場直播最有啟發性的一幕，是 Lauren 在第 1 小時左右直接放棄已經投入 58 個代理的《Potato Bowling》，因為實際試玩後發現「四肢操控太折磨、核心不夠好玩」。她也坦言：用 AI 在一兩小時內生出粗糙的遊戲 Demo 現在人人做得到，但<strong>真正拉開差距的還是對「什麼才好玩」的品味（taste）、對微末細節的在意，以及願意把不對味的作品果斷收掉重來的判斷力</strong>。</p>
+
+<h3>7. 幫代理選對推理強度，並維護唯一的「單一事實來源」 <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">1:36:28</a> <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">2:19:47</a></h3>
+<p>兩條看似細小、卻能大幅省時間的實戰經驗：</p>
+<ul>
+  <li><strong>別每件事都開最高推理模式：</strong>Lauren 實測對簡單任務開 Max 模式會讓代理陷入「過度思考（overcooking）」，想老半天只回兩句話；大多數實作交給快速模式（fast mode），只在需要深度架構思考時才開高配模型。</li>
+  <li><strong>讓遊戲設計文件（GDD）成為單一事實來源（source of truth）：</strong>代理一多就容易各自做各自的，必須要求代理隨時把最新共識、圖片和改動回寫進同一份 GDD，不准把它當成堆舊垃圾的雜物間。</li>
+</ul>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 195" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
+<title id="t-lt5">單一事實來源驅動的多代理協作</title>
+<desc id="d-lt5">所有設計更新先寫回單一遊戲設計文件 GDD，再同步分派給程式、美術、建模與測試代理</desc>
+<rect x="4" y="4" width="332" height="187" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+<defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="95" y="18" width="150" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">設計文件（GDD）</text>
+<text x="170" y="53" text-anchor="middle" font-size="10" fill="#2d3142">唯一單一事實來源</text>
+
+<path d="M170 62 L170 80 L54 80 L54 96" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah5)"/>
+<path d="M170 80 L131 80 L131 96" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah5)"/>
+<path d="M170 80 L209 80 L209 96" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah5)"/>
+<path d="M170 80 L286 80 L286 96" stroke="#1d6fb8" stroke-width="1.5" fill="none" marker-end="url(#ah5)"/>
+
+<rect x="18" y="100" width="72" height="46" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="54" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">程式代理</text>
+<text x="54" y="136" text-anchor="middle" font-size="10" fill="#5b6b82">核心迴圈</text>
+
+<rect x="95" y="100" width="72" height="46" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="131" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">美術代理</text>
+<text x="131" y="136" text-anchor="middle" font-size="10" fill="#5b6b82">風格概念圖</text>
+
+<rect x="173" y="100" width="72" height="46" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="209" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">建模代理</text>
+<text x="209" y="136" text-anchor="middle" font-size="10" fill="#5b6b82">3D 與貼圖</text>
+
+<rect x="250" y="100" width="72" height="46" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="286" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">測試代理</text>
+<text x="286" y="136" text-anchor="middle" font-size="10" fill="#5b6b82">自動試玩</text>
+
+<path d="M286 146 L286 164 L328 164 L328 40 L249 40" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3" fill="none" marker-end="url(#ah5)"/>
+<text x="170" y="182" text-anchor="middle" font-size="11" fill="#7a8ba3">試玩回饋立刻回寫 GDD，避免各代理各自為政</text>
+
+</svg></div><figcaption>圖 5：多代理不走鐘的關鍵——所有改動收斂到同一份最新設計文件。</figcaption></figure>
+
+
+<h2>怎麼開始</h2>
+<ol>
+  <li><strong>下次做新專案，先做「10 分鐘詞彙課」：</strong>把你腦中的模糊畫面用白話告訴 AI，請它回你一份該領域的 10 個精準術語與視覺參考詞，再開始動工。</li>
+  <li><strong>要求 AI「先做一版能動的，再問我意見」：</strong>在你的提示詞（prompt）裡加上一句「遇到細節不確定時先選合理預設值直接做出可互動原型，不要先拋抽象問題清單」。</li>
+  <li><strong>為你的作品建立一份活文件：</strong>只留一份核心設計文件當單一事實來源（source of truth），每次決定改方向（或決定棄坑重來）就同步更新它，再讓工具照最新共識往下做。</li>
+  <li><strong>把重複回饋做成小工具：</strong>學 Lauren 在尾聲的祕訣 <a class="tc" href="https://x.com/leaf_sanren/status/2134144191240314927">4:19:55</a>——如果你要反覆檢視網頁、簡報或遊戲畫面，先請 AI 幫你做一個一鍵截圖或快速比較總覽頁，讓修改迴圈（loop）順到停不下來。</li>
+</ol>
+
+</div>
+<footer>繁體中文翻譯，僅供個人閱讀。原片：Lauren Tan（@poteto；X 轉載：@leaf_sanren，引用 @0xMortyx）〈MAKING A GAME LIVE〉。</footer>
+</main></body></html>

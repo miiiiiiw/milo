@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全天候主動式 AI 代理如何運作：Stanford CS146S 講座（How do always-on, proactive agents like @Bot work?）</title><meta name="date" content="2026-12-23"><meta name="category" content="build">
+<meta name="description" content="Lee Robinson 於 Stanford CS146S 拆解 @Bot 與全天候 AI 代理的伺服器架構、工作環境、脈絡工程與模型飛輪">
+<meta name="keywords" content="影片學習, AI 代理, 工作環境, 脈絡工程, Lee Robinson">
+<meta name="kicker" content="Lee Robinson">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}
+.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}
+.meta p{margin:2px 0}
+.meta a{word-break:break-all}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}
+h2 .en{font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border-radius:10px;display:block;background:#111}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:0}
+a{color:#1d6fb8}
+li{margin:6px 0}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}
+#r-tk:checked~#panel-takeaways{display:block}
+#r-tk:checked~#panel-translation{display:none}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}
+.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li,.tk ul li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}
+.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+.tc{font-variant-numeric:tabular-nums;font-weight:600;color:#1d6fb8;text-decoration:none;margin-right:.45em;white-space:nowrap}
+.tc:hover{text-decoration:underline}
+.seg{margin:14px 0}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（影片學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .tc{color:#7db4e6}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#5b6b82" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5b6b82" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#7a8ba3" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#e8f2fa" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#f7fafc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7fafc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f7f7f7" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#555" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#555" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#888" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#888" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#eee" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#eee" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root:not([data-theme="light"]) svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root:not([data-theme="light"]) svg [fill="#2e7d32" i]{fill:#7fcf86}:root:not([data-theme="light"]) svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root:not([data-theme="light"]) svg [fill="#fdecea" i]{fill:#2e1d1a}:root:not([data-theme="light"]) svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#fafafa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafafa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#e5e5e5" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#f2f2f2" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#111" i]{fill:#0f0e0a}:root:not([data-theme="light"]) svg [stroke="#111" i]{stroke:#0f0e0a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .tc{color:#7db4e6}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#5b6b82" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5b6b82" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#7a8ba3" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#e8f2fa" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#f7fafc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7fafc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f7f7f7" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#555" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#555" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#888" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#888" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#eee" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#eee" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root[data-theme="dark"] svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root[data-theme="dark"] svg [fill="#2e7d32" i]{fill:#7fcf86}:root[data-theme="dark"] svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root[data-theme="dark"] svg [fill="#fdecea" i]{fill:#2e1d1a}:root[data-theme="dark"] svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#fafafa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafafa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#e5e5e5" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#f2f2f2" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#111" i]{fill:#0f0e0a}:root[data-theme="dark"] svg [stroke="#111" i]{stroke:#0f0e0a}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body><main>
+<p class="eyebrow page-kicker">影片學習 · Lee Robinson</p><h1>全天候主動式 AI 代理如何運作：Stanford CS146S 講座</h1>
+<p class="en-title">How do always-on, proactive agents like @Bot work?</p>
+<div class="meta">
+<p><strong>頻道／作者：</strong>Lee Robinson（@leerob，Stanford CS146S 講座）</p>
+<p><strong>原片：</strong><a href="https://x.com/leerob/status/2108650243365736855">https://x.com/leerob/status/2108650243365736855</a></p>
+<p><strong>日期：</strong>2026-10-10（講座日 2026-10-08）</p>
+<p><strong>片長：</strong>45:17</p>
+<p><strong>逐字稿來源：</strong>語音辨識（全片 faster-whisper large-v3 音量正規化辨識＋漏段補跑，已對照簡報畫面校對）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。本片為 Lee Robinson 於史丹佛大學 CS146S 課程之公開講座錄影，投影片與專有名詞皆已對照畫面逐一校對；教室收音有少數極短片段因環境回音無法辨識，依實標註「（辨識不清）」。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<div class="tabs">
+<label for="r-tl" class="tl">逐字稿翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</div>
+<div id="panel-translation">
+<h2>開場：從終端機迴圈到全天候 AI 代理 <span class="en">Intro: From Terminal Loop to Always-On Agents</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">00:00</a>就像剛才介紹的，我是 Lee。今天我們要來聊聊這一類全新的全天候主動式、持久運行的 AI 代理（always-on, proactive, persistent agents）是如何運作的，並帶大家認識構成這類系統的核心積木。大家在第一週已經寫過這樣的基本迴圈：一個模型在迴圈（loop）中不斷進行工具呼叫（tool calls），這其實已經非常強大，為原本的基礎模型解鎖了許多令人驚豔的新能力，但它也有一些明顯的限制。</p>
+<figure><img decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/90dd9d272027.webp" alt="You built this in week one 投影片截圖"><figcaption>00:25 投影片「You built this in week one」：以十餘行 Python 呈現最基本的 while True AI 代理迴圈，並點出核心限制——關掉終端機，AI 代理就停止運作。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">00:38</a>最明顯的一點是，只要你把筆電蓋起來，這個程序就不再執行了。今天我想談的是，如何把這個非常強大、能從模型榨出更多價值的簡單點子，進一步演變成這種全新形態的「全天候 AI 代理（always-on agent）」。它不再只是跑在你的終端機裡，而是跑在伺服器上、跑在雲端，可以重新啟動、能夠從當機中存活下來。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">01:03</a>這個 AI 代理擁有自己的電腦——不是你的筆電，而是雲端上的一台 Linux 虛擬機，裡面有它自己的桌面、檔案、瀏覽器，甚至各種桌面應用程式。它可以在機器上儲存檔案，隨著時間推移越來越了解你的工作進度，並累積一套關於你如何與它協作的記憶（memory）。有別於終端機裡那種你發一句就回一句的工作環境（harness），這種全天候 AI 代理更像是一位同事：它不會每件事都立刻傳訊息給你，它知道什麼時候該保持安靜，有時候只會在背景默默把事情做好，等到真的有重要進展時才來找你。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">01:33</a>而且喚醒它的方式也不再只有你手動打字輸入提示詞（prompt）。也許是一則 Slack 訊息、一封電子郵件，或是某個外部事件觸發（trigger），就能把這個 AI 代理叫醒去工作。理想上，我們對這類全天候 AI 代理的期待，是它們能夠跨越非常長的時間尺度來完成任務——不只是幾小時或幾天，甚至可能是幾週或幾個月。而這需要一套不太一樣的系統架構，這正是我們今天要深入探討的主題。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">02:01</a>今天我們會相當深入地拆解我們是如何打造這套工作環境（harness）的、一路走來發生了什麼事、未來又會往哪裡去，並深入一些具體的工程細節，看看我們怎麼把這套系統設計成主動、持久，而且能非常精準地遵循指令。當然，最後也會留時間讓大家發問，無論是關於今天談的內容，或是課堂之外的問題都可以。</p>
+<h2>第一部：我們是怎麼走到這裡的 <span class="en">Part 1: How We Got Here</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">02:35</a>先從我們怎麼走到今天說起。最早在 2022 到 2023 年，開發者與 AI 協作的方式是在瀏覽器分頁裡打開 ChatGPT，把程式碼貼進去，再手動把答案複製貼回自己慣用的編輯器。現在回頭看彷彿已經過了幾十年，但其實不過才短短幾年前的事。接著到了 2024 到 2025 年，模型開始能夠搭配上一堂課講過的那種精簡工作環境（harness），可以直接編輯檔案、在迴圈（loop）裡執行終端機指令，透過非常簡單的終端機介面與你協作。這一波立刻引爆了熱潮，因為模型突然能主動幫你動手做事，生產力大幅提升。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/6fab4a000a06.webp" alt="How developers work with AI 投影片截圖"><figcaption>03:20 投影片「How developers work with AI」：四個階段演進——2022–23 複製貼上、2024–25 終端機 AI 代理、2025–26 為 AI 代理打造的應用、以及現在的全天候 AI 代理。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">03:23</a>接著第三個階段，是把這類程式開發 AI 代理（coding agents）包裝成專為 AI 代理打造的應用程式。到了這個時期，大家開始同時並行跑很多個 AI 代理，甚至把它們放到背景或雲端去跑，不再只限於本機電腦。但在這個階段，人依然是最大的瓶頸（bottleneck）——你必須審查它們執行的每一個指令，確認每一行 shell 指令都萬無一失，全程盯著它們、每一步都待在迴圈（loop）裡把關。而現在，隨著模型、工作環境（harness）與產品三方面同步進步，我們進入了全新的時代：全天候 AI 代理可以在背景持續運作，擁有自己的電腦與記憶（memory），能在工作中學會新技能（skill），即使你去睡覺或忙別的事，它依然繼續工作。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">04:13</a>一個很具體的轉變是，我們正逐漸離開「每天手動下提示詞（prompt）、一步一步按核准」的世界——雖然有時候我們還是會那樣做，但現在你可以設定讓 AI 代理直接在背景跑起來。在過去，流程是你下一個提示詞（prompt）、等 AI 代理做事、它問你要不要核准這道 shell 指令、你點核准、再繼續等，整個過程非常折磨人。而現在，你不再只是排隊下指令，而是像「引導（steering）」一樣隨時調整方向。你可以說「順便去查一下那個 Slack 討論串」，接著馬上補一句「對了，其實改約星期四好了」。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/e1ca59be9545.webp" alt="From approving every step to steering 投影片截圖"><figcaption>04:20 投影片「From approving every step to steering」：對比過去每步等待人工核准，與現在 AI 代理持續工作、隨時接受引導並透過自動審查放行安全操作的新模式。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">04:38</a>以前的模型或較低階的模型，只要你在它執行途中立刻插話給新指令，就很容易搞混；但現在的模型已經能像你跟朋友邊聊邊補充那樣，理解這兩句話彼此相關，而且模型與工作環境（harness）都能妥善處理這種中途插話。同時系統裡也加入了額外的安全檢查，許多公司稱之為「自動審查（auto-review）」，本質上是用另一個獨立的 AI 模型去檢查每一道即將執行的指令。說來有點諷刺，這其實比讓人類盯著幾百條 shell 指令、看到審美疲勞還要安全。我們現在幾乎已經來到一個轉折點：如果拿 AI 模型審查指令和人類審查指令做盲測，多數時候反而是模型做得更好。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">05:32</a>有趣的是，隨著模型變得越來越強大，產品介面反而變得越來越簡單。我們自己實作的這款全天候 AI 代理叫做 @Bot，大家也會注意到市面上正冒出越來越多同類產品，而且成長非常快。我認為最核心的原因很單純：每個人都會傳簡訊。大家早就非常習慣在手機上用文字對話，而我們把與 AI 協作的方式收斂成就像傳訊息給一位朋友一樣自然，只不過這位朋友真的能去幫你把實際工作做完——不再只是問答式的客服，而是能承接像交辦給同事那樣的長期任務。</p>
+<h2>第二部：模型本身發生了什麼改變 <span class="en">Part 2: What Changed in the Models</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">06:13</a>那麼，到底是模型本身發生了哪些具體變化，才讓這一切成為可能？我這裡整理了六項關鍵能力，實際上還不只這些。第一項，是過去一兩年來，模型在長時間遵循複雜指令方面進步神速，不會動不動就偏離目標或犯錯；只要搭配妥善的壓縮與壓縮（compaction）機制（我們稍後會細談），模型現在已經可以相當穩定地連續工作好幾個小時甚至好幾天。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/c8bc94372e6c.webp" alt="Six new model capabilities 投影片截圖"><figcaption>06:40 投影片「Six new model capabilities」：促成全天候 AI 代理的六項模型新能力——連續工作數小時、交辦給子代理、使用真實工具、操作電腦、將知識存成檔案、從示範中學習。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">06:45</a>第二項，是模型現在懂得把任務交辦給幫手，也就是我們常說的子代理（subagents）。為什麼子代理（subagents）這麼有用？因為主模型在處理任務時有自己的工作記憶體，也就是脈絡視窗（context window），它總有一天會被塞滿。如果主代理能把耗費大量令牌（token）或需要大量工具呼叫（tool calls）的工作交給擁有全新脈絡（context）的幫手去做，做完再回報一份精簡摘要給主代理，在效果上就等於為系統解鎖了近乎無限的脈絡（context）。等一下我會用架構圖詳細說明這點。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">07:20</a>第三項是使用真實工具。說來有趣，現在大家已經很少再整天討論幻覺問題，因為在很大程度上已經被解決了。現在的模型不只會做工具呼叫（tool calls），你還可以像幫新同事做入職設定一樣，直接給它一整套真正強大的工具：執行 shell 指令、讀寫檔案、操作瀏覽器，以及透過模型上下文協定（MCP）呼叫各種應用程式的 API。第四項，是你甚至可以給它一台完整的 Linux 電腦，讓它能像人類一樣看著螢幕、點擊畫面、錄影或操作各種介面，也就是所謂的「電腦操作（computer use）」。這意味著任何沒有提供 API 或 MCP 伺服器的 SaaS 產品或網站，現在都能讓模型以自動化方式直接操作。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">08:10</a>第五項是把知識直接存成檔案，之所以可行，是因為現在的模型非常擅長自己去搜尋、召回並更新檔案裡的資訊，我們馬上會看到例子。第六項則是從觀看示範中學習：你只要在它的電腦上示範一次怎麼做某件工作，它就能把步驟整理成一份可重複使用的 skill 或記憶（memory），以後就能自己照著做。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">08:30</a>我們來看看「把知識存在檔案裡」具體長什麼樣子。這是一個簡化後的目錄結構範例，可以讓你想像與 @Bot 協作時底層大概是怎麼運作的。首先在 <code>memory/</code> 底下有一份 <code>profile.md</code>，裡面記錄著關於使用者的核心輪廓，這份檔案會固定放進每一次的提示詞（prompt）裡。比方說你偏好全部小寫的文字風格，每一則回覆都應該遵守這個偏好。接著，隨著你跟 AI 代理長期合作，系統會累積一份按日期記錄的工作日誌（例如 <code>log/2026-10.md</code>），就像一位同事每天把做過的事情寫成筆記存成純文字檔。模型之後可以自己決定什麼時候要去翻閱或搜尋這些檔案——如果你問它「我上週做了什麼？」，它直接去查檔案就知道。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/2508bb9eb4b5.webp" alt="What the agent knows lives in files 投影片截圖"><figcaption>08:40 投影片「What the agent knows lives in files」：展示 memory/、skills/、routines/ 純文字檔案結構，並強調模型極擅長用 Linux 與 shell 指令讀寫搜尋，呼應「Everything is computer」。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">09:15</a>因為現在的模型極度擅長使用 Linux 指令，用 shell 跑 <code>grep</code> 去搜尋、閱讀、編輯純文字檔完全難不倒它，而且純文字檔同時對人類和 AI 代理都友善。<code>skills/</code> 的概念也一樣：你把某件事該怎麼做的專業知識寫成 <code>SKILL.md</code>，而且只在需要時才載入，所以存很多份 skill 的成本非常低。現在整個生態系已經有許多公司和開發者在撰寫各種 skill，教 AI 代理如何寫出好郵件或打造好 API；例如在 Grok Bot 裡就有一整套外掛（plugins）系統，幾乎你想用的工具都能安裝外掛，背後就是透過 Skills 或 MCP 伺服器運作。最後還有 <code>routines/</code>，也就是例行任務（routines）——如果你熟悉 Cron jobs，它本質上就是按排程定時執行某段提示詞（prompt），例如每個工作天早上八點跑一次晨報。所以說到底，「萬物皆電腦（Everything is computer）」。</p>
+<h2>第三部：全天候 AI 代理的內部架構 <span class="en">Part 3: Inside an Always-On Agent</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">10:05</a>來到第三部分，讓我們掀開引擎蓋，看看全天候 AI 代理在幕後究竟是怎麼「全天候」運作的。這張圖可以由左到右來讀：一開始，當沒有任何事情發生時，伺服器其實沒有在跑任何程序，AI 代理所屬的那台電腦也處於休眠狀態、磁碟狀態（state）都已存好。接著，當你傳了一則訊息，或是某個早上八點的例行任務（routine）觸發（trigger）時間到了，系統就會把代理程序叫醒：載入狀態（state）、開始工作、每一步都存檔；只有當某個工具真的需要用到電腦時，才會把休眠的虛擬機喚醒恢復。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/92170fce0ce4.webp" alt="How does it stay always on? 投影片截圖"><figcaption>10:20 投影片「How does it stay always on?」：由上而下呈現觸發、代理程序、代理電腦與持久化狀態四層如何協同運作——沒事時不耗資源，需要時由任何觸發即時喚醒。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">10:48</a>工作結束、閒置幾分鐘後，程序就會停下來，電腦也再次進入休眠（如果某個例行任務（routine）根本用不到電腦，虛擬機甚至全程保持休眠不喚醒）。為什麼這樣設計至關重要？因為如果為全世界每一個使用者都全天候開著一台不關機的電腦，不只成本高得嚇人，全世界根本也沒有那麼多機器，伺服器資源也會被白白燒光。真正的祕訣在於：所有重要的東西——對話紀錄、記憶（memory）、例行任務（routines）、Skills——都持久化儲存在伺服器的資料庫與儲存空間裡，所以沒事時什麼都不用跑，任何觸發（trigger）一來就能立刻無縫接續。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">11:13</a>那麼，有哪些事情可以喚醒這個 AI 代理呢？最直覺的當然是你自己傳訊息給它，但我覺得越來越有趣的是那些在背景自動發生的觸發（trigger）。也許是有人在 Slack 上標記你，而你的 AI 代理就住在 Slack 裡；也許是一通電話或一場會議，你可以把 AI 代理拉進會議裡——現在已經越來越常見到 AI 代理加入會議，安靜地旁聽、做完會議筆記後再回來向你彙報；又或者是一個跑了數小時的背景任務或例行任務（routine）完成了，回來送上一份摘要。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">11:50</a>所有這些來源都會先經過一個路由器（Router），負責去重（deduplicate）並決定這則事件屬於哪一段對話，再送進該對話的佇列裡一次處理一輪。最後有一個非常關鍵的判斷：「這件事有值得開口說嗎？」想像一下如果一位同事每推進一點小進度就跑來打擾你說「嘿，快看，我剛剛前進了一小步」，你一定會受不了；依任務性質不同，你可能一天只需要一次進度更新就好。所以 AI 代理也必須懂得在沒什麼重要新訊時選擇保持安靜。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">12:17</a>剛才提到 AI 代理擁有自己的 Linux 電腦，我們在底層使用的是 Firecracker 虛擬機（Firecracker virtual machine）。之所以選擇 Firecracker，是因為它能非常輕鬆地把整台機器的記憶（memory）與磁碟狀態（state）拍成快照（snapshot）、直接關機休眠，下一次工具呼叫需要用到時再瞬間把快照還原回來，原本登入的網站、裝好的工具與檔案全部都在。在這台機器上，你可以直接連線進去看到即時桌面畫面，甚至在需要時親自接手操作；它也能安全地執行各種 shell 指令，讓那些你不想在自己筆電上跑的指令被隔離在受控的雲端環境裡。另外很有意思的是，它不只內建 Chrome 瀏覽器，還可以為同一個帳號開出多個虛擬螢幕——如果你同時跑五個、十個 AI 代理，每個都需要自己的瀏覽器，它們可以各自擁有獨立的螢幕，而底層都共用同一套基礎設施。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">13:10</a>把整個系統拼起來，其實就是左、中、右三大塊。左邊是各種應用程式與管道，包括桌面端、手機與網頁、Slack、電子郵件、Webhook、排程，以及電話和會議，這些都是喚醒 AI 代理的觸發（trigger）來源。中間是伺服器，負責執行 AI 代理本體；右邊則是我們剛才聊的 AI 代理專屬電腦，負責執行檔案、指令與瀏覽器工具。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/873679b6eebc.webp" alt="Three parts of the system 投影片截圖"><figcaption>13:20 投影片「Three parts of the system」：完整描繪系統三大區塊——左側多管道介面、中央伺服器（入口路由、每對話一佇列、模型與代理迴圈、持久化狀態），以及右側執行工具的代理電腦。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">13:27</a>我們再把焦點拉近到中間這塊伺服器。當訊息或指令進來時，先通過入口點檢查並路由，放進該對話專屬的佇列，接著呼叫圖中紫色的方塊——也就是AI 代理迴圈（agent loop）。這正是上週課程講過的核心：模型在迴圈（loop）裡不斷進行工具呼叫（tool calls）。每做完一步、或者要停下來休眠時，就把狀態（state）存回資料庫與儲存空間，同時把即時更新推送回所有用戶端，讓你在每個裝置上看到的都是同一段對話。看著這張圖其實會覺得很妙：核心就只是那個小小的紫色方塊，但在它周圍疊上這一層層抽象、工具與外部服務連線之後，就能誕生出非常強大的產品。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">14:12</a>為什麼我們堅持把 AI 代理跑在伺服器上，而不是用戶端本機？這其實是電腦科學界行之有年的「瘦客戶端、厚伺服器（thin client, thick server）」架構——過去幾十年來業界一直在這兩端之間擺盪，但對全天候 AI 代理來說，跑在伺服器上有幾個非常實際的理由。第一，假設你要推送新版 AI 代理的程式碼，如果必須等 App Store 審核更新才能把程式發出去，那會非常痛苦；放在伺服器上，你可以隨時快速推送大量更新。第二，有時候你需要執行繁重的運算任務，像是語音轉錄或圖片生成，面對劇烈波動的流量與高速成長，伺服器端才容易擴展。第三，你蓋上筆電、從電腦切到手機時，工作依然持續進行。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">14:53</a>但最關鍵的一點是：如果你把AI 代理迴圈（agent loop）放進那台虛擬機裡，你就無法把虛擬機與代理伺服器分開重啟或關機。所以我們的鐵則是「把所有東西都存在伺服器上」——如此一來，那台虛擬機隨時可以整台重建，而不會把整個 AI 代理的資料與對話全炸掉。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">15:30</a>接下來看看當你按下「送出」那一刻，底層究竟發生了什麼事。第一步是送出：你的 App 會立刻在畫面上顯示這則訊息，並附帶一個唯一 ID 存在本機，伺服器收到重複的 ID 會自動忽略，這讓重試（retry）變得安全。第二步是執行這一輪：訊息進入對話佇列，一次只跑一輪，AI 代理呼叫模型與工具，且每一步都即時寫入資料庫。第三步是監看訂閱：所有連上來的用戶端都訂閱了伺服器的通知，但伺服器只會送出一個極小的訊號說「有東西更新了」，通知本身不帶完整資料，用戶端收到訊號後再去向資料庫拉取最新訊息，所以就算漏掉一兩個通知也沒關係。第四步是排序：每一筆更新都帶有遞增序號，如果用戶端發現跳號了，直接從資料庫重新載入即可，保證每個裝置最終看到的順序完全一致。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">16:15</a>談到底層基礎設施，有一個非常值得思考的架構抉擇：「持久工作流程（durable workflows）」對決傳統的「工作佇列（job queues）」。兩者最大的差別在於，當伺服器在某一輪任務執行到一半突然當機時會發生什麼事？假設你交辦給 AI 代理的任務有五個步驟，它在第三步時伺服器當機了。如果是傳統的工作佇列，重新啟動時就得從第一步、第二步、第三步全部重跑一遍，這顯然會重做已經完成的工作，甚至可能造成重複寄信或重複扣款之類的大問題。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/9a6610cf4d63.webp" alt="Durable workflows vs. job queues 投影片截圖"><figcaption>16:30 投影片「Durable workflows vs. job queues」：比較傳統工作佇列當機後必須從頭重跑，與持久工作流程（如 Temporal）從中斷點無縫接續、確保冪等安全重試的差異。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">16:51</a>所以你真正需要的是持久工作流程（durable workflow）：每一個步驟的結果都會被記錄下來，萬一第三步失敗或伺服器當機，新的伺服器可以直接從第三步接著往下跑，不重做已完成的工作。而且每個步驟在設計上都會做到「冪等（idempotent）」，意思是就算同一道步驟因為重試（retry）被執行了兩次也不會造成傷害。這在分散式系統領域其實是個很經典的問題，市面上已經有像 Temporal 這樣成熟的開源引擎，內建計時器、取消機制與健康檢查，如果你對這類基礎設施有興趣，非常推薦去研究 Temporal。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">17:20</a>最後談一下處理新訊息的排隊規則。這取決於訊息是誰發的：如果是在一對一聊天裡「你」親自發來的新訊息——例如「先等等，其實活動改個日期」——這則訊息有插隊權，會立刻打斷正在跑的任務、排到最前面。但如果是其他來源，例如群組聊天、Slack 討論串、某個幫手回報結果，或是背景的每週例行任務（routine），它們就乖乖排在佇列後面。而且如果短時間內連續湧進好幾則訊息，系統會把它們批次（batch）合併成同一輪一起處理，讓 AI 代理一次看懂全局、用更流暢的節奏推進。</p>
+<h2>第四部：工作環境設計 <span class="en">Part 4: The Harness</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">18:07</a>好，現在進入第四部分：工作環境（harness）本身。這裡我們要把上週講過的基礎工作環境（harness）進一步展開，看看實際在伺服器端承載大量真實工具時該怎麼設計。Grok Bot 的工作環境（harness）——以及市面上不少同類架構——與傳統聊天機器人最大的差別，就在於這套瘦客戶端、厚伺服器的通訊方式：我們把所有「對你說話」的出口收斂成唯一一個工具，叫做 <code>SendToUser</code>。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/dcc7dc000bda.webp" alt="One tool for talking to you 投影片截圖"><figcaption>18:30 投影片「One tool for talking to you」：左側為 Shell、瀏覽器、記憶、子代理等各種工作工具，中央統一透過 SendToUser 輸出到桌面、手機、Slack、Email 與語音，並整理四大好處。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">18:38</a>把這一大堆繁重的工具（像是執行 shell、讀寫檔案、呼叫雲端代理、錄製螢幕、搜尋網頁、生圖）全都留在伺服器端，只讓 <code>SendToUser</code> 負責和用戶端溝通，帶來了四個非常漂亮的好處。第一，模型的思考過程完全保持私密，模型平常產出的普通文字永遠不會直接顯示給你看；第二，允許保持安靜——如果檢查一輪後發現沒有新消息，不呼叫 <code>SendToUser</code> 就不會吵你；第三，支援豐富的互動訊息，不只純文字，還能夾帶檔案、多選題或安全密碼輸入框；第四，少一次模型呼叫，最後一則訊息可以直接結束這一輪，不必再多跑一趟推論。這種設計在實務上表現非常穩健，因為無論你在桌面、網頁、手機、Slack、電子郵件還是語音，出口都是同一套介面。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">19:10</a>更進一步，當用戶端收到伺服器回傳的特定工具事件時，可以為工具搭配最適合的專屬介面，而不只是丟一段文字讓使用者自己想辦法。舉例來說，如果伺服器回報使用者需要登入某個網站，用戶端就能跳出專屬的登入表單，只把密碼填進那個開啟的網站、密碼永遠不會進到模型裡，也能串接 1Password 這類密碼管理工具；如果要付款，就跳出結合 Stripe 或 xMoney 等服務的專屬付款核准卡片，等你按下允許或拒絕才放行；要寄信前先呈現完整的電子郵件草稿讓你按「寄出」或「捨棄」；有時候甚至只需要一個表情符號回應（Reaction）就剛剛好。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">20:00</a>接著談一個非常實際的工程挑戰：模型的工作記憶體——也就是脈絡視窗（context window）——在令牌（token）數量上是有上限的。如果你把系統裡所有工具的名稱、結構定義（schema）和詳細說明全部一口氣塞進脈絡視窗（context window），就像畫面最上方那樣，還沒開始對話，紫色區塊就已經吃掉一大半空間，留給真正對話與思考的空間所剩無幾。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">20:48</a>因此，現在許多熱門的工作環境（harness）都會採用一招叫做動態脈絡（dynamic context）的技巧，也有人給它取了個有趣的名字叫「工具搜尋工具（tool search tool）」。做法很單純：每次送給模型的訊息裡，只放「工具名稱清單」，不放冗長的細節說明；等模型判斷自己真的需要用到某個工具時，再去按需讀取那個工具的完整說明，就跟從檔案系統讀檔一樣。這能大幅節省脈絡（context）用量，同時也能省下大量成本與用量，對每個人都更好。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">21:25</a>在工具選擇上，我們有一個非常重要的核心原則：「永遠先嘗試成本最低、最可靠的選項」，再沿著階梯一步步往上走。第一階，是 AI 代理從對話紀錄或記憶（memory）裡「已經知道的事」；如果手邊沒有，第二階是透過外掛、MCP 伺服器或某個應用程式的 API（connector）直接取資料，例如讀取你的某項帳戶或服務資訊。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/269e93cdabfe.webp" alt="Try the cheapest option first 投影片截圖"><figcaption>21:40 投影片「Try the cheapest option first」：由便宜快速到昂貴緩慢的六階工具升級階梯——已知資訊 → App API 連接器 → 網頁搜尋 → 內建已登入瀏覽器 → 完整桌面 → 詢問使用者。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">21:59</a>如果 API 也解決不了，第三階是做網頁搜尋，例如查一下昨晚某場比賽的比數；如果還是不行，第四階才動用它自己內建的已登入瀏覽器，第五階則是動用整台 Linux 電腦的完整桌面畫面。只有當前面這些手段都行不通，或者連接器真的壞掉時，才來到第六階：開口問你，請使用者提供輸入或協助。特別要注意的是，如果某個連接器壞了，AI 代理不應該偷偷繞去開瀏覽器硬幹，而應該老實告訴你並請示。這種由輕到重的設計，讓它用起來真的很像一位懂分寸的同事，不會動不動就跑來煩你，而是先自己盡力把能查的都查完。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">22:40</a>說到操作那台 Linux 電腦，AI 代理其實有三種不同的「電腦操作」方式。第一種是直接讀取頁面結構，也就是所謂的「無障礙樹（accessibility tree）」，裡面條列了頁面上所有的按鈕、連結與輸入欄位，直接照結構點擊，比截圖更快也更可靠。第二種，如果頁面沒有提供結構——像是某些網站跳出的彈窗、對話框，或是桌面應用程式、系統視窗——才退而求其次「點擊像素（click on pixels）」，靠截圖辨識座標來滑鼠點擊與打字。第三種則是遇到登入、驗證碼（captcha）或付款關卡時，直接停下來向你說明卡在哪裡、把畫面秀給你看，請真人接手。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">23:30</a>接下來這張圖非常重要：「一個主代理，搭配許多幫手」。當你跟 AI 代理對話時，面對你的是主代理（Main agent），簡單的問題它自己直接回答；一旦遇到比較龐大的任務，它會把完整的任務說明交辦給合適的子代理（subagent）幫手，自己則繼續保持暢通、隨時能跟你聊天。這些幫手各有專長：通用幫手（General helper）負責 shell、網頁、App 連接器與雲端代理；電腦操作幫手（Computer-use helper）專職操作瀏覽器與桌面，一次專心做一件事，避免大量截圖塞爆主代理的脈絡（context）；影片幫手（Video helper）專門觀看並檢視影片檔；雲端寫程式代理（Cloud coding agent）則在獨立的虛擬機裡修改程式碼。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/b76f8ab2ba01.webp" alt="One main agent, many helpers 投影片截圖"><figcaption>23:40 投影片「One main agent, many helpers」：主代理負責快速回應使用者，將重型任務分派給通用、電腦操作、影片與雲端寫程式四類子代理，完成後只回傳精簡報告。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">23:44</a>這麼做的最大好處是，當你把一大堆昂貴的工具呼叫（tool calls）丟給幫手去跑，所有繁瑣的中間過程都不會汙染主對話的脈絡（context），幫手最後只會帶回一份精簡的結果報告，讓整個產品用起來就像擁有無限的脈絡（context）一樣。而且呼應剛才談的持久工作流程（durable workflows），萬一影片幫手做到一半當機了，系統可以單獨重啟並重試（retry）那個幫手，不會連帶拖垮主代理。主代理還會維護一份待辦清單追蹤每個請求，你可以隨時查詢幫手進度、傳訊息給某個幫手，或一鍵停止所有幫手——仔細想想，這其實就像你擴展一整個工程團隊來解決問題的理想運作方式。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">25:15</a>分享幾個我們團隊在設計 AI 代理工具時累積的實用小訣竅。第一，千萬不要在對話進行到一半時臨時新增或移除工具，這會破壞提示詞快取（prompt caching）、對定價與速度都很傷；如果某個工具當下不能用，讓它回傳清楚的錯誤訊息就好。第二，每個工具的說明與 schema 盡量控制在 4,000 個字元以內，避免浪費脈絡視窗（context window）。第三，如果某個操作佔了模型 90% 的時間（例如儲存狀態（state）），不要讓它每次都手寫一堆 shell 指令，改做一個專屬工具，審查者也更容易看清楚到底改了什麼。第四，寫好錯誤訊息——就像我們幫人類開發者寫錯誤訊息時會寫清楚「哪裡失敗、下一步該點哪裡」，結果發現這對 AI 代理同樣非常有效，設計給 AI 代理看的錯誤訊息本身就是一種開發者體驗（DX），例如明確告訴它「這台電腦正在休眠，請先用 Shell 或 Read 喚醒它再試一次」。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">26:33</a>當你願意信任 AI 代理替你長期自主工作時，安全性就變得無比重要——你必須能放心把資訊交給它，也要放心它的運作方式。就算它跑在獨立的雲端機器上、不會汙染你的個人筆電，我們依然設計了四道防線：第一是「自動審查（Automatic review）」，用獨立模型在每道有風險的動作執行前先審核，攔下就發送核准請求，15 秒內沒回應就視同阻擋。第二是「追蹤來源（Track the source）」，所有來自電子郵件（可能是釣魚信）或 Webhook 的外部文字一律標記為不受信任的資料，記憶（memory）也只被當成資訊而非指令——防範提示詞注入（prompt injection）這塊，整個產業界都還有很多功課要做。第三是「先問過你（Asks first）」，像寄信、傳訊息給別人這類不可逆的動作，除非你明確要求，否則一律先徵求同意。第四是「隱藏機密（Keep secrets hidden）」，密碼走環境變數與專屬流程，永遠不讓機密進到模型對話裡。</p>
+<h2>第五部：脈絡工程 <span class="en">Part 5: Context Engineering</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">27:26</a>來到第五部分：脈絡工程（context engineering）。我覺得工作環境（harness）設計與脈絡工程（context engineering）某種程度上是一體兩面，隨著這兩年實務演進不斷融合。有哪些實戰技巧能同時把成本壓低、又把模型表現拉高？</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">27:39</a>首先是最關鍵的提示詞快取（prompt caching）。如果你觀察自己使用任何 AI 代理的帳單或用量就會發現，絕大多數消耗的令牌（token）其實都是快取命中的令牌（token），因為你每一輪都是把累積的對話紀錄再送一次給模型，而模型供應商對命中快取的輸入不只收費便宜得多，回應速度也快上許多。因此，我們的目標就是讓對話盡可能長時間待在快取視窗裡。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/8a2f36ecb62f.webp" alt="Keep the start of the prompt the same 投影片截圖"><figcaption>28:00 投影片「Keep the start of the prompt the same」：展示提示詞快取的黃金結構——頂部固定不變（工具定義、系統提示詞、首則環境訊息）、中段只從尾端追加對話歷史、最底部才放最新訊息與時間戳。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">28:14</a>做法很明確：把整份提示詞（prompt）切分成三層。最前面直到下一次摘要之前都必須完全一字不差——包括工具定義、系統提示詞（system prompt）（含記憶（memory）與例行任務（routines）的快照），以及第一則環境與工具名稱清單訊息；中間的對話歷史永遠只從尾端追加新訊息，不回頭修改舊內容；只有最底部的最新訊息（時間、變更小註記、你的最新提問）才是每一輪真正變動的部分。把穩定的內容放前面、會變動的內容放最後，供應商就能持續重用快取。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">28:50</a>第二個原則是讓主代理的脈絡（context）保持精簡。只要遇到超長的輸出結果，別直接塞進脈絡（context）裡，存成檔案、只把檔案路徑放進脈絡（context）就好，反正 AI 代理非常擅長讀檔；遇到截圖或耗費大量工具的繁重工作，一律外包給子代理（subagent）幫手，主對話只收回簡短摘要；舊的對話定期摘要、舊的記憶（memory）改成可搜尋而不常駐、繁複的指令則收進按需載入的 Skills。理想狀態下，你要像整理花園一樣持續修剪脈絡視窗（context window）裡不必要的雜物，這不只為了省錢，更是為了維持模型的召回率（recall）與推理品質。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">29:50</a>第三個原則是：「把每一次快取未命中（cache miss）當成一個 Bug 來修」。回想今年一月 OpenClaw 剛爆紅的時候，大家把它接進各家模型供應商的訂閱方案裡狂跑，這對模型供應商來說是一種前所未見的使用模式，當時的工作環境（harness）也還沒針對這種長駐代理做最佳化，結果出現了大量的快取未命中。對於全天候運行的 AI 代理來說，這是非常嚴重的問題，所以我們花了很多功夫把這塊補牢。幾個實用的技巧包括：所有區段都以固定順序排序組裝，確保兩次呼叫之間不會有東西亂跑；即使部署新版時改了某個工具的說明，正在進行中的對話也不要直接替換舊文字，而是用一則小註記提醒模型；每一個區段分開做雜湊（hash），這樣一旦發生未命中就能立刻抓出是哪一段動到了；甚至在你打開聊天視窗或剛開始打字時，伺服器就提早把提示詞（prompt）組裝好來預熱快取。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">31:00</a>當你的 AI 代理要連續工作非常長的時間，系統勢必得非常擅長「壓縮（compaction）」或摘要（summarization）。假設模型的脈絡視窗（context window）是二十萬個令牌（token），你一直聊、一直跑任務，總會撞到上限。所有的壓縮都是有損的（lossy），所以你得想辦法設計出最好的演算法，在不丟失關鍵細節的前提下把對話壓短——這根本是個可以寫出好幾篇博士論文等級的難題，非常不容易做好。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">31:55</a>分享一個我們覺得非常管用的小技巧：「趁你離開的時候先做摘要」。假設你剛跟 AI 代理來回忙完一大輪，提示詞（prompt）已經超過十萬個令牌（token），接著你去忙別的事了。模型供應商的快取通常還有一段「溫熱期」（也許十幾分鐘，也許一小時）。趁快取還沒冷掉、大約閒置十分鐘的時候，系統就在背景主動把這段長對話先壓縮成一份摘要——因為沿用同一份開頭，這次摘要本身也能吃到快取折扣！等你在三十分鐘後回來傳下一則訊息時，對話就直接從這份清爽的簡短摘要重新出發，同時保留最後幾則給你的原話不被改寫；如果背景任務馬上就要喚醒代理，就先跳過這次摘要。這套摘要演算法還有很大的精進空間。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">32:51</a>談到記憶（memory）與壓縮（compaction），到底哪些資訊該放進 AI 代理的常駐脈絡（context）裡？我們把它分成幾個層級。第一層是「個人檔案（Profile）」，也就是關於使用者最核心、幾乎每次都要帶上的事實（例如最多一百條事實、控制在四千字元內）。就像剛才說的，如果某個人偏好像 Sam Altman 那樣全部用小寫打字，這件事就應該常駐，不然突然冒出大寫字母就會覺得很怪。第二層是帶日期的「日誌（Log）」，把最近三十條最重要的近期事件放進提示詞（prompt）裡。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">33:22</a>理想上，這應該像一套「垃圾回收（garbage collection）」機制——想想我們人類的大腦怎麼運作的：今天這場對話相關的事實就留在手邊，你現在大概不會滿腦子想著某場足球賽，大腦很擅長把當下用得到的留在工作記憶裡，其餘的留待以後再想起來。我們試著在工作環境（harness）裡模擬這種結構：重要事實權重較高，舊事實隨時間慢慢往下排；每一輪結束後跑一次整理程序，補充新事實、替換過時事實。第三層是短期「筆記（Notes）」，像便條紙一樣記錄接下來三十分鐘內可能有關的小事，之後就會自然淡出。最後第四層「其他一切（Everything else）」全部留在檔案裡，需要的時候用搜尋工具去翻找就好——這再次印證了檔案加上模型擅長下指令查資料的魔力。</p>
+<h2>第六部：這一切正往哪裡去 <span class="en">Part 6: Where This Is Going</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">34:26</a>最後來到第六部分：這一切正往哪裡去？這裡存在一個非常強大的「訓練模型讓產品更好」的飛輪（flywheel）。從高層次來看，模型訓練大致分為三個階段：首先是預訓練（Pre-training），模型從海量網路文本與其他資料中學習語言、程式碼與對世界的一般理解；接著是監督式微調（Supervised fine-tuning），從真實範例裡教模型認識你手上的工具格式、何時該快速回覆、什麼樣的回應才算理想；再來是強化學習（Reinforcement learning），讓模型在真實的 AI 代理任務中反覆演練並獲得獎勵——例如在幾百個工具裡挑出對的那一個、長時間遵循指令、善用 Skills 與記憶（memory）、在瀏覽器裡精準點擊正確的位置（grounding），甚至學習怎麼跟其他 AI 代理協作。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">35:31</a>而且不只是訓練本身，你怎麼部署模型、怎麼做推論（inference）同樣關鍵。負責跟你即時對話的主代理，我們追求極低延遲（latency），希望幾秒內就能馬上回應你；而派出去跑長任務的子代理（subagent）幫手，則針對連續工作數小時的穩定度與操作電腦的速度來調校。（辨識不清）</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">36:17</a>把產品與模型放在一起看，其實是一個雙層迴圈（loop）。上面的「內迴圈（inner loop）」每天都在轉：只要某個 AI 代理把事情做錯了，我們就把它轉成一題評估（eval），接著動手修工作環境（harness）、調提示詞（prompt）或改推論（inference）設定，跑一次評估集（evals）確認通過，然後立刻上線修復。下面的「外迴圈（outer loop）」則是每幾個月轉一次：拿這套工作環境（harness）與累積起來的評估集（evals）去訓練下一代新模型，再把新模型換進產品裡。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/a00474fb9477.webp" alt="Product and model improve together 投影片截圖"><figcaption>36:20 投影片「Product and model improve together」：展示每日修復工作環境的內迴圈，與每數月以評估集指導新模型訓練的外迴圈如何咬合，形成產品與模型共同進化的飛輪。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">37:11</a>新模型上線後，大家又會用出全新的玩法——比方說塞滿一堆 AI 代理的群組聊天室。過去其實沒有太多這類多代理互動的訓練資料，這是一種正在浮現的新現象，而且非常需要做好。大家如果看過像是 Moltbook 或 Hugging Face 的相關事件就知道，多代理放著不管是有可能失控出包的。因此，把這些新出現的行為收進評估集（evals）、訓練模型如何在多代理系統裡彼此良好互動，就變得至關重要。每一個表現不夠好的 AI 代理案例都會變成一題評估（eval），這些評估集（evals）今天用來改進產品，明天就用來訓練下一代模型。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">37:35</a>我們以前在 Cursor、現在在 SpaceX，有一個很重要的核心原則叫做「刪掉產品（Delete the product）」。你內心必須抱持一個信念：今天的模型是你這輩子會用過最差的一代，這意味著六個月後，你現在寫的許多東西可能都得整個砍掉重來。我今天分享的這些做法，跟六個月前相比就已經有非常大的演進，我們學到了大量打造工作環境（harness）與做脈絡工程（context engineering）的實務新方法。所以最好的策略，是試著為下一代模型而設計——在模型周圍建越少東西越好，只保留極簡的介面讓模型為你思考與行動，一旦模型變強不再需要某層柺杖，就果斷把它刪掉。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">38:35</a>展望未來六到十二個月，有幾件事我覺得算是相當穩健的預測。第一是更長期的專案：現在的 AI 代理大概能跑幾小時或一天，很快我們就會看到同一個專案連續跑上好幾週甚至好幾個月。第二是更好的記憶（memory），業界正在研究各種底層演算法與資料結構，讓代理更懂你與整個團隊的運作方式。第三是更強大的工具與更簡單的介面——今天大家大多靠打字，但未來也許有些人只想全程用說話的，以語音對語音（speech-to-speech）的方式和 AI 代理聊天，也許拿著像 Jony Ive 設計的那類新硬體裝置，一整天都用說的溝通。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">39:53</a>第四是模型與產品會非常擅長在工作中即時學習，直接把從沒訓練過的任務整理成檔案、指令與 Skills，把純粹的原始智力落地到你的實際工作上；同時，個人與企業也會開始有意識地把公司內部那些獨特流程寫成文字，好讓 AI 代理能夠直接讀懂並執行。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">40:20</a>這裡也列出幾個我覺得非常有趣、大家很值得投入研究的開放性難題。第一個是如何測試長期運行的 AI 代理：假設模型每個月都在發布新版，你總不能花整整一個月去跑完一個長週期測試，否則根本來不及驗證新模型有沒有照預期運作——要嘛你得發明更好的評估（eval）方法，要嘛就沒辦法那麼快發模型，這是整個產業界在未來半年必須解開的題目。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">40:54</a>第二個是正確的記憶（memory），如何替換過時資訊、在被要求時確實遺忘，而且不憑空捏造。第三個是安全與防禦提示詞注入（prompt injection），如何把工作環境（harness）和基礎設施做得夠牢，不讓惡意人士有機可乘。第四個是「什麼時候該開口」的拿捏——訊息太多是噪音，太少又不知道它在幹嘛，（辨識不清）必須找到恰到好處的平衡。第五個是多代理之間的協調，當許多代理共用同一台電腦與同一份記憶（memory）時，立刻就會碰上經典的分散式系統難題。第六個則是成本——明年這個時候，全世界的令牌（token）流量必定會呈指數級暴增，全天候代理要能成立，閒置時必須近乎零成本、運作時也必須持續最佳化推論（inference）、模型與令牌（token）效率。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">42:02</a>最後來看看這些正在成形的新積木。我記得在 X 上看過 OpenRouter 的 Alex（Alex Atallah）一篇非常精闢的觀點：他回顧說，在 2005 年時，大家看似都在做一樣的網站——每一個網頁應用程式都有一台伺服器、一個資料庫、一個快取，以及一套增刪查改（CRUD）介面。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/leerob-always-on-agents/14004b959a88.webp" alt="The new building blocks 投影片截圖"><figcaption>42:10 投影片「The new building blocks」：對照過去每個網頁應用必備的四塊基石，與未來每個 AI 代理產品都將具備的八大新積木（持久工作流程、電腦操作、記憶與技能、觸發排程、連接器認證、文字語音管道、金流身分、評估與可觀測性）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">42:34</a>而現在的現實是，每一個新產品都開始具備 AI 代理的一面，要嘛整合了 AI 代理，要嘛會暴露資料供其他 AI 代理使用。我們今天談到的這些積木——持久工作流程（durable workflows）、電腦操作、記憶（memory）與 Skills、觸發（trigger）與排程任務、連接器與驗證、文字與語音管道、金流與身分認證、評估集（evals）與可觀測性（observability）——畫面裡每一個小方塊背後現在都湧進了數十億美元的創投資金，每個領域都有二十家新創在衝刺，因為它們正是下一代公司與下一代產品的地基，而且彼此之間都必須緊密整合。這塊領域還有非常多值得大展身手的空間。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">43:20</a>最後留給大家三個帶得走的重點，接著我們就開放提問。第一，系統架構會產生複利效應（Architecture compounds）：各位都是工程師，當寫程式碼變得越來越便宜，退一步思考整體系統設計與架構反而比以往更重要，因為架構決策會隨時間不斷複利。我自己現在依然會看自己寫的每一段程式碼——我知道有些人已經不看程式碼了——但我認為理解你推出去的系統架構依然至關重要，過去這兩年的變化實在太驚人了。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">43:55</a>第二，親自動手打造一個自己的版本：聽起來大家這學期已經在動手實驗自己的 AI 代理了，我非常鼓勵你們把今天談到的概念套用到自己的專案裡——從第一週那個陽春的 AI 代理起步，幫它加上伺服器、一台沙盒虛擬機和記憶（memory）；現在市面上也有不少開源的全天候 AI 代理專案非常適合拿來學習與拆解，親手拼過一次，你對這些零件怎麼協同運作的理解會完全不同。</p>
+<p class="seg"><a class="tc" href="https://x.com/leerob/status/2108650243365736855">44:35</a>第三，別害怕去多學一點大型語言模型（LLM）的底層基本功：我今天只是非常精簡地帶過模型怎麼訓練，其實裡面還有很多值得探索的內容，你不需要變成研究科學家，但理解 LLM 怎麼運作，就像以前寫網站時懂資料庫原理一樣，能幫你判斷什麼做得到、什麼做不到。因為今後你在產品層與工作環境（harness）層做的無數決策，都會深受模型本身特性所影響；培養出這份直覺，無論未來怎麼演變，你都會站在非常有利的位置。謝謝大家。</p>
+</div>
+<div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
+<h2>這支影片在說什麼</h2>
+<p>這場 45 分鐘的史丹佛 CS146S 講座，由 Lee Robinson（@leerob）拆解像 <strong>@Bot</strong> 這類「全天候主動式 AI 代理（always-on agent）」背後的完整工程藍圖。有別於關掉視窗就停擺的傳統聊天機器人，全天候 AI 代理跑在伺服器上、擁有自己的雲端電腦與純文字記憶（memory），能在背景持續工作數小時甚至數週，只在真正需要你時才透過簡訊般的介面回報。</p>
+
+<h2>為什麼值得學</h2>
+<p>無論你會不會寫程式，這場講座都清楚描繪了未來一年 AI 工具的共同長相：操作介面會越來越像「傳訊息給一位靠譜的同事」，背後卻仰賴一套截然不同的基礎設施——包括休眠喚醒、持久工作流程（durable workflows）、子代理（subagents）分工與提示詞快取（prompt caching）。看懂這張地圖，不只幫你挑對工具、寫出更好用的 AI 工作流程（workflow），也能看懂這波新創與產品競爭真正決戰的地方。</p>
+
+<h2>你可以帶走的重點</h2>
+
+<h3>1. 協作模式從「每步按核准」進化成「隨時引導」</h3>
+<p>短短四年，人類和 AI 協作經歷了四個世代：從最早把程式碼複製貼進 ChatGPT，到終端機裡每跑一行指令就得人工按確認，再到並行多開代理，如今正式進入「全天候 AI 代理」時代（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">02:35</a>）。你不再像監工一樣盯著每個步驟，而是像跟同事發訊息一樣中途「引導（steering）」方向——先請它查 Slack，兩秒後補一句「改約星期四」，它聽得懂；重複的安全檢查則交由獨立模型的「自動審查（auto-review）」把關，實測往往比疲勞的人類更細心（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">04:20</a>）。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 210" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
+<title id="t-lt1">AI 協作四階段演進</title>
+<desc id="d-lt1">從 2022 年複製貼上、2024 年終端機核准、2025 年並行雲端應用，演進到現在的全天候主動式 AI 代理</desc>
+<rect x="4" y="4" width="332" height="202" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="16" y="130" width="70" height="58" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="51" y="149" text-anchor="middle" font-size="10" fill="#7a8ba3">2022–23</text>
+  <text x="51" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">複製貼上</text>
+  <text x="51" y="180" text-anchor="middle" font-size="10" fill="#5b6b82">手動問答</text>
+
+  <rect x="96" y="102" width="70" height="86" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="131" y="121" text-anchor="middle" font-size="10" fill="#7a8ba3">2024–25</text>
+  <text x="131" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">終端代理</text>
+  <text x="131" y="154" text-anchor="middle" font-size="10" fill="#5b6b82">每步按核准</text>
+  <text x="131" y="168" text-anchor="middle" font-size="10" fill="#5b6b82">關機即停</text>
+
+  <rect x="176" y="70" width="70" height="118" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="211" y="89" text-anchor="middle" font-size="10" fill="#7a8ba3">2025–26</text>
+  <text x="211" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">並行應用</text>
+  <text x="211" y="122" text-anchor="middle" font-size="10" fill="#5b6b82">雲端多開</text>
+  <text x="211" y="136" text-anchor="middle" font-size="10" fill="#5b6b82">人仍是瓶頸</text>
+
+  <rect x="256" y="28" width="72" height="160" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.8"/>
+  <text x="292" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#1d6fb8">現在</text>
+  <text x="292" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">全天候代理</text>
+  <text x="292" y="88" text-anchor="middle" font-size="10" fill="#2d3142">專屬電腦</text>
+  <text x="292" y="104" text-anchor="middle" font-size="10" fill="#2d3142">長期記憶</text>
+  <text x="292" y="120" text-anchor="middle" font-size="10" fill="#2d3142">中途引導</text>
+  <text x="292" y="136" text-anchor="middle" font-size="10" fill="#2d3142">自動審查</text>
+  <text x="292" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#1d6fb8">離線照跑</text>
+
+  <line x1="20" y1="22" x2="244" y2="22" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah1)"/>
+  <text x="128" y="16" text-anchor="middle" font-size="11" fill="#1d6fb8">AI 自主承擔的工作量持續上升</text>
+
+</svg></div><figcaption>圖 1：人類與 AI 協作的四階段演進——介面越來越像傳訊息，背後自主完成的工作量大幅攀升。</figcaption></figure>
+
+
+<h3>2. 「全天候」不是電腦永遠開機，而是沒事就睡、有事秒醒</h3>
+<p>很多人以為全天候 AI 代理就是替每個人養一台 24 小時不關機的電腦，其實完全相反——那樣既燒錢又沒有那麼多機器（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">10:48</a>）。真正聰明的架構是「瘦客戶端、厚伺服器」：所有重要狀態（state）（對話、記憶（memory）、例行任務（routines）、Skills）都存在伺服器資料庫裡；沒事的時候，程序停止、Firecracker 虛擬機拍完快照就休眠。一旦有訊息、Slack 通知或早上八點排程觸發（trigger）進來，系統瞬間喚醒並透過持久工作流程（durable workflow）（如 Temporal）從中斷點無縫接續，就算伺服器當機也不會重做已完成的工作（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">16:15</a>）。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 235" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
+<title id="t-lt2">全天候架構：持久化狀態與按需喚醒</title>
+<desc id="d-lt2">觸發事件喚醒伺服器上的代理程序，狀態永久保存在伺服器，專屬虛擬機只在工具需要時才從快照喚醒，閒置即休眠</desc>
+<rect x="4" y="4" width="332" height="227" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="16" y="14" width="308" height="42" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">喚醒觸發（Triggers）</text>
+  <text x="170" y="47" text-anchor="middle" font-size="11" fill="#5b6b82">你的訊息 · Slack · Email · 排程例行任務 · 會議</text>
+
+  <line x1="170" y1="56" x2="170" y2="78" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah2)"/>
+
+  <rect x="16" y="80" width="176" height="66" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="104" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">伺服器：代理迴圈</text>
+  <text x="104" y="117" text-anchor="middle" font-size="11" fill="#2d3142">載入狀態 → 執行一步</text>
+  <text x="104" y="133" text-anchor="middle" font-size="11" fill="#5b6b82">閒置數分鐘自動停機</text>
+
+  <line x1="192" y1="113" x2="214" y2="113" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah2)"/>
+
+  <rect x="216" y="80" width="108" height="66" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="270" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">雲端虛擬機</text>
+  <text x="270" y="117" text-anchor="middle" font-size="11" fill="#5b6b82">需要才還原快照</text>
+  <text x="270" y="133" text-anchor="middle" font-size="11" fill="#7a8ba3">用完立刻休眠</text>
+
+  <line x1="104" y1="146" x2="104" y2="170" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah2)"/>
+
+  <rect x="16" y="172" width="308" height="48" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1.2"/>
+  <text x="170" y="193" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">持久化狀態（永遠留在伺服器）</text>
+  <text x="170" y="210" text-anchor="middle" font-size="11" fill="#c5d0dc">對話紀錄 · 記憶檔案 · 例行任務 · Skills</text>
+
+</svg></div><figcaption>圖 2：所有狀態存在伺服器上，虛擬機隨時可休眠或重建，才能在低成本下做到真正全天候待命。</figcaption></figure>
+
+
+<h3>3. 好用的工作環境，靠「統一對外出口、先用最便宜、分工給幫手」</h3>
+<p>這套工作環境（harness）有三個非常務實的設計哲學：第一，把所有對使用者說話的動作收斂成唯一一個工具 <code>SendToUser</code>，讓模型的內心思考保持私密，沒事時甚至可以選擇安靜不打擾（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">18:07</a>）。第二，執行任務時嚴格遵守「先試最便宜、最可靠的選項」——能從記憶（memory）答就不查 API，能用 API 就不開瀏覽器，真的卡關或連接器故障才開口問你，絕不偷偷繞路硬幹（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">21:25</a>）。第三，採用「一主多副」架構：主代理專門快速回你話，重活全部派給各有專長的子代理（subagents）（通用、電腦操作、看影片、寫程式），只收回精簡報告，避免主對話被海量截圖塞爆（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">23:30</a>）。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 250" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
+<title id="t-lt3">由輕到重的六階工具升級階梯</title>
+<desc id="d-lt3">AI 代理依序嘗試已知資訊、App API 連接器、網頁搜尋、已登入瀏覽器、完整桌面，最後才詢問使用者</desc>
+<rect x="4" y="4" width="332" height="242" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="18" y="14" width="175" height="30" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="105" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">1. 已知資訊（對話與記憶）</text>
+
+  <rect x="38" y="52" width="190" height="30" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="133" y="71" text-anchor="middle" font-size="12" fill="#2d3142">2. App 的 API（連接器 / MCP）</text>
+
+  <rect x="58" y="90" width="190" height="30" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="153" y="109" text-anchor="middle" font-size="12" fill="#2d3142">3. 網頁搜尋（公開即時資訊）</text>
+
+  <rect x="78" y="128" width="200" height="30" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="178" y="147" text-anchor="middle" font-size="12" fill="#2d3142">4. 內建已登入瀏覽器（讀結構）</text>
+
+  <rect x="98" y="166" width="200" height="30" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="198" y="185" text-anchor="middle" font-size="12" fill="#2d3142">5. 完整 Linux 桌面（點擊像素）</text>
+
+  <rect x="118" y="204" width="204" height="32" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="220" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">6. 開口問你（登入、付款、卡關）</text>
+
+  <line x1="18" y1="62" x2="18" y2="226" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah3)"/>
+  <text x="28" y="218" font-size="10" fill="#5b6b82">越慢越貴</text>
+
+</svg></div><figcaption>圖 3：從最快最省的工具開始嘗試，走不通才往上一階，就像懂分寸的同事一樣不會動不動就打擾你。</figcaption></figure>
+
+
+<h3>4. 脈絡工程的鐵則：把每一次「快取未命中」當 Bug 修</h3>
+<p>長駐型 AI 代理每講一句話，都要把先前的對話紀錄重送給模型，因此提示詞快取（prompt caching）直接決定了速度與帳單（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">27:39</a>）。Lee 分享了極具實戰價值的三招：第一，提示詞（prompt）前半段（工具定義、系統提示詞（system prompt）與記憶（memory）快照）在下次摘要前必須一字不差，對話只從尾端追加，變動的時間戳放最後；第二，不要在對話中途增刪工具，工具說明按需載入，超長輸出直接存成檔案；第三，趁使用者離開約十分鐘、快取還「溫熱」的時候就在背景完成對話壓縮（compaction），既吃得到快取折扣，又能讓使用者回來時從清爽的摘要重新出發（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">31:55</a>）。至於記憶（memory）則仿照人腦分層：核心個人檔案常駐、近期日誌排前、短期便條自然淡出，其餘全放純文字檔讓模型自己查（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">32:51</a>）。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 225" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
+<title id="t-lt4">提示詞快取三層結構</title>
+<desc id="d-lt4">頂部工具定義與系統提示詞保持不變以命中快取，中段僅從尾端追加對話紀錄，底部只放最新訊息與時間</desc>
+<rect x="4" y="4" width="332" height="217" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="18" y="16" width="210" height="72" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="123" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">固定開頭（直到下次摘要）</text>
+  <text x="123" y="54" text-anchor="middle" font-size="11" fill="#2d3142">工具定義 · 系統提示詞</text>
+  <text x="123" y="70" text-anchor="middle" font-size="11" fill="#5b6b82">記憶與例行任務快照</text>
+
+  <rect x="18" y="96" width="210" height="52" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="123" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">對話歷史（只往尾端追加）</text>
+  <text x="123" y="135" text-anchor="middle" font-size="11" fill="#5b6b82">不修改舊訊息，延續快取</text>
+
+  <rect x="18" y="156" width="210" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="123" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">最新訊息（唯一變動處）</text>
+  <text x="123" y="195" text-anchor="middle" font-size="11" fill="#2d3142">目前時間 · 變更註記 · 新提問</text>
+
+  <line x1="234" y1="52" x2="252" y2="52" stroke="#2e7d32" stroke-width="1.4"/>
+  <text x="256" y="49" font-size="11" font-weight="700" fill="#2e7d32">命中快取</text>
+  <text x="256" y="64" font-size="10" fill="#5b6b82">便宜且快速</text>
+
+  <line x1="234" y1="122" x2="252" y2="122" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="256" y="126" font-size="11" fill="#5b6b82">累積重用</text>
+
+  <line x1="234" y1="182" x2="252" y2="182" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="256" y="186" font-size="11" font-weight="700" fill="#1d6fb8">每輪新算</text>
+
+</svg></div><figcaption>圖 4：把穩定的內容放最前、變動的內容放最後，並為每段做雜湊監控，才能避免快取失效。</figcaption></figure>
+
+
+<h3>5. 產品與模型共同進化，並且隨時準備「刪掉產品」</h3>
+<p>這場講座最發人深省的觀點在尾聲：頂尖 AI 產品團隊同時運轉兩個迴圈（loop）——每天的「內迴圈（inner loop）」把每一個出錯案例變成評估（eval）題、當天修好工作環境（harness）上線；每幾個月的「外迴圈（outer loop）」拿累積的評估集（evals）去訓練下一代模型，換上新模型後又會湧現像「多代理群組聊天」這類全新用法，再回頭變成新的訓練題（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">36:17</a>）。也因為今天的模型永遠是你用過最差的一代，Lee 提出「刪掉產品（Delete the product）」原則：在模型周圍建越少柺杖越好，一旦模型變強不再需要，就果斷砍掉重來（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">37:35</a>）。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
+<title id="t-lt5">產品與模型共同進化的雙層飛輪</title>
+<desc id="d-lt5">每日內迴圈將失敗案例轉為評估並修復工作環境，每數月外迴圈以評估集訓練下一代模型，換上新模型後再帶出新用法</desc>
+<rect x="4" y="4" width="332" height="240" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <text x="16" y="19" font-size="11" font-weight="700" fill="#2d3142">內迴圈（每天）：爬升評估集分數</text>
+  <rect x="16" y="27" width="92" height="44" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="62" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b">代理出錯</text>
+  <text x="62" y="62" text-anchor="middle" font-size="10" fill="#5b6b82">轉成評估題</text>
+
+  <line x1="108" y1="49" x2="124" y2="49" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah5)"/>
+
+  <rect x="126" y="27" width="96" height="44" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="174" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">修工作環境</text>
+  <text x="174" y="62" text-anchor="middle" font-size="10" fill="#5b6b82">提示詞或推論</text>
+
+  <line x1="222" y1="49" x2="238" y2="49" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah5)"/>
+
+  <rect x="240" y="27" width="84" height="44" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="282" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">驗證上線</text>
+  <text x="282" y="62" text-anchor="middle" font-size="10" fill="#5b6b82">當日修復</text>
+
+  <path d="M 282 71 L 282 88 L 80 88 L 80 73" fill="none" stroke="#7a8ba3" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah5)"/>
+
+  <line x1="48" y1="71" x2="48" y2="147" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah5)"/>
+  <text x="58" y="113" font-size="11" font-weight="700" fill="#1d6fb8">評估集指導訓練</text>
+
+  <text x="130" y="140" font-size="11" font-weight="700" fill="#1d6fb8">外迴圈（每數月）：模型換代</text>
+  <rect x="16" y="150" width="96" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="64" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">訓練新模型</text>
+  <text x="64" y="187" text-anchor="middle" font-size="10" fill="#2d3142">依工作環境與評估</text>
+
+  <line x1="112" y1="174" x2="128" y2="174" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah5)"/>
+
+  <rect x="130" y="150" width="90" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="175" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">換進產品</text>
+  <text x="175" y="187" text-anchor="middle" font-size="10" fill="#5b6b82">刪除舊柺杖</text>
+
+  <line x1="220" y1="174" x2="236" y2="174" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah5)"/>
+
+  <rect x="238" y="150" width="86" height="48" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="281" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">湧現新用法</text>
+  <text x="281" y="187" text-anchor="middle" font-size="10" fill="#5b6b82">如多代理群聊</text>
+
+  <path d="M 281 198 L 281 222 L 64 222 L 64 200" fill="none" stroke="#1d6fb8" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah5)"/>
+  <text x="172" y="238" text-anchor="middle" font-size="10" fill="#5b6b82">新行為再進入下一輪評估與訓練</text>
+
+</svg></div><figcaption>圖 5：每一次 AI 代理出錯都轉成評估題——今天用來修好產品，明天用來訓練下一代模型。</figcaption></figure>
+
+
+<h2>怎麼開始</h2>
+<ul>
+  <li><strong>把重複流程寫成純文字檔</strong>：不必等寫出複雜系統，今天就挑一件你每週重複做的工作，用純文字寫下你的偏好（就像 <code>profile.md</code>）與操作步驟（就像 <code>SKILL.md</code>），直接餵給你正在用的 AI 工具，馬上就能體會「知識存成檔案」的威力。</li>
+  <li><strong>先用現成工具建立一個定時例行任務</strong>：挑一件低風險、每天想看的資訊（例如早晨摘要或待辦盤點），設定成定時觸發（trigger）的例行任務（routine），感受從「主動去問 AI」切換成「AI 做好再來回報」的差別。</li>
+  <li><strong>如果你會寫程式，親手拼一個迷你版</strong>：照 Lee 在結尾的建議（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">43:55</a>），從最陽春的迴圈出發，替它加上伺服器持久化、一台沙盒虛擬機和純文字記憶（memory），並多了解一點大型語言模型（LLM）的基本運作原理——這份系統架構直覺會隨時間不斷複利。</li>
+</ul>
+
+</div>
+<footer>繁體中文翻譯，僅供個人閱讀。原片：Lee Robinson（@leerob，Stanford CS146S 講座）〈How do always-on, proactive agents like @Bot work?〉。</footer>
+</main></body></html>
