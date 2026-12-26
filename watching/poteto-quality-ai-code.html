@@ -330,174 +330,264 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">Grok Bot 工程負責人 Lauren Tan（@poteto）接受 Syntax 節目深度訪談，揭開她「一個月交付 3,000 個合併請求（PR）卻不淪為低品質程式碼」的核心祕訣。她的答案不是花更多錢砸更多令牌（token），而是把心力投資在「AI 代理的工作環境」——用型別系統（type system）、靜態檢查規則（lint rule）、檔名與目錄結構、以及形式化驗證（formal verification）等確定性（deterministic）護欄，逼出高品質的 AI 程式碼。</p>
+<p class="lead">Grok Bot 工程負責人 Lauren Tan（@poteto）接受 Syntax 節目訪談，拆解她如何一個月交付 3,000 個合併請求（PR）卻不淪為低品質程式碼（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=47">00:47</a>）。她的祕訣不是砸更多令牌（token）或靠人眼逐筆盯稿，而是把心力投資在確定性（deterministic）的工作環境——大幅禁止程式碼註解、把錯誤轉成靜態檢查規則（lint rule）、把脈絡（context）直接放進檔案路徑，並在核心元件定型後導入形式化驗證（formal verification）。</p>
 
 <h2>為什麼值得學</h2>
 <ul>
-  <li><strong>打破「量多必爛」的迷思：</strong>多數人用 AI 寫程式越寫越亂，不是模型不夠聰明，而是沒有替 AI 架好自動把關的環境。</li>
-  <li><strong>不靠無限預算也做得到：</strong>她強調「砸更多令牌（token）」是偷懶的答案；就算只用每月 200 美元的個人訂閱，把規範轉成確定性檢查一樣能大幅省下額度並維持品質（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1541">25:41</a>）。</li>
-  <li><strong>重新看懂工程師的價值：</strong>當寫程式變便宜，工程師的瓶頸不再是「怎麼寫」，而是「把意圖與願景講清楚」，並把過去做不起的驗證與測試真正落地（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=673">11:13</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1043">17:23</a>）。</li>
+  <li><strong>打破「量多必爛」與「靠錢硬砸」的雙重迷思：</strong>AI 寫程式越寫越亂，通常不是模型不夠強，而是環境沒有自動護欄；這套確定性做法連每月 200 美元的個人訂閱也能完整套用（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1550">25:50</a>）。</li>
+  <li><strong>看懂 AI 為什麼越用越笨：</strong>許多團隊替舊模型留下的過期規則與註解，會暗中污染每一次對話的脈絡（context），拖累新模型的表現（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=555">09:15</a>）。</li>
+  <li><strong>看見寫程式變便宜後的二階紅利：</strong>過去因為手寫成本太高而被擱置的測試、驗證與專屬語言，現在終於開始具備實務上的投資報酬率（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1043">17:23</a>）。</li>
 </ul>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
 <div class="pt">
-  <h3>1. 投資「AI 代理環境」，而不是逐份人工盯稿</h3>
-  <p>很多人用 AI 協作時，習慣每一份產出都靠人眼慢慢改錯；Poteto 的做法完全相反：每當她看到 AI 代理犯了一種錯，就立刻補一條靜態檢查規則（lint rule），或重構掉容易誤用的 API（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=74">01:14</a>）。久而久之，環境本身嚴謹到幾乎不需逐筆盯著每個合併請求（PR），並搭配雲端虛擬機（如 Cursor Cloud Agents）讓每個 AI 代理在獨立主機上跑完所有確定性檢查（deterministic check）（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=155">02:35</a>）。</p>
-  <p class="eg">生活化比喻：與其每次都站在廚房旁邊提醒學徒「火太大會燒焦」，不如直接把爐具裝上溫控開關——學徒怎麼操作都不會烤焦。</p>
-</div>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 195" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">投資 AI 代理環境的正向循環</title>
-<desc id="d-lt1">四步循環：觀察 AI 失敗模式、新增 lint 規則或重構 API、雲端虛擬機自動執行確定性檢查、高產出同時維持高品質，再以虛線回到觀察新失敗模式。</desc>
-<rect x="4" y="4" width="332" height="187" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-  <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-  <rect x="14" y="20" width="142" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-  <text x="85" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">1. 觀察失敗模式</text>
-  <text x="85" y="60" text-anchor="middle" font-size="11" fill="#5b6b82">偶爾抽讀程式碼找根因</text>
-
-  <rect x="184" y="20" width="142" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-  <text x="255" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">2. 強化確定性護欄</text>
-  <text x="255" y="60" text-anchor="middle" font-size="11" fill="#2d3142">補 lint 規則／重構 API</text>
-
-  <rect x="184" y="112" width="142" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-  <text x="255" y="134" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">3. 雲端自動把關</text>
-  <text x="255" y="152" text-anchor="middle" font-size="11" fill="#5b6b82">獨立環境跑完所有檢查</text>
-
-  <rect x="14" y="112" width="142" height="52" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="85" y="134" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">4. 高產出＋高品質</text>
-  <text x="85" y="152" text-anchor="middle" font-size="11" fill="#2d3142">不必逐份人工盯 PR</text>
-
-  <line x1="156" y1="46" x2="180" y2="46" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah1)"/>
-  <line x1="255" y1="72" x2="255" y2="108" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah1)"/>
-  <line x1="184" y1="138" x2="160" y2="138" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah1)"/>
-  <line x1="85" y1="112" x2="85" y2="76" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah1)"/>
-  <text x="170" y="184" text-anchor="middle" font-size="11" fill="#7a8ba3">虛線代表持續回饋：遇到新問題就回頭加固環境</text>
-
-</svg></div><figcaption>圖 1：每次修的不是單一 PR，而是整個 AI 代理的工作環境。</figcaption></figure>
-
-
-<div class="pt">
-  <h3>2. 「程式碼即記憶」：拿不準時，就選確定性</h3>
-  <p>面對市面上各種複雜的 AI 記憶系統（memory system）與 RAG，Poteto 認為目前都還沒成熟到普及。在軟體開發裡，最可靠的記憶（memory）其實就是程式碼庫本身——用強大的型別系統（type system）和靜態檢查（lint）把業務上的不變量（invariant）寫死，AI 代理只要跑一個指令就知道對不對，完全不用祈禱它有沒有回頭翻 <code>AGENTS.md</code>（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=267">04:27</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=331">05:31</a>）。</p>
+<h3>1. 程式碼庫本身就是記憶（memory），「拿不準就選確定性（deterministic）」（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=303">05:03</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=380">06:20</a>）</h3>
+<p>多數人一碰到 AI 寫錯就想堆疊 RAG、記憶系統（memory system）或長篇規則文件，但 Poteto 主張反其道而行：強型別系統（type system）與可執行的檢查指令，才是 AI 跑一次就能立刻驗證對錯的活記憶（memory）。與其期待 AI 每次乖乖翻完厚重的 <code>AGENTS.md</code>，不如把系統必須成立的不變量（invariant）直接寫進編譯器與靜態檢查工具（linter）裡。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>靠工程師逐筆人工審查合併請求（PR），或不斷往問題上砸更多令牌（token）重跑 → <strong>講者做法與代價：</strong>每次抓到失敗模式就改環境、補靜態檢查規則（lint rule）並重構自傷陷阱（foot gun）API；前期需投入架構整理並承擔較高 CI 運算成本，換來高產出與穩定品質。</li>
+  <li><strong>傳統做法：</strong>保留「只寫好註解、提醒 AI 注意細節」的彈性空間 → <strong>講者做法與代價：</strong>「細微例外往往會養出濫作（slop）」，直接砍掉模糊地帶、只允許留帶外部網址的註解；代價是放棄隨手寫文字備註的便利，但能徹底封死 AI 走捷徑的逃生口（escape hatch）。</li>
+  <li><strong>傳統做法：</strong>因語法門檻（「怪異稅（weirdness tax）」）排斥高嚴謹度程式語言 → <strong>講者做法與代價：</strong>把語法負擔交給 AI 代理，人類改為定義規則與不變量（invariant）；代價是過早鎖死規格會拖慢原型探索，必須拿捏導入時機。</li>
+</ul>
 </div>
 
 <div class="pt">
-  <h3>3. 為什麼她果斷禁止 AI 寫註解？因為「例外會養出濫作」</h3>
-  <p>Poteto 指出，註解對 AI 代理來說是最容易濫用的逃生口（escape hatch）：為了迎合「小幅改動」的要求，AI 常走捷徑並寫一段註解替自己找藉口（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=514">08:34</a>）。更陰險的是，過時的註解和為舊模型寫的 Markdown 規則（rules）會默默污染未來的對話脈絡（context），讓原本變聰明的新模型反而「越用越笨」（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=555">09:15</a>）。</p>
-  <p>因此她的團隊拿掉所有模糊地帶，只允許一種註解：<strong>必須附上外部網址（URL）</strong>，代表這是上游相依套件（dependencies）無法掌控的外部議題（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=589">09:49</a>）。</p>
+<h3>2. 程式碼註解與過期 Markdown，是暗中讓 AI 越來越笨的隱形毒藥（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=17">00:17</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=514">08:34</a>）</h3>
+<p>註解與 Markdown 屬於非結構化自然語言，極難寫出確定性檢查（deterministic check）來驗證好壞。當模型想偷懶、或收到「改小一點」的指令時，註解就成了它記錄權宜之計、替捷徑找藉口的逃生口（escape hatch）。更危險的是，這些文字會留在專案裡，在未來每一次對話無聲地灌入過時、衝突的資訊，讓你某天突然納悶「為什麼我的 AI 代理變笨了」。</p>
+<p class="eg">生活化比喻：就像廚房牆上貼滿三任前廚師留下的手寫便條紙，新來的頂級主廚進門後被迫同時照著互相矛盾的紙條做菜，反而越做越亂。</p>
 </div>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 205" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">禁止 AI 寫註解的前後對照</title>
-<desc id="d-lt2">左側紅框顯示允許自由寫註解與堆疊 Markdown 規則會讓 AI 走捷徑、污染後續脈絡而越用越笨；右側綠框顯示只允許附外部 URL 的註解並改用型別與 lint 強制把關。</desc>
-<rect x="4" y="4" width="332" height="197" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-  <rect x="12" y="16" width="150" height="172" rx="6" fill="#fdecea" stroke="#c0392b"/>
-  <text x="87" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="#c0392b">避免：放任註解與文件</text>
-  <rect x="22" y="50" width="130" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
-  <text x="87" y="70" text-anchor="middle" font-size="12" fill="#2d3142">走捷徑並寫藉口註解</text>
-  <rect x="22" y="96" width="130" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
-  <text x="87" y="116" text-anchor="middle" font-size="12" fill="#2d3142">舊規則污染未來脈絡</text>
-  <rect x="22" y="142" width="130" height="32" rx="6" fill="#fff" stroke="#c0392b"/>
-  <text x="87" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#c0392b">AI 代理越用越笨</text>
-  <line x1="87" y1="82" x2="87" y2="92" stroke="#c0392b" stroke-width="1.5"/>
-  <line x1="87" y1="128" x2="87" y2="138" stroke="#c0392b" stroke-width="1.5"/>
-
-  <rect x="178" y="16" width="150" height="172" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="253" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">建議：一刀切護欄</text>
-  <rect x="188" y="50" width="130" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
-  <text x="253" y="70" text-anchor="middle" font-size="12" fill="#2d3142">無外部 URL 一律禁寫</text>
-  <rect x="188" y="96" width="130" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
-  <text x="253" y="116" text-anchor="middle" font-size="12" fill="#2d3142">規則改寫進型別與 lint</text>
-  <rect x="188" y="142" width="130" height="32" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-  <text x="253" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">脈絡乾淨、品質穩定</text>
-  <line x1="253" y1="82" x2="253" y2="92" stroke="#2e7d32" stroke-width="1.5"/>
-  <line x1="253" y1="128" x2="253" y2="138" stroke="#2e7d32" stroke-width="1.5"/>
-
-</svg></div><figcaption>圖 2：拿掉「好註解／壞註解」的模糊空間，直接阻斷濫作累積。</figcaption></figure>
-
 
 <div class="pt">
-  <h3>4. 把「脈絡」拉高到目錄與檔名，做到雙重保護</h3>
-  <p>與其把架構規定寫在容易過期的說明文件裡，不如直接編進檔案路徑與副檔名。例如在她的線上遊戲 <code>Tibo.dog</code> 中，每秒反覆執行的熱路徑（hot path）檔案全部命名為 <code>.hot</code>，並由靜態檢查規則（lint rule）禁止這些檔案配置任何記憶體，徹底消除垃圾回收（garbage collection）造成的卡頓（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=935">15:35</a>）。</p>
-  <p>這套做法帶來雙重好處：AI 代理光看檔名就能理解邊界，同時檢查工具不需要解析檔案內容就能直接攔截越界行為（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=892">14:52</a>）。</p>
+<h3>3. 寫程式變便宜後，真正的瓶頸已從「怎麼寫」轉向「意圖與願景」（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=673">11:13</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1043">17:23</a>）</h3>
+<p>AI 代理寫出好程式碼的能力早已超過一般人類工程師，真正的勝負關鍵（the meta）不再是手寫技巧，而是你腦中對產品的願景夠不夠好、能不能精準表達給 AI 代理，並判斷哪些核心元件值得鎖緊驗證、哪些仍在探索期該保持流動彈性（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=710">11:50</a>）。</p>
 </div>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 185" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">檔名與目錄結構的雙重保護機制</title>
-<desc id="d-lt3">左側把邊界資訊放進檔名與目錄（如 .client、.server、.hot），分成上下兩條路：上方讓 AI 代理看路徑就懂邊界，下方讓 lint 工具直接攔截違規引入或記憶體配置，最後匯合到架構不越界。</desc>
-<rect x="4" y="4" width="332" height="177" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<h2>可套用的方法論／框架</h2>
 
-  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-  <rect x="12" y="58" width="96" height="68" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-  <text x="60" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">檔名即脈絡</text>
-  <text x="60" y="100" text-anchor="middle" font-size="11" fill="#2d3142">.client / .server</text>
-  <text x="60" y="116" text-anchor="middle" font-size="11" fill="#2d3142">.hot / server/</text>
+<h3>框架一：把失敗模式轉為確定性護欄的四步閉環（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=74">01:14</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=155">02:35</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=589">09:49</a>）</h3>
+<ul>
+  <li><strong>適用情境：</strong>AI 代理頻繁產出合併請求（PR），但你發現同樣的低級錯誤、敷衍註解或誤用 API 反覆出現。</li>
+  <li><strong>步驟一（捕捉失敗）：</strong>不把力氣花在逐行改單一合併請求（PR），而是辨識這背後屬於哪一種可重複發生的失敗模式。</li>
+  <li><strong>步驟二（環境升級）：</strong>立刻補上一條確定性的靜態檢查規則（lint rule），或直接重構掉容易踩雷的自傷陷阱（foot gun）API。</li>
+  <li><strong>步驟三（隔離驗證）：</strong>讓每個 AI 代理在獨立的雲端虛擬機（如 Cursor Cloud Agents）自動跑完全套檢查，不讓本機電腦變成瓶頸。</li>
+  <li><strong>步驟四（註解一刀切）：</strong>拿掉「什麼是好註解」的主觀空間，統一規定「只有附上外部上游 URL（例如 Node.js 已知議題）的註解才能保留」，其餘一律禁止。</li>
+  <li><strong>常見誤區：</strong>只把踩坑紀錄塞進 <code>AGENTS.md</code> 或規則（rules）文字檔，卻不改成會報錯的靜態檢查；或容許團隊隨手加上 <code>eslint-disable</code> 繞過關卡（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=981">16:21</a>）。</li>
+</ul>
 
-  <rect x="136" y="20" width="106" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-  <text x="189" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">AI 代理讀路徑</text>
-  <text x="189" y="60" text-anchor="middle" font-size="11" fill="#5b6b82">一眼明白職責邊界</text>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 330" width="100%" role="img" aria-labelledby="t-pq1 d-pq1">
+<title id="t-pq1">失敗模式轉為確定性護欄的四步閉環</title>
+<desc id="d-pq1">從發現 AI 失敗模式出發，依序透過補 lint 與重構 API、雲端獨立虛擬機自動驗證、註解一刀切規則，最終形成自動攔截的確定性護欄並持續回饋升級。</desc>
+<rect width="340" height="330" fill="#fafafa"/>
+<rect x="24" y="16" width="248" height="58" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+<text x="148" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#c0392b">1. 捕捉重複失敗模式</text>
+<text x="148" y="60" text-anchor="middle" font-size="12" fill="#5b6b82">不只修單筆 PR，改查系統根因</text>
+<line x1="148" y1="74" x2="148" y2="94" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="148,96 143,88 153,88" fill="#5b6b82"/>
 
-  <rect x="136" y="110" width="106" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-  <text x="189" y="132" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">lint 規則執法</text>
-  <text x="189" y="150" text-anchor="middle" font-size="11" fill="#5b6b82">自動攔截越界引用</text>
+<rect x="24" y="96" width="248" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="148" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">2. 升級確定性環境</text>
+<text x="148" y="140" text-anchor="middle" font-size="12" fill="#2d3142">補 lint 規則、重構踩雷 API</text>
+<line x1="148" y1="154" x2="148" y2="174" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="148,176 143,168 153,168" fill="#5b6b82"/>
 
-  <rect x="266" y="58" width="62" height="68" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-  <text x="297" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">雙重</text>
-  <text x="297" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">保護</text>
+<rect x="24" y="176" width="248" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.5"/>
+<text x="148" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">3. 獨立雲端主機全套驗證</text>
+<text x="148" y="220" text-anchor="middle" font-size="12" fill="#5b6b82">各自跑完型別與 lint 檢查</text>
+<line x1="148" y1="234" x2="148" y2="254" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="148,256 143,248 153,248" fill="#5b6b82"/>
 
-  <polyline points="108,82 122,82 122,47 132,47" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
-  <polyline points="108,102 122,102 122,137 132,137" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
-  <polyline points="242,47 254,47 254,82 262,82" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
-  <polyline points="242,137 254,137 254,102 262,102" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
+<rect x="24" y="256" width="248" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="148" y="280" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">4. 註解一刀切封死逃生口</text>
+<text x="148" y="300" text-anchor="middle" font-size="12" fill="#2d3142">僅限附外部上游 URL 的註解</text>
 
-</svg></div><figcaption>圖 3：把規則從文件搬到檔名，同時給 AI 提示、給工具執法。</figcaption></figure>
+<polyline points="272,285 314,285 314,45 276,45" fill="none" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<polygon points="272,45 280,41 280,49" fill="#1d6fb8"/>
+<text x="326" y="165" text-anchor="middle" font-size="11" fill="#1d6fb8" transform="rotate(90 326 165)">新失敗再回補護欄</text>
+</svg></div><figcaption>圖 1：把人工救火轉成確定性護欄的四步閉環，越跑越不需人工逐筆盯稿。</figcaption></figure>
 
+<h3>框架二：把脈絡「拉高（lift）」到檔案路徑與副檔名（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=838">13:58</a>–<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=962">16:02</a>）</h3>
+<ul>
+  <li><strong>適用情境：</strong>專案有多個不可混用的執行邊界（例如前端／後端、主執行緒／渲染執行緒、高效能熱路徑），擔心 AI 代理跨界 import 惹禍。</li>
+  <li><strong>核心規則：</strong>不要把邊界限制寫在檔案內文或 Markdown 文件裡，而是直接編進目錄名或副檔名（例如 <code>.client</code>／<code>.server</code>、<code>server/</code> 目錄、遊戲熱路徑 <code>.hot</code>）。</li>
+  <li><strong>雙重保護機制：</strong>第一層讓 AI 代理一眼看路徑就理解執行邊界；第二層讓靜態檢查規則（lint rule）不需深度解析內文，直接封鎖越界 import 或禁止特定語法（如在 <code>.hot</code> 檔禁用 <code>new</code> 與物件字面值）。</li>
+</ul>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 246" width="100%" role="img" aria-labelledby="t-pq2 d-pq2">
+<title id="t-pq2">把脈絡拉高到檔案路徑的雙重防護</title>
+<desc id="d-pq2">將邊界資訊寫入副檔名或目錄結構後，同時觸發 AI 代理主動理解邊界與靜態檢查工具強制攔截越界兩層防護。</desc>
+<rect width="340" height="246" fill="#fafafa"/>
+<rect x="20" y="16" width="300" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">把邊界資訊拉高到檔名／目錄</text>
+<text x="170" y="60" text-anchor="middle" font-size="12" fill="#2d3142">例：.client、.server、.hot</text>
+
+<polyline points="170,74 170,92 88,92 88,108" fill="none" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="88,110 83,102 93,102" fill="#5b6b82"/>
+<polyline points="170,74 170,92 252,92 252,108" fill="none" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="252,110 247,102 257,102" fill="#5b6b82"/>
+
+<rect x="16" y="110" width="144" height="66" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.5"/>
+<text x="88" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">第一層：AI 語意感知</text>
+<text x="88" y="156" text-anchor="middle" font-size="12" fill="#5b6b82">讀路徑就懂邊界在哪</text>
+
+<rect x="180" y="110" width="144" height="66" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="252" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">第二層：Lint 強制攔截</text>
+<text x="252" y="156" text-anchor="middle" font-size="12" fill="#2d3142">越界 import 直接報錯</text>
+
+<polyline points="88,176 88,192 170,192 170,200" fill="none" stroke="#5b6b82" stroke-width="1.5"/>
+<polyline points="252,176 252,192 170,192" fill="none" stroke="#5b6b82" stroke-width="1.5"/>
+<rect x="34" y="200" width="272" height="32" rx="6" fill="#f5f5f5" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="170" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">結果：不靠過期文件也能守住架構邊界</text>
+</svg></div><figcaption>圖 2：用檔名與目錄取代散落文件，讓 AI 看得懂、機器也擋得住。</figcaption></figure>
+
+<h3>框架三：依成熟度分階段導入形式化驗證（Formal Verification）（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=642">10:42</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=710">11:50</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1238">20:38</a>）</h3>
+<ul>
+  <li><strong>早期探索期（流動寬鬆）：</strong>還在摸索產品長相時，只留基礎型別與輕量檢查，避免過早把規格定死。</li>
+  <li><strong>核心定型期（鎖緊不變量）：</strong>一旦某些底層模組被全系統高度依賴，再導入 TLA+、Lean、OxCaml 或 Bend 等形式化驗證（formal verification），從數學層級保證關鍵性質永不被破壞。</li>
+</ul>
+<p class="note">〔譯者補充〕非工程團隊也可借用同一套「確定性優先」思維：別把規範寫成長篇文字手冊，改做成結構化表單欄位、固定檔名格式與必填檢核清單，讓 AI 與同事一進場就被格式引導，而非事後靠口頭提醒。</p>
+<p class="note"><strong>適用邊界／反例〔譯者補充〕：</strong>這套高強度護欄成立的前提，是專案已具備自動化檢查管線、且核心模組脫離頻繁改向的原型期。反例：0 到 1 探索期太早導入形式化驗證或過嚴的靜態檢查，反而會如講者所言「過早把水泥灌死（pour concrete）」拖慢試錯；此外，高頻合併搭配全套確定性檢查會顯著拉高 CI 費用（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=179">02:59</a>），預算有限的小團隊需取捨檢查範圍或減少並行任務數。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
 
 <div class="pt">
-  <h3>5. 寫程式變便宜後的二階效應：驗證黃金時代與新語言爆發</h3>
-  <p>因為 AI 讓寫程式碼的成本大幅下降，過去「太貴、太難寫」的事開始進入主流：例如用 TLA+、Lean、Rocq 做形式化驗證（formal verification），或是採用過去因語法門檻（「怪異稅」）沒人想學但極度嚴謹的工具與語言（如 Effect、Bend、OxCaml、Blood），甚至自己寫零依賴元件來避開供應鏈攻擊（supply chain attack）（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1070">17:50</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1391">23:11</a>）。</p>
-  <p>不過她也提醒：形式化驗證（formal verification）切忌在產品早期就硬上，否則會像「過早把水泥灌死」，反而鎖死初期最重要的探索彈性（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=710">11:50</a>）。</p>
+<h3>論證一：為什麼「禁止多數註解」能有效阻止 AI 累積濫作（slop）？〔親身經驗〕</h3>
+<p><strong>前提／問題：</strong>註解與 Markdown 屬非結構化文字，無法靠靜態檢查判斷寫得好不好（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=440">07:20</a>）。</p>
+<p><strong>推論：</strong>只要留有模糊空間，AI 代理就會把註解當逃生口（escape hatch）來合理化捷徑，且過期文字會持續污染後續對話脈絡（context）（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=523">08:43</a>–<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=572">09:32</a>）。</p>
+<p><strong>結論與證據：</strong>即使最新模型在收到「小幅合併請求（PR）」指令時，仍會口頭承認有更有原則的修法卻選擇走捷徑（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=0">00:00</a>）；實務上改採「僅允許附外部上游 URL 的註解」一刀切後，才真正封死這條捷徑（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=589">09:49</a>）。</p>
 </div>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 160" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">不同產品階段的工程護欄節奏</title>
-<desc id="d-lt4">三階段時間軸：早期探索期保持寬鬆、專注釐清意圖；成長定型期加入型別與 lint 規則；核心穩定高可靠期再導入 TLA+ 或 Lean 形式化驗證。</desc>
-<rect x="4" y="4" width="332" height="152" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>論證二：為什麼把脈絡寫進檔名能根治跨邊界效能與架構災難？〔親身經驗〕</h3>
+<p><strong>前提／問題：</strong>AI 代理習慣用最快的局部方式解問題，容易無意間把高耗能邏輯 import 進錯誤的執行環境（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=970">16:10</a>）。</p>
+<p><strong>推論：</strong>把執行邊界拉高到檔名／副檔名層級，就能在不解析檔案內容的前提下，直接用靜態檢查規則（lint rule）封鎖違規引入（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=892">14:52</a>）。</p>
+<p><strong>結論與證據：</strong>在 Cursor 時期透過堆積快照（heap snapshot）與火焰圖（flame graph），抓出本該在背景工作程序（worker process）跑的 Git 邏輯被誤引入渲染執行緒（renderer thread），成為 Grok Bot 與 Dune 框架規則的靈感（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=786">13:06</a>–<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=830">13:50</a>）；在自製遊戲 Tibo.dog 裡用 <code>.hot</code> 副檔名搭配靜態檢查禁用物件字面值與 <code>new</code>，徹底消除遊戲刻度（tick）的垃圾回收卡頓（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=929">15:29</a>–<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=962">16:02</a>）。</p>
+</div>
 
-  <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-  <rect x="12" y="24" width="94" height="84" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-  <text x="59" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">早期探索</text>
-  <text x="59" y="70" text-anchor="middle" font-size="11" fill="#5b6b82">保持寬鬆彈性</text>
-  <text x="59" y="88" text-anchor="middle" font-size="11" fill="#5b6b82">釐清產品意圖</text>
+<div class="pt">
+<h3>論證三：為什麼「寫碼變便宜」會催生新語言與自製元件，且不靠無限預算？〔親身經驗／產業觀察〕</h3>
+<p><strong>前提／問題：</strong>過去人類不敢用嚴謹但語法冷門的語言（怪異稅），也不敢自己維護外部相依套件（dependencies）（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1137">18:57</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1411">23:31</a>）。</p>
+<p><strong>推論：</strong>當 AI 吸收了語法與維護成本，把規範前移到確定性工具不只提升正確率，還比「砸更多令牌（token）重試」省錢得多（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=347">05:47</a>）。</p>
+<p><strong>結論與證據：</strong>產業端已出現 Effect 4 主打零依賴（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1425">23:45</a>）、Anomaly 開發 Blood（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1147">19:07</a>）、Victor Taelin 打造 Bend（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1226">20:26</a>）、Jane Street 推動 OxCaml（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1328">22:08</a>）；個人端 Poteto 在轉職空檔一個月僅用每月 200 美元個人方案實測，確認核心工作流完全不變，差別只在同時並行執行的任務數量較少（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1550">25:50</a>–<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1583">26:23</a>）。</p>
+</div>
 
-  <rect x="123" y="24" width="94" height="84" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-  <text x="170" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">核心定型</text>
-  <text x="170" y="70" text-anchor="middle" font-size="11" fill="#2d3142">型別＋lint 規則</text>
-  <text x="170" y="88" text-anchor="middle" font-size="11" fill="#2d3142">檔名劃清邊界</text>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 282" width="100%" role="img" aria-labelledby="t-pq3 d-pq3">
+<title id="t-pq3">三條核心論證與證據鏈骨架</title>
+<desc id="d-pq3">展示禁止多數註解、檔名承載脈絡、以及確定性省令牌三條論證的因果骨架與對應實證來源。</desc>
+<rect width="340" height="282" fill="#fafafa"/>
+<rect x="20" y="14" width="300" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">核心主張：品質靠確定性環境</text>
+<text x="170" y="50" text-anchor="middle" font-size="11" fill="#5b6b82">不靠砸更多 token 或人工逐筆盯稿</text>
 
-  <rect x="234" y="24" width="94" height="84" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-  <text x="281" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">高度依賴</text>
-  <text x="281" y="70" text-anchor="middle" font-size="11" fill="#5b6b82">TLA+ / Lean</text>
-  <text x="281" y="88" text-anchor="middle" font-size="11" fill="#5b6b82">形式化驗證</text>
+<rect x="16" y="72" width="308" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="30" y="94" font-size="12" font-weight="700" fill="#2d3142">鏈 1：砍模糊註解 → 斷絕捷徑與脈絡污染</text>
+<text x="30" y="114" font-size="11" fill="#5b6b82">證據〔親身〕：小 PR 捷徑觀察；僅留外部 URL 註解</text>
 
-  <line x1="106" y1="66" x2="119" y2="66" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
-  <line x1="217" y1="66" x2="230" y2="66" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
-  <text x="170" y="136" text-anchor="middle" font-size="11" fill="#7a8ba3">從左到右隨系統穩定度逐步加固，避免過早僵化</text>
+<rect x="16" y="142" width="308" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="30" y="164" font-size="12" font-weight="700" fill="#2d3142">鏈 2：脈絡入路徑 → 雙層攔截跨界災難</text>
+<text x="30" y="184" font-size="11" fill="#5b6b82">證據〔親身〕：Cursor 火焰圖抓錯；Tibo.dog .hot</text>
 
-</svg></div><figcaption>圖 4：護欄要跟著產品成熟度分階段加上，不要一開始就灌死水泥。</figcaption></figure>
+<rect x="16" y="212" width="308" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+<text x="30" y="234" font-size="12" font-weight="700" fill="#2e7d32">鏈 3：怪異稅歸零 → 嚴謹工具普及且省預算</text>
+<text x="30" y="254" font-size="11" fill="#2d3142">證據〔實測／產業〕：$200 方案實測；Bend／OxCaml</text>
+</svg></div><figcaption>圖 3：三條核心論證的推導骨架與片中實證來源總覽。</figcaption></figure>
 
+<h2>原文金句</h2>
+
+<blockquote>
+<p>「我的目標從來不是交出一大堆合併請求（PR），而是交出一大堆高品質的合併請求（PR）……我想讓大家看到，品質與數量你是可以同時擁有的。」</p>
+<p class="eg">“My goal is not to ship a lot of PRs; my goal is to ship a lot of high quality PRs... I want to show people that you can have both, right? Both quality and quantity.”</p>
+<p class="note">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=102">01:42</a>）</p>
+</blockquote>
+<p class="note">適合引用：回應「AI 產出變快就會犧牲品質」的質疑時。</p>
+
+<blockquote>
+<p>「拿不準的時候，就選確定性（deterministic）。」</p>
+<p class="eg">“When in doubt, reach for determinism.”</p>
+<p class="note">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=380">06:20</a>）</p>
+</blockquote>
+<p class="note">適合引用：討論該加規則文件還是寫自動檢查時。</p>
+
+<blockquote>
+<p>「細微例外往往會養出濫作（slop）……註解和 Markdown 特別陰險，因為它們會在你沒察覺的情況下，影響未來每一次 AI 代理的對話。」</p>
+<p class="eg">“Nuance tends to lead to slop... And the comments and the markdown are actually particularly insidious because they affect future agent conversations without you realizing it.”</p>
+<p class="note">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=517">08:37</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=555">09:15</a>）</p>
+</blockquote>
+<p class="note">適合引用：推動團隊清理過期註解與舊規則檔時。</p>
+
+<blockquote>
+<p>「現在的瓶頸正轉移到『意圖』上……真正的優勢早已不再是『怎麼寫』，而是你設定的目標、你腦中對產品的願景。」</p>
+<p class="eg">“The bottleneck is really shifting towards intent... So the alpha, the meta is really not so much about the how anymore. It's really more about the goal that you set out, the vision that you have in your head.”</p>
+<p class="note">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=673">11:13</a>）</p>
+</blockquote>
+<p class="note">適合引用：簡報談 AI 時代工程師核心價值時。</p>
+
+<blockquote>
+<p>「我盡量不講『往問題上砸更多令牌（token）就好』，因為那根本是偷懶的答案。」</p>
+<p class="eg">“I try not to say just throw more tokens at it, because that's the cop-out answer.”</p>
+<p class="note">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1575">26:15</a>）</p>
+</blockquote>
+<p class="note">適合引用：反駁「多花預算砸算力就能解」時。</p>
 
 <h2>怎麼開始</h2>
-<ol>
-  <li><strong>今天先清一次「會讓 AI 變笨的舊文件」：</strong>檢查專案裡的 <code>AGENTS.md</code>、skill 與 Markdown 規則（rules），把為舊模型寫的過時指令刪掉，避免互相打架。</li>
-  <li><strong>把下一個 AI 失誤轉成一條規則：</strong>下次看到 AI 寫出你不想要的寫法時，不要只在對話裡唸它一次——試著加一條靜態檢查規則（lint rule）或更嚴格的型別（type），讓它以後自己跑指令就會被擋下。</li>
-  <li><strong>立下一條簡單的註解規範：</strong>在專案裡試著禁止無意義的解釋型註解，只保留附帶外部連結（URL）的註解，觀察 AI 是否因此少走捷徑。</li>
-</ol>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" width="100%" role="img" aria-labelledby="t-pq4 d-pq4">
+<title id="t-pq4">三階段打造確定性 AI 工作環境</title>
+<desc id="d-pq4">依序為今天 15 分鐘清過期註解與規則、本週 30 分鐘把重複踩雷轉為確定性檢查或檔名約定、本月建立探索區與定型區分級驗證。</desc>
+<rect width="340" height="248" fill="#fafafa"/>
+<rect x="20" y="16" width="300" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">第一步（今天 15 分鐘）清脈絡毒藥</text>
+<text x="170" y="60" text-anchor="middle" font-size="12" fill="#2d3142">盤點並刪除敷衍註解與過期規則檔</text>
+<line x1="170" y1="74" x2="170" y2="94" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="170,96 165,88 175,88" fill="#5b6b82"/>
+
+<rect x="20" y="96" width="300" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.5"/>
+<text x="170" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">第二步（這週 30 分鐘）補確定性護欄</text>
+<text x="170" y="140" text-anchor="middle" font-size="12" fill="#5b6b82">把重複踩雷改寫成 lint 或檔名規則</text>
+<line x1="170" y1="154" x2="170" y2="174" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="170,176 165,168 175,168" fill="#5b6b82"/>
+
+<rect x="20" y="176" width="300" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="170" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">第三步（本月）分區分級把關</text>
+<text x="170" y="220" text-anchor="middle" font-size="12" fill="#2d3142">探索區保彈性、核心定型區加嚴驗證</text>
+</svg></div><figcaption>圖 4：由小到大落地確定性工作環境的三階段路徑〔譯者補充〕。</figcaption></figure>
+
+<div class="pt">
+<h3>第一步（今天 15 分鐘｜最小動作）：做一次「註解與過期規則」體檢</h3>
+<p><strong>具體動作：</strong>挑一個你最常叫 AI 協作的專案（或文件資料夾），用下面這段提示詞請 AI 幫你掃描出所有「沒有附外部 URL 的權宜註解」以及「互相矛盾或三個月沒更新的規則文件」。</p>
+<p><strong>可直接複製的體檢提示詞〔譯者補充〕：</strong></p>
+<blockquote>
+<p>「請掃描這個專案的程式碼註解與 <code>AGENTS.md</code>／規則文件，列出三類項目：（1）未附外部 URL、用來解釋權宜做法或 TODO 的註解；（2）與目前程式碼實際行為不符的過期文件；（3）明明可以用型別（type）或靜態檢查（lint）自動攔截、卻寫在自然語言規則裡的項目。先條列清單，不要直接改檔。」</p>
+</blockquote>
+<p><strong>驗收標準：</strong>清出至少 3 處無效註解或過期規則，並實際刪除至少 1 份已不再準確的舊規範檔。</p>
+</div>
+
+<div class="pt">
+<h3>第二步（這週 30 分鐘｜放進流程）：把最近 1 次 AI 重複犯的錯改成確定性規則</h3>
+<p><strong>具體動作：</strong>找出過去兩週你人工糾正 AI 最多次的那一種錯誤（例如亂引入模組、格式不符、沒處理例外），別再多寫一句提示詞，直接改成一條會自動報錯的靜態檢查規則（lint rule）或副檔名／目錄約定。</p>
+<p><strong>可直接照勾的二元檢查表〔譯者補充〕：</strong></p>
+<ul>
+  <li>☐ <strong>這條規則能在 5 秒內自動執行並明確回傳「通過／失敗」嗎？</strong> → 選「否」：繼續縮窄成可機器驗證的條件。</li>
+  <li>☐ <strong>把邊界放進目錄名或副檔名，能讓規則更簡單嗎？</strong> → 選「是」：先整理路徑命名再寫檢查。</li>
+  <li>☐ <strong>專案裡是否禁止隨手加 <code>eslint-disable</code> 類跳過指令？</strong> → 選「否」：補上審查規則封住後門。</li>
+  <li>☐ <strong>規則上線後，是否順手刪掉原本對應的那段文字提醒？</strong> → 選「否」：立刻刪除避免雙頭馬車。</li>
+</ul>
+<p><strong>驗收標準：</strong>故意讓 AI 或自己觸發一次該錯誤，確認工具會在合併前自動報錯攔截，無須人眼介入。</p>
+</div>
+
+<div class="pt">
+<h3>第三步（本月｜建立防護網）：替專案劃出「探索區」與「定型核心區」</h3>
+<p><strong>具體動作：</strong>列出專案裡最不能出錯的 2–3 個核心模組（例如金流、權限、核心資料流）與仍在試錯的新功能區，只在核心區拉高型別嚴格度、補齊自動化測試或評估導入形式化驗證（formal verification）。</p>
+<p><strong>可直接照勾的分區檢查表〔譯者補充〕：</strong></p>
+<ul>
+  <li>☐ 核心定型區已明確標示，且所有合併請求（PR）必過全套確定性檢查。</li>
+  <li>☐ 探索原型區維持輕量規範，不會因過早「灌死水泥」卡住迭代速度。</li>
+  <li>☐ 已檢視一次 CI 執行時間與費用，確認檢查強度與預算／並行數匹配。</li>
+</ul>
+<p><strong>驗收標準：</strong>團隊成員與 AI 代理都清楚哪幾個目錄屬於「嚴格核心區」、哪幾個屬於「快速實驗區」，核心區連續兩週零跨界誤用回歸。</p>
+</div>
 
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Syntax／Lauren Tan（Poteto）（Bilibili 雙語字幕搬運：宝石Emerald）〈Poteto's secret to quality AI Code〉。</footer>
