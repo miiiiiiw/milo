@@ -240,14 +240,24 @@ export function inlineDarkRules(D) {
 }
 
 // 掃描行內樣式裡沒有對照的顏色，給 darkGaps 的報告用
+// 用顏色名稱寫的淺色（white、whitesmoke…），hex 掃描抓不到，另外列
+export const NAMED_LIGHT = /\b(white|whitesmoke|snow|ghostwhite|aliceblue|azure|ivory|linen|beige|seashell|honeydew|mintcream|lavender|lightgr[ae]y|gainsboro|lightyellow|lightcyan|floralwhite|oldlace)\b/gi;
+
 export function inlineGaps(t) {
   const miss = new Set();
   for (const [, st] of t.matchAll(/\sstyle=["']([^"']*)["']/gi))
     for (const [, prop, v] of st.matchAll(/(?:^|;)\s*(background(?:-color)?|color)\s*:\s*([^;]+)/gi))
-      for (const c of v.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []) {
+      for (const c of [...(v.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []), ...(v.match(NAMED_LIGHT) || [])]) {
         const k = c.toLowerCase(), isBg = /^background/i.test(prop);
         if (INLINE_SAFE.has(k) || (isBg ? INLINE_BG[k] : INLINE_FG[k])) continue;
         miss.add(`${isBg ? "背景" : "文字"} ${c}`);
       }
-  return miss.size ? [`暗色模式可能未涵蓋的行內樣式顏色：${[...miss].slice(0, 8).map((x) => "`" + x + "`").join("、")}`] : [];
+  // 樣式表裡用顏色名稱寫的淺色
+  const css = [...t.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n");
+  for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g))
+    for (const m of body.matchAll(/(?:^|;)\s*(background(?:-color)?|color|border(?:-[a-z]+)?)\s*:\s*([^;]+)/gi))
+      for (const c of m[2].match(NAMED_LIGHT) || []) miss.add(`${sel.trim().slice(0, 40)} 的 ${c}`);
+  for (const [, c] of t.matchAll(/\s(?:fill|stroke)=["']([a-z]+)["']/gi)) if (NAMED_LIGHT.test(c)) { NAMED_LIGHT.lastIndex = 0; miss.add(`圖解 ${c}`); }
+  NAMED_LIGHT.lastIndex = 0;
+  return miss.size ? [`暗色模式可能未涵蓋的行內樣式或具名顏色：${[...miss].slice(0, 8).map((x) => "`" + x + "`").join("、")}`] : [];
 }
