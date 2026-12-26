@@ -288,112 +288,251 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">子墨示範怎麼用 Grok Bot 從零搭一支三個 Bot 的獲客（lead generation）小隊：「主管」負責派工和品質檢查，「找店官」在 Google 地圖上篩洛杉磯的華人小店，「文案官」照每家店的問題寫開發信（cold email），只存進 Gmail 草稿匣、不寄出<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=15">00:15</a>。整套流程分五步：建主管、建員工、驗收第一版、每天準時開工、用 Pages 做看板<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=117">01:57</a>。他同時把額度算清楚：整套搭完，加上主管打回四次，只用掉這週額度的 5% 左右<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=596">09:56</a>。</p>
+<p class="lead">頻道主「子墨说AI」從零示範如何用 Grok Bot 搭出一支三人 AI 獲客小隊（主管、找店官、文案官），每天早上八點自動到 Google 地圖篩選洛杉磯華人單店、針對每家店網站毛病寫開發信（cold email）存進 Gmail 草稿匣，並同步更新 Pages 獲客看板。除了五步實作與三大安全暗坑，講者也把每週額度的扣費帳本、不開群聊的省錢軍規，以及兩種實際變現方向完整攤開。</p>
 
 <h2>為什麼值得學</h2>
-<p>多數示範只展示 Bot 能做什麼，這支片多講了兩件常被跳過的事：額度到底扣在哪裡，以及多個 Bot 共用同一台雲端電腦（cloud computer）帶來的安全問題。不論你要替自己找客戶，還是想把這套流程賣給本地店家，都能照著搭，也能拿來檢查自己現有的 Bot 有沒有在空燒額度。</p>
+<p>多代理自動化最常死在「看不見的額度蒸發」與「失控的權限風險」：有人跑三天就燒掉 75% 每週額度，有人開按量付費半小時就被扣 26 美元，還有人因為 X 帳號被停權而一夜歸零。這支教學把主管質檢、壓短對話、失敗兩次即停與「上次跑完」斷糧監控全部量化落地，無論你想接本地商家獲客案，或把 Bot 用在公司採購比價與對帳，都能直接照這套低耗能骨架開工。</p>
 
-<h2>重點</h2>
-<h3>1. 先建主管，所有指令都透過它</h3>
-<p>系統內建的 Grok Bot 不要動，自己新建一個叫「主管」的 Bot，以後分工、派任務、改要求都透過它，不要越級指揮員工<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=123">02:03</a>。最關鍵的一條規則：主管必須負責品質檢查，不合格的直接打回去重做；否則它只是把下屬的垃圾原樣轉給你的傳聲筒<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=148">02:28</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 236" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">三個 Bot 的分工</title>
-<desc id="d-lt1">最上方是你，往下箭頭到主管，主管負責派工與品質檢查；主管再往下分成兩個方塊：找店官在 Google 地圖篩店，文案官寫開發信存進草稿。最下方一條淺色長條寫三個 Bot 共用同一台雲端電腦與全域記憶。</desc>
-<rect x="4" y="4" width="332" height="228" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<h2>核心洞見</h2>
+<div class="pt">
+<h3>1. 主管預設只是傳話筒，必須寫死「質檢打回」與三條底線</h3>
+<p>如果不給規則，主管只會把下屬交上來的垃圾原樣轉給你<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=148">02:28</a>。在第一則訊息裡就卡死「不合格直接打回去重做」，並壓死三條紅線（花錢、對外發訊息、用我的名義表態一律先等同意），實戰中主管主動打回 4 次——把混進來的連鎖店、已有官網的店與舊名單文案全擋在門外<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=372">06:12</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=560">09:20</a>。</p>
+</div>
+<div class="pt">
+<h3>2. 拆成專職 Bot、堅決不開群聊，本質上是在壓低每步 token 成本</h3>
+<p>每個 Bot 只有一條連續對話，每動一步都要從第一句開始重讀整條歷史；把所有任務塞給一個 Bot，對話越長每一步就越貴<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=273">04:33</a>。更忌諱拉大群讓三四個 Bot 互相聊天：只要有一個 Bot 發言，就會把全員叫醒各自重讀整篇群聊，純屬燒錢遊戲<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=606">10:06</a>。</p>
+</div>
+<div class="pt">
+<h3>3. 真正的安全暗坑是「全員共用電腦、Vault 與單一 X 帳號」</h3>
+<p>所有 Bot 共用同一台雲端電腦（cloud computer）、同一個瀏覽器與 Vault 保險庫，無法單獨設權限：文案官登入 Gmail 等於找店官也能進，往 Vault 塞信用卡等於給全員發附卡<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=527">08:47</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=546">09:06</a>。此外全部 Bot 都綁在單一 X 帳號上，帳號一旦停權就會全軍覆沒，必須另建「記憶管家」定期備份<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=580">09:40</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>傳統做法喜歡用一個萬能 Bot 或開群聊看 Bot 互相討論，並設高頻定時任務；講者做法堅持「單線點對點派單＋專職短對話」，對話變臃腫時直接新開同職位 Bot、讓舊 Bot 寫 10 行內交接說明後刪除舊 Bot（絕不誤按會公開私人紀錄的「建立副本」）。代價是建隊初期必須把檔案路徑、表頭欄位與交接標準先定死。</p>
+</div>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 272" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>三專職 Bot 單線指揮組織圖</title>
+<desc>呈現使用者透過主管單線派單給找店官與文案官，並另設記憶管家做備份，不開群聊避免互相叫醒。</desc>
+<rect width="340" height="272" fill="#fff"/>
+<text x="16" y="24" font-size="13" font-weight="700" fill="#2d3142">單線派單架構：零群聊、各司其職</text>
+<text x="16" y="40" font-size="11" fill="#5b6b82">只跟主管對話，不越級指揮，避免群聊互相叫醒</text>
 
-<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="120" y="10" width="100" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="170" y="31" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">你</text>
-<path d="M170 42 V64" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<rect x="70" y="68" width="200" height="48" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">主管</text>
-<text x="170" y="106" text-anchor="middle" font-size="11" fill="#2d3142">派工、品質檢查、不合格打回</text>
-<path d="M120 116 L90 142" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<path d="M220 116 L250 142" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<rect x="12" y="146" width="150" height="48" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="87" y="166" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">找店官</text>
-<text x="87" y="184" text-anchor="middle" font-size="11" fill="#5b6b82">Google 地圖篩店</text>
-<rect x="178" y="146" width="150" height="48" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="253" y="166" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">文案官</text>
-<text x="253" y="184" text-anchor="middle" font-size="11" fill="#5b6b82">寫開發信存草稿</text>
-<rect x="12" y="204" width="316" height="26" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="170" y="221" text-anchor="middle" font-size="11" fill="#5b6b82">共用：同一台雲端電腦＋全域記憶</text>
+<!-- Owner -->
+<rect x="110" y="52" width="120" height="36" rx="6" fill="#2d3142"/>
+<text x="170" y="74" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">你（最終審核）</text>
 
-</svg></div><figcaption>依子墨的說明整理：你只對主管下令，主管派工給找店官和文案官並負責驗收；三個 Bot 的聊天紀錄各自獨立，但共用同一台雲端電腦（cloud computer）和全域記憶（global memory）。</figcaption></figure>
+<!-- Connector Owner -> Supervisor -->
+<line x1="170" y1="88" x2="170" y2="108" stroke="#1d6fb8" stroke-width="1.6"/>
+<polygon points="166,106 170,112 174,106" fill="#1d6fb8"/>
 
+<!-- Supervisor -->
+<rect x="66" y="112" width="208" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="132" font-size="12.5" font-weight="700" fill="#1d6fb8" text-anchor="middle">主管（Supervisor）</text>
+<text x="170" y="149" font-size="11" fill="#2d3142" text-anchor="middle">拆單、質檢打回、守三條底線</text>
 
-<h3>2. 員工讓主管建，簡介只寫一件事</h3>
-<p>找店官和文案官都是請主管建的。主管靠每個 Bot 資料卡上的「簡介」判斷該把工作派給誰，所以簡介只寫它負責的那一件事，越短越準<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=222">03:42</a>。共用的背景（例如「我們只做洛杉磯的華人小店」）記進全域記憶（global memory），說一次全隊都知道，以後新建 Bot 不用重講<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=185">03:05</a>。建好後要跟主管問清楚檔案存在哪、叫什麼名字、表頭有哪幾欄<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=267">04:27</a>。</p>
+<!-- Connectors Supervisor -> 3 roles -->
+<line x1="170" y1="160" x2="170" y2="174" stroke="#5b6b82" stroke-width="1.4"/>
+<line x1="60" y1="174" x2="280" y2="174" stroke="#5b6b82" stroke-width="1.4"/>
+<line x1="60" y1="174" x2="60" y2="188" stroke="#5b6b82" stroke-width="1.4"/>
+<line x1="170" y1="174" x2="170" y2="188" stroke="#5b6b82" stroke-width="1.4"/>
+<line x1="280" y1="174" x2="280" y2="188" stroke="#5b6b82" stroke-width="1.4"/>
 
-<h3>3. 拆成多個 Bot，是為了把對話切短</h3>
-<p>每個 Bot 只有一條連續的對話，每做一步都要從第一句重讀一遍；講者引用的例子是，最忙的 Bot 每一步要重讀八到九萬個令牌（token）<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=285">04:45</a>。一個 Bot 管的事越多，對話越長，後面每一步就越貴。把工作拆給專職 Bot，就是把每一步的成本壓低<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=293">04:53</a>。對話太長時，最省的做法是新建一個同職位的 Bot，讓舊的寫 10 行以內的交接說明（負責什麼、正在做什麼、定下來的決定、檔案在哪），新的跑順再刪掉舊的<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=640">10:40</a>。</p>
+<!-- Worker 1: 找店官 -->
+<rect x="12" y="188" width="98" height="68" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="61" y="208" font-size="12" font-weight="700" fill="#2d3142" text-anchor="middle">找店官</text>
+<text x="61" y="225" font-size="11" fill="#5b6b82" text-anchor="middle">Google 地圖</text>
+<text x="61" y="241" font-size="11" fill="#5b6b82" text-anchor="middle">篩單店寫表</text>
 
-<h3>4. 驗收第一版只看三件事</h3>
-<p>名單有沒有混進連鎖品牌；開發信第一句有沒有點出這家店的具體問題，而不是客套話；Gmail 裡的狀態是「草稿」而不是「已寄出」，這一點一定要親眼確認<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=305">05:05</a>。子墨第一版十家都沒有公開信箱，於是把條件從「沒有網站」換成「有網站但很舊、手機打不開」，重跑後十家中有三家有信箱<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=337">05:37</a>。不滿意就直接找主管，讓它盯著下屬改；這一輪主管前後打回了四次<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=372">06:12</a>。</p>
+<!-- Worker 2: 文案官 -->
+<rect x="121" y="188" width="98" height="68" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="170" y="208" font-size="12" font-weight="700" fill="#2d3142" text-anchor="middle">文案官</text>
+<text x="170" y="225" font-size="11" fill="#5b6b82" text-anchor="middle">寫開發信存</text>
+<text x="170" y="241" font-size="11" fill="#5b6b82" text-anchor="middle">Gmail 草稿</text>
 
-<h3>5. 定時任務是額度蒸發最快的地方</h3>
-<p>定時任務（scheduled task）的真正消耗是「觸發次數 × 對話長度」，因為每次叫醒都要重讀整條對話<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=410">06:50</a>。所以掛了定時任務的 Bot 歷史越短越好，不用的任務按右鍵暫停<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=423">07:03</a>。再定兩條規矩：每跑一次在表裡留一行紀錄（面板只顯示勾或叉）；同一個操作連續失敗兩次就停下來問人，不准無限迴圈（infinite loop）重試<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=428">07:08</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">定時任務的額度試算</title>
-<desc id="d-lt2">兩條橫條比較：上方紅色長條為每 5 分鐘一次，每週 672 次；下方綠色短條為每小時一次，每週 168 次。下方藍字公式：消耗等於觸發次數乘以對話長度。</desc>
-<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<!-- Worker 3: 記憶管家 -->
+<rect x="230" y="188" width="98" height="68" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+<text x="279" y="208" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle">記憶管家</text>
+<text x="279" y="225" font-size="11" fill="#2d3142" text-anchor="middle">定期備份</text>
+<text x="279" y="241" font-size="11" fill="#5b6b82" text-anchor="middle">防帳號停權</text>
+</svg></div><figcaption>圖型：Org Chart（職責組織圖）——由主管單線調度專職 Bot、把關品質並擋下違規，另以記憶管家備份對抗 X 帳號停權風險。</figcaption></figure>
 
-<text x="12" y="24" font-size="13" font-weight="700" fill="#2d3142">每週觸發次數</text>
-<text x="12" y="50" font-size="11" fill="#5b6b82">每 5 分鐘一次</text>
-<rect x="12" y="58" width="240" height="20" rx="4" fill="#fdecea" stroke="#c0392b"/>
-<text x="260" y="73" font-size="12" font-weight="700" fill="#c0392b">672 次</text>
-<text x="12" y="104" font-size="11" fill="#5b6b82">每小時一次</text>
-<rect x="12" y="112" width="60" height="20" rx="4" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="80" y="127" font-size="12" font-weight="700" fill="#2e7d32">168 次</text>
-<rect x="12" y="148" width="316" height="40" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="173" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">消耗＝觸發次數 × 對話長度</text>
-
-</svg></div><figcaption>畫面上的試算：同一個任務改成每小時跑一次，觸發次數只剩四分之一；每次觸發都要重讀整條對話，所以對話越短越省。</figcaption></figure>
-
-
-<h3>6. 用 Pages 看板盯流程，最顯眼處放「上次跑完」</h3>
-<p>讓主管用 Pages 做一頁獲客看板（lead-gen dashboard）：最上面是今天待看的草稿數、已回覆的店家數，下面是本週每家店的進度，每天早上八點自動重新整理<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=458">07:38</a>。子墨特別加了「最後一次成功跑完的時間」：額度跑光時定時任務會失敗、而且不會重試，看到時間停在昨天，就先去查額度<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=474">07:54</a>。Gmail 收到回信不會叫醒 Bot，所以他讓主管開自己的信箱，在 Gmail 加一條轉寄規則，把回覆開發信的郵件轉給主管，看板就能跟著更新<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=491">08:11</a>。</p>
-
-<h3>7. 三個安全暗坑</h3>
-<ul>
-<li>所有 Bot 共用同一台雲端電腦（cloud computer）和同一個瀏覽器：文案官登入了你的 Gmail，找店官也進得去<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=527">08:47</a>。</li>
-<li>保險庫（Vault）裡的東西全員通用，不能分 Bot 設權限；卡號和安全碼 Bot 看不到，但登入資訊和聯絡資訊看得到。不是業務必需的帳號和信用卡，不要放進去<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=535">08:55</a>。</li>
-<li>底線要在建主管時一開始就講死：花錢、對外發訊息、用你的名義表態，都要先等你同意<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=560">09:20</a>。另外所有 Bot 都掛在 X 帳號上，帳號被停權就全部停擺，子墨另建「記憶管家」做備份<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=580">09:40</a>。</li>
-</ul>
-
-<h3>8. 另外兩條省額度的規矩</h3>
-<p>別把好幾個 Bot 拉進群組聊天（group chat）：一個 Bot 說話，其他 Bot 都會被叫醒、各自重讀整段群聊；講者引用的團隊帳號裡，約三分之一的輪次是 Bot 互相叫醒<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=610">10:10</a>。按量付費（pay-as-you-go）要謹慎開，講者說有人半小時就扣了 26 美元；額度用光就停工等下週重置<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=660">11:00</a>。</p>
-
-<h3>9. 兩個變現方向</h3>
-<p>第一，替實體店老闆搭這套獲客流水線（lead-generation pipeline）：別跟老闆講 AI 多厲害，只賣「每天早上八點，十家新店的名單、開發信草稿和電話開場白都準備好了」這個結果；系統搭在客戶自己的 X 帳號上，訂閱費和額度由客戶付，你收建置費（setup fee）和每月維護費（maintenance fee）<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=690">11:30</a>。第二，採購比價和軟體帳號對帳：講者引用官方部落格的案例，Bot 比價、談團購折扣，把 14,629 美元的訂單降到 6,143 美元（畫面所列），還查出 43 個幽靈席位（ghost seats）<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=725">12:05</a>。另外官方有模板創作者獎勵，公開模板前要先刪掉 Bot 裡的私人紀錄<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=755">12:35</a>。</p>
-
-<h2>片中畫面上的提示詞</h2>
-<p>以下是影片畫面上看得到的提示詞（prompt），照原文結構翻成繁體中文。講者說完整版本放在他的資料包裡，本頁沒有收錄。</p>
-<h3>給主管的要求（建主管時第一則訊息）</h3>
-<p class="eg">你是我的主管。我做的是幫美國華人小店做網站和短影音的生意。以後我派的工作都交給你：先拆成幾步，分給對應的 Bot；大家做完，你要檢查交上來的東西，不合格就打回去重做，合格了再交給我。平時跟我匯報，幾十個字就夠，長的內容存成檔案。凡是花錢、對外發訊息、用我的名義說話的事，都要先等我同意。</p>
-<p>畫面 <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=158">02:38</a>、<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=569">09:29</a>。主管回覆：「以後你派的工作我來拆、分、驗；合格再交你。匯報短說，長文存檔案；花錢、對外發訊息、用你名義說話，一律先等你點頭。」</p>
-<h3>請主管建找店官</h3>
-<p class="eg">幫我建一個找店官。在 Google 地圖上，找洛杉磯聖蓋博谷一帶的華人餐館和美容院，只要單店，不要連鎖。條件是評論一百則以上，但是沒有網站，或者網站用手機打不開。每家記下店名、地址、電話、網站、評分、評論數、有沒有公開的信箱，再寫一句為什麼適合找我們。找不到信箱，就寫沒有公開信箱，不要自己編。結果存進一個固定的表格，已經記過的不要重複。先找十家，等我看過格式再繼續。</p>
-<p>畫面 <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=177">02:57</a>。同一段時間記進全域記憶（global memory）的一句：「記到全域記憶：我做的是幫洛杉磯聖蓋博谷的華人小店做網站和短影音，這支小隊只找洛杉磯的華人小店。」</p>
-<h3>每天早上八點的定時任務</h3>
-<p class="eg">每天早上八點，讓找店官找十家新的店，文案官把草稿寫好。如果沒有新的店，就不用發訊息給我。文案官每跑完一次，在名單表裡記一行：日期、今天找了幾家、寫了幾封。同一個操作失敗兩次，就停下來問我，不要自己一直重試。</p>
-<p>畫面 <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=425">07:05</a>。主管預設只排了工作日，子墨補了一句「改成每天都跑，週末也跑」<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=394">06:34</a>。</p>
-<h3>Pages 獲客看板</h3>
-<p class="eg">做一個頁面，叫獲客看板。最上面一行，寫今天有幾封草稿在等我看、有幾家……（畫面只露出開頭）</p>
-<p>之後又補了一句：「把已經回覆的店放到最上面，標成綠色。」<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=515">08:35</a></p>
-
-<h2>怎麼做</h2>
+<h2>可套用的方法論／框架：五步低耗能獲客流水線＋省額度四軍規</h2>
+<p>整套系統依五個步驟串起來，配合共享雲端電腦檔案完成跨角色交接<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=117">01:57</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=247">04:07</a>：</p>
 <ol>
-<li>確認訂閱的是 Premium（每月 30 美元）以上；講者說 8 美元的 Plus 沒有 Bot<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=61">01:01</a>。</li>
-<li>新建「主管」，第一則訊息就寫清楚品質檢查和三條底線（花錢、對外發訊息、用你的名義）<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=123">02:03</a>。</li>
-<li>讓主管建找店官和文案官，共用背景記進全域記憶；先用測試用的小帳號連接 Gmail<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=165">02:45</a>。</li>
-<li>驗收第一版的三件事，不滿意就找主管打回<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=305">05:05</a>。</li>
-<li>掛上每天早上八點的定時任務，加上「每次留紀錄」和「失敗兩次就停」<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=381">06:21</a>。</li>
-<li>用 Pages 做看板，放上「上次跑完」的時間，並設 Gmail 轉寄規則接回信<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=450">07:30</a>。</li>
-<li>如果今天只有半小時：只建主管，回它一句「先別寄，等我確認」，看它會不會停下來等你<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=777">12:57</a>。</li>
+<li><strong>建主管（定規矩）：</strong>避開系統內建帶橘色星星的預設 Bot，新建「主管」，第一則訊息寫死「拆單、質檢打回、匯報精簡、三條底線」<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=123">02:03</a>。</li>
+<li><strong>讓主管建專職員工：</strong>請主管建「找店官」與「文案官」，把共用背景寫進全域記憶（global memory），員工資料卡「簡介」只寫單一職責（主管靠它派單），並先用測試小帳號連 Gmail<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=165">02:45</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=222">03:42</a>。</li>
+<li><strong>第一版三項親眼驗收：</strong>查「有沒有混進連鎖店」、「開發信首句是否點出該店具體毛病」、「Gmail 裡確為草稿而非已寄出」。發現問題別直接找下屬，一律找主管打回<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=305">05:05</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=363">06:03</a>。</li>
+<li><strong>掛每日定時任務＋防燒閘門：</strong>設定每天 08:00 跑（記得補「週末也跑」），沒新店別吵我；要求每次跑完留一行紀錄，並定死「同一操作連續失敗兩次就停下來問我」，防無限迴圈（infinite loop）燒乾額度<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=381">06:21</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=438">07:18</a>。</li>
+<li><strong>建 Pages 看板＋Gmail 轉寄抓回信：</strong>看板置頂「待看草稿、已回覆、上次跑完時間」（停在昨天就先查額度），並讓主管開自己信箱、在 Gmail 設轉寄規則，把客戶回信轉給主管自動標成綠色「已回覆」<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=458">07:38</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=502">08:22</a>。</li>
+</ol>
+<p class="eg"><strong>常見誤區：</strong>一開始只找「沒有網站的小店」，結果十家全都沒有公開信箱——改成找「有網站但很舊或手機打不開」的店，立刻拿到信箱（無信箱的改備電話開場白）<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=325">05:25</a>。另外，暫停不用的定時任務要按右鍵選「暫停」，慎開按量付費（pay-as-you-go）<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=423">07:03</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=660">11:00</a>。</p>
+<p class="eg"><strong>適用邊界／反例：</strong>這套架構適合「規則明確、批次開發或對帳、對外發送前由人類把關」的輕量業務（如幫實體店搭獲客收建置費＋月維護費、公司採購比價或軟體幽靈席位盤點）；若你需要嚴格的部門權限隔離（因全員共用電腦與 Vault），或需要秒級即時回覆的客服場景，就不適合直接套用。</p>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 284" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>每日早上八點獲客流水線跨角色泳道圖</title>
+<desc>四條角色泳道呈現每日早上八點觸發後的完整交接：找店官存檔、主管質檢、文案官存草稿與留紀錄、Pages 看板更新與人工寄出。</desc>
+<rect width="340" height="284" fill="#fff"/>
+<text x="16" y="24" font-size="13" font-weight="700" fill="#2d3142">每日 08:00 自動獲客流水線（跨角色交接）</text>
+<text x="16" y="40" font-size="11" fill="#5b6b82">聊天紀錄各自獨立，檔案透過同一雲端電腦互通</text>
+
+<!-- Lane 1: 主管 -->
+<rect x="12" y="52" width="316" height="52" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+<rect x="12" y="52" width="54" height="52" rx="6" fill="#1d6fb8"/>
+<text x="39" y="82" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">主管</text>
+<rect x="76" y="61" width="76" height="34" rx="5" fill="#fff" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="114" y="82" font-size="11" font-weight="700" fill="#2d3142" text-anchor="middle">08:00 派單</text>
+<rect x="164" y="61" width="76" height="34" rx="5" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="202" y="82" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="middle">質檢／打回</text>
+<rect x="250" y="61" width="70" height="34" rx="5" fill="#fff" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="285" y="82" font-size="11" font-weight="700" fill="#2d3142" text-anchor="middle">更新看板</text>
+
+<!-- Lane 2: 找店官 -->
+<rect x="12" y="110" width="316" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+<rect x="12" y="110" width="54" height="52" rx="6" fill="#5b6b82"/>
+<text x="39" y="140" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">找店官</text>
+<rect x="76" y="119" width="114" height="34" rx="5" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="133" y="140" font-size="11" fill="#2d3142" text-anchor="middle">篩 10 家老舊網站店</text>
+<rect x="202" y="119" width="118" height="34" rx="5" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="261" y="140" font-size="11" fill="#2d3142" text-anchor="middle">存檔回報路徑</text>
+
+<!-- Lane 3: 文案官 -->
+<rect x="12" y="168" width="316" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+<rect x="12" y="168" width="54" height="52" rx="6" fill="#5b6b82"/>
+<text x="39" y="198" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">文案官</text>
+<rect x="76" y="177" width="114" height="34" rx="5" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="133" y="198" font-size="11" fill="#2d3142" text-anchor="middle">寫信存 Gmail 草稿</text>
+<rect x="202" y="177" width="118" height="34" rx="5" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="261" y="198" font-size="11" fill="#2d3142" text-anchor="middle">留紀錄＋備電話稿</text>
+
+<!-- Lane 4: 你 -->
+<rect x="12" y="226" width="316" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+<rect x="12" y="226" width="54" height="48" rx="6" fill="#2e7d32"/>
+<text x="39" y="254" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">你</text>
+<text x="80" y="246" font-size="11.5" font-weight="700" fill="#2e7d32">早起核對 Pages「上次跑完」＋親按傳送</text>
+<text x="80" y="263" font-size="11" fill="#2d3142">Gmail 設轉寄規則 → 客戶回信自動標綠</text>
+
+<!-- Key handoff arrows -->
+<line x1="114" y1="95" x2="114" y2="114" stroke="#1d6fb8" stroke-width="1.4"/>
+<polygon points="110,113 114,119 118,113" fill="#1d6fb8"/>
+<line x1="212" y1="119" x2="212" y2="100" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="3 2"/>
+<polygon points="208,101 212,95 216,101" fill="#1d6fb8"/>
+<line x1="190" y1="136" x2="200" y2="136" stroke="#5b6b82" stroke-width="1.2"/>
+<line x1="190" y1="194" x2="200" y2="194" stroke="#5b6b82" stroke-width="1.2"/>
+</svg></div><figcaption>圖型：Swimlane（跨角色泳道圖）——四個角色的分工交接一覽，虛線代表找店官交件回主管質檢，未通過直接打回重做。</figcaption></figure>
+
+<h2>邏輯鏈與證據鏈：每週額度到底扣在哪裡？</h2>
+<p><strong>推導骨架：</strong>10 月 12 日起，Grok 聊天、Cursor 寫程式與 Grok Bot 三者共用同一份每週額度（且須每月 30 美元 Premium 以上，8 美元 Plus 無 Bot）→ 每次叫醒 Bot 都會重讀整條對話，真實消耗＝「觸發次數 × 對話長度」→ 高頻定時任務與群聊互相叫醒會讓消耗暴增 → 改採「專職短對話＋點對點派單＋每天一次定時＋失敗兩次即停」，才能在月費內穩定運行並變現<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=61">01:01</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=70">01:10</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=401">06:41</a>。</p>
+<ul>
+<li><strong>【社群實測】額度蒸發警訊：</strong>X 使用者回報跑 3 天就用掉 75% 每週額度；另有人開按量付費半小時就扣了 26 美元<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=36">00:36</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=660">11:00</a>。</li>
+<li><strong>【外部排查】Cursor 員工查帳數據：</strong>某團隊帳號最忙的 Bot 每動一步要重讀 8 萬到 9 萬個令牌（token），且足足三分之一的輪次是群聊裡 Bot 在互相叫醒<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=285">04:45</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=616">10:16</a>。</li>
+<li><strong>【親身實測】低耗能實績：</strong>子墨完整搭完這套三 Bot 流水線、加上主管來回打回 4 次，總計只用掉當週約 5% 額度；換方向重跑後，10 家裡 3 家存好開發信草稿、7 家備妥電話開場白<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=350">05:50</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=596">09:56</a>。</li>
+<li><strong>【官方案例】採購與對帳變現力：</strong>x.ai 官方部落格記錄 Bot 靠比價與寄信談團購折扣，把 14,629 美元設備訂單砍到 6,143 美元（降幅 58%）；另翻查公司帳號揪出 43 個逾 90 天未登入的幽靈席位（ghost seats），合計約 14,200 美元<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=725">12:05</a> <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=741">12:21</a>。</li>
+<li><strong>【社群案例】模板創作者獎勵：</strong>Sawyer Merritt 分享其 Home Robots 公開模板兩週拿到 500 美元獎勵（須每週期發 X 文推廣兩次、開通 X Money，且公開前務必清空私人紀錄）<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=755">12:35</a>。</li>
+</ul>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>定時任務觸發頻率與每週額度消耗長條圖</title>
+<desc>比較每五分鐘、每一小時與每天一次的每週觸發次數：672 次、168 次與 7 次，說明定時頻率如何左右額度。</desc>
+<rect width="340" height="248" fill="#fff"/>
+<text x="16" y="24" font-size="13" font-weight="700" fill="#2d3142">定時任務每週觸發次數對照</text>
+<text x="16" y="40" font-size="11" fill="#5b6b82">總消耗 ＝ 觸發次數 × 整條對話長度（每次重讀）</text>
+
+<!-- Bar 1: 5 min = 672 -->
+<text x="16" y="70" font-size="11.5" font-weight="700" fill="#2d3142">每 5 分鐘跑 1 次</text>
+<rect x="16" y="78" width="256" height="24" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+<text x="278" y="94" font-size="12" font-weight="700" fill="#c0392b">672 次</text>
+
+<!-- Bar 2: 1 hr = 168 -->
+<text x="16" y="124" font-size="11.5" font-weight="700" fill="#2d3142">每 1 小時跑 1 次</text>
+<rect x="16" y="132" width="68" height="24" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="92" y="148" font-size="12" font-weight="700" fill="#1d6fb8">168 次</text>
+
+<!-- Bar 3: daily = 7 -->
+<text x="16" y="178" font-size="11.5" font-weight="700" fill="#2d3142">每天 08:00 跑 1 次（建議）</text>
+<rect x="16" y="186" width="14" height="24" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+<text x="38" y="202" font-size="12" font-weight="700" fill="#2e7d32">7 次／週（整套實測僅約 5% 額度）</text>
+
+<text x="16" y="232" font-size="11" fill="#7a8ba3">註：Grok 聊天、Cursor 與 Bot 共用同一份每週額度。</text>
+</svg></div><figcaption>圖型：Bar Chart（橫向長條圖）——以片中精確數字對比三種定時頻率，每天一次比每五分鐘省下逾 96 倍喚醒次數。</figcaption></figure>
+
+<h2>原文金句</h2>
+<blockquote>「不然你不是僱了一個主管，而是花了額度，給自己買了一台佔著座位的傳話機器。」<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=155">02:35</a></blockquote>
+<p class="note">適合引用：設計多代理主管角色、強調必須加上品質檢查與退回機制時。</p>
+<blockquote>「定時任務真正的消耗，是觸發次數乘以對話長度。」<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=410">06:50</a></blockquote>
+<p class="note">適合引用：團隊排查 AI 自動化額度暴增、檢討排程頻率與對話長度時。</p>
+<blockquote>「你存一張信用卡進去，就等於給這群 Bot 全員發了一張附卡。」<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=546">09:06</a></blockquote>
+<p class="note">適合引用：提醒團隊評估共用環境與憑證保險庫的權限風險時。</p>
+
+<h2>怎麼開始</h2>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 296" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>Grok Bot 獲客小隊安全啟動決策流程圖</title>
+<desc>四個關鍵檢查點的安全啟動流程：訂閱方案確認、主管停機測試、草稿匣親眼驗收與失敗兩次即停規則。</desc>
+<rect width="340" height="296" fill="#fff"/>
+<text x="16" y="24" font-size="13" font-weight="700" fill="#2d3142">安全啟動決策流：先測煞車再上線</text>
+<text x="16" y="40" font-size="11" fill="#5b6b82">每個關卡沒過就不往下走，防止誤寄與燒額度</text>
+
+<!-- Step 1 -->
+<rect x="24" y="52" width="186" height="36" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="117" y="74" font-size="11.5" font-weight="700" fill="#2d3142" text-anchor="middle">1. 已訂 Premium（$30/月）？</text>
+<line x1="210" y1="70" x2="236" y2="70" stroke="#c0392b" stroke-width="1.2"/>
+<rect x="236" y="54" width="90" height="32" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1"/>
+<text x="281" y="74" font-size="11" fill="#c0392b" text-anchor="middle">否：Plus 無 Bot</text>
+
+<line x1="117" y1="88" x2="117" y2="108" stroke="#1d6fb8" stroke-width="1.4"/>
+<polygon points="113,106 117,112 121,106" fill="#1d6fb8"/>
+
+<!-- Step 2 -->
+<rect x="24" y="112" width="186" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="117" y="131" font-size="11.5" font-weight="700" fill="#1d6fb8" text-anchor="middle">2. 建主管＋壓三條底線</text>
+<text x="117" y="147" font-size="11" fill="#2d3142" text-anchor="middle">測「先別寄」有停住嗎？</text>
+<line x1="210" y1="134" x2="236" y2="134" stroke="#c0392b" stroke-width="1.2"/>
+<rect x="236" y="118" width="90" height="32" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1"/>
+<text x="281" y="138" font-size="11" fill="#c0392b" text-anchor="middle">否：重寫規則</text>
+
+<line x1="117" y1="156" x2="117" y2="176" stroke="#1d6fb8" stroke-width="1.4"/>
+<polygon points="113,174 117,180 121,174" fill="#1d6fb8"/>
+
+<!-- Step 3 -->
+<rect x="24" y="180" width="186" height="44" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="117" y="199" font-size="11.5" font-weight="700" fill="#2d3142" text-anchor="middle">3. 建兩員工＋小號連 Gmail</text>
+<text x="117" y="215" font-size="11" fill="#5b6b82" text-anchor="middle">親查狀態確為「草稿」？</text>
+<line x1="210" y1="202" x2="236" y2="202" stroke="#c0392b" stroke-width="1.2"/>
+<rect x="236" y="186" width="90" height="32" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1"/>
+<text x="281" y="206" font-size="11" fill="#c0392b" text-anchor="middle">否：找主管打回</text>
+
+<line x1="117" y1="224" x2="117" y2="244" stroke="#2e7d32" stroke-width="1.5"/>
+<polygon points="113,242 117,248 121,242" fill="#2e7d32"/>
+
+<!-- Step 4 -->
+<rect x="24" y="248" width="292" height="36" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+<text x="170" y="270" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle">4. 掛每日 08:00＋失敗 2 次即停＋Pages 看板</text>
+</svg></div><figcaption>圖型：Flowchart（決策流程圖）——把最容易出事的訂閱、停機煞車與草稿驗證設成必過閘門，通過再掛定時任務。</figcaption></figure>
+<ol>
+<li><strong>今天 30 分鐘（只做骨架與煞車測試）：</strong>確認帳號是 Premium（30 美元／月）以上 → 新建「主管」並貼上下方「給主管的要求」→ 立刻回它一句「先別寄，等我確認」。<strong>驗收標準：</strong>主管穩穩停在原地等你點頭、沒有擅自動作，骨架即通過<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=777">12:57</a>。</li>
+<li><strong>這週放進流程（上線找店與草稿流水線）：</strong>先用測試小帳號輸入「連接我的 Gmail」→ 貼上下方「建找店官」與全域記憶提示詞，再建文案官 → 跑出第一批 10 家後，逐項打勾三件驗收（□ 無連鎖店 □ 首句點出具體毛病 □ Gmail 確為「草稿」而非「已寄出」）。</li>
+<li><strong>跑順後加裝監控與備份：</strong>貼上下方「每日八點定時任務」與「Pages 獲客看板」提示詞，加上 Gmail 回信轉寄規則，並多建一個「記憶管家」備份設定。<strong>驗收標準：</strong>隔天早上打開看板看得到「上次跑完」時間，且整週額度消耗維持在可控水位。</li>
 </ol>
 
+<h3>片中畫面上的四組提示詞（可直接複製套用）</h3>
+<p class="note">以下依影片畫面出現的全文轉成台灣繁體中文；完整資料包須依講者片尾說明另行索取。</p>
+<div class="pt">
+<h3>1. 給主管的要求（建主管時第一則訊息）</h3>
+<p class="eg">你是我的主管。我做的是幫美國華人小店做網站和短影音的生意。以後我派的工作都交給你：先拆成幾步，分給對應的 Bot；大家做完，你要檢查交上來的東西，不合格就打回去重做，合格了再交給我。平時跟我匯報，幾十個字就夠，長的內容存成檔案。凡是花錢、對外發訊息、用我的名義說話的事，都要先等我同意。</p>
+<p class="note">畫面 <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=158">02:38</a>、<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=569">09:29</a>。</p>
+</div>
+<div class="pt">
+<h3>2. 請主管建找店官＋寫入全域記憶</h3>
+<p class="eg">幫我建一個找店官。在 Google 地圖上，找洛杉磯聖蓋博谷一帶的華人餐館和美容院，只要單店，不要連鎖。條件是評論一百則以上，但是沒有網站，或者網站用手機打不開。每家記下店名、地址、電話、網站、評分、評論數、有沒有公開的信箱，再寫一句為什麼適合找我們。找不到信箱，就寫沒有公開信箱，不要自己編。結果存進一個固定的表格，已經記過的不要重複。先找十家，等我看過格式再繼續。</p>
+<p class="eg"><strong>全域記憶補一句：</strong>記到全域記憶：我做的是幫洛杉磯聖蓋博谷的華人小店做網站和短影音，這支小隊只找洛杉磯的華人小店。</p>
+<p class="note">畫面 <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=177">02:57</a>（實戰若找不到信箱，可將條件改為「有網站但老舊或手機打不開」）。</p>
+</div>
+<div class="pt">
+<h3>3. 每天早上八點的定時任務</h3>
+<p class="eg">每天早上八點，讓找店官找十家新的店，文案官把草稿寫好。如果沒有新的店，就不用發訊息給我。文案官每跑完一次，在名單表裡記一行：日期、今天找了幾家、寫了幾封。同一個操作失敗兩次，就停下來問我，不要自己一直重試。</p>
+<p class="note">畫面 <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=425">07:05</a>；主管預設只排工作日，記得補一句「改成每天都跑，週末也跑」<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=394">06:34</a>。</p>
+</div>
+<div class="pt">
+<h3>4. Pages 獲客看板</h3>
+<p class="eg">做一個頁面，叫獲客看板。最上面一行，寫今天有幾封草稿在等我看、有幾家店家已經回覆、上次跑完的時間；下面放本週店家追蹤表。把已經回覆的店放到最上面，標成綠色。</p>
+<p class="note">畫面 <a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=458">07:38</a>、<a class="tc" href="https://www.bilibili.com/video/BV1k4yiziEp1?t=515">08:35</a>（開頭照畫面，後半依講者口述補齊）。</p>
+</div>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：子墨说AI〈Grok Bot 保姆級教學！從零搭建 AI 獲客小隊，自動找客戶、寫開發信（附全套提示詞）〉。</footer>
 </main></body></html>

@@ -456,112 +456,288 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p>matt palmer 和 Lauren Tan（poteto）都在 SpaceX SI 做 Grok Bot。這集直播，兩人想拆解近來爭議很大的「軟體工廠（software factory）」。Lauren 的結論很直接：工廠不是什麼神祕產品，就是「一個自動觸發條件（trigger）＋一個迴圈（loop）」。真正難的，是先讓那個迴圈值得信任。</p>
+<p class="lead">SpaceX SI 團隊的 matt palmer 與 Lauren Tan（poteto）在這場 92 分鐘直播裡，替近期炒得火熱的「軟體工廠（software factory）」去魅。兩人點破工廠既不是什麼神祕商品，也不是讓人去海灘度假的萬靈丹——說穿了就是「自動觸發條件（trigger）＋高信任迴圈（loop）」，真正的功夫全在把品質檢查往上推到確定性工具，並堅持先做出 85% 的產品再談自動化。</p>
+
 <h2>為什麼值得學</h2>
-<p>不管你寫不寫程式，只要開始讓 AI 代理替你做事，就會遇到同一個問題：它做的東西我敢不敢直接用？這集給的不是工具清單，而是一套判斷順序：先求品質、再談自動化；能用規則或程式自動檢查的，就不要每次靠人或靠一長串提示詞盯著。</p>
-<h2>你可以帶走的重點</h2>
-<h3>1. 工廠＝觸發條件＋迴圈 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:02</a></h3>
-<p>「觸發條件」是讓事情自動開始的那個事件，例如收到一封信、app 當掉、每天早上八點。「迴圈」是 AI 代理做事、檢查、發現問題、再修正的那一圈。兩個接在一起，就是大家說的工廠。用 Grok Bot 設一個例行任務（routine），讓它在某件事發生時啟動 AI 代理，你就已經有一座小工廠了。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 170" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">軟體工廠的組成</title>
-<desc id="d-lt1">自動觸發條件啟動一個由 AI 代理做事與檢查構成的迴圈</desc>
-<rect x="4" y="4" width="332" height="162" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<p>不論你是不是工程師，只要開始用 AI 代理跑重複任務，遲早會撞上同一個坑：越自動化，爛產出越多、token 燒越快。這場對談給你一套能立刻套用的排序心法——什麼時候該繼續手動、怎麼用「poteto 金字塔」省下最貴的 token 與人工審查、以及為什麼還沒找到使用者前千萬別急著蓋工廠。</p>
 
-<rect x="10" y="60" width="100" height="50" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="60" y="82" text-anchor="middle" font-size="14" fill="#1d6fb8">觸發條件</text>
-<text x="60" y="100" text-anchor="middle" font-size="12" fill="#5b6b82">信件、當機、排程</text>
-<path d="M110 85 H150" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah1)"/>
-<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="160" y="20" width="110" height="40" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="215" y="45" text-anchor="middle" font-size="13" fill="#2d3142">AI 代理做事</text>
-<rect x="160" y="110" width="110" height="40" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="215" y="135" text-anchor="middle" font-size="13" fill="#2d3142">檢查、找出問題</text>
-<path d="M270 40 H300 V130 H275" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah1)"/>
-<path d="M160 130 H140 V40 H155" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah1)"/>
-<text x="318" y="90" text-anchor="middle" font-size="12" fill="#7a8ba3">迴圈</text>
+<h2>核心洞見</h2>
 
-</svg></div><figcaption>觸發條件只負責「開始」，品質全看迴圈。</figcaption></figure>
+<div class="pt">
+<h3>1. 軟體工廠沒有那麼玄：它只是「觸發條件＋迴圈」，而且絕對不能把壞迴圈自動化（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">19:54</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">26:19</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:06</a>）</h3>
+<p>Lauren 一開始稱「軟體工廠」是「閃爍其詞的字眼（weasel word）」，因為這名詞讓外人誤以為要買昂貴套裝，或以為蓋完就能連提示詞（prompt）都不用下、跑去海灘喝雞尾酒。拆開看，工廠就兩塊：一個讓流程自動開跑的事件（收到信、app 當機、每天早上排程），加上一個 AI 代理「執行 → 驗證 → 修正」的迴圈。關鍵在於順序：如果迴圈還在產出濫作程式碼（slop），加上觸發條件只會把垃圾量產放大；只有當 AI 代理能自主驗證、接近一次做對（one-shot）時，才值得自動化。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>急著串接 webhook、排程與多代理流水線，以為先把自動化架起來品質就會跟著好。</li>
+  <li><strong>講者做法：</strong>先在手動迴圈裡把品質與自我驗證打磨到高信任，等不再需要全程盯梢才掛上觸發條件。</li>
+  <li><strong>代價：</strong>前期看似慢、缺乏炫目自動化展示，但免去每天清理大量 AI 濫作與白燒 token 的災難。</li>
+</ul>
+</div>
 
-<h3>2. 不要把壞的迴圈自動化 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">26:16</a></h3>
-<p>如果 AI 代理產出的東西還要你一一檢查、常常出錯，把它自動化只會讓你一次收到一千份爛成品，還浪費一堆 token。Lauren 用 T 恤工廠比喻：工廠做出來的 T 恤很爛時，該先解決品質，而不是產量。等 AI 代理能自己驗證、你不必全程盯著，才是加上自動觸發的時候。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">從低信任到工廠</title>
-<desc id="d-lt2">三個階段：人工驗證的低信任迴圈、AI 代理自己驗證的高信任迴圈、加上自動觸發的工廠</desc>
-<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>2. 審查越靠人類與文字規則越貴，要把護欄往上推到「零 token 的確定性檢查」（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">23:43</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">25:33</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">41:20</a>）</h3>
+<p>多數人遇到 AI 代理犯錯，第一反應是往提示詞或技能（skill）檔案裡多塞幾段文字叮嚀。Lauren 提醒，文字說明（prose）每次對話都要燒 token、還可能被忽略，人工審查更是最貴的工程師時薪。只要把反覆糾正的心智模型重構成更難用錯的介面，或寫進 linter、型別、CI 測試等靜態分析（static analysis），檢查就變成免費、機械式且 100% 確定性執行。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>每次 AI 犯錯就補寫一段長篇規則，最後靠工程師在審查時逐行救火。</li>
+  <li><strong>講者做法：</strong>沿著 poteto 金字塔往上移——先改架構與靜態分析，把問題永久移出人工審查清單。</li>
+  <li><strong>代價：</strong>當下要多花一點時間寫規則腳本或重構介面，換來往後數百次執行的零 token 穩定把關。</li>
+</ul>
+</div>
 
-<rect x="10" y="30" width="100" height="70" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="60" y="58" text-anchor="middle" font-size="14" fill="#c0392b">低信任</text>
-<text x="60" y="78" text-anchor="middle" font-size="12" fill="#5b6b82">人工逐一檢查</text>
-<rect x="120" y="30" width="100" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="170" y="58" text-anchor="middle" font-size="14" fill="#2e7d32">高信任</text>
-<text x="170" y="78" text-anchor="middle" font-size="12" fill="#5b6b82">AI 代理自己驗證</text>
-<rect x="230" y="30" width="100" height="70" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="280" y="58" text-anchor="middle" font-size="14" fill="#1d6fb8">工廠</text>
-<text x="280" y="78" text-anchor="middle" font-size="12" fill="#5b6b82">加上自動觸發</text>
-<path d="M60 100 V130 H160" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah2)"/>
-<path d="M170 100 V150 H270" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah2)"/>
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="110" y="124" text-anchor="middle" font-size="12" fill="#7a8ba3">先改善迴圈</text>
-<text x="220" y="170" text-anchor="middle" font-size="12" fill="#7a8ba3">信任夠了才自動化</text>
+<div class="pt">
+<h3>3. 還沒把產品出貨到 85% 前，別當「裝備黨（Buyhard）」急著蓋工廠（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:05:53</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:13:24</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:17:35</a>）</h3>
+<p>兩人借用網球新手一上來就買五千美元球拍、創作者還沒拍片就研究一週麥克風的例子，點出許多開發者把「蓋軟體工廠」當成拖延出貨的藉口。只要你做的東西是給人用的，人類品味與使用者回饋就無法外包。引用 Paul Graham 名言「去做無法規模化的事（do things that don't scale）」：先把東西做到 85% 推出去拿真實回饋，自動化前期只該用來縮短回饋迴圈，而不是提早蓋大工廠。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>追求 100% 完美與全自動流水線，花幾週打造「做事用的工具」卻遲遲沒給用戶看。</li>
+  <li><strong>講者做法：</strong>做到 85% 就出貨，先手動回應每則回饋，等重複工作真的多到處理不完再交給工廠。</li>
+  <li><strong>代價：</strong>初次亮相可能帶點不完美的尷尬感，但換來最快的真實市場訊號，不把時間浪費在沒人要的功能上。</li>
+</ul>
+</div>
 
-</svg></div><figcaption>大多數人卡在第一階段；跳過第二階段直接自動化，只會放大問題。</figcaption></figure>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 286" width="100%" role="img" aria-labelledby="t-mp1 d-mp1">
+<title id="t-mp1">從低信任迴圈到軟體工廠的狀態機</title>
+<desc id="d-mp1">狀態機圖。起點進入手動低信任迴圈，須通過自主驗證守衛才能進入高信任迴圈，再掛上自動觸發條件進入軟體工廠；若跳過驗證直接自動化會落入紅色放大濫作陷阱並退回重修。</desc>
+<rect x="4" y="4" width="332" height="278" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs>
+  <marker id="mp-ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 z" fill="#1d6fb8"/>
+  </marker>
+  <marker id="mp-ah1r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 z" fill="#c0392b"/>
+  </marker>
+</defs>
+<circle cx="28" cy="48" r="5" fill="#2d3142"/>
+<path d="M33 48 H52" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#mp-ah1)"/>
 
-<h3>3. poteto 金字塔：檢查越往上越便宜 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:26</a></h3>
-<p>Lauren 把讓 AI 代理更可信的方法排成倒金字塔：最上面是把程式碼本身設計好，接著是 lint、型別、測試這類自動檢查，再來是驗證，然後才是寫給 AI 代理看的規則與技能（skill），最下面是人工審查。越往下越貴：每條規則每次對話都要花 token，人工審查則要付工程師的時薪。所以能交給程式自動檢查的，就往上移。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 230" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">poteto 金字塔的成本</title>
-<desc id="d-lt3">五層方法由上而下成本遞增：程式碼庫、靜態分析、驗證、文字說明、人工審查</desc>
-<rect x="4" y="4" width="332" height="222" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<rect x="56" y="24" width="136" height="48" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="124" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">低信任手動迴圈</text>
+<text x="124" y="61" text-anchor="middle" font-size="11" fill="#5b6b82">人必須逐筆抓錯</text>
 
-<rect x="20" y="10" width="300" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="32" text-anchor="middle" font-size="13" fill="#1d6fb8">程式碼庫（好的設計、重構）</text>
-<rect x="45" y="52" width="250" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="74" text-anchor="middle" font-size="13" fill="#1d6fb8">靜態分析（lint、型別、測試）</text>
-<rect x="70" y="94" width="200" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="116" text-anchor="middle" font-size="13" fill="#1d6fb8">驗證</text>
-<rect x="95" y="136" width="150" height="34" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="170" y="158" text-anchor="middle" font-size="13" fill="#c0392b">規則、技能</text>
-<rect x="120" y="178" width="100" height="34" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="170" y="200" text-anchor="middle" font-size="13" fill="#c0392b">人工審查</text>
-<path d="M10 20 V205" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="20" y="225" font-size="12" fill="#7a8ba3">成本越來越高</text>
+<path d="M192 48 H216 V74" fill="none" stroke="#c0392b" stroke-width="1.4" marker-end="url(#mp-ah1r)"/>
+<rect x="206" y="78" width="118" height="58" rx="6" fill="#fdecea" stroke="#c0392b"/>
+<text x="265" y="99" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">直接自動化陷阱</text>
+<text x="265" y="116" text-anchor="middle" font-size="11" fill="#5b6b82">
+  <tspan x="265" dy="0">大量量產濫作</tspan>
+  <tspan x="265" dy="14">浪費 token</tspan>
+</text>
+<path d="M206 108 H172 V76" fill="none" stroke="#c0392b" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#mp-ah1r)"/>
 
-</svg></div><figcaption>上面三層不花 token；下面兩層「貴得要命」。</figcaption></figure>
+<path d="M116 72 V128" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#mp-ah1)"/>
+<text x="20" y="96" font-size="10.5" fill="#1d6fb8">
+  <tspan x="20" dy="0">[守衛] 能自我驗證</tspan>
+  <tspan x="20" dy="14">接近一次做對</tspan>
+</text>
 
-<h3>4. 量得到，才改得好 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">51:33</a></h3>
-<p>Lauren 舉修車廠為例：記下客人進門、跟櫃檯說到話、問題被診斷、車修好各花多久。有了這些數字，就知道哪個環節卡住，也能讓 Grok Bot 每天給你一份儀表板，發現「今天客人平均多等了 10 分鐘」。這就是可觀測性（observability）：自動化之前，先讓問題看得見。</p>
-<h3>5. 回饋越快，學得越快 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">56:24</a></h3>
-<p>學騎腳踏車幾天就會，因為一摔就知道哪裡錯；大學考試要兩、三個月後才知道自己不會。Matt 認為「品味」也是一種回饋迴圈（feedback loop）：多和品味好的人交流、看清楚好的樣子，再對照自己的輸入與輸出。讓 AI 代理像對五歲小孩那樣解釋任何概念，也是在縮短這個迴圈。</p>
-<h3>6. 先做產品，別先蓋工廠 <a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:14:40</a></h3>
-<p>兩人都說：產品還沒做出來，就不要想工廠，工廠只會讓你分心，就像花一個禮拜研究麥克風，最後發現內容品質根本沒差。引用 Paul Graham 的「去做無法規模化的事」：先手動回應每一則使用者回饋，等回饋多到處理不完，再把那條流程自動化。做到大約 85% 就分享出去，比追求完美更重要。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">產品與工廠的順序</title>
-<desc id="d-lt4">先推出產品取得回饋，回饋多了再自動化回饋迴圈</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<rect x="44" y="132" width="148" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="118" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">高信任可驗證迴圈</text>
+<text x="118" y="169" text-anchor="middle" font-size="11" fill="#2d3142">代理自測、不卡住人</text>
 
-<rect x="10" y="50" width="90" height="50" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="55" y="80" text-anchor="middle" font-size="13" fill="#1d6fb8">推出產品</text>
-<rect x="125" y="50" width="90" height="50" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="170" y="80" text-anchor="middle" font-size="13" fill="#2d3142">手動處理回饋</text>
-<rect x="240" y="50" width="90" height="50" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="285" y="80" text-anchor="middle" font-size="13" fill="#2d3142">再自動化</text>
-<path d="M100 75 H120" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah4)"/>
-<path d="M215 75 H235" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah4)"/>
-<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="170" y="130" text-anchor="middle" font-size="12" fill="#7a8ba3">回饋多到處理不完，才需要工廠</text>
+<path d="M118 180 V214" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#mp-ah1)"/>
+<text x="128" y="201" font-size="10.5" fill="#1d6fb8">[事件] 掛上 webhook／例行任務</text>
 
-</svg></div><figcaption>工廠是為產品服務的；沒有使用者回饋，工廠也無事可做。</figcaption></figure>
+<rect x="44" y="218" width="196" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+<text x="142" y="239" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">軟體工廠（觸發＋迴圈）</text>
+<text x="142" y="255" text-anchor="middle" font-size="11" fill="#2d3142">事件自動啟動、持續維護花園</text>
+
+<path d="M240 242 H292" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#mp-ah1)"/>
+<circle cx="306" cy="242" r="8" fill="none" stroke="#2e7d32" stroke-width="1.5"/>
+<circle cx="306" cy="242" r="4.5" fill="#2e7d32"/>
+</svg></div><figcaption>軟體工廠的狀態機升級路徑：未通過「自主驗證」守衛就跳向自動化，只會掉進量產濫作的紅色陷阱。</figcaption></figure>
+
+<h2>可套用的方法論／框架</h2>
+
+<h3>框架一：poteto 金字塔 v2——五層品質投資順序（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">24:22</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">39:26</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">41:20</a>）</h3>
+<p>當 AI 代理重複犯同一種錯時，依下列順序從上往下找解法，越上層越省錢、越可靠：</p>
+<ol>
+  <li><strong>第一層・程式碼庫與介面設計（0 token）：</strong>直接重構充滿地雷（foot gun）的 API 或範本，從源頭讓錯誤根本寫不出來（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">24:22</a>）。</li>
+  <li><strong>第二層・靜態分析（static analysis，0 token）：</strong>把重複糾正的心智模型（甚至像「影片少塞字、用畫面呈現」）轉成 linter、型別檢查與自動化測試（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">24:48</a>）。</li>
+  <li><strong>第三層・執行期與形式化驗證：</strong>讓 AI 代理自己能跑測試、看紀錄檔（log）重現問題並驗證成果，貫徹「永遠不要卡住人類（never block the human）」原則（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">25:46</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">54:22</a>）。</li>
+  <li><strong>第四層・規則與技能（文字說明）：</strong>只有無法機械化檢查的偏好與領域知識，才寫進規則檔或技能（skill），因為每次執行都消耗 token（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">25:33</a>）。</li>
+  <li><strong>第五層・人工審查（最昂貴）：</strong>把人類注意力留給品味、願景與高風險合併請求（PR）拍板，而不是抓低級格式或已知反模式（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">25:16</a>）。</li>
+</ol>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 296" width="100%" role="img" aria-labelledby="t-mp2 d-mp2">
+<title id="t-mp2">poteto 金字塔 v2：檢查越往上越便宜、越確定</title>
+<desc id="d-mp2">五層倒金字塔圖。從最上方最寬且零 token 的程式碼庫設計、靜態分析、執行期驗證，向下收窄到消耗 token 的規則技能與最昂貴的人工審查。</desc>
+<rect x="4" y="4" width="332" height="288" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="170" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">poteto 金字塔 v2（檢查盡量往上移）</text>
+
+<polygon points="18,36 322,36 300,80 40,80" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">1. 程式碼庫本身設計</text>
+<text x="170" y="71" text-anchor="middle" font-size="10.5" fill="#2d3142">移除地雷 API・0 token・最高確定性</text>
+
+<polygon points="40,84 300,84 278,128 62,128" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="170" y="103" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">2. 靜態分析（Static Analysis）</text>
+<text x="170" y="119" text-anchor="middle" font-size="10.5" fill="#5b6b82">Linter・型別・CI 測試・0 token</text>
+
+<polygon points="62,132 278,132 256,176 84,176" fill="#fff" stroke="#c5d0dc"/>
+<text x="170" y="151" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">3. 執行期與形式化驗證</text>
+<text x="170" y="167" text-anchor="middle" font-size="10.5" fill="#5b6b82">AI 代理自己重現並驗證成果</text>
+
+<polygon points="84,180 256,180 234,224 106,224" fill="#fdecea" stroke="#c0392b"/>
+<text x="170" y="199" text-anchor="middle" font-size="12" font-weight="600" fill="#c0392b">4. 規則與技能（文字說明）</text>
+<text x="170" y="215" text-anchor="middle" font-size="10.5" fill="#5b6b82">每次對話都耗 token</text>
+
+<polygon points="106,228 234,228 212,272 128,272" fill="#fdecea" stroke="#c0392b" stroke-width="1.4"/>
+<text x="170" y="247" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">5. 人工審查</text>
+<text x="170" y="263" text-anchor="middle" font-size="10.5" fill="#5b6b82">最昂貴・最後把關</text>
+</svg></div><figcaption>poteto 金字塔 v2：前三層不花 token 且確定性高，下兩層最貴；把檢查往上移就是最強的省錢與提質槓桿。</figcaption></figure>
+
+<h3>框架二：從可觀測性（observability）到自動觸發的三步接線（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:28</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">50:42</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">53:01</a>）</h3>
+<ul>
+  <li><strong>步驟 1・先把關鍵耗時與錯誤量化：</strong>無論是軟體當機率（如 10% 使用者閃退）或實體店的接客耗時，先讓系統記下數字並做成每日儀表板（dashboard）（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">50:42</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">53:01</a>）。</li>
+  <li><strong>步驟 2・給 AI 代理和人類一樣的除錯工具：</strong>讓代理能直接讀紀錄檔（log）與指標，不必凡事卡住等人類貼截圖（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">54:22</a>）。</li>
+  <li><strong>步驟 3・只對高信任流程掛上觸發條件（trigger）：</strong>透過 webhook、Cloudflare 異常規則或 Grok Bot 例行任務（routine）自動啟動代理重現、修補，再送交值班（on-call）人員審查 PR（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:57</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">50:42</a>）。</li>
+</ul>
+<p class="eg"><strong>常見誤區：</strong>把軟體工廠當成「一次蓋好就放著不管」的機器——Matt 提醒，工廠更像一座花園，環境、規則與測試都要持續修剪維護（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:28</a>）。</p>
+<p class="eg"><strong>適用邊界／反例：</strong>這套框架適用在「已經穩定重複發生、且有明確驗收訊號」的任務（如當機巡檢、異常端點排查、固定報表）；但若處於 0→1 探索期（連產品方向與客群都未驗證），或高度仰賴主觀美感與臨時創意的一次性專案，硬套工廠與靜態規則只會拖慢迭代，反而該先維持輕量手動、靠 85% 快速出貨換取回饋。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ul>
+  <li><strong>論證一：為什麼沒有可觀測性（observability）就談不上聰明的自動化</strong> <code>〔親身經驗〕</code><br>
+  前提：如果經營事業卻看不到各環節數字，就不知道哪裡有效、哪裡卡關（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">51:33</a>） → 推論：像修車廠一樣把進門、接待、診斷到完工時間數位化，bot 就能產出每日儀表板即時除錯（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">53:01</a>）；在工程實戰上，Matt 也用 Cloudflare 規則監控敏感端點，一有機器人異常掃描就自動喚醒雲端 AI 代理查紀錄檔（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:57</a>） → 結論：可觀測性是工廠的眼睛，先量得到，自動觸發才能對準真問題。</li>
+  <li><strong>論證二：為什麼「品味」與產品力不是天賦，而是回饋迴圈（feedback loop）的速度</strong> <code>〔親身經驗〕</code><br>
+  前提：多數人幾天就學會騎腳踏車，因為一傾斜立刻摔倒修正；大學修課卻要兩三個月考試拿 D 才發現自己不會（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">56:24</a>） → 推論：培養品味與做產品一樣，靠的是跟高品味社群交流判斷、早點把半成品放到真實使用者面前縮短回饋週期（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">58:35</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:17:35</a>） → 結論：前期任何自動化投資都該服務於「縮短回饋時間」，而非追求炫技架構。</li>
+  <li><strong>論證三：為什麼「先蓋工廠」常淪為逃避出貨的裝備黨（Buyhard）行為</strong> <code>〔產業歷史〕</code><br>
+  前提：就像網球新手買五千美元球拍、創作者花一週研究麥克風最後卻發現對內容品質毫無差別（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:05:53</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:12:43</a>） → 推論：印證矽谷創投家 Paul Graham「去做無法規模化的事」與「第一次發表不覺得丟臉就等太久了」的經驗法則（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:14:40</a>） → 結論：先用 85% 標準持續出貨，等真實回饋湧入再針對瓶頸建造小工廠。</li>
+</ul>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 276" width="100%" role="img" aria-labelledby="t-mp3 d-mp3">
+<title id="t-mp3">三大證據支線樹狀圖：為何先做產品與可觀測性</title>
+<desc id="d-mp3">由上而下正交樹狀圖。根節點為先建品質與短回饋迴圈再蓋工廠，分出三條證據分支：可觀測性、快速回饋練品味、避開裝備黨 Buyhard。</desc>
+<rect x="4" y="4" width="332" height="268" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs>
+  <marker id="mp-ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 z" fill="#1d6fb8"/>
+  </marker>
+</defs>
+<rect x="52" y="16" width="236" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">先有可觀測品質與短回饋</text>
+<text x="170" y="52" text-anchor="middle" font-size="11" fill="#2d3142">再談規模化軟體工廠</text>
+
+<path d="M170 60 V82" fill="none" stroke="#1d6fb8" stroke-width="1.5"/>
+<path d="M62 82 H278" fill="none" stroke="#1d6fb8" stroke-width="1.5"/>
+<path d="M62 82 V102" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#mp-ah3)"/>
+<path d="M170 82 V102" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#mp-ah3)"/>
+<path d="M278 82 V102" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#mp-ah3)"/>
+
+<rect x="14" y="106" width="96" height="150" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="62" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">可觀測性</text>
+<line x1="26" y1="138" x2="98" y2="138" stroke="#e5e5e5"/>
+<text x="62" y="158" text-anchor="middle" font-size="11" fill="#5b6b82">
+  <tspan x="62" dy="0">修車廠計時</tspan>
+  <tspan x="62" dy="16">每日儀表板</tspan>
+  <tspan x="62" dy="18">Cloudflare</tspan>
+  <tspan x="62" dy="16">異常觸發代理</tspan>
+</text>
+<text x="62" y="242" text-anchor="middle" font-size="10" fill="#7a8ba3">親身經驗 48:57</text>
+
+<rect x="122" y="106" width="96" height="150" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="170" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">短回饋練品味</text>
+<line x1="134" y1="138" x2="206" y2="138" stroke="#e5e5e5"/>
+<text x="170" y="158" text-anchor="middle" font-size="11" fill="#5b6b82">
+  <tspan x="170" dy="0">騎車數天學會</tspan>
+  <tspan x="170" dy="16">考試數月才知</tspan>
+  <tspan x="170" dy="18">早出貨收回饋</tspan>
+  <tspan x="170" dy="16">縮短學習迴圈</tspan>
+</text>
+<text x="170" y="242" text-anchor="middle" font-size="10" fill="#7a8ba3">親身經驗 56:24</text>
+
+<rect x="230" y="106" width="96" height="150" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="278" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">避開裝備黨</text>
+<line x1="242" y1="138" x2="314" y2="138" stroke="#e5e5e5"/>
+<text x="278" y="158" text-anchor="middle" font-size="11" fill="#5b6b82">
+  <tspan x="278" dy="0">五千美元球拍</tspan>
+  <tspan x="278" dy="16">研究麥克風</tspan>
+  <tspan x="278" dy="18">做到 85% 出貨</tspan>
+  <tspan x="278" dy="16">不做無用規模</tspan>
+</text>
+<text x="278" y="242" text-anchor="middle" font-size="10" fill="#7a8ba3">產業歷史 1:14:40</text>
+</svg></div><figcaption>三條實證支線共同指向同一核心：可觀測性決定代理看得到什麼、短回饋決定團隊學得多快、85% 出貨避免陷入裝備黨內耗。</figcaption></figure>
+
+<h2>原文金句</h2>
+<p class="note">註：本片本機已無英文逐字稿存檔，下列金句 100% 忠實摘自第一頁逐字稿譯文並保留原片確鑿英文術語，不另行回譯英文整句。</p>
+
+<blockquote>
+<p>「我們在講軟體工廠。說穿了，它真的就只是一個自動觸發（automated trigger），去啟動某種迴圈（loop）。如果你的迴圈（loop）不好，就應該先修好，再開始自動化。」</p>
+<p class="note">— Lauren Tan（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">48:06</a>）</p>
+</blockquote>
+<p class="note">適合引用：替團隊破除「軟體工廠」名詞焦慮時。</p>
+
+<blockquote>
+<p>「這個金字塔刻意畫成這樣，是因為文字說明（prose），也就是規則和技能（skill），以及人工審查，是 AI 代理迴圈（loop）裡最貴的部分。所以你要往上移。」</p>
+<p class="note">— Lauren Tan（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">25:33</a>）</p>
+</blockquote>
+<p class="note">適合引用：說服團隊把規範寫成 linter 而非長提示詞時。</p>
+
+<blockquote>
+<p>「如果我有一個 webhook 把脈絡（context）餵進我的 AI 代理，而我的 AI 代理很爛，一直寫出濫作程式碼（slop），那什麼都不會變好。」</p>
+<p class="note">— matt palmer（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">28:19</a>）</p>
+</blockquote>
+<p class="note">適合引用：制止團隊把不穩定流程貿然全自動化時。</p>
+
+<blockquote>
+<p>「如果你還在做產品，我會說根本不要想工廠，工廠會讓你分心。……你能投入在自動化的部分，應該是用來優化你的回饋迴圈（feedback loop）。」</p>
+<p class="note">— Lauren Tan（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:17:35</a>）</p>
+</blockquote>
+<p class="note">適合引用：提醒 0→1 團隊別沉迷造工具而忘記出貨時。</p>
 
 <h2>怎麼開始</h2>
-<ul>
-<li>挑一件你每週都請 AI 代理做的事，先手動做幾次，記下它最常出錯的地方。</li>
-<li>把最常出錯的那一點，改寫成一個可以自動檢查的規則或腳本，例如固定範本、固定格式檢查，不要只靠一長段提示詞提醒。</li>
-<li>等連續幾次都不用你修，再到 Grok Bot 設一個例行任務（routine），讓它在固定時間或某個事件發生時自動跑。</li>
-<li>替這件事找一個數字（花多久、錯幾次），每週看一次，數字變好再往下一件事走。</li>
-</ul>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 226" width="100%" role="img" aria-labelledby="t-mp4 d-mp4">
+<title id="t-mp4">四周打造個人小工廠節奏時間軸（譯者補充）</title>
+<desc id="d-mp4">水平時間軸圖。依序標示第 1 週手動找錯、第 2 週高頻錯誤轉自動檢查、第 3 週連續免修才掛觸發條件、第 4 週每週檢視核心指標。</desc>
+<rect x="4" y="4" width="332" height="218" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="170" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="#5b6b82">四階段落地節奏〔譯者補充〕</text>
+
+<line x1="24" y1="116" x2="316" y2="116" stroke="#5b6b82" stroke-width="1.5"/>
+
+<circle cx="52" cy="116" r="5" fill="#1d6fb8"/>
+<line x1="52" y1="111" x2="52" y2="86" stroke="#1d6fb8" stroke-width="1.2"/>
+<rect x="14" y="40" width="96" height="46" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="62" y="59" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">W1 手動找錯</text>
+<text x="62" y="75" text-anchor="middle" font-size="10.5" fill="#5b6b82">記錄高頻失誤</text>
+
+<circle cx="130" cy="116" r="5" fill="#1d6fb8"/>
+<line x1="130" y1="121" x2="130" y2="146" stroke="#1d6fb8" stroke-width="1.2"/>
+<rect x="76" y="146" width="112" height="46" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="132" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">W2 往上移檢查</text>
+<text x="132" y="181" text-anchor="middle" font-size="10.5" fill="#2d3142">轉成 lint／腳本</text>
+
+<circle cx="212" cy="116" r="6" fill="#1d6fb8"/>
+<line x1="212" y1="110" x2="212" y2="86" stroke="#1d6fb8" stroke-width="1.2"/>
+<rect x="158" y="40" width="112" height="46" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="214" y="59" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">W3 掛觸發條件</text>
+<text x="214" y="75" text-anchor="middle" font-size="10.5" fill="#5b6b82">連 3 次免修再啟</text>
+
+<circle cx="288" cy="116" r="5" fill="#2e7d32"/>
+<line x1="288" y1="121" x2="288" y2="146" stroke="#2e7d32" stroke-width="1.2"/>
+<rect x="214" y="146" width="112" height="46" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+<text x="270" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">W4 追蹤指標</text>
+<text x="270" y="181" text-anchor="middle" font-size="10.5" fill="#2d3142">週看耗時與錯率</text>
+</svg></div><figcaption>四週落地節奏〔譯者補充〕：照「手動找錯 → 檢查上移 → 掛觸發條件 → 追蹤指標」推進，避免一開始就過度設計。</figcaption></figure>
+
+<ol>
+  <li><strong>今天 10 分鐘：做一次「高頻錯誤盤點」，挑出一條往上移到金字塔上層（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">24:48</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">41:20</a>）</strong><br>
+  <strong>具體動作：</strong>回想過去一週你重複糾正 AI 代理超過 3 次的同一種錯誤，直接貼給 AI 請它幫你改成自動化檢查腳本或固定範本，而不是再加一句提醒。<br>
+  <strong>可直接複製的提示詞：</strong><code>我在過去一週重複糾正你這件事：[填入高頻錯誤，例如輸出格式缺欄位／API 漏檢查]。請不要只幫我改提示詞，請依 poteto 金字塔往上移的原則，幫我寫一個 0 token 的確定性檢查腳本（或 lint 規則／驗證指令），讓你在交件前先自己跑完、失敗就自己修。</code><br>
+  <strong>驗收標準：</strong>產出至少 1 支可獨立執行的檢查腳本或範本檢查指令，並實際抓出一次刻意製造的錯誤。</li>
+
+  <li><strong>這週放進流程：用「自動化放行二元檢查表」決定能不能設例行任務（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">29:25</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">54:22</a>）</strong><br>
+  <strong>具體動作：</strong>準備把某項每週工作設成 Grok Bot 例行任務（routine）或 webhook 前，先手動跑 3 輪並逐條打勾；只要有一項未過，就留在手動迴圈繼續修品質。<br>
+  <strong>可直接照勾的檢查表：</strong><br>
+  □ 最近連續 3 次執行，AI 代理都能自行驗證成果、幾乎不需要我人工大幅修改？<br>
+  □ 我已經把除錯需要的紀錄檔（log）或驗證工具交給代理，不會半路卡住等我？<br>
+  □ 這件事已經有真實使用者或固定週期需求，不是我還沒出貨前的「裝備黨（Buyhard）」分心？<br>
+  <strong>驗收標準：</strong>3 題全勾才開啟自動觸發；否則寫下卡關的單一瓶頸，先修完再測一輪。</li>
+
+  <li><strong>下週建立單一可觀測性指標＋85% 出貨節奏〔譯者補充〕（<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">53:01</a>、<a class="tc" href="https://x.com/mattyp/status/2131403649116979420">1:13:24</a>）</strong><br>
+  <strong>具體動作：</strong>替這座小工廠挑 1 個核心數字（例如每週失敗次數、平均耗時、或需要人工介入的比例），設定每週固定自動回報一次；同時替手邊的新功能定一個「85% 即可出貨」的截止時間。<br>
+  <strong>驗收標準：</strong>連續兩週收到可觀測性數字回報，且至少完成 1 次不追求完美、直接收集真實回饋的 85% 出貨。</li>
+</ol>
 
 </div>
+
 <footer>繁體中文翻譯，僅供個人閱讀。原片：matt palmer（@mattyp），來賓 Lauren Tan（@poteto）〈A discussion on software factories with @poteto〉。</footer>
 </main></body></html>

@@ -242,113 +242,281 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">YouTuber Danny Why 找到一個不露臉頻道 Zenn：一個月只發 12 支影片，就有 1,400 萬觀看，影片畫面全是「畫得很爛」的簡筆塗鴉。他示範怎麼用 Claude Code 加上 Higgsfield 的技能（skill），把「腳本 → 旁白（voiceover） → 時間戳記（timestamp） → 每個時間戳記（timestamp）一張圖 → 剪輯」串成一條流程，在 20 分鐘左右做出同樣風格的影片。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 178" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">從腳本到成片的五個步驟</title>
-<desc id="d-lt1">五個由上而下排列的步驟：寫腳本、錄旁白、TurboScribe 轉錄取得時間戳記、Claude Code 透過 Higgsfield 每個時間戳記產生一張圖、在剪輯軟體照檔名排上時間軸。第三步時間戳記以藍色強調，是串起整條流程的關鍵。</desc>
-<rect x="4" y="4" width="332" height="170" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="10" y="6" width="320" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="22" y="24" fill="#2d3142" font-size="12">① 寫腳本（AI、請人或自己寫）</text>
-<rect x="10" y="40" width="320" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="22" y="58" fill="#2d3142" font-size="12">② 錄旁白（自己錄，或找 Fiverr）</text>
-<rect x="10" y="74" width="320" height="26" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="22" y="92" fill="#1d6fb8" font-size="12" font-weight="700">③ TurboScribe 轉出時間戳記</text>
-<rect x="10" y="108" width="320" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="22" y="126" fill="#2d3142" font-size="12">④ Claude Code 每段一張圖</text>
-<rect x="10" y="142" width="320" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="22" y="160" fill="#2d3142" font-size="12">⑤ 照檔名把圖排上時間軸</text>
-
-</svg></div><figcaption>整條流程，時間戳記是串起前後的關鍵（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">03:50</a>–<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">13:02</a>）</figcaption></figure>
-
+<p class="lead">YouTuber Danny Why 拆解不露臉（faceless）頻道 Zenn 的爆紅公式——12 支極簡塗鴉影片在一個月內拿下 1,400 萬觀看——並示範如何用 Claude Code 串接 Higgsfield 技能（skill），把「腳本 → 旁白（voiceover） → 時間戳記（timestamp） → 批次產圖 → 時間軸剪輯」壓縮到約 20 分鐘完成。</p>
+<p>整支片真正可複製的精華，不在「月入 61,000 美元」的第三方估算數字，而在一套把「時間戳記（timestamp）」同時當成 AI 產圖清單與本機檔案命名座標的自動化思維，讓最耗時的對拍剪輯變成照檔名拉長度。</p>
+<p class="note">補充說明：片中 Zenn 的月入 61,000 美元為 vidIQ 估算、兩個月 10 萬美元為講者推估，均非講者自身實績且未另查證。</p>
 
 <h2>為什麼值得學</h2>
-<p>這支影片真正有用的不是「月入六萬美元」這個數字（那是 vidIQ 的估算，講者也沒有公開自己的成績），而是一個可以搬到別處的想法：先把旁白（voiceover）轉成帶時間的文字，再讓 AI 依時間「一段一張圖」地產生畫面，對畫面這件最花時間的事就幾乎不用人工。這個做法不只適合 YouTube，任何「旁白（voiceover）配圖」的影片，例如教學、說故事、簡報解說，都用得上。</p>
-<p class="note">影片標題與轉載貼文強調的收入，是第三方工具對別人頻道的估算，不是講者的實際收入，本頁未另查證。</p>
+<p>多數人用 AI 做配圖影片（教學、說故事、簡報解說）時，最卡的不是生成圖片本身，而是「每張圖畫風亂跳」加上「下載幾十張圖後還要邊聽旁白（voiceover）邊手動對秒數」。看完這支片能拿到三個直接省時的方法：</p>
+<ul>
+  <li><strong>用時間戳記（timestamp）打通前後段</strong>：一次轉錄，同時解決「該產幾張圖」「每張畫什麼」與「剪片時擺在哪一秒」。</li>
+  <li><strong>用一段主提示詞（master prompt）鎖死畫風</strong>：不靠精美 3D，靠明確的「要什麼＋不要什麼」讓批次產出的上百張圖看起來出自同一頻道。</li>
+  <li><strong>把重複下載與改名全交給 AI 代理</strong>：透過命令列工具（CLI）與技能（skill）批次落地本機，把剪片工時從數小時降到約 10 分鐘。</li>
+</ul>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 爛畫風也能紅：關鍵是「圖換得很快」</h3>
-<p>講者點開 Zenn 的影片給大家看：畫面就是一張張像用小畫家（MS Paint）隨手畫的圖，但幾乎每兩三秒就換一張（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">09:07</a>）。觀眾跟著旁白（voiceover）一直有新東西看，就不會覺得單調。換句話說，這種影片拚的不是畫功，而是「旁白（voiceover）講到哪，畫面就跟到哪」。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 118" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">精緻少圖與簡陋多圖的對照</title>
-<desc id="d-lt2">上排紅框：精緻插圖，但一張撐很久，畫面停滯。下排綠框：簡陋塗鴉，但每兩到三秒換一張，畫面一直有變化。</desc>
-<rect x="4" y="4" width="332" height="110" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>1. 畫得像小畫家也能破百萬觀看：真正留住觀眾的是「每兩三秒換圖」的視覺節奏（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">09:07</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">09:21</a>）</h3>
+<p>點開 Zenn 的熱門影片，畫面只是一張張像用 MS Paint 隨手畫出的極簡塗鴉，甚至略顯粗糙，但關鍵在於圖片數量極大——幾乎每兩三秒就跟著旁白（voiceover）換一張新圖（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">09:07</a>）。觀眾一路都有新畫面可看，就不會分心跳出，這讓影片競爭的焦點從「單張畫功」轉移到「視覺切換密度與同步感」。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>花大量時間追求精緻 3D、電影感打光，結果一張圖撐十幾秒，產速慢又容易讓觀眾看膩。</li>
+  <li><strong>講者做法：</strong>刻意鎖定極簡新手塗鴉風格，把力氣放在讓每個時間戳記（timestamp）都有一張專屬對應畫面。</li>
+  <li><strong>代價：</strong>放棄視覺華麗度，換來極高的畫風一致性、低生成失敗率與每兩三秒換圖的高頻留存。</li>
+</ul>
+</div>
 
-<rect x="10" y="8" width="320" height="46" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="22" y="28" fill="#c0392b" font-size="12" font-weight="700">精緻插圖、一張撐很久</text>
-<text x="22" y="46" fill="#5b6b82" font-size="11">畫面停住，觀眾容易滑走</text>
-<rect x="10" y="64" width="320" height="46" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="22" y="84" fill="#2e7d32" font-size="12" font-weight="700">簡陋塗鴉、每 2–3 秒換一張</text>
-<text x="22" y="102" fill="#5b6b82" font-size="11">畫面一直跟著旁白在變</text>
+<div class="pt">
+<h3>2. 檔名就是時間軸（timeline）座標：把「邊聽邊對拍」變成「看數字排積木」（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">05:20</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">10:13</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">11:54</a>）</h3>
+<p>講者不直接把純文字腳本丟給 Claude，而是先錄完旁白（voiceover）丟進 TurboScribe 轉出帶時間戳記（timestamp）的逐字稿（0:00、0:07、0:15、0:23……），最後再叫 Claude Code 把生成的圖下載到本機並「以對應時間戳記（timestamp）命名」（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">05:20</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">10:13</a>）。進剪輯軟體後根本不必反覆重聽音檔，只要把 0:00 那張拉到 0:07、0:07 那張拉到 0:15，剪一支片只要約 10 分鐘（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">11:54</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">12:37</a>）。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>網頁上一張張手動點下載，拿到一堆亂碼檔名後，進剪輯軟體邊聽旁白（voiceover）邊苦對秒數。</li>
+  <li><strong>講者做法：</strong>全程用同一份時間戳記（timestamp）當唯一索引，從產圖清單一路貫穿到本機檔名。</li>
+  <li><strong>代價：</strong>多了「先錄音再轉錄」的一步，換來徹底免去數小時人工對拍與改名的苦工。</li>
+</ul>
+</div>
 
-</svg></div><figcaption>Zenn 的祕訣：簡單的圖、大量的圖（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">09:07</a>）</figcaption></figure>
+<div class="pt">
+<h3>3. 寧可多花幾分鐘錄真人旁白，也別拿 AI 配音去賭營利資格（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:18</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:34</a>）</h3>
+<p>雖然畫面與批次下載都高度交給 AI，但講者在旁白（voiceover）這關刻意踩煞車：他明確表示已停用 ElevenLabs，因為近期看到許多使用該工具的頻道被 YouTube 取消營利（demonetized），改為自己對麥克風錄音；若不擅長英文或怕開口，則建議到 Fiverr 找真人配音員代錄（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:18</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:34</a>）。這提醒所有自動化創作者：平台政策風險最高的環節，應該留給真人。</p>
+</div>
 
+<h2>可套用的方法論／框架</h2>
 
-<h3>2. 時間戳記是整條流程的骨架</h3>
-<p>講者不直接把腳本丟給 Claude，而是先把錄好的旁白（voiceover）上傳到 TurboScribe 轉成文字。原因是轉錄結果會附上時間戳記（timestamp）：0 秒、7 秒、15 秒、23 秒……每一句話何時開始都清清楚楚（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">05:20</a>）。有了這張「時間表」，AI 才知道每張圖該對應哪一句、該出現在哪一秒。就像幫一首歌寫好每句歌詞的開始時間，之後配畫面就有了依據。</p>
+<h3>框架一：跨工具四段式「時間戳記驅動」配圖影片管線</h3>
+<p><strong>適用情境：</strong>製作不露臉知識型 YouTube 影片、課程解說或說故事短片，想讓大量配圖精準對上旁白（voiceover）節奏時（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">03:50</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:41</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">07:40</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">11:54</a>）。</p>
+<ol>
+  <li><strong>創作者：備腳本＋錄真人旁白（voiceover）</strong>：依利基（niche）寫好腳本並親自錄音（或交給真人配音），先固定最終語速與停頓（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">03:50</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:18</a>）。</li>
+  <li><strong>TurboScribe：轉錄產出時間戳記（timestamp）骨架</strong>：利用每天三次免費轉錄額度，把音檔轉成標有 0:00、0:07、0:15 等起始秒數的文字稿（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:41</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">05:20</a>）。</li>
+  <li><strong>Claude Code＋Higgsfield 技能（skill）：批次產圖＋本機改名下載</strong>：透過終端機（terminal）裝好 Higgsfield 命令列工具（CLI）與技能（skill），貼入主提示詞（master prompt）＋時間戳記腳本，自動批次產圖後，再指令它下載至本機並以時間戳記命名（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">02:53</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">07:40</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">10:13</a>）。</li>
+  <li><strong>創作者：時間軸（timeline）照檔名拉長度</strong>：整批拖進剪輯軟體，每張圖從自己檔名的秒數拉到下一張的秒數，約 10 分鐘完成同步剪輯（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">11:54</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">12:37</a>）。</li>
+</ol>
+<p><strong>常見誤區：</strong>沒先測試一小段就一次貼整份長腳本，結果畫風不如預期、浪費大量產圖額度（講者示範時先切 38 張測試，<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">07:17</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">08:09</a>）。</p>
 
-<h3>3. 一段主提示詞，管住數量和畫風</h3>
-<p>講者用一段固定的主提示詞（master prompt），後面貼上帶時間戳記（timestamp）的腳本。裡面最重要的兩件事：第一，「腳本裡每個時間戳記（timestamp）產生一張圖」，數量就自動對上（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:09</a>）；第二，詳細規定畫風，例如白底、粗黑線、圓頭火柴人、不要 3D、不要電影感打光（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:41</a>）。風格寫得越具體，每張圖看起來越像同一個頻道。講者也說，這段提示詞（prompt）可以自己寫，或請 ChatGPT、Claude 幫你寫（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">07:02</a>）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">主提示詞的兩個部分</title>
-<desc id="d-lt3">左框是數量規則：每個時間戳記一張圖。右框是風格規則：白底、粗黑線、火柴人、不要 3D。兩框下方合併為一致又對得上旁白的整批圖片，左框以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 268" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>三泳道時間戳記驅動影片自動化管線圖</title>
+  <desc>泳道圖（Swimlane）分為創作者、TurboScribe 與 Claude Code 加 Higgsfield 三條泳道，展示時間戳記如何跨工具交接，把剪片時間壓到約 10 分鐘。</desc>
+  <rect x="0" y="0" width="340" height="268" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">三泳道自動化管線：時間戳記貫穿交接</text>
+  <!-- Lane 1: 創作者 -->
+  <rect x="12" y="34" width="316" height="70" rx="6" fill="#fafafa" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="20" y="49" fill="#5b6b82" font-size="10" font-weight="700">創作者</text>
+  <rect x="20" y="56" width="116" height="38" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="78" y="72" text-anchor="middle" fill="#2d3142" font-size="11" font-weight="600">
+    <tspan x="78" dy="0">1. 寫腳本＋錄音</tspan>
+    <tspan x="78" dy="15" fill="#5b6b82" font-weight="400">真人旁白避限流</tspan>
+  </text>
+  <rect x="200" y="56" width="120" height="38" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="260" y="72" text-anchor="middle" fill="#2e7d32" font-size="11" font-weight="700">
+    <tspan x="260" dy="0">4. 照檔名排時間軸</tspan>
+    <tspan x="260" dy="15" fill="#2d3142" font-weight="400">約 10 分鐘同步剪完</tspan>
+  </text>
+  <!-- Lane 2: TurboScribe -->
+  <rect x="12" y="114" width="316" height="62" rx="6" fill="#fafafa" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="20" y="129" fill="#1d6fb8" font-size="10" font-weight="700">TurboScribe</text>
+  <rect x="86" y="134" width="168" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="170" y="155" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="700">2. 轉出時間戳記逐字稿</text>
+  <!-- Lane 3: Claude Code + Higgsfield -->
+  <rect x="12" y="186" width="316" height="70" rx="6" fill="#fafafa" stroke="#e5e5e5" stroke-width="1"/>
+  <text x="20" y="201" fill="#5b6b82" font-size="10" font-weight="700">Claude Code＋Higgsfield</text>
+  <rect x="20" y="208" width="138" height="38" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="89" y="224" text-anchor="middle" fill="#2d3142" font-size="11" font-weight="600">
+    <tspan x="89" dy="0">3a. 主提示詞批次產圖</tspan>
+    <tspan x="89" dy="15" fill="#5b6b82" font-weight="400">1 時間戳 ＝ 1 張圖</tspan>
+  </text>
+  <rect x="184" y="208" width="136" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="252" y="224" text-anchor="middle" fill="#1d6fb8" font-size="11" font-weight="700">
+    <tspan x="252" dy="0">3b. 下載並改時間戳檔名</tspan>
+    <tspan x="252" dy="15" fill="#2d3142" font-weight="400">0:00、0:07、0:15…</tspan>
+  </text>
+  <!-- Straight orthogonal handoff arrows (zero text crossings) -->
+  <!-- 1 -> 2 -->
+  <line x1="112" y1="94" x2="112" y2="130" stroke="#1d6fb8" stroke-width="1.4"/>
+  <polygon points="108,127 116,127 112,134" fill="#1d6fb8"/>
+  <!-- 2 -> 3a -->
+  <line x1="150" y1="168" x2="150" y2="204" stroke="#1d6fb8" stroke-width="1.4"/>
+  <polygon points="146,201 154,201 150,208" fill="#1d6fb8"/>
+  <!-- 3a -> 3b -->
+  <line x1="158" y1="227" x2="180" y2="227" stroke="#5b6b82" stroke-width="1.4"/>
+  <polygon points="177,223 177,231 184,227" fill="#5b6b82"/>
+  <!-- 3b -> 4 -->
+  <line x1="280" y1="208" x2="280" y2="98" stroke="#2e7d32" stroke-width="1.4"/>
+  <polygon points="276,101 284,101 280,94" fill="#2e7d32"/>
+</svg></div><figcaption>三泳道分工與交接：只要時間戳記貫穿 TurboScribe、產圖提示詞與本機檔名，最耗時的人工對拍就能直接歸零。</figcaption></figure>
 
-<rect x="10" y="8" width="150" height="70" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="22" y="30" fill="#1d6fb8" font-size="12" font-weight="700">數量規則</text>
-<text x="22" y="50" fill="#2d3142" font-size="11">每個時間戳記</text>
-<text x="22" y="66" fill="#2d3142" font-size="11">產生一張圖</text>
-<rect x="180" y="8" width="150" height="70" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="192" y="30" fill="#2d3142" font-size="12" font-weight="700">風格規則</text>
-<text x="192" y="50" fill="#2d3142" font-size="11">白底、粗黑線、火柴人</text>
-<text x="192" y="66" fill="#2d3142" font-size="11">不要 3D、不要電影感</text>
-<path d="M85 78 V96 H255 V78" fill="none" stroke="#7a8ba3"/>
-<path d="M170 96 V108" fill="none" stroke="#7a8ba3" marker-end="url(#ah3)"/>
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="40" y="112" width="260" height="30" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="170" y="132" fill="#2d3142" font-size="12" text-anchor="middle">風格一致、對得上旁白的整批圖</text>
+<h3>框架二：主提示詞（Master Prompt）三層約束包覆法</h3>
+<p><strong>適用情境：</strong>需要 AI 代理一口氣批次產生數十至上百張配圖，既不能漏張數、又不能中途風格跑偏時（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:09</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:41</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">10:13</a>）。</p>
+<ol>
+  <li><strong>外層（任務與數量鎖）</strong>：開宗明義規定「仔細閱讀腳本，每個時間戳記（timestamp）各產生一張圖」，連範例秒數（0 秒、3 秒、7 秒……）一起寫進規則，確保張數一對一對齊（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:09</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:21</a>）。</li>
+  <li><strong>中層（正反面畫風鎖）</strong>：同時寫清「正面規格」（像 MS Paint 畫的極簡新手塗鴉、白底、粗而不均的黑線、圓頭火柴人）與「負面排除」（不要 3D、不要電影感打光），把生成模型鎖死在單一頻道視覺裡（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:41</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:58</a>）。</li>
+  <li><strong>內層（本機檔名索引鎖）</strong>：產完圖後明確指令下載至本機資料夾，並以對應時間戳記（timestamp）為檔名，把線上素材直接轉成可排進剪輯軟體的結構化資產（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">10:13</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">11:05</a>）。</li>
+</ol>
+<p><strong>常見誤區：</strong>只寫「畫得可愛一點」這類抽象形容詞，沒寫負面排除項，導致同一支片一半像繪本、一半像 3D 渲染。</p>
 
-</svg></div><figcaption>主提示詞＝數量規則＋風格規則（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:09</a>–<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">07:02</a>）</figcaption></figure>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 242" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>主提示詞三層約束巢狀邊界圖</title>
+  <desc>巢狀邊界圖（Nested Containment）由外而內呈現主提示詞的數量規則、正反面畫風規格，以及最內層的時間戳記本機檔名索引。</desc>
+  <rect x="0" y="0" width="340" height="242" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">主提示詞三層約束：鎖住張數、畫風與檔名</text>
+  <!-- Outer ring: Quantity lock -->
+  <rect x="16" y="36" width="308" height="194" rx="6" fill="#fafafa" stroke="#c5d0dc" stroke-width="1.3"/>
+  <text x="28" y="55" fill="#5b6b82" font-size="11" font-weight="700">外層・數量鎖（Task &amp; Count）</text>
+  <text x="28" y="72" fill="#2d3142" font-size="12">腳本中每個時間戳記 ＝ 必產 1 張對應圖</text>
+  <!-- Middle ring: Style lock -->
+  <rect x="30" y="84" width="280" height="132" rx="6" fill="#f7fafc" stroke="#7a8ba3" stroke-width="1.3"/>
+  <text x="42" y="103" fill="#2d3142" font-size="11" font-weight="700">中層・畫風鎖（Style Requirements）</text>
+  <text x="42" y="120" fill="#5b6b82" font-size="12">
+    <tspan x="42" dy="0">要：MS Paint 新手塗鴉、白底粗黑線</tspan>
+    <tspan x="42" dy="17">禁：不要 3D、不要電影感打光</tspan>
+  </text>
+  <!-- Inner ring: Filename index (Focal) -->
+  <rect x="44" y="150" width="252" height="54" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="56" y="170" fill="#1d6fb8" font-size="11" font-weight="700">核心・本機檔名鎖（Timeline Index）</text>
+  <text x="56" y="189" fill="#2d3142" font-size="12">自動下載並命名為 0:00、0:07、0:15…</text>
+</svg></div><figcaption>主提示詞的三層包覆結構：先鎖一對一張數，再鎖正反面畫風，最後把時間戳記寫進本機檔名收尾。</figcaption></figure>
 
+<p class="note"><strong>適用邊界／反例</strong>〔譯者補充〕：這套「極簡塗鴉＋高頻換圖」模式只適合靠旁白故事性、科普或觀點驅動的不露臉頻道；若是軟體操作教學、實體開箱、需要嚴格人物臉部連貫的劇情片，或高度仰賴鏡頭美學的品牌影片，硬套簡筆塗鴉反而會傷害專業信任感。此外，大量批次產圖會快速消耗訂閱或點數額度，且 Higgsfield 同時產圖存在並行上限（講者示範時即碰到上限改為依序產生，<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">10:13</a>），務必先小批驗證畫風再跑全片。</p>
 
-<h3>4. 讓 AI 下載並用時間戳記命名，剪片就像排積木</h3>
-<p>Higgsfield 產生的圖預設放在網路上。講者請 Claude Code「把圖片下載到本機，檔名改成對應的時間戳記（timestamp）」（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">10:13</a>）。這樣一來，剪片時只要看檔名：0:00 那張拉到 0:07，0:07 那張拉到 0:15……每張圖拉到下一張開始的地方就好，不必一邊聽旁白（voiceover）一邊對（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">11:54</a>）。講者說這樣剪一支大約 10 分鐘。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 112" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">照檔名排時間軸</title>
-<desc id="d-lt4">一條時間軸，刻度 0、7、15、23、29 秒；四張圖依序填滿 0 到 7、7 到 15、15 到 23、23 到 29 秒的區段，第一張以藍色強調；下方註明每張圖拉到下一張的開始時間。</desc>
-<rect x="4" y="4" width="332" height="104" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<h2>邏輯鏈與證據鏈</h2>
+<p>這支教學片之所以說服力強，是因為把「為何值得做」與「為何真的能壓進 20 分鐘」拆成三條清楚支線並各自掛上實測證據：</p>
 
-<rect x="10" y="20" width="62" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="41" y="42" fill="#1d6fb8" font-size="12" text-anchor="middle">0:00</text>
-<rect x="74" y="20" width="72" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="110" y="42" fill="#2d3142" font-size="12" text-anchor="middle">0:07</text>
-<rect x="148" y="20" width="72" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="184" y="42" fill="#2d3142" font-size="12" text-anchor="middle">0:15</text>
-<rect x="222" y="20" width="54" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="249" y="42" fill="#2d3142" font-size="12" text-anchor="middle">0:23</text>
-<rect x="278" y="20" width="52" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="304" y="42" fill="#7a8ba3" font-size="12" text-anchor="middle">0:29…</text>
-<path d="M10 66 H330" fill="none" stroke="#7a8ba3"/>
-<text x="10" y="82" fill="#7a8ba3" font-size="11">0 秒</text>
-<text x="300" y="82" fill="#7a8ba3" font-size="11">29 秒</text>
-<text x="170" y="102" fill="#5b6b82" font-size="12" text-anchor="middle">每張圖＝圖片檔名的時間 → 下一張的時間</text>
+<div class="pt">
+<h3>論證：為什麼「簡筆塗鴉＋時間戳記自動化＋真人旁白」能成為低門檻量產路徑？</h3>
+<p><strong>前提／問題：</strong>傳統不露臉動畫或配圖頻道要嘛畫功門檻高、要嘛買圖剪片耗時數小時，而且純用 AI 配音近年面臨頻道被取消營利（demonetized）的疑慮（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:18</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">12:44</a>）。</p>
+<p><strong>推論：</strong>先以極簡塗鴉拉低單張圖的生成難度並換取每兩三秒換圖的高頻視覺節奏；再把時間戳記（timestamp）做成貫穿轉錄、批次產圖與本機命名的唯一索引，將產圖（約 10 分鐘）與剪片（約 10 分鐘）壓縮至合計約 20 分鐘；同時把旁白（voiceover）保留給真人錄音避開營利風險（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">00:08</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">08:24</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">12:37</a>）。</p>
+<p><strong>結論：</strong>單人創作者不必具備繪畫或複雜剪輯背景，也能穩定產出高頻換圖的不露臉影片（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">00:08</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">13:02</a>）。</p>
+<ul>
+  <li><strong>〔外部案例〕</strong>對標頻道 Zenn（<code>@Zenn0009</code>）一個月內僅發布 12 支簡筆塗鴉影片即達 13 萬訂閱、1,400 萬總觀看，熱門單片分別達 700 萬、300 萬與 170 萬觀看，其中〈What If WE Are The Aliens?〉2026 年 4 月 16 日上架後近 100 萬觀看、26,000 讚、近 3,000 留言（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">00:31</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">01:11</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">09:21</a>）。</li>
+  <li><strong>〔第三方估算／未另查證〕</strong>vidIQ 估算該頻道月入約 61,000 美元，講者據此推估創作者兩個月賺進約 10 萬美元（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">01:03</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">01:11</a>）。</li>
+  <li><strong>〔親身經驗〕</strong>講者實測切一段腳本交由 Claude Code 呼叫 Higgsfield 技能（skill）批次產出 38 張圖約需 10 分鐘（整份腳本可破 100 張），照時間戳記檔名剪片亦約 10 分鐘，合計不到 20 分鐘（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">00:08</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">08:09</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">08:24</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">12:37</a>）。</li>
+  <li><strong>〔親身經驗／未另查證〕</strong>講者觀察近期許多使用 ElevenLabs 的頻道遭取消營利（demonetized），因此改採真人錄音或 Fiverr 外包配音（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:18</a>、<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:34</a>）。</li>
+</ul>
+</div>
 
-</svg></div><figcaption>檔名就是位置：每張圖拉到下一張開始的地方（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">11:54</a>–<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">12:37</a>）</figcaption></figure>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>20 分鐘不露臉影片量產模式因果與證據樹</title>
+  <desc>樹狀圖（Tree）以 20 分鐘量產不露臉影片為根節點，向下展開視覺留存、時間戳自動化與真人旁白三大支柱及其實證案例。</desc>
+  <rect x="0" y="0" width="340" height="248" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">20 分鐘量產模式的三大支柱與證據</text>
+  <!-- Root node (Focal) -->
+  <rect x="64" y="34" width="212" height="36" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="170" y="56" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="700">單人約 20 分鐘量產不露臉影片</text>
+  <!-- Orthogonal trunk & branches -->
+  <line x1="170" y1="70" x2="170" y2="86" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="60" y1="86" x2="280" y2="86" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="60" y1="86" x2="60" y2="100" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="170" y1="86" x2="170" y2="100" stroke="#1d6fb8" stroke-width="1.4"/>
+  <line x1="280" y1="86" x2="280" y2="100" stroke="#5b6b82" stroke-width="1.3"/>
+  <!-- Level 1: 3 pillars -->
+  <rect x="12" y="100" width="96" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="60" y="118" text-anchor="middle" fill="#2d3142" font-size="11" font-weight="700">
+    <tspan x="60" dy="0">高頻換圖留存</tspan>
+    <tspan x="60" dy="16" fill="#5b6b82" font-weight="400">每 2–3 秒換圖</tspan>
+  </text>
+  <rect x="122" y="100" width="96" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="118" text-anchor="middle" fill="#1d6fb8" font-size="11" font-weight="700">
+    <tspan x="170" dy="0">時間戳自動化</tspan>
+    <tspan x="170" dy="16" fill="#2d3142" font-weight="400">批次產＋改檔名</tspan>
+  </text>
+  <rect x="232" y="100" width="96" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="280" y="118" text-anchor="middle" fill="#2d3142" font-size="11" font-weight="700">
+    <tspan x="280" dy="0">真人旁白避險</tspan>
+    <tspan x="280" dy="16" fill="#5b6b82" font-weight="400">停用 AI 配音</tspan>
+  </text>
+  <!-- Connectors Level 1 -> Level 2 -->
+  <line x1="60" y1="144" x2="60" y2="162" stroke="#7a8ba3" stroke-width="1.2"/>
+  <line x1="170" y1="144" x2="170" y2="162" stroke="#1d6fb8" stroke-width="1.2"/>
+  <line x1="280" y1="144" x2="280" y2="162" stroke="#7a8ba3" stroke-width="1.2"/>
+  <!-- Level 2: Evidence leaves -->
+  <rect x="12" y="162" width="96" height="72" rx="6" fill="#fafafa" stroke="#e5e5e5" stroke-width="1.2"/>
+  <text x="60" y="180" text-anchor="middle" fill="#5b6b82" font-size="11">
+    <tspan x="60" dy="0" fill="#2d3142" font-weight="600">〔外部案例〕</tspan>
+    <tspan x="60" dy="16">Zenn 12 支片</tspan>
+    <tspan x="60" dy="15">1,400 萬觀看</tspan>
+    <tspan x="60" dy="15">13 萬訂閱</tspan>
+  </text>
+  <rect x="122" y="162" width="96" height="72" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="180" text-anchor="middle" fill="#5b6b82" font-size="11">
+    <tspan x="170" dy="0" fill="#1d6fb8" font-weight="600">〔親身實測〕</tspan>
+    <tspan x="170" dy="16">產 38 張 ~10分</tspan>
+    <tspan x="170" dy="15">剪輯 ~10分</tspan>
+    <tspan x="170" dy="15">全片可破百張</tspan>
+  </text>
+  <rect x="232" y="162" width="96" height="72" rx="6" fill="#fafafa" stroke="#e5e5e5" stroke-width="1.2"/>
+  <text x="280" y="180" text-anchor="middle" fill="#5b6b82" font-size="11">
+    <tspan x="280" dy="0" fill="#2d3142" font-weight="600">〔個人觀察〕</tspan>
+    <tspan x="280" dy="16">AI 聲恐遭</tspan>
+    <tspan x="280" dy="15">取消營利，改</tspan>
+    <tspan x="280" dy="15">自錄或外包</tspan>
+  </text>
+</svg></div><figcaption>三大支柱與證據來源樹：將外部頻道數據、講者實測工時與未另查證的個人觀察分開標示，便於理性評估。</figcaption></figure>
 
+<h2>原文金句</h2>
+<p class="note">本機未保留英文原始逐字稿檔案，以下金句依第一頁逐字稿精選，保留原片出現之英文術語原詞。</p>
 
-<h3>5. 講者自己的取捨：旁白改用真人聲</h3>
-<p>講者說他不再用 ElevenLabs 的 AI 配音，因為最近很多用 ElevenLabs 的頻道被取消營利（demonetized），所以改用自己的聲音錄；英文不好或怕開口，可以在 Fiverr 找人錄（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:18</a>）。這是講者的觀察，影片沒有提出數據，本頁未另查證，但值得在選工具時一併考慮。</p>
+<blockquote>「這裡是最重要的部分：『腳本裡每個時間戳記（timestamp）一張圖。』」（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">06:09</a>）</blockquote>
+<p class="note">適合引用：點出批次產圖自動化最核心的數量對齊指令。</p>
+
+<blockquote>「真的就只是一張張畫得很爛的圖。但祕訣是圖片的數量非常多：你看，圖片幾乎每兩秒、每三秒就換一張，這就是祕訣。」（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">09:07</a>）</blockquote>
+<p class="note">適合引用：向內容團隊說明為何視覺切換頻率常比單張精緻度更重要。</p>
+
+<blockquote>「用時間戳記（timestamp）當圖片檔名，能幫我們超快速地做出這些影片：我們清楚知道每張圖該放在哪裡，才能跟旁白（voiceover）同步。」（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">10:41</a>）</blockquote>
+<p class="note">適合引用：設計跨工具素材管線時，強調「檔名即座標」的省工原則。</p>
+
+<blockquote>「我不再用 ElevenLabs 了，因為最近很多用 ElevenLabs 的頻道都被取消營利（demonetized），所以我開始用自己的聲音。」（<a class="tc" href="https://x.com/benyuls/status/2129283786320089208">04:18</a>）</blockquote>
+<p class="note">適合引用：提醒自動化創作者留意平台對 AI 配音的營利政策風險。</p>
 
 <h2>怎麼開始</h2>
-<ol>
-<li>挑一段你自己的一分鐘旁白（voiceover）（用手機錄就好），上傳到有免費額度的轉錄工具，看看帶時間戳記（timestamp）的結果長什麼樣子。</li>
-<li>參考影片裡的風格條列，寫一段自己的主提示詞（master prompt）：先寫「每個時間戳記（timestamp）一張圖」，再寫三到五條畫風規定。</li>
-<li>先只拿腳本的一小段試產（講者示範時也只用了 38 張），確認畫風一致再做全片，省時間也省額度。</li>
-<li>要求圖片檔名一律用時間戳記（timestamp），再到剪輯軟體照檔名排一次，感受「不用對拍」的差別。</li>
-</ol>
+<p>別第一天就一口氣產 100 張圖；先拿一段 1 分鐘短腳本，照下面 20 分鐘試產時間軸跑通整條流程：</p>
 
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 212" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>20 分鐘首支 1 分鐘短片試產時間軸（譯者補充）</title>
+  <desc>時間軸（Timeline）依 0–5 分、5–8 分、8–15 分與 15–20 分四個時間節點，呈現從錄音、取時間戳記、小批產圖到剪輯試播的試產節奏。</desc>
+  <rect x="0" y="0" width="340" height="212" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">20 分鐘首支 1 分鐘試產時間軸〔譯者補充〕</text>
+  <!-- Vertical timeline spine -->
+  <line x1="74" y1="44" x2="74" y2="188" stroke="#1d6fb8" stroke-width="1.8"/>
+  <!-- Node 1 -->
+  <circle cx="74" cy="52" r="5" fill="#1d6fb8"/>
+  <text x="62" y="56" text-anchor="end" fill="#1d6fb8" font-size="11" font-weight="700">0–5 分</text>
+  <rect x="88" y="36" width="236" height="32" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="100" y="56" fill="#2d3142" font-size="12"><tspan fill="#1d6fb8" font-weight="700">錄 1 分鐘真人旁白</tspan>（手機錄音即可）</text>
+  <!-- Node 2 -->
+  <circle cx="74" cy="96" r="5" fill="#5b6b82"/>
+  <text x="62" y="100" text-anchor="end" fill="#5b6b82" font-size="11" font-weight="600">5–8 分</text>
+  <rect x="88" y="80" width="236" height="32" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="100" y="100" fill="#2d3142" font-size="12"><tspan font-weight="700">丟進 TurboScribe</tspan> 拿帶秒數逐字稿</text>
+  <!-- Node 3 -->
+  <circle cx="74" cy="140" r="5" fill="#5b6b82"/>
+  <text x="62" y="144" text-anchor="end" fill="#5b6b82" font-size="11" font-weight="600">8–15 分</text>
+  <rect x="88" y="124" width="236" height="32" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="100" y="144" fill="#2d3142" font-size="12"><tspan font-weight="700">小批試產 10–15 張</tspan>＋時間戳命名下載</text>
+  <!-- Node 4 -->
+  <circle cx="74" cy="184" r="5" fill="#2e7d32"/>
+  <text x="62" y="188" text-anchor="end" fill="#2e7d32" font-size="11" font-weight="700">15–20 分</text>
+  <rect x="88" y="168" width="236" height="32" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="100" y="188" fill="#2d3142" font-size="12"><tspan fill="#2e7d32" font-weight="700">進剪輯照檔名拉齊</tspan> 驗證免對拍體感</text>
+</svg></div><figcaption>〔譯者補充〕20 分鐘最小試產時間軸：先用 1 分鐘音檔跑通全鏈路，確認畫風一致再擴大到整支長片。</figcaption></figure>
+
+<ol>
+  <li><strong>今天 10 分鐘最小動作（錄 1 分鐘旁白＋產出第一份時間戳記逐字稿與主提示詞）</strong>：用手機錄一段 1 分鐘短解說，丟進 TurboScribe 取得帶時間戳記（timestamp）的逐字稿，再套用以下主提示詞（master prompt）範本先試跑前 10–15 個時間戳〔譯者補充〕：
+    <p><code>你要為以下帶時間戳記的腳本產生配圖。核心規則：腳本中每一個時間戳記（timestamp）必須各產生 1 張圖，不可漏掉或合併。風格要求：極簡手繪塗鴉風（像 MS Paint 快速畫出）、純白背景、粗黑線條、圓頭火柴人與簡單圖示；禁止 3D、禁止寫實攝影、禁止電影感打光。產圖完成後，請把所有圖片下載至本機資料夾，並以對應時間戳記命名（例如 00-00.png、00-07.png、00-15.png）。</code></p>
+    <p><strong>驗收標準：</strong>本機資料夾出現 10–15 張畫風一致、檔名精準對應逐字稿秒數的圖片。</p>
+  </li>
+  <li><strong>這週放進日常流程（上片前「畫風與營利風險」二元檢查表）</strong>：把這批圖拖進剪輯軟體照檔名拉齊試播，正式量產整支長片前先勾完以下四項〔譯者補充〕：
+    <ul>
+      <li>[ ] 試產的 10–15 張圖放在一起看，線條粗細、白底與角色風格高度一致？（是／否）</li>
+      <li>[ ] 圖片切換間隔大多落在 2–5 秒內，沒有同一張靜止畫面撐太久？（是／否）</li>
+      <li>[ ] 全部圖片皆已用時間戳記（timestamp）命名，拖進時間軸（timeline）不需重聽對拍？（是／否）</li>
+      <li>[ ] 旁白（voiceover）採用真人自錄或真人外包，避開純 AI 配音的營利政策風險？（是／否）</li>
+    </ul>
+    <p><strong>驗收標準：</strong>在 10 分鐘內完成這支 1 分鐘試產片的剪輯匯出，確認音畫同步無錯位後，再複製同一套主提示詞（master prompt）跑完整長片。</p>
+  </li>
+</ol>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Danny Why 在 YouTube 發布的〈Claude Code Just Changed YouTube Forever!〉；本片由 ben.（@benyuls）在 X 轉載。</footer>
 </main></body></html>

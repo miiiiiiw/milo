@@ -323,192 +323,289 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">Cursor 工程師 Lauren Tan（poteto）在 Maven 的線上講座裡，說明她怎麼從「每一行都要盯著 AI 代理寫」走到「早上起床，AI 代理已經自己合併了 20 個合併請求（PR）」。她的答案不是更厲害的模型，而是三件工程功夫：讓 AI 代理能自己驗證（verification）、把經驗寫成技能（skill），以及把程式碼庫改造成對 AI 代理友善的架構。</p>
-<p class="note">Bilibili 標題寫「一個人如何管理一支 AI 團隊」，但講座主體其實是上面這三件事；片頭約 50 秒的棚內畫面是轉載者另外拼接的，不屬於這場講座（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=0">00:00</a>）。</p>
+<p class="lead">Cursor 工程師 Lauren Tan（<code>poteto</code>）在 Maven 線上講座中，拆解自己如何在五個月內從「緊盯 AI 代理（AI agent）寫每一行程式」，一路走到「早上起床已有約 20 個合併請求（PR）自動合併、上個月交付 1,000 個合併請求（PR）」。</p>
+<p>她的答案不是等更強的模型，而是把「不信任」拆解成三項工程基本功：讓 AI 代理自己做驗證（verification）、把教訓寫成並評測（eval）技能（skill），以及透過硬性持續整合（CI）防護欄（guardrails）把程式碼庫（codebase）改造成連「最笨的 AI 代理」與非工程同事都能安全交付的架構。</p>
+<p class="note">補充說明：Bilibili 標題寫「一個人如何管理一支 AI 團隊」，但講座主體其實圍繞如何信任 AI 代理寫的程式碼；片頭約 50 秒棚內畫面為轉載者拼接片段，不屬於本場講座（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=0">00:00</a>）。</p>
 
 <h2>為什麼值得學</h2>
-<p>很多人用 AI 寫程式時都卡在同一個地方：不敢放手，只好一直盯著，結果 AI 再快也快不起來。Lauren 把「不信任」拆成幾個可以用工程手段補起來的缺口，每一個都有具體做法，而且大多今天就能開始試。就算你不寫程式，她「把每次糾正都變成一條規則」的想法，也適用於任何要把工作交給別人（或交給 AI）的人。</p>
+<p>多數人導入 AI 寫程式或自動化工作流時，都卡在「不敢放手 → 全程人工盯場 → AI 再快也被人卡死」的僵局。就算你不寫程式，這場講座也能幫你拿回三個可直接套用的槓桿：</p>
+<ul>
+  <li><strong>看懂為何無法直接開 100 個 AI 代理</strong>：信任是循序爬升的曲線，沒先補齊自動驗證（verification），開再多雲端代理（cloud agents）只會白燒令牌（tokens）。</li>
+  <li><strong>把「人肉提醒」升級為「系統擋關」</strong>：學會區分會被忘記的軟限制與繞不過去的硬限制，讓同一個錯誤不必指正第二次。</li>
+  <li><strong>讓非工程師也能安全貢獻交付</strong>：看懂前期花令牌（tokens）打地基的投資報酬率（ROI），如何換來產品經理與設計師直接修錯、交功能。</li>
+</ul>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 信任決定你能同時用幾個 AI 代理</h3>
-<p>Lauren 用管理來比喻：主管不信任部屬，就只能微觀管理（micromanagement）；你不信任 AI 代理，就只能一個一個盯著看，連一個都不放心，當然不可能一次開一百個（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=105">01:45</a>）。她畫了一條信任曲線（trust curve）：信任越高，能交出去的工作越多。她也提醒，這條路沒有捷徑，還在盯著看的階段就直接開幾千個雲端代理（cloud agents），只會白燒 token。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 230" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">信任曲線的四個階段</title>
-<desc id="d-lt1">由左下往右上的四個階梯：盯著一兩個 AI 代理、本機平行兩三個、雲端代理自動接手錯誤回報、自動合併 PR。最後一階以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="222" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>1. 信任決定並行上限：沒信任就只剩微觀管理（micromanagement）（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=105">01:45</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=182">03:02</a>）</h3>
+<p>Lauren 用工程管理比喻：主管不信任部屬就會微觀管理（micromanagement），一直盯著確認不出錯；同樣地，只要你連一個 AI 代理的輸出都不放心，就根本不可能同時開 100 個 AI 代理（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=105">01:45</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=182">03:02</a>）。過去五個月她能走到早上起床已有約 20 個合併請求（PR）自動合併（auto-merge），靠的不是盲信，而是工程化的信任累積（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=225">03:45</a>）。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>不放心就緊盯每行輸出，自己當人肉截圖與貼錯誤訊息的驗證器。</li>
+  <li><strong>講者做法：</strong>把工程師角色轉成「餐廳主廚」，專心布置廚房與驗證（verification）機制，讓 AI 代理在內部閉合迴圈（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=346">05:46</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1397">23:17</a>）。</li>
+  <li><strong>代價：</strong>前期得先花時間寫驗證技能與測試環境，換來解除人類瓶頸、真正往多代理平行化擴張。</li>
+</ul>
+</div>
 
-<path d="M16 206 H96 V156 H176 V106 H256 V56 H330" fill="none" stroke="#c5d0dc" stroke-width="2"/>
-<rect x="16" y="166" width="80" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="56" y="181" text-anchor="middle" fill="#2d3142" font-size="12">盯著看</text>
-<text x="56" y="195" text-anchor="middle" fill="#7a8ba3" font-size="12">1–2 個</text>
-<rect x="96" y="116" width="80" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="136" y="131" text-anchor="middle" fill="#2d3142" font-size="12">本機平行</text>
-<text x="136" y="145" text-anchor="middle" fill="#7a8ba3" font-size="12">2–3 個</text>
-<rect x="176" y="66" width="80" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="216" y="81" text-anchor="middle" fill="#2d3142" font-size="12">雲端代理</text>
-<text x="216" y="95" text-anchor="middle" fill="#7a8ba3" font-size="12">自動接手回報</text>
-<rect x="250" y="16" width="80" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="290" y="31" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="700">自動合併</text>
-<text x="290" y="45" text-anchor="middle" fill="#1d6fb8" font-size="12">事後在主線審</text>
-<text x="16" y="40" fill="#5b6b82" font-size="12">信任 ↑</text>
-<text x="16" y="56" fill="#7a8ba3" font-size="12">沒有捷徑</text>
+<div class="pt">
+<h3>2. 順著 AI 代理愛走捷徑的習性設計：「最短的路就是最好的路」（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2682">44:42</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2733">45:33</a>）</h3>
+<p>AI 代理天生為眼前脈絡（context）最佳化——愛複製附近現成寫法、改已開啟的檔案、找最快路徑解決問題。與其寫一堆長篇規範跟這項習性對抗，Lauren 在 Grok Bot 的 Dune 架構裡直接把單一功能的程式碼全封裝在同一個資料夾（約八成工作都在裡面完成），固定打造方式，讓 AI 代理順手照抄就會抄到對的寫法（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2713">45:13</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2733">45:33</a>）。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>綠地（greenfield）專案先用氛圍編程（vibe coding）放任長大，等程式碼庫（codebase）失控再回頭補救（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2047">34:07</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2069">34:29</a>）。</li>
+  <li><strong>講者做法：</strong>從一開始就設計對 AI 代理友善的目錄結構與強限制，讓走捷徑自然落在正確軌道上。</li>
+  <li><strong>代價：</strong>早期寫碼看起來比較受限、甚至有點煩人，卻換來連「最笨的 AI 代理」都能產出高品質程式碼（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2181">36:21</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2733">45:33</a>）。</li>
+</ul>
+</div>
 
-</svg></div><figcaption>講者與主持人回顧的歷程：每往上一階，都要先建立足夠的信任</figcaption></figure>
+<div class="pt">
+<h3>3. 每一則人工審查留言都是警訊：只靠軟規則，程式碼庫遲早變垃圾（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2855">47:35</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2926">48:46</a>）</h3>
+<p>最糟的團隊狀態，是靠真人反覆讀程式碼、留言提醒「這裡不該這樣寫」（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2926">48:46</a>）。Lauren 直言，如果程式碼庫（codebase）只有規則（rules）、Bugbot、技能（skills）和風格指南等軟限制，AI 代理早晚會忘記，變成一堆垃圾只是時間問題；唯有把反覆出現的反模式（anti-pattern）升級成會讓持續整合（CI）直接失敗的硬限制（例如禁用 React 的 <code>useEffect</code>、甚至禁用常寫入過時歷史的程式碼註解），才能徹底解放人工檢查（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2384">39:44</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2446">40:46</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2855">47:35</a>）。</p>
+</div>
 
+<h2>可套用的方法論／框架</h2>
 
-<h3>2. 驗證：讓 AI 代理自己跑、自己檢查</h3>
-<p>她認為工具箱裡最重要的技能是驗證（verification）：讓 AI 代理真的把程式跑起來、擷取追蹤資訊、打開模擬器，像使用者一樣實際操作，確認它真的能動（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=346">05:46</a>）。沒有這一步，你就是那個驗證者：AI 寫完，你打開來看、截圖、貼錯誤訊息回去，一直卡在中間當瓶頸（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=525">08:45</a>）。驗證不保證程式碼寫得漂亮，但至少保證它是對的。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 214" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">沒有驗證與有驗證的差別</title>
-<desc id="d-lt2">上排紅色：AI 寫程式後交給人看、人截圖回報，人是瓶頸。下排綠色：AI 寫程式後自己執行、自己檢查，再自己修正，形成自己的迴圈。</desc>
-<rect x="4" y="4" width="332" height="206" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<h3>框架一：驗證（Verification）＋技能（Skill）＋評測爬山（Eval Hill-Climbing）閉環</h3>
+<p><strong>適用情境：</strong>AI 代理常「用猜的」或產生幻覺（hallucination）聲稱修好了、卻沒真的跑過程式，想系統化培養可靠技能（skill）時（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=81">01:21</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=346">05:46</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1090">18:10</a>）。</p>
+<ol>
+  <li><strong>打開工具呼叫（tool call）抓失敗根因</strong>：不要盲寫提示詞（prompt），先檢視 AI 代理的工具呼叫與思考區塊（thinking block），找出它在哪裡亂猜（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1021">17:01</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1286">21:26</a>）。</li>
+  <li><strong>補齊「驗證技能＋功能地圖（feature map）」</strong>：讓 AI 代理真的把程式跑起來、抓追蹤資訊（trace）或開模擬器操作；再用一份 Markdown 功能地圖寫清「使用者怎麼點到該功能、快捷鍵與程式碼路徑」，就算同事只丟截圖加三個問號它也查得到（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=346">05:46</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=734">12:14</a>）。</li>
+  <li><strong>把評測（eval）當單元測試（unit test）跑匿名子代理（subagent）</strong>：協調代理先訂評分標準（rubric），再開多個子代理在「看不出自己正在被考」的資料夾裡解題，避免 AI 代理察覺評測而改變行為（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1090">18:10</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1174">19:34</a>）。</li>
+  <li><strong>異模型評審＋<code>/loop</code> 爬山（hill climb）到滿分</strong>：找不同模型當評審代理（judge agent）避開偏見，再用 <code>/loop</code> 反覆迭代該技能直到每項評分標準（rubric）拿滿 10 分（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1322">22:02</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1362">22:42</a>）。</li>
+</ol>
+<p><strong>常見誤區：</strong>在資料夾或檔名洩露「這是評測題」讓子代理作弊式改表現；或沒驗證過就直接放手開雲端代理（cloud agents）大規模平行跑。</p>
 
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="12" y="20" fill="#c0392b" font-size="12" font-weight="700">沒有驗證</text>
-<rect x="12" y="30" width="92" height="36" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="58" y="53" text-anchor="middle" fill="#2d3142" font-size="12">AI 寫程式</text>
-<rect x="124" y="30" width="92" height="36" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="170" y="53" text-anchor="middle" fill="#2d3142" font-size="12">你打開來看</text>
-<rect x="236" y="30" width="92" height="36" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="282" y="53" text-anchor="middle" fill="#2d3142" font-size="12">你截圖貼回</text>
-<path d="M104 48 H120" stroke="#c0392b" stroke-width="1.5" marker-end="url(#ah2)"/>
-<path d="M216 48 H232" stroke="#c0392b" stroke-width="1.5" marker-end="url(#ah2)"/>
-<text x="170" y="86" text-anchor="middle" fill="#c0392b" font-size="12">你就是瓶頸</text>
-<text x="12" y="118" fill="#2e7d32" font-size="12" font-weight="700">有驗證</text>
-<rect x="12" y="128" width="92" height="36" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="58" y="151" text-anchor="middle" fill="#2d3142" font-size="12">AI 寫程式</text>
-<rect x="124" y="128" width="92" height="36" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="151" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="700">AI 自己執行</text>
-<rect x="236" y="128" width="92" height="36" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="282" y="151" text-anchor="middle" fill="#2d3142" font-size="12">AI 自己修正</text>
-<path d="M104 146 H120" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#ah2)"/>
-<path d="M216 146 H232" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#ah2)"/>
-<path d="M282 164 V190 H58 V168" fill="none" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah2)"/>
-<text x="170" y="206" text-anchor="middle" fill="#5b6b82" font-size="12">迴圈自己閉合</text>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 286" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>驗證、技能與評測爬山強化迴圈圖</title>
+  <desc>強化迴圈圖（Loop）呈現從觀察失敗、撰寫功能地圖與技能、匿名子代理評測、異模型評審到爬山迭代的五站順時針循環，各站皆以虛線寫回中央的共享信任與技能庫。</desc>
+  <rect x="0" y="0" width="340" height="286" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">驗證與技能評測爬山飛輪（Loop）</text>
+  <!-- Center Hub -->
+  <rect x="114" y="128" width="112" height="54" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="170" y="150" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="700">
+    <tspan x="170" dy="0">共享技能庫</tspan>
+    <tspan x="170" dy="18">信任度累積</tspan>
+  </text>
+  <!-- Dashed write-back spokes to hub -->
+  <line x1="170" y1="78" x2="170" y2="128" stroke="#7a8ba3" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="258" y1="138" x2="226" y2="148" stroke="#7a8ba3" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="226" y1="224" x2="196" y2="182" stroke="#7a8ba3" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="114" y1="224" x2="144" y2="182" stroke="#7a8ba3" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="82" y1="138" x2="114" y2="148" stroke="#7a8ba3" stroke-width="1" stroke-dasharray="3 3"/>
+  <!-- Station 1 (Top) -->
+  <rect x="96" y="34" width="148" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="53" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="700">
+    <tspan x="170" dy="0">1. 看工具呼叫抓錯</tspan>
+    <tspan x="170" dy="16" fill="#5b6b82" font-weight="400">讀思考區塊找幻覺</tspan>
+  </text>
+  <!-- Station 2 (Right-Upper) -->
+  <rect x="234" y="96" width="96" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="282" y="114" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="700">
+    <tspan x="282" dy="0">2. 寫技能</tspan>
+    <tspan x="282" dy="16" fill="#5b6b82" font-weight="400">補驗證與</tspan>
+    <tspan x="282" dy="16" fill="#5b6b82" font-weight="400">功能地圖</tspan>
+  </text>
+  <!-- Station 3 (Right-Lower, Focal) -->
+  <rect x="190" y="218" width="134" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="257" y="238" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="700">
+    <tspan x="257" dy="0">3. 匿名子代理評測</tspan>
+    <tspan x="257" dy="18" fill="#2d3142" font-weight="400">藏目錄名防察覺</tspan>
+  </text>
+  <!-- Station 4 (Left-Lower) -->
+  <rect x="16" y="218" width="134" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="83" y="238" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="700">
+    <tspan x="83" dy="0">4. 異模型交叉評審</tspan>
+    <tspan x="83" dy="18" fill="#5b6b82" font-weight="400">依評分標準打分</tspan>
+  </text>
+  <!-- Station 5 (Left-Upper) -->
+  <rect x="10" y="96" width="96" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="58" y="114" text-anchor="middle" fill="#2e7d32" font-size="12" font-weight="700">
+    <tspan x="58" dy="0">5. 爬山迭代</tspan>
+    <tspan x="58" dy="16" fill="#2d3142" font-weight="400">/loop 重跑</tspan>
+    <tspan x="58" dy="16" fill="#2d3142" font-weight="400">直到滿 10 分</tspan>
+  </text>
+  <!-- Clockwise perimeter arrows -->
+  <!-- 1 -> 2 -->
+  <polyline points="244,56 282,56 282,92" fill="none" stroke="#5b6b82" stroke-width="1.3"/>
+  <polygon points="278,89 286,89 282,96" fill="#5b6b82"/>
+  <!-- 2 -> 3 -->
+  <line x1="282" y1="154" x2="282" y2="214" stroke="#5b6b82" stroke-width="1.3"/>
+  <polygon points="278,211 286,211 282,218" fill="#5b6b82"/>
+  <!-- 3 -> 4 -->
+  <line x1="190" y1="244" x2="154" y2="244" stroke="#5b6b82" stroke-width="1.3"/>
+  <polygon points="157,240 157,248 150,244" fill="#5b6b82"/>
+  <!-- 4 -> 5 -->
+  <line x1="58" y1="218" x2="58" y2="158" stroke="#5b6b82" stroke-width="1.3"/>
+  <polygon points="54,161 62,161 58,154" fill="#5b6b82"/>
+  <!-- 5 -> 1 (dashed return) -->
+  <polyline points="58,96 58,56 92,56" fill="none" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="4 3"/>
+  <polygon points="89,52 89,60 96,56" fill="#1d6fb8"/>
+</svg></div><figcaption>Lauren 的技能成長飛輪：外圈順時針迭代評測至滿分，虛線箭頭將每次經驗沉澱回共享技能庫與信任度。</figcaption></figure>
 
-</svg></div><figcaption>有了驗證，迴圈在 AI 代理內部閉合，人不必再卡在中間</figcaption></figure>
+<h3>框架二：五層程式碼庫防護欄（硬限制 vs 軟限制）</h3>
+<p><strong>適用情境：</strong>多人與多 AI 代理同時提交合併請求（PR），想守住程式碼品質、防止「有機架構（organic architecture）」腐爛時（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2384">39:44</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2855">47:35</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2926">48:46</a>）。</p>
+<ol>
+  <li><strong>第 1–2 層（硬限制，CI 直接擋下）</strong>：把規矩寫進<strong>架構本身</strong>（功能全放同一資料夾、固定模式）與<strong>靜態分析（static analysis）／lint 規則</strong>（例如禁 <code>useEffect</code>、禁過時註解），只要違反持續整合（CI）立刻亮紅燈，AI 代理繞不過去（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2384">39:44</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2446">40:46</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2855">47:35</a>）。</li>
+  <li><strong>第 3–5 層（軟限制，僅作輔助）</strong>：規則（rules）、Bugbot 自動審查、技能（skills）與風格指南能引導方向，但 AI 代理仍有可能遺忘，不能當最後防線（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2855">47:35</a>）。</li>
+  <li><strong>審查留言升級迴圈</strong>：每當真人不得不在 PR 留言糾正一次，立刻追問「這條能不能變成 lint 規則、CI 檢查，或從架構上讓這個錯根本不可能發生？」（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2926">48:46</a>）。</li>
+</ol>
+<p><strong>常見誤區：</strong>把所有規範塞進冗長的自然語言規則檔，卻沒設任何會讓持續整合（CI）失敗的硬關卡。</p>
 
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 278" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>程式碼庫五層防護欄堆疊圖</title>
+  <desc>層級堆疊圖（Layer Stack）由上而下排列五層防護欄，強調前兩層硬限制會讓持續整合失敗、繞不過去，後三層軟限制僅作輔助。</desc>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">五層防護欄：硬限制擋死 vs 軟限制輔助</text>
+  <!-- Left vertical direction axis -->
+  <line x1="22" y1="256" x2="22" y2="42" stroke="#1d6fb8" stroke-width="1.4"/>
+  <polygon points="18,46 26,46 22,38" fill="#1d6fb8"/>
+  <text x="22" y="270" text-anchor="middle" fill="#1d6fb8" font-size="10" font-weight="700">強制力↑</text>
+  <!-- L1 Hard (Focal) -->
+  <rect x="40" y="38" width="286" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="52" y="55" fill="#1d6fb8" font-size="10" font-weight="700">L1 硬限制</text>
+  <text x="52" y="70" fill="#2d3142" font-size="12" font-weight="700">架構本身（單一資料夾、最短路即最佳路）</text>
+  <!-- L2 Hard -->
+  <rect x="40" y="84" width="286" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="52" y="101" fill="#1d6fb8" font-size="10" font-weight="700">L2 硬限制</text>
+  <text x="52" y="116" fill="#2d3142" font-size="12" font-weight="700">靜態分析與 CI 紅燈（禁 useEffect／註解）</text>
+  <!-- Divider -->
+  <line x1="40" y1="132" x2="326" y2="132" stroke="#c0392b" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="183" y="144" text-anchor="middle" fill="#c0392b" font-size="10" font-weight="700">▲ 違反即擋下（可靠）　▼ AI 可能忘記（僅輔助）</text>
+  <!-- L3 Soft -->
+  <rect x="40" y="152" width="286" height="32" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="52" y="172" fill="#5b6b82" font-size="12"><tspan font-weight="700" fill="#2d3142">L3 軟限制：</tspan>規則檔（Rules）引導慣例</text>
+  <!-- L4 Soft -->
+  <rect x="40" y="190" width="286" height="32" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="52" y="210" fill="#5b6b82" font-size="12"><tspan font-weight="700" fill="#2d3142">L4 軟限制：</tspan>Bugbot 自動程式碼審查</text>
+  <!-- L5 Soft -->
+  <rect x="40" y="228" width="286" height="32" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="52" y="248" fill="#5b6b82" font-size="12"><tspan font-weight="700" fill="#2d3142">L5 軟限制：</tspan>技能（Skills）與風格指南</text>
+</svg></div><figcaption>依 Lauren 清單整理之五層堆疊：先投資前兩層硬限制，否則單靠後三層軟規則仍會逐步累積技術債。</figcaption></figure>
 
-<h3>3. 功能地圖：告訴 AI 代理「東西在哪、怎麼點到」</h3>
-<p>光會跑程式還不夠。Lauren 發現 AI 代理雖然能打開 Agents Window，卻不知道「左邊側邊欄」在哪、要按什麼才叫得出來，只能到處亂點（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=651">10:51</a>）。她的解法是一份功能地圖（feature map）：用 Markdown 寫下每個功能從使用者角度怎麼找到、有哪些快捷鍵、程式碼在哪。有了它，就算同事只丟一張截圖加三個問號，AI 代理也知道要去哪裡查（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=734">12:14</a>）。pstack 的 <code>/create-<wbr>verification-<wbr>skill</code> 能幫你產生初版。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">功能地圖的作用</title>
-<desc id="d-lt3">左邊是模糊的回報：一張截圖加三個問號。中間是功能地圖，以藍色強調。右邊是 AI 代理知道的三件事：功能在哪、怎麼操作、程式碼在哪。</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<p class="note"><strong>適用邊界／反例</strong>〔譯者補充〕：Lauren 坦白自己身處「幾乎無限令牌（tokens）」的 AI 實驗室，前期重構 Grok Bot 就開了超過 600 個合併請求（PR）（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2113">35:13</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3031">50:31</a>）。若是一次性實驗腳本、預算吃緊的極早期驗證，或尚無自動化測試與持續整合（CI）管線的小專案，直接重寫架構或開自動合併（auto-merge）反而會過度工程；應先從單一核心痛點的驗證技能與 1–2 條 lint 規則起步，確認有長期維護價值再加厚硬限制。</p>
 
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="12" y="50" width="84" height="50" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="54" y="72" text-anchor="middle" fill="#2d3142" font-size="12">一張截圖</text>
-<text x="54" y="89" text-anchor="middle" fill="#7a8ba3" font-size="12">＋「？？？」</text>
-<path d="M96 75 H118" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
-<rect x="122" y="50" width="88" height="50" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="166" y="80" text-anchor="middle" fill="#1d6fb8" font-size="13" font-weight="700">功能地圖</text>
-<path d="M210 75 H228" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
-<rect x="232" y="16" width="96" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="280" y="35" text-anchor="middle" fill="#2d3142" font-size="12">功能在哪</text>
-<rect x="232" y="60" width="96" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="280" y="79" text-anchor="middle" fill="#2d3142" font-size="12">怎麼點到</text>
-<rect x="232" y="104" width="96" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="280" y="123" text-anchor="middle" fill="#2d3142" font-size="12">程式碼在哪</text>
+<h2>邏輯鏈與證據鏈</h2>
+<p>整場講座圍繞「先花令牌（tokens）建硬地基 → 爬上信任曲線 → 整個團隊都能交付」這條核心論證，並以多項一線實戰數據佐證：</p>
 
-</svg></div><figcaption>功能地圖把模糊的回報，翻譯成 AI 代理找得到的位置</figcaption></figure>
+<div class="pt">
+<h3>論證一：為什麼前期燒大量令牌（tokens）做重構與硬限制，投資報酬率（ROI）反而划算？</h3>
+<p><strong>前提／問題：</strong>許多團隊擔心建立驗證技能、跑評測（eval）與重構架構太燒令牌（tokens），覺得一般公司負擔不起（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3031">50:31</a>）。</p>
+<p><strong>推論：</strong>若只靠資深工程師親手重寫與逐行檢查，耗時動輒數年且人力薪資高昂；反過來，一旦用令牌（tokens）把程式碼庫（codebase）改造成「最短路就是最佳路」並鋪好硬性持續整合（CI）防護欄，連最天真、較便宜的模型與非工程背景同事都能安全交出乾淨程式碼，且隨著 Grok 4.6 這類模型把「每令牌智慧」推上成本對智慧的柏拉圖前緣（Pareto frontier），單位邊際成本還會持續下降（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3134">52:14</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3209">53:29</a>）。</p>
+<p><strong>結論：</strong>這不是「燒錢炫技」，而是用一次性前期令牌（tokens）支出，換取全團隊可持續的高速交付能力（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3176">52:56</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3435">57:15</a>）。</p>
+<ul>
+  <li><strong>〔親身經驗〕</strong>Lauren 上個月合併約 1,000 個合併請求（PR），本月才到 12 日已近 800 個；當天早上起床已有約 20 個 PR 由 AI 代理自動合併（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=225">03:45</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=302">05:02</a>）。</li>
+  <li><strong>〔親身經驗〕</strong>為打造 AI 友善的 Dune 架構，Lauren 投入超過 600 個 PR 重構 Grok Bot，並禁用 <code>useEffect</code> 與過時註解（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2113">35:13</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2384">39:44</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2446">40:46</a>）。</li>
+  <li><strong>〔親身經驗〕</strong>成果已外溢到工程以外：產品經理與設計師開始直接修 bug、送出乾淨 PR，Lauren 審查後直接蓋章通過（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3421">57:01</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3435">57:15</a>）。</li>
+  <li><strong>〔產業動態〕</strong>講座當日發布 Grok 4.6，講者指出其每令牌（token）定價與 4.5 相同、智慧度顯著提升（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3209">53:29</a>）。</li>
+</ul>
+</div>
 
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 242" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Lauren 五個月 AI 代理信任曲線折線圖</title>
+  <desc>折線圖（Line Chart）以橫軸表示同時駕馭的 AI 代理數量與自主度、縱軸表示信任度，標示從盯場到自動合併 20 PR 與 PM 設計師直接交付的四個里程碑。</desc>
+  <rect x="0" y="0" width="340" height="242" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">五個月信任曲線：每爬一階先補工程地基</text>
+  <!-- Grid & Axes -->
+  <line x1="42" y1="42" x2="42" y2="202" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="42" y1="202" x2="324" y2="202" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="42" y1="152" x2="324" y2="152" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="42" y1="102" x2="324" y2="102" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="18" y="124" text-anchor="middle" fill="#5b6b82" font-size="11" font-weight="600" transform="rotate(-90 18 124)">信任度</text>
+  <text x="184" y="226" text-anchor="middle" fill="#5b6b82" font-size="11" font-weight="600">並行 AI 代理數量與自主度 →</text>
+  <!-- Curve polyline -->
+  <polyline points="68,184 142,148 220,118 298,86" fill="none" stroke="#1d6fb8" stroke-width="2.2"/>
+  <!-- Point 1 -->
+  <circle cx="68" cy="184" r="4.5" fill="#7a8ba3"/>
+  <text x="50" y="168" fill="#5b6b82" font-size="11">1. 單代理盯場</text>
+  <!-- Point 2 -->
+  <circle cx="142" cy="148" r="4.5" fill="#1d6fb8"/>
+  <text x="132" y="130" text-anchor="end" fill="#2d3142" font-size="11" font-weight="600">2. 補驗證閉環</text>
+  <text x="152" y="166" fill="#7a8ba3" font-size="10">功能地圖＋技能</text>
+  <!-- Point 3 -->
+  <circle cx="220" cy="118" r="4.5" fill="#1d6fb8"/>
+  <text x="208" y="102" text-anchor="end" fill="#2d3142" font-size="11" font-weight="600">3. 600+ PR 重構</text>
+  <text x="230" y="134" fill="#7a8ba3" font-size="10">硬性 CI 護欄</text>
+  <!-- Point 4 (Focal) -->
+  <circle cx="298" cy="86" r="5" fill="#1d6fb8" stroke="#e8f2fa" stroke-width="2"/>
+  <rect x="200" y="34" width="126" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="263" y="50" text-anchor="middle" fill="#1d6fb8" font-size="11" font-weight="700">
+    <tspan x="263" dy="0">4. 自動合併 20 PR</tspan>
+    <tspan x="263" dy="15" fill="#2d3142" font-weight="400">月千 PR／PM 能交付</tspan>
+  </text>
+</svg></div><figcaption>依 Lauren 講座信任曲線與實戰數字繪製：沒有跳階捷徑，每一階並行數的躍升都建立在驗證與硬限制地基之上。</figcaption></figure>
 
-<h3>4. 技能就是新人的入職手冊</h3>
-<p>她把 AI 代理想成一位「很會寫程式、但五秒前才入職、完全不懂業務」的新同事。要讓他有效率，就靠技能（skill）：其實只是一份 Markdown，寫清楚該怎麼做（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=962">16:02</a>）。pstack 就是這樣一點一點長出來的：每看到 AI 代理犯一種錯，例如沒讀程式碼就下結論，她就把「別用猜的、先去查」寫成一個技能（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1021">17:01</a>）。要找出它在哪裡失敗，最好的方法是打開它的工具呼叫（tool call）和思考過程來看。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 196" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">把失敗變成技能的循環</title>
-<desc id="d-lt4">四個方塊排成一圈：觀察 AI 代理失敗、寫成技能、用評測測試、再觀察。寫成技能以藍色強調，回到起點的箭頭為虛線。</desc>
-<rect x="4" y="4" width="332" height="188" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<h2>原文金句</h2>
+<p class="note">本機未保留英文原始逐字稿檔案，以下金句依第一頁逐字稿精選，保留原片出現之英文術語原詞。</p>
 
-<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="20" y="20" width="120" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="80" y="45" text-anchor="middle" fill="#2d3142" font-size="12">觀察哪裡失敗</text>
-<rect x="200" y="20" width="120" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="260" y="45" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="700">寫成一個技能</text>
-<rect x="200" y="132" width="120" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="260" y="157" text-anchor="middle" fill="#2d3142" font-size="12">用評測測試</text>
-<rect x="20" y="132" width="120" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="80" y="157" text-anchor="middle" fill="#2d3142" font-size="12">換模型再看</text>
-<path d="M140 40 H196" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah4)"/>
-<path d="M260 60 V128" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah4)"/>
-<path d="M200 152 H144" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah4)"/>
-<path d="M80 132 V64" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah4)"/>
-<text x="170" y="100" text-anchor="middle" fill="#7a8ba3" font-size="12">反覆進行</text>
+<blockquote>「你連一個 AI 代理的輸出都不信任，就不可能一口氣開 100 個 AI 代理。」（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=182">03:02</a>）</blockquote>
+<p class="note">適合引用：勸團隊別在基礎未穩前盲目開大量雲端代理（cloud agents）。</p>
 
-</svg></div><figcaption>pstack 的長法：觀察一次失敗，就多一個技能</figcaption></figure>
+<blockquote>「我認為身為工程師，現在你比較像是主管，我喜歡的比喻是：你像餐廳裡的主廚。你是主廚，不再自己煮所有的菜……你的工作是設計整個環境。」（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1397">23:17</a>）</blockquote>
+<p class="note">適合引用：向工程團隊說明 AI 時代資深工程師的角色轉型。</p>
 
+<blockquote>「我替這個框架定的關鍵原則之一是：最短的路就是最好的路（the shortest path is the best path）。因為這完全迎合 AI 代理寫程式的習性：它們喜歡走捷徑。」（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2733">45:33</a>）</blockquote>
+<p class="note">適合引用：討論為何要為 AI 代理重新設計資料夾與架構慣例。</p>
 
-<h3>5. 用評測測試你的技能，一路爬到滿分</h3>
-<p>技能寫了要怎麼知道有效？她用評測（eval），把它當成「AI 代理的單元測試（unit test）」（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1090">18:10</a>）。做法是讓一個協調代理先訂評分標準（rubric），再開一群子代理（subagent）去做題目，資料夾名字還要取得讓子代理看不出自己在被考，因為 AI 代理察覺了會改變行為（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1174">19:34</a>）。也可以找另一個模型當評審，避免偏見，再用 <code>/loop</code> 一直重跑，直到每項都拿 10 分，這叫爬山（hill climb）（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=1362">22:42</a>）。</p>
-
-<h3>6. 讓最短的路，就是最好的路</h3>
-<p>AI 代理天生愛走捷徑、愛照抄附近現成的寫法。Lauren 不跟這個習性對抗，而是順著它設計架構：一個功能的程式碼全放在同一個資料夾，打造功能的方式固定，讓 AI 代理照抄就會抄到對的寫法（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2682">44:42</a>）。她的原則是「最短的路就是最好的路」（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2733">45:33</a>）。她也提到，綠地（greenfield）專案，也就是從零開始的新專案，若一開始就用氛圍編程（vibe coding）放任它亂長，風險最大；早點加上限制，之後才放得了手。</p>
-
-<h3>7. 硬限制比軟限制可靠</h3>
-<p>Lauren 把「讓程式碼庫維持好品質」分成五層。前兩層是硬的：架構本身和靜態分析（static analysis），違反了持續整合（CI）就亮紅燈，AI 代理繞不過去。後三層是軟的：規則（rules）、Bugbot、技能（skills）和風格指南，AI 代理還是可能忘記。她的結論很直接：如果只有軟的那幾層，程式碼庫變成垃圾只是時間問題（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2855">47:35</a>）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 232" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">打造好程式碼庫的五層</title>
-<desc id="d-lt5">五個橫條由上到下：程式碼庫架構、靜態分析、rules 與 Bugbot、skills、風格指南。前兩條是硬限制，以藍色強調；後三條是軟限制，以淡色表示。</desc>
-<rect x="4" y="4" width="332" height="224" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="12" y="12" width="236" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="24" y="34" fill="#1d6fb8" font-size="12" font-weight="700">1 程式碼庫架構</text>
-<rect x="12" y="54" width="236" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="24" y="76" fill="#1d6fb8" font-size="12" font-weight="700">2 靜態分析（lint／CI）</text>
-<rect x="12" y="104" width="236" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="24" y="126" fill="#5b6b82" font-size="12">3 rules／Bugbot</text>
-<rect x="12" y="146" width="236" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="24" y="168" fill="#5b6b82" font-size="12">4 skills</text>
-<rect x="12" y="188" width="236" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="24" y="210" fill="#5b6b82" font-size="12">5 風格指南</text>
-<path d="M258 14 V86" stroke="#1d6fb8" stroke-width="2"/>
-<text x="266" y="46" fill="#1d6fb8" font-size="12" font-weight="700">硬限制</text>
-<text x="266" y="62" fill="#5b6b82" font-size="12">CI 會失敗</text>
-<path d="M258 106 V220" stroke="#c5d0dc" stroke-width="2"/>
-<text x="266" y="160" fill="#5b6b82" font-size="12">軟限制</text>
-<text x="266" y="176" fill="#7a8ba3" font-size="12">可能被忘記</text>
-
-</svg></div><figcaption>片中清單：前兩層會讓 CI 失敗，是硬限制；後三層 AI 代理可能忘記</figcaption></figure>
-
-
-<h3>8. 每一則審查留言，都該變成一條規則</h3>
-<p>最糟的狀態，是所有規矩都靠真人讀程式碼、留言「這裡不該這樣寫」來維持（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2926">48:46</a>）。她建議把每次這樣的留言都當成反模式（anti-pattern），問自己：能不能改成一條程式碼檢查規則（lint rule）？能不能讓 CI 直接失敗？甚至能不能從根本讓這種錯不可能發生？她的實例包括：在 Dune 架構裡禁用 React 的 <code>useEffect</code>，以及禁止程式碼註解，因為 AI 代理常把「Lauren 說不准這樣」這種一次性的指正寫成永久註解。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt6 d-lt6">
-<title id="t-lt6">把審查留言升級成規則</title>
-<desc id="d-lt6">左邊是一則審查留言。往右分出三條路：寫成 lint 規則、讓 CI 失敗、從根本消除。最後一條以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="12" y="56" width="96" height="40" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="60" y="73" text-anchor="middle" fill="#2d3142" font-size="12">審查留言</text>
-<text x="60" y="88" text-anchor="middle" fill="#7a8ba3" font-size="12">「別這樣寫」</text>
-<path d="M108 76 H128 V30 H178" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah6)"/>
-<path d="M108 76 H178" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah6)"/>
-<path d="M128 76 V122 H178" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah6)"/>
-<rect x="182" y="12" width="146" height="36" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="255" y="35" text-anchor="middle" fill="#2d3142" font-size="12">寫成 lint 規則</text>
-<rect x="182" y="58" width="146" height="36" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="255" y="81" text-anchor="middle" fill="#2d3142" font-size="12">讓 CI 直接失敗</text>
-<rect x="182" y="104" width="146" height="36" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="255" y="127" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="700">從根本消除</text>
-
-</svg></div><figcaption>同一個錯誤不要指正第二次：把它交給機器擋下</figcaption></figure>
-
-
-<h3>9. 先花 token 打地基，換來整個團隊都能貢獻</h3>
-<p>有人問：沒有無限 token 的人做得到嗎？Lauren 坦白說她在有無限 token 的 AI 實驗室工作，不能要求大家照抄（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3031">50:31</a>）。但她把它看成投資報酬率（ROI）的取捨：重構和加限制前期很燒 token，換來的是連「最笨的 AI 代理」都能寫出好程式碼，產品經理和設計師也能直接修錯誤、交付功能（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3134">52:14</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=3421">57:01</a>）。她說她為了重寫 Grok Bot 的架構，開了超過 600 個合併請求。</p>
+<blockquote>「如果你只有規則（rules）、Bugbot、技能（skills）和一份程式碼風格指南（style guide），那你的程式碼庫（codebase）變成一堆垃圾只是時間問題。」（<a class="tc" href="https://www.bilibili.com/video/BV1UjWB6EEuX?t=2855">47:35</a>）</blockquote>
+<p class="note">適合引用：推動團隊把口頭規範升級成持續整合（CI）硬性檢查時。</p>
 
 <h2>怎麼開始</h2>
-<ol>
-<li>挑你最常叫 AI 修的一種問題，請它寫一個小技能（skill）：教它自己把程式跑起來、自己截圖或看錯誤訊息，而不是等你回報。</li>
-<li>替你的專案寫一份簡短的功能地圖（feature map）：列出三到五個主要功能，各寫「使用者怎麼找到它」和「程式碼在哪個資料夾」。</li>
-<li>回頭看你最近三次對 AI 說「不要這樣做」的內容，挑一條改寫成 lint 規則或測試，讓下次不必再說。</li>
-<li>想用評測時，先從小處開始：準備五個題目和一份評分標準（rubric），換兩個模型各跑一次，看技能是否真的有幫助。</li>
-</ol>
+<p>不必像 Lauren 一樣第一天就重寫整個架構；照下面四週漸進排程，先把「人肉驗證」和「重複提醒」兩個最大痛點替換成系統能力：</p>
 
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 238" width="100%" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>四週導入 AI 代理驗證與硬防護欄甘特圖（譯者補充）</title>
+  <desc>甘特圖（Gantt）展示今天、第 1 週、第 2–3 週與第 4 週依序落地驗證技能、功能地圖、審查留言轉 lint 與五題小評測的排程。</desc>
+  <rect x="0" y="0" width="340" height="238" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">四週建立 AI 代理信任地基〔譯者補充〕</text>
+  <!-- Headers -->
+  <text x="150" y="46" text-anchor="middle" fill="#7a8ba3" font-size="10" font-weight="600">今天</text>
+  <text x="196" y="46" text-anchor="middle" fill="#7a8ba3" font-size="10" font-weight="600">第1週</text>
+  <text x="246" y="46" text-anchor="middle" fill="#7a8ba3" font-size="10" font-weight="600">第2–3週</text>
+  <text x="300" y="46" text-anchor="middle" fill="#7a8ba3" font-size="10" font-weight="600">第4週+</text>
+  <!-- Vertical gridlines -->
+  <line x1="128" y1="52" x2="128" y2="222" stroke="#c5d0dc" stroke-width="1"/>
+  <line x1="172" y1="52" x2="172" y2="222" stroke="#e5e5e5" stroke-width="1"/>
+  <line x1="220" y1="52" x2="220" y2="222" stroke="#e5e5e5" stroke-width="1"/>
+  <line x1="274" y1="52" x2="274" y2="222" stroke="#e5e5e5" stroke-width="1"/>
+  <line x1="326" y1="52" x2="326" y2="222" stroke="#e5e5e5" stroke-width="1"/>
+  <!-- Row 1 (Focal) -->
+  <text x="14" y="80" fill="#1d6fb8" font-size="12" font-weight="700">1. 首支驗證技能</text>
+  <rect x="132" y="64" width="84" height="24" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="174" y="80" text-anchor="middle" fill="#1d6fb8" font-size="11" font-weight="600">自跑自驗閉環</text>
+  <!-- Row 2 -->
+  <text x="14" y="122" fill="#2d3142" font-size="12" font-weight="600">2. 功能地圖初版</text>
+  <rect x="176" y="106" width="94" height="24" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="223" y="122" text-anchor="middle" fill="#2d3142" font-size="11">3–5 個核心路徑</text>
+  <!-- Row 3 -->
+  <text x="14" y="164" fill="#2d3142" font-size="12" font-weight="600">3. 留言轉硬規則</text>
+  <rect x="224" y="148" width="98" height="24" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="273" y="164" text-anchor="middle" fill="#2d3142" font-size="11">寫 lint 進 CI</text>
+  <!-- Row 4 -->
+  <text x="14" y="206" fill="#2e7d32" font-size="12" font-weight="600">4. 五題盲測評測</text>
+  <rect x="276" y="190" width="48" height="24" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="300" y="206" text-anchor="middle" fill="#2e7d32" font-size="11" font-weight="600">異模型</text>
+</svg></div><figcaption>〔譯者補充〕四週導入節奏：先拿掉人肉貼錯誤訊息的瓶頸，再逐步補齊功能地圖、硬性 CI 與小規模評測。</figcaption></figure>
+
+<ol>
+  <li><strong>今天 10 分鐘最小動作（替最常修的痛點寫一支驗證技能＋3 個核心功能地圖）</strong>：打開你最常協作的專案，挑 1 件每次都要你手動重跑截圖的任務，把以下提示詞貼給你的 AI 代理產生初版〔譯者補充〕：
+    <p><code>請盤點本專案最核心的 3 個功能，產生一份 feature-map.md（列出使用者如何操作找到它、對應快捷鍵與程式碼資料夾）；並針對最常出錯的那個功能，寫一份 verification-skill.md，明確規定你改完程式碼後必須親自執行哪些指令、檢查哪份輸出或畫面截圖，確認通過才能回報完成。</code></p>
+    <p><strong>驗收標準：</strong>下一次請 AI 代理修 bug 時，它能自行執行指令並附上實際跑過的驗證結果，不再要你手動打開貼錯誤訊息。</p>
+  </li>
+  <li><strong>這週放進日常流程（把最近 3 則人工審查留言升級為硬限制）</strong>：回翻你最近 3 次對 AI 代理說「以後不要這樣寫」的對話或 PR 留言，用以下二元檢查表篩出至少 1 條寫成 lint 規則或持續整合（CI）測試〔譯者補充〕：
+    <ul>
+      <li>[ ] 這個錯誤過去已經手動糾正過至少 2 次？（是／否）</li>
+      <li>[ ] 可以透過靜態分析（lint）、型別檢查或單元測試在 1 分鐘內自動抓出？（是／否）</li>
+      <li>[ ] 觸發時會直接讓持續整合（CI）亮紅燈，而非只寫在文字規則檔裡？（是／否）</li>
+    </ul>
+    <p><strong>驗收標準：</strong>至少有 1 條過去靠嘴提醒的規範成功進駐持續整合（CI），故意寫錯時會自動擋下合併。</p>
+  </li>
+  <li><strong>下個月升級（用 5 題小評測＋異模型評審驗證核心技能）</strong>：挑出你每週必用的 1 支核心技能（skill），準備 5 個真實任務題目與 3 項評分標準（rubric），在中性命名的隔離資料夾中分別跑「有載入技能 vs 沒載入技能」，並交由不同家族模型打分比較。
+    <p><strong>驗收標準：</strong>確認該技能在 5 題中有具體可量化的分數提升；若無顯著差異就直接精簡或淘汰，不留無效規則污染脈絡（context）。</p>
+  </li>
+</ol>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Lauren Tan 在 Maven 的線上講座〈How Cursor Turned AI Agents Into Better Engineers〉；本頁依 Bilibili 轉載版翻譯。</footer>
 </main></body></html>

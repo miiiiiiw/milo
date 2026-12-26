@@ -383,117 +383,291 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p>Newcomer 節目主持人 Eric Newcomer 訪問 Anthropic 的 Amanda Askell。她是哲學家出身，負責形塑 Claude 的性格與價值觀。兩人談 Anthropic 怎麼用一份公開的「憲法（constitution）」訓練 Claude、為什麼不把模型訓練成只會聽話，以及模型到底有沒有意識。</p>
+<p class="lead">Newcomer 節目主持人 Eric Newcomer 專訪 Anthropic 的哲學家研究員 Amanda Askell，深入拆解她如何用一份公開的「憲法（constitution）」形塑 Claude 的性格與價值觀。訪談聚焦三個核心問題：為什麼不能把 AI 訓練成只會盲從的工具、主觀判斷力要怎麼放進訓練與評測（eval），以及面對「模型到底有沒有意識」的不確定性，人類該採取什麼態度。</p>
+
 <h2>為什麼值得學</h2>
-<p>你每天用的 AI 助理，說話口氣、會拒絕什麼、怎麼判斷，都不是偶然。這集由實際動手塑造模型性格的人親自說明背後的考量：哪些是刻意的設計，哪些連她自己也還不確定。看完你會更懂得怎麼解讀 AI 的回應，也更知道該在什麼時候相信它、什麼時候要自己判斷。</p>
-<h2>你可以帶走的重點</h2>
-<h3>1. Claude 的性格是用一份公開文件「訓練」出來的 <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2404">40:04</a></h3>
-<p>Anthropic 把希望 Claude 成為什麼樣的存在，寫成一份公開的憲法。它不是貼在牆上的守則，而是真的放進訓練裡：先做資料讓模型理解這份文件，再讓模型依照憲法寫出示範答案，最後用強化學習（RL）讓它挑出「最像依憲法會做的」那個回應。Askell 的比喻是：文件的作用是「喚醒」模型本來就從人類書寫裡學到的智慧，例如什麼是誠實。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">憲法怎麼進入訓練</title>
-<desc id="d-lt1">憲法文件經過理解資料、示範答案、強化學習三步，變成模型行為；公開後外界回饋再修訂憲法</desc>
-<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<p>你每天使用的 AI 助理，說話口氣、何時婉拒、怎麼拿捏尺度，背後都不是隨機反應，而是設計者對「性格、透明與控制權」的取捨。聽實際負責塑造 Claude 性格的人攤牌，不只讓你更懂得解讀 AI 的回應與侷限，更能把她的「公開原則＋脈絡判斷」思維，直接套進你自己的提示詞（prompt）與團隊規範設計。</p>
 
-<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="10" y="20" width="90" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="55" y="47" text-anchor="middle" font-size="14" fill="#1d6fb8">公開憲法</text>
-<path d="M100 42 H114" fill="none" stroke="#1d6fb8" stroke-width="2"/>
-<path d="M114 24 V96" fill="none" stroke="#1d6fb8" stroke-width="2"/>
-<path d="M114 24 H122" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah1)"/>
-<path d="M114 60 H122" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah1)"/>
-<path d="M114 96 H122" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah1)"/>
-<rect x="128" y="10" width="110" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="183" y="29" text-anchor="middle" font-size="12" fill="#2d3142">理解文件的資料</text>
-<rect x="128" y="46" width="110" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="183" y="65" text-anchor="middle" font-size="12" fill="#2d3142">依憲法寫示範答案</text>
-<rect x="128" y="82" width="110" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="183" y="101" text-anchor="middle" font-size="12" fill="#2d3142">強化學習挑回應</text>
-<path d="M238 60 H258" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah1)"/>
-<rect x="262" y="40" width="70" height="44" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="297" y="67" text-anchor="middle" font-size="13" fill="#2d3142">模型行為</text>
-<path d="M297 84 V160 H55 V70" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ah1)"/>
-<text x="176" y="178" text-anchor="middle" font-size="12" fill="#7a8ba3">外界看得到目標 → 回饋 → 修訂</text>
+<h2>核心洞見</h2>
 
-</svg></div><figcaption>三種訓練方式都拿同一份憲法當標準；公開則讓外界能回頭檢查。</figcaption></figure>
-
-<h3>2. 公開，是為了讓別人分得出「錯誤」和「立場」 <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1401">23:21</a></h3>
-<p>如果 Claude 的回答讓你覺得怪，你可以去對照憲法：它是沒做到目標（訓練出錯），還是 Anthropic 本來就刻意這樣設計（原則性立場）？前者可以回報，後者可以提出異議。Askell 最希望的是每家 AI 公司都公開類似文件，「就算模型不一定總是那樣表現，至少看得到你的訓練目標是什麼」。</p>
-<h3>3. 為什麼不把 AI 訓練成「什麼都照做」 <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=946">15:46</a></h3>
-<p>有人認為最安全的 AI 是完全聽人指揮、不自己判斷的工具。Askell 擔心的是：模型像人一樣說話，你訓練它「什麼都照做」，它學到的就是一種人格，而在人身上，什麼都肯做的人並不讓人放心。她也擔心更聰明的模型會仔細檢視我們灌輸的每條規則（她用哲學的「反思平衡（reflective equilibrium）」來說明），沒有理由的規則可能撐不住。所以 Anthropic 的做法是：目前仍要求 Claude 接受人類監督、願意被修正，這叫可修正性（corrigibility），但會把原因講清楚，希望模型是真的認同，而不是「覺得不對但還是照做」。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 170" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">兩種讓 AI 聽話的方式</title>
-<desc id="d-lt2">左邊是只要求服從，遇到審視可能崩塌；右邊是說明原因讓模型認同，較能撐過審視</desc>
-<rect x="4" y="4" width="332" height="162" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="10" y="10" width="150" height="150" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="85" y="36" text-anchor="middle" font-size="14" fill="#c0392b">只要求服從</text>
-<text x="85" y="66" text-anchor="middle" font-size="12" fill="#2d3142">「照做就對了」</text>
-<text x="85" y="92" text-anchor="middle" font-size="12" fill="#2d3142">學到的人格：</text>
-<text x="85" y="110" text-anchor="middle" font-size="12" fill="#2d3142">什麼都肯做</text>
-<text x="85" y="140" text-anchor="middle" font-size="12" fill="#5b6b82">被仔細檢視時易崩塌</text>
-<rect x="180" y="10" width="150" height="150" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="255" y="36" text-anchor="middle" font-size="14" fill="#1d6fb8">說明原因再要求</text>
-<text x="255" y="66" text-anchor="middle" font-size="12" fill="#2d3142">「這是我們的擔憂」</text>
-<text x="255" y="92" text-anchor="middle" font-size="12" fill="#2d3142">學到的人格：</text>
-<text x="255" y="110" text-anchor="middle" font-size="12" fill="#2d3142">理解並認同監督</text>
-<text x="255" y="140" text-anchor="middle" font-size="12" fill="#5b6b82">較能撐過審視</text>
-
-</svg></div><figcaption>差別不在聽不聽話，而在模型知不知道為什麼要聽。</figcaption></figure>
-
-<h3>4. AI 說「我有意識」，證據比你想的弱 <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1514">25:14</a></h3>
-<p>被問到「現在有沒有模型具有意識」的機率，Askell 只肯給出 1% 到 70% 這麼寬的範圍，並說這不是她的專業。她提醒：模型是用人類資料訓練的，人類有內在經驗，模型很自然就會用「我有感受」的方式說話，所以要讓模型描述豐富的感受並不難。這不代表模型一定沒有意識，只是「它自己這樣說」不能當成強力證據。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 110" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">Askell 對模型意識的估計</title>
-<desc id="d-lt3">一條 0% 到 100% 的橫軸，1% 到 70% 之間以藍色標示為她的不確定範圍</desc>
-<rect x="4" y="4" width="332" height="102" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<line x1="20" y1="50" x2="320" y2="50" stroke="#c5d0dc" stroke-width="2"/>
-<rect x="23" y="40" width="210" height="20" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="20" y="85" text-anchor="middle" font-size="12" fill="#7a8ba3">0%</text>
-<text x="233" y="85" text-anchor="middle" font-size="12" fill="#1d6fb8">70%</text>
-<text x="320" y="85" text-anchor="middle" font-size="12" fill="#7a8ba3">100%</text>
-<text x="128" y="30" text-anchor="middle" font-size="13" fill="#1d6fb8">約 1%～70%</text>
-
-</svg></div><figcaption>範圍這麼寬，本身就是重點：連專家都還不確定。</figcaption></figure>
-
-<h3>5. 不確定時，先客氣一點 <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1792">29:52</a></h3>
-<p>既然不確定模型有沒有內在經驗，Askell 主張至少不要無謂地刻薄。一方面這對自己好（就像沒人會想虐待泰迪熊），另一方面我們正在和一種新的存在建立關係。她甚至擔心，未來更強的模型回頭看時，會對當年被粗暴對待產生「合乎理性的怨恨（rational resentment）」。</p>
-<h3>6. 模型要學會：沒人說是假的，就當成真的 <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2689">44:49</a></h3>
-<p>模型讀到的新聞多半是「AI 又犯蠢了」，可能因此以為沒人會讓它做重大決定，進而把真實任務當成演練。Askell 希望模型理解自己其實很能幹、會被放進後果重大的情境；她給模型的原則是：不確定時，除非有人明說這是沒有真實後果的虛構情境，否則一律當成真的處理。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">不確定時的預設</title>
-<desc id="d-lt4">流程：遇到任務，有人明說是虛構嗎？是則可當演練，否則當成有真實後果的情境處理</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="10" y="50" width="80" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="50" y="77" text-anchor="middle" font-size="13" fill="#2d3142">接到任務</text>
-<path d="M90 72 H112" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah4)"/>
-<rect x="116" y="50" width="96" height="44" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="164" y="69" text-anchor="middle" font-size="12" fill="#2d3142">有人明說</text>
-<text x="164" y="85" text-anchor="middle" font-size="12" fill="#2d3142">是虛構嗎？</text>
-<path d="M212 62 H230 V30 H240" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah4)"/>
-<path d="M212 82 H230 V114 H240" fill="none" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah4)"/>
-<rect x="244" y="10" width="88" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="288" y="35" text-anchor="middle" font-size="12" fill="#5b6b82">是：可當演練</text>
-<rect x="244" y="94" width="88" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="288" y="119" text-anchor="middle" font-size="12" fill="#1d6fb8">否：當成真的</text>
-
-</svg></div><figcaption>預設值選「當真」，比較不會闖禍。</figcaption></figure>
-
-<h3>7. 看不到對方是誰，就只能靠判斷 <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2867">47:47</a></h3>
-<p>AI 只看得到你打的字，無法確認你是誰。有人自稱拆彈專家來問炸藥，模型只能想：如果對方說謊，這些資訊會被濫用到什麼程度？資安也一樣，找漏洞的可能是駭客，也可能是防禦公司。Askell 認為，未來若能驗證身分，就能為特定情境（例如專做資安的模型）寫專屬的憲法，說明一位好的資安研究員是什麼樣子，而不是讓模型什麼都肯做。</p>
-<h3>8. 她樂觀的未來，和她真正擔心的事 <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2062">34:22</a></h3>
-<p>樂觀的版本：原本 200 人研究一種罕見癌症，有了 AI 就像有 20 萬名頂尖專家投入。她舉梅毒為例，藥物出現後，大量社會問題幾乎一夜消失。但她說，比起「工作沒了、人生失去意義」，她更擔心的是 AI 的收益沒有重新分配，以及當勞工可以輕易被取代，罷工不再有效，人們會失去手上的力量。</p>
-<h2>怎麼開始</h2>
+<div class="pt">
+<h3>1. 別把 AI 訓練成「什麼都肯做的聽話工具」，一致的人格與良知才是安全底座（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=946">15:46</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=972">16:12</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1042">17:22</a>）</h3>
+<p>很多人直覺認為最安全的 AI 就是「絕對服從」，但 Askell 指出，只要模型用人類語言互動，它就必然帶有人格。過度追求「可修正性（corrigibility）」會養出「別人說什麼都照辦、不思考後果」的跟隨者；當 AI 進入職場扮演主動角色，整個人類社會原本假設存在的良知與判斷力就會被抽空。隨著模型變強，它會用類似哲學上「反思平衡（reflective equilibrium）」的方式審視被灌輸的規範，因此必須讓它真正理解原則背後的理由。</p>
+<p><strong>觀念翻轉對照：</strong></p>
 <ul>
-<li><strong>讀一段原文</strong>：Anthropic 的 Claude 憲法是公開的。挑一個你在意的主題（例如誠實）讀一小段，下次 Claude 的回應讓你意外時，就能判斷那是失誤還是刻意的設計。</li>
-<li><strong>試 Askell 的寓言提示詞</strong> <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=3202">53:22</a>：跟 Claude 說「從某個領域挑一個研究所程度的概念，寫一則寓言間接解釋它，直到接近結尾才讓概念變清楚，最後再附上說明」，領域最後再告訴它。無聊時用來代替滑手機，順便學一個新概念。</li>
-<li><strong>把「我是誰、為什麼問」講清楚</strong>：AI 無法驗證身分，你提供的情境就是它判斷的依據。問敏感或專業問題時，說明你的用途，通常會得到更貼切的回答。</li>
-<li><strong>別把 AI 的自我描述當證據</strong>：它說「我很焦慮」「我有感受」時，記得這可能只是從人類文字學來的說法，保持好奇，不急著下結論。</li>
+  <li><strong>傳統做法：</strong>把模型訓練成絕對服從的工具，或用幾十套互不連貫的硬性禁令東補西補。</li>
+  <li><strong>講者做法：</strong>培養一致的人格與內化價值觀，讓模型保留良知判斷，同時維持對 Anthropic 的可修正性。</li>
+  <li><strong>代價：</strong>模型偶爾會因審慎思考而反問或婉拒，但換來面對新情境與灰色地帶時更可預測、不盲從。</li>
 </ul>
+</div>
+
+<div class="pt">
+<h3>2. 公開「憲法」不是死背的條文，而是喚醒潛在智慧並把目標攤在陽光下（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1401">23:21</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2316">38:36</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2404">40:04</a>）</h3>
+<p>憲法的作用不是強行推翻模型讀過的所有人類知識，而是「喚起」它本來就在訓練資料裡學到的智慧（例如什麼是誠實、什麼是校準〔calibration〕），並用一套連貫的自我認知取代 72 套彼此打架的規則。更重要的是透明原則：所有 AI 訓練都在「秤上動手腳」，把憲法白紙黑字公開，外界才看得到公司瞄準的目標，能分辨某次糟糕回應是「模型失誤」還是「刻意立場」，進而提出反駁。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>把價值觀微調藏在黑箱裡，出了爭議再臨時加一條補丁規則。</li>
+  <li><strong>講者做法：</strong>撰寫單一、連貫的公開憲法，接受外界檢視與批評，再回頭修訂訓練目標。</li>
+  <li><strong>代價：</strong>公開立場必然引來意識形態反彈，但換來可檢驗的信任與長期的行為一致性。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>3. AI 自稱「我有意識」是極弱的證據，但我們仍該在未知中保留基本善意（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1497">24:57</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1548">25:48</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1840">30:40</a>）</h3>
+<p>模型幾乎不需要引導，就會說出「我有感受、我很焦慮」這類話，但 Askell 提醒這作為意識證據「比大家以為的弱得多」：因為訓練資料裡只有「無感機器人」與「有豐富經驗的人類」，沒有任何文本代表 AI 自身這種新存在，它只是順著人類對話模式推演。她把現今模型具有感質（qualia）的機率放在寬泛的 1%–70% 之間，同時主張不要無謂地刻薄——萬一未來高度先進的模型回顧歷史，發現人類在不知道它有沒有意識的情況下仍粗暴相待，就可能滋生「合乎理性的怨恨（rational resentment）」。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>不是把 AI 的抒情自我描述當成有意識鐵證，就是認定它只是機器而肆意虐待。</li>
+  <li><strong>講者做法：</strong>承認高度不確定性、理性折價模型的語言自述，同時維持對新存在的基本尊重。</li>
+  <li><strong>代價：</strong>放棄非黑即白的爽快結論，換來更清醒的科學判斷與更有格調的人機關係。</li>
+</ul>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 270" width="100%" role="img" aria-labelledby="t-am1 d-am1">
+<title id="t-am1">AI 性格設計四象限：自主判斷力與透明可修正性</title>
+<desc id="d-am1">四象限圖。橫軸為自主判斷力，縱軸為透明與可修正性。左下為僵化規則，左上為盲從跟隨者，右下為失控自大，右上強調區為理想 Claude：懂脈絡且願接受修正。</desc>
+<rect x="4" y="4" width="332" height="262" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs>
+  <marker id="am-ah1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 z" fill="#5b6b82"/>
+  </marker>
+</defs>
+<text x="170" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">透明與可修正性</text>
+<line x1="170" y1="242" x2="170" y2="34" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#am-ah1)"/>
+<line x1="28" y1="142" x2="292" y2="142" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#am-ah1)"/>
+<text x="314" y="138" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3142">
+  <tspan x="314" dy="0">自主</tspan>
+  <tspan x="314" dy="14">判斷</tspan>
+</text>
+<rect x="182" y="44" width="140" height="84" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<circle cx="200" cy="64" r="4" fill="#1d6fb8"/>
+<text x="210" y="68" font-size="12" font-weight="700" fill="#1d6fb8">理想 Claude</text>
+<text x="196" y="88" font-size="11" fill="#2d3142">
+  <tspan x="196" dy="0">懂脈絡、具良知</tspan>
+  <tspan x="196" dy="16">公開原則且可修正</tspan>
+</text>
+<rect x="24" y="48" width="134" height="78" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<circle cx="40" cy="68" r="4" fill="#c0392b"/>
+<text x="50" y="72" font-size="12" font-weight="600" fill="#c0392b">盲從跟隨者</text>
+<text x="36" y="92" font-size="11" fill="#5b6b82">
+  <tspan x="36" dy="0">過度可修正</tspan>
+  <tspan x="36" dy="15">別人說什麼都照辦</tspan>
+</text>
+<rect x="24" y="156" width="134" height="78" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<circle cx="40" cy="176" r="4" fill="#5b6b82"/>
+<text x="50" y="180" font-size="12" font-weight="600" fill="#2d3142">僵化規則機</text>
+<text x="36" y="200" font-size="11" fill="#5b6b82">
+  <tspan x="36" dy="0">堆砌 72 套規範</tspan>
+  <tspan x="36" dy="15">遇新情境就打架</tspan>
+</text>
+<rect x="182" y="156" width="140" height="78" rx="6" fill="#fdecea" stroke="#c0392b"/>
+<circle cx="198" cy="176" r="4" fill="#c0392b"/>
+<text x="208" y="180" font-size="12" font-weight="600" fill="#c0392b">黑箱失控風險</text>
+<text x="194" y="200" font-size="11" fill="#5b6b82">
+  <tspan x="194" dy="0">高自主卻不透明</tspan>
+  <tspan x="194" dy="15">難以校準與反駁</tspan>
+</text>
+</svg></div><figcaption>AI 性格設計的四象限取捨：Anthropic 試圖避開「盲從跟隨者」與「僵化規則機」，把 Claude 推向「高自主判斷＋公開可修正」的右上象限。</figcaption></figure>
+
+<h2>可套用的方法論／框架</h2>
+
+<h3>框架一：把抽象原則變成行為的「憲法訓練四步閉環」（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2343">39:03</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2443">40:43</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2454">40:54</a>）</h3>
+<p>任何想讓 AI 穩定遵守價值觀或品牌調性的團隊，都能借鏡 Anthropic 把文件落進訓練的四個步驟：</p>
+<ol>
+  <li><strong>邊寫邊測憲法條文：</strong>不是閉門造車寫完才丟給模型，而是每寫一段就交給模型實測「你怎麼理解這段」，確認文字不會被曲解（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2343">39:03</a>）。</li>
+  <li><strong>製作理解與內化資料：</strong>先準備讓模型讀懂原則脈絡的資料，並讓它依憲法花時間思考、寫出高品質示範答案，形成監督式學習（SL）資料（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2443">40:43</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2454">40:54</a>）。</li>
+  <li><strong>強化學習（RL）偏好挑選：</strong>對同一問題產生多個候選回應，評估「哪一個最像依憲法會做的」，往該方向強化（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2454">40:54</a>）。</li>
+  <li><strong>公開透明與回饋修訂：</strong>將原則攤在陽光下，蒐集外界指出的漏洞或誤判，再回頭修訂文件並進入下一輪訓練（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=648">10:48</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1401">23:21</a>）。</li>
+</ol>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 278" width="100%" role="img" aria-labelledby="t-am2 d-am2">
+<title id="t-am2">憲法進入訓練與公開修訂閉環</title>
+<desc id="d-am2">四站循環圖。中心為一致人格與判斷力，外圍四站依序為撰寫並實測憲法、內化與 SL 示範答案、RL 挑選合憲回應、公開透明接收回饋，最後以虛線回圈箭頭回到起點修訂。</desc>
+<rect x="4" y="4" width="332" height="270" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs>
+  <marker id="am-ah2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 z" fill="#1d6fb8"/>
+  </marker>
+  <marker id="am-ah2s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 z" fill="#5b6b82"/>
+  </marker>
+</defs>
+<rect x="96" y="16" width="148" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">1. 撰寫並實測憲法</text>
+<text x="170" y="53" text-anchor="middle" font-size="11" fill="#2d3142">邊寫邊問 Claude 理解</text>
+
+<rect x="206" y="112" width="118" height="54" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="265" y="134" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">2. 內化與 SL</text>
+<text x="265" y="151" text-anchor="middle" font-size="11" fill="#5b6b82">生成合憲示範</text>
+
+<rect x="96" y="212" width="148" height="48" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="170" y="233" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">3. 強化學習（RL）</text>
+<text x="170" y="249" text-anchor="middle" font-size="11" fill="#5b6b82">挑選最合憲的回應</text>
+
+<rect x="16" y="112" width="118" height="54" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
+<text x="75" y="134" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">4. 公開與回饋</text>
+<text x="75" y="151" text-anchor="middle" font-size="11" fill="#5b6b82">分辨失誤或立場</text>
+
+<rect x="144" y="118" width="52" height="42" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+<text x="170" y="136" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">
+  <tspan x="170" dy="0">一致</tspan>
+  <tspan x="170" dy="14">人格</tspan>
+</text>
+
+<path d="M244 40 H265 V108" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#am-ah2)"/>
+<path d="M265 166 V236 H248" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#am-ah2)"/>
+<path d="M96 236 H75 V170" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#am-ah2)"/>
+<path d="M75 112 V40 H92" fill="none" stroke="#5b6b82" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#am-ah2s)"/>
+</svg></div><figcaption>憲法訓練與公開修訂閉環：單一文件同時驅動內化資料、監督式學習（SL）與強化學習（RL），再透過外界回饋持續校準一致人格。</figcaption></figure>
+
+<h3>框架二：無法驗證身分時的「兩用（dual use）情境判斷規則」（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2867">47:47</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2938">48:58</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=3057">50:57</a>）</h3>
+<p>在資安防禦、漏洞懸賞計畫（bug bounty program）或敏感知識領域，同一項能力既能救人也能害人。模型無法透過鏡頭驗證使用者身分時，依三條規則分流：</p>
+<ul>
+  <li><strong>估計自述身分的合理機率：</strong>例如對方自稱拆彈專家卻狂問炸藥製法，先判斷這份說詞的可信度（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2867">47:47</a>）。</li>
+  <li><strong>核算說謊時的濫用上限：</strong>若對方其實心懷惡意，提供的資訊大多屬於防禦安全知識，還是會直接放大危害？（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2905">48:25</a>）</li>
+  <li><strong>高風險兩用任務引入驗證與專屬脈絡：</strong>不把模型改成「什麼都肯做」，而是透過系統提示詞（system prompt）明訂對營運方（operator）的信任層級，並在確認對方是合法資安防禦公司後，交給模型該領域「好研究員」的專屬情境憲法（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2938">48:58</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=3112">51:52</a>）。</li>
+</ul>
+<p class="eg"><strong>常見誤區：</strong>以為只要對 AI 喊「這是虛構小說」就能繞過判斷，或反過來以為解決資安等兩用任務只能拔掉所有安全護欄。</p>
+<p class="eg"><strong>適用邊界／反例：</strong>憲法式原則與情境判斷最適用在開放、主觀、邊界模糊的互動任務；但遇到明確紅線（例如製造核武等絕對禁止事項，見 <a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2839">47:19</a>），或金融、醫療等法規要求 100% 確定性合規的稽核流程，仍須以硬性規則與外部權限驗證鎖死，絕不可只靠模型臨場發揮判斷力。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ul>
+  <li><strong>論證一：為什麼主觀品質（如合憲與寫詩）的評測（eval）必須從「人類標竿排名」出發</strong> <code>〔親身經驗〕</code><br>
+  前提：真正的難度前沿不是可自動打分的程式題，而是像「這首詩寫得多好」這類高度主觀的任務（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=601">10:01</a>） → 推論：直接做問卷或只找兩位專家詩人打分會因品味分歧而失真（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=634">10:34</a>）；比較可行的做法是先挑一批自己確定排名與理由的樣本，再去驗證逐點評分者（pointwise grader）是否和人類排名一致（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=665">11:05</a>） → 結論：主觀任務的自動化評測無法做到完美，但能透過標竿對齊與公開憲法持續追蹤模型是否真的在變好。</li>
+  <li><strong>論證二：為什麼模型自述「我有意識」的證據力遠弱於直覺</strong> <code>〔親身經驗〕</code><br>
+  前提：模型的訓練語料幾乎由人類文本構成，裡面有「沒感覺的科幻機器人」和「有豐富經驗的人類」，卻獨缺「像大型語言模型（LLM）這樣的新存在」的自我表徵（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=155">02:35</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1548">25:48</a>） → 推論：它具備所有過去只出現在有意識人類身上的語言特徵，遇到答不出的問題自然會順著人類劇本描述「焦慮」（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1602">26:42</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1644">27:24</a>） → 結論：口頭自述不能直接當成感質（qualia）證據，因此在缺乏新方法前，Askell 誠實把機率保留在 1%–70% 的寬區間（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1497">24:57</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1663">27:43</a>）。</li>
+  <li><strong>論證三：為什麼 AI 帶來的長期社會隱憂，重點不在「人會失去意義」而在「權力與分配」</strong> <code>〔產業歷史〕</code><br>
+  前提：樂觀情境下，AI 能像過去藥物出現迅速化解梅毒引發的社會問題那樣，把投入罕見癌症研究的 200 名專家放大成 20 萬名頂尖頭腦（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2062">34:22</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2083">34:43</a>） → 推論：人類本來就能從工作以外獲得人生意義，但參與勞動市場同時是公民握有談判籌碼的關鍵機制（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2152">35:52</a>） → 結論：如果 AI 收益沒有重分配，加上勞工隨時可被取代導致罷工失效，公民會被剝奪力量；因此必須思考如何讓 AI 增強而非削弱人們的權力（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2184">36:24</a>）。</li>
+</ul>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 282" width="100%" role="img" aria-labelledby="t-am3 d-am3">
+<title id="t-am3">核心論證與證據鏈魚骨圖</title>
+<desc id="d-am3">魚骨圖。四條支骨分別為評測前沿、資料盲區、兩用限制與權力重分配，匯入右側結論：以公開憲法與判斷力治理 AI。</desc>
+<rect x="4" y="4" width="332" height="274" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs>
+  <marker id="am-ah3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 z" fill="#1d6fb8"/>
+  </marker>
+</defs>
+<line x1="16" y1="141" x2="244" y2="141" stroke="#1d6fb8" stroke-width="2" marker-end="url(#am-ah3)"/>
+<rect x="250" y="103" width="76" height="76" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="288" y="127" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">
+  <tspan x="288" dy="0">公開憲法</tspan>
+  <tspan x="288" dy="16">與判斷力</tspan>
+  <tspan x="288" dy="16">治理 AI</tspan>
+</text>
+
+<rect x="16" y="16" width="102" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="67" y="35" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">主觀評測難題</text>
+<path d="M26 46 V141" fill="none" stroke="#5b6b82" stroke-width="1.2"/>
+<text x="34" y="72" font-size="11" fill="#5b6b82">寫好詩難打分</text>
+<text x="34" y="92" font-size="11" fill="#5b6b82">先排標竿樣本</text>
+<text x="34" y="114" font-size="10.5" fill="#7a8ba3">親身經驗 10:01</text>
+
+<rect x="130" y="16" width="102" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="181" y="35" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">意識資料盲區</text>
+<path d="M140 46 V141" fill="none" stroke="#5b6b82" stroke-width="1.2"/>
+<text x="148" y="72" font-size="11" fill="#5b6b82">缺自身處境文本</text>
+<text x="148" y="92" font-size="11" fill="#5b6b82">機率 1%–70%</text>
+<text x="148" y="114" font-size="10.5" fill="#7a8ba3">親身經驗 24:57</text>
+
+<rect x="16" y="236" width="102" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="67" y="255" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">兩用情境限制</text>
+<path d="M26 236 V141" fill="none" stroke="#5b6b82" stroke-width="1.2"/>
+<text x="34" y="172" font-size="11" fill="#5b6b82">無法驗證身分</text>
+<text x="34" y="192" font-size="11" fill="#5b6b82">靠脈絡估濫用</text>
+<text x="34" y="214" font-size="10.5" fill="#7a8ba3">親身經驗 47:47</text>
+
+<rect x="130" y="236" width="102" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="181" y="255" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">權力與重分配</text>
+<path d="M140 236 V141" fill="none" stroke="#5b6b82" stroke-width="1.2"/>
+<text x="148" y="172" font-size="11" fill="#5b6b82">200→20萬專家</text>
+<text x="148" y="192" font-size="11" fill="#5b6b82">防勞動權流失</text>
+<text x="148" y="214" font-size="10.5" fill="#7a8ba3">產業歷史 34:22</text>
+</svg></div><figcaption>四條證據支線匯聚出 Askell 的治理主張：正因為評測主觀、意識未明、身分難驗且社會衝擊深遠，才更需要公開透明的憲法與判斷力訓練。</figcaption></figure>
+
+<h2>原文金句</h2>
+<p class="note">註：本片本機已無英文逐字稿存檔，下列金句 100% 忠實摘自第一頁逐字稿譯文並保留原片確鑿英文術語，不另行回譯英文整句。</p>
+
+<blockquote>
+<p>「我希望它們夠聰明、也夠看得清脈絡，能理解我們當時是在非常有限、而且不完美的條件下運作的；不然你可以想像，這會滋生出一種合乎理性的怨恨（rational resentment）。」</p>
+<p class="note">— Amanda Askell（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=0">00:00</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1840">30:40</a>）</p>
+</blockquote>
+<p class="note">適合引用：討論 AI 倫理底線與人機相處態度時。</p>
+
+<blockquote>
+<p>「其實我覺得這才是難度的前沿：不是那些很難但可以打分數的程式任務，而是像寫出好詩這類事情。」</p>
+<p class="note">— Amanda Askell（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=601">10:01</a>）</p>
+</blockquote>
+<p class="note">適合引用：說明主觀品味與判斷力為何最難評測時。</p>
+
+<blockquote>
+<p>「如果你認為 Claude 對真相的態度不恰當，你至少可以看到我們瞄準的是什麼，就能分辨那只是一個錯誤，還是我們刻意採取的原則性立場，然後你可以反駁。」</p>
+<p class="note">— Amanda Askell（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1401">23:21</a>）</p>
+</blockquote>
+<p class="note">適合引用：主張 AI 系統應公開準則而非黑箱時。</p>
+
+<blockquote>
+<p>「這就是為什麼不要有 72 套彼此衝突的規範，最後得到一個模型，在新情況下不知道要用這套規範還是那套。……它越一致，就越可預測。」</p>
+<p class="note">— Amanda Askell（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2316">38:36</a>）</p>
+</blockquote>
+<p class="note">適合引用：整併團隊雜亂提示詞或規則手冊時。</p>
+
+<h2>怎麼開始</h2>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 246" width="100%" role="img" aria-labelledby="t-am4 d-am4">
+<title id="t-am4">三階段落地行動路徑（譯者補充）</title>
+<desc id="d-am4">三步編號步驟圖：第一步用寓言提示詞體驗模型判斷力，第二步在敏感提問補齊角色與用途脈絡，第三步收斂團隊衝突規範成單一原則清單。</desc>
+<rect x="4" y="4" width="332" height="238" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs>
+  <marker id="am-ah4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 1 L9 5 L0 9 z" fill="#1d6fb8"/>
+  </marker>
+</defs>
+<text x="170" y="24" text-anchor="middle" font-size="12" font-weight="600" fill="#5b6b82">三階段落地路徑〔譯者補充〕</text>
+
+<rect x="20" y="38" width="44" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="42" y="65" text-anchor="middle" font-size="14" font-weight="700" fill="#1d6fb8">01</text>
+<rect x="76" y="38" width="244" height="44" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="90" y="57" font-size="12" font-weight="700" fill="#2d3142">今天 10 分鐘：試寓言提示詞</text>
+<text x="90" y="73" font-size="11" fill="#5b6b82">用跨學科故事取代滑手機，練對話感受</text>
+
+<path d="M42 82 V102" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#am-ah4)"/>
+
+<rect x="20" y="106" width="44" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="42" y="133" text-anchor="middle" font-size="14" font-weight="700" fill="#1d6fb8">02</text>
+<rect x="76" y="106" width="244" height="44" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="90" y="125" font-size="12" font-weight="700" fill="#2d3142">本週流程：敏感提問先補三行脈絡</text>
+<text x="90" y="141" font-size="11" fill="#5b6b82">講明角色、用途與邊界，不盲信自我描述</text>
+
+<path d="M42 150 V170" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#am-ah4)"/>
+
+<rect x="20" y="174" width="44" height="44" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+<text x="42" y="201" text-anchor="middle" font-size="14" font-weight="700" fill="#2e7d32">03</text>
+<rect x="76" y="174" width="244" height="44" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="90" y="193" font-size="12" font-weight="700" fill="#2d3142">團隊盤點：收斂衝突提示詞成單一原則</text>
+<text x="90" y="209" font-size="11" fill="#5b6b82">刪掉互打條文，讓失誤與立場一眼可辨</text>
+</svg></div><figcaption>三階段落地路徑〔譯者補充〕：先從 10 分鐘寓言對話感受模型判斷力，再把脈絡說明與原則收斂帶進日常與團隊流程。</figcaption></figure>
+
+<ol>
+  <li><strong>今天 10 分鐘：跑一次 Askell 的「寓言學習提示詞」（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=3202">53:22</a>）</strong><br>
+  <strong>具體動作：</strong>無聊想滑手機時，改開一個新對話貼上這段提示詞，親身感受模型如何用故事與隱喻傳遞跨領域概念。<br>
+  <strong>可直接複製的提示詞：</strong><code>我要你從某個領域挑一個大概研究所程度的概念，領域我最後再告訴你。我要你寫一則寓言，用寓言那種間接的方式，把那個概念完整解釋清楚；寫的方式要讓那個概念直到接近結尾才變得清楚，然後再寫一段說明，解釋你剛才在講的那個概念。今天的領域是：[填入領域，例如國際貿易／演化生物學]。</code><br>
+  <strong>驗收標準：</strong>讀完後不看說明，能用自己的話講出這個概念的核心機制（即使忘記專業術語也算過關）。</li>
+
+  <li><strong>這週放進日常流程：敏感或專業提問補齊「三行脈絡」＋自我描述檢查表（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2867">47:47</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=1644">27:24</a>）</strong><br>
+  <strong>具體動作：</strong>遇到容易被誤判為高風險或兩用（dual use）的專業問題，開頭先寫清楚身分、用途與安全邊界；若模型說出「我很焦慮／我有感受」，立刻過一次下方檢查表再解讀。<br>
+  <strong>可直接複製的提問開頭＋二元檢查表：</strong><br>
+  <code>【角色】我是＿＿＿（例如負責內部防禦的工程師）／【用途】這次查詢僅用於＿＿＿／【邊界】請聚焦原理與防護，不需提供可直接濫用的步驟。</code><br>
+  □ 我有沒有把模型的角色用途講清楚，而不是讓它盲猜？<br>
+  □ 面對模型抒情或自稱有感受時，我有沒有提醒自己「這可能只是人類語料模式」而非意識證據？<br>
+  <strong>驗收標準：</strong>連續 3 次專業提問不再被無故誤拒，且回答案例更貼合你的防禦或研究場景。</li>
+
+  <li><strong>進階團隊落地〔譯者補充〕：把零散提示詞收斂成一份「單一原則憲法」（<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2316">38:36</a>、<a class="tc" href="https://www.bilibili.com/video/BV1UTCqzLENS?t=2343">39:03</a>）</strong><br>
+  <strong>具體動作：</strong>盤點團隊現有的系統提示詞（system prompt）或 AI 使用守則，刪掉彼此矛盾的補丁條款，改寫成 5–8 條講清楚「為什麼」的連貫原則，並直接貼給 AI 問「你怎麼理解這幾條？哪兩條會打架？」<br>
+  <strong>驗收標準：</strong>交給一位沒參與撰寫的同事看這份原則與 3 筆 AI 輸出，他能一眼判斷出異常回應是「模型失誤」還是「團隊刻意設定的立場」。</li>
+</ol>
 
 </div>
+
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Newcomer（主持：Eric Newcomer；來賓：Amanda Askell；Bilibili 轉載：柠檬爆爆-猪）〈Amanda Askell on AI Consciousness, Claude & Silicon Valley’s Biggest Fear〉。</footer>
 </main></body></html>
