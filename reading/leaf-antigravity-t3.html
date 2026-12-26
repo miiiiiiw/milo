@@ -644,186 +644,212 @@ T3 Code 目前受限於 agy 的 ACP 損耗，但它提供的價值是原生 Anti
 </section>
 <section class="panel tk" id="panel-takeaways" role="tabpanel">
 <p class="note">以下為譯者整理，非原文內容。</p>
+
 <h2>這篇在說什麼</h2>
-<p class="lead">Leaf Yeah!（<a href="https://x.com/leaf_sanren">@leaf_sanren</a>）勸大家別在 Antigravity App 裡用 Gemini 4，改用兩個入口：Antigravity CLI（命令列）和開源用戶端 T3 Code。文章從會員檔位、地區排查、安裝登入講起，接著是 CLI 的介面、選模型、三個額度池、規則／Skill／MCP 設定、一句話出片，以及斜線工作流程和 <code>agy -p</code>；再講 T3 Code 怎麼透過 ACP 接上 Antigravity、做出一個 Logo 變機器人的小工具、多 AI 代理接力和回滾，最後列出兩者各自的邊界和分工。</p>
-<p>每一節都附作者實測的數字（例如同一條 10 秒影片，命令列 60 秒、走 ACP 連線 5 秒加做事 44 秒；監視器風短片 42 個 Flow 點數），以及可以直接複製的命令和指令。</p>
+<p class="lead">Leaf Yeah!（<a href="https://x.com/leaf_sanren">@leaf_sanren</a>）主張：Gemini 4 很強，但別在 Antigravity App 裡用它。作者在 App 裡發了一條指令，離開 10 分鐘回來，畫面還停在「思考了 78 秒」，一行輸出都沒有。他改用的兩個入口，是 Antigravity 的命令列版本（Antigravity CLI，命令叫 <code>agy</code>）和開源用戶端 T3 Code。</p>
+<p>文章先分清 Gemini App 和能進你電腦做事的 Antigravity，再從會員檔位、地區排查、安裝講到 CLI 的模型、額度、規則、Skill、MCP、一句話出片和斜線工作流程；接著講 T3 Code 怎麼透過 ACP 接上 Antigravity、回滾和多 AI 代理接力，最後列出兩者和 Gemini App 各自適合的任務。</p>
+
 <h2>為什麼值得學</h2>
-<p>這篇最有用的觀念是：<strong>同一個模型，放在不同的工作環境（harness）裡，用起來可以差很多</strong>，而差別常常不在速度，而在你看不看得到它在做什麼、能不能退回、能不能並行。另外，作者把「怎麼排查地區問題」「哪種任務該用哪個斜線命令」「什麼時候該回命令列」寫得很具體，可以少走很多彎路。要注意的是：模型名稱、額度、價格和版本號都是作者撰文當時（2026 年 11 月）的實測；地區與帳號關聯國家的做法涉及 Google 的使用條款，要自己評估風險；T3 Code 對 Antigravity 的支援還在快速更新，動手前以各工具目前的說明為準。</p>
-<h2>你可以帶走的重點</h2>
-<div class="pt"><h3>1. 看得見過程，比快幾秒更重要</h3>
-<p>作者實測同一條 10 秒影片：命令列 60 秒，走 ACP（T3 的方式）是連線 5 秒加做事 44 秒，速度差不多，「引擎還是那一台」。真正的差別是 App 只顯示「思考中」，你只能乾等；T3 會一邊想一邊把思考和工具呼叫推給你，改壞了還能回滾。挑 AI 代理工具時，除了比模型，也要比它讓你看見多少、能不能中途接手。</p>
+<p>很多人覺得 AI 不好用，第一個反應是換更強的模型。這篇用同一個 Gemini 4 的對照說明，卡住你的可能是「入口」：你看不看得到它在做什麼、能不能中途接手、能不能退回。對不寫程式的人來說，作者把安裝、地區報錯、額度和分工都寫成可以照做的步驟，也附上可以直接複製的命令和指令。</p>
+<p class="note">模型名稱、額度、價格、版本號和 T3 Code 的行為，都是作者撰文當時（2026 年 11 月）的實測；地區與 Google 帳號「關聯國家」的做法涉及 Google 的使用條款，要自己評估風險。動手前以各工具目前的說明為準。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 同一個模型，換了入口才算真正用上</h3>
+<p>作者的結論是：「Gemini 4 還是那個 Gemini 4，換了入口，才算真正用上。」他實測同一條 10 秒影片、同一個模型，命令列和 T3 的速度差不多，「引擎還是那一台」。真正拉開差距的，是過程看不看得見：App 只讓你對著「思考中」乾等，命令列看得到它一步步呼叫工具，T3 會一邊想一邊回報，改壞了還能退回。</p>
+<ul>
+<li><strong>傳統做法</strong>：覺得慢或沒產出，就怪模型不夠強，或一直待在原本的 App 裡等。</li>
+<li><strong>作者做法與代價</strong>：先換入口，挑看得到過程、能退回的工具；代價是要多裝命令列或 T3 Code，並處理會員、地區和登入。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>2. 先分清「聊天的 Gemini」和「能進電腦做事的 Gemini」</h3>
+<p>很多人訂了 Google AI 會員，以為 Gemini 4 就是網頁上那個對話框。Gemini App 能聊天、讀 PDF、生圖，也能用「任務」模式做調查研究，但它碰不到你電腦上的東西：讀不了專案資料夾，跑不了終端機裡的命令。Antigravity 才是能讀寫本機檔案、跑命令、呼叫別的程式的 AI 代理，而且額度和 Gemini App 分開算。</p>
+</div>
+
+<div class="pt">
+<h3>3. 模型不會出片，要把會員本來就有的額度接進來</h3>
+<p>Gemini 4 能看懂影片，但它自己不出影片；出片的是 Google 的影片模型 Omni 和 Veo。Google AI Pro 會員本來就送了兩份能呼叫它們的額度：每月 1000 點 Flow 點數，和每月 10 美元的 AI Studio 贈金（credit）。作者用一個 MCP 接上 Flow，再用一個 Skill 規定先花 Flow 點數、用完再切到贈金，於是一句「照著這條參考影片出一條」，後面看片、拆鏡頭、寫提示詞（prompt）、出片都由它接手。</p>
+</div>
+
+<div class="pt">
+<h3>4. 兩個入口是分工，不是二選一</h3>
+<p>T3 比較順手，但它透過 ACP 接 Antigravity 有損耗：<code>/swarm</code> 基本上不能用，描述超過約 1280 位元組的 MCP 工具會被丟掉，Skill 也不能精確指定。所以作者的組合是 T3 Code 當日常駕駛艙，Antigravity CLI 當背景工人：要看著它做的交給 T3，要批量、要重度用 MCP 的丟給 CLI。</p>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+
+<h3>依任務挑入口</h3>
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 236" role="img" aria-labelledby="d1-t d1-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d1-t">同一個模型，換入口就換了體驗</title>
-<desc id="d1-d">最上方是 Gemini 4，同一台引擎，向下分出三個入口：App 只看到「思考中」；CLI 看得到每一步工具呼叫；T3 透過 ACP 邊想邊推送，還能回滾。底部寫：差別不在速度，而在看不看得見過程；同一條 10 秒影片，CLI 60 秒；ACP 連線 5 秒加做事 44 秒。</desc>
-<defs><marker id="d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="236" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="90" y="16" width="160" height="40" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170.0" y="40.5" font-size="12.5" text-anchor="middle" font-weight="600">Gemini 4（同一台引擎）</text>
-<polyline points="130,56 60,92" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<polyline points="170,56 170,92" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<polyline points="210,56 280,92" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="10" y="94" width="100" height="76" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="60.0" y="120.6" font-size="11.5" text-anchor="middle" font-weight="600">App</text>
-<text x="60.0" y="136.1" font-size="11.5" text-anchor="middle">只看到</text>
-<text x="60.0" y="151.6" font-size="11.5" text-anchor="middle">「思考中」</text>
-<rect x="120" y="94" width="100" height="76" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="120.6" font-size="11.5" text-anchor="middle" font-weight="600">CLI</text>
-<text x="170.0" y="136.1" font-size="11.5" text-anchor="middle">看得到</text>
-<text x="170.0" y="151.6" font-size="11.5" text-anchor="middle">每步工具呼叫</text>
-<rect x="230" y="94" width="100" height="76" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="280.0" y="120.6" font-size="11.5" text-anchor="middle" font-weight="600">T3（ACP）</text>
-<text x="280.0" y="136.1" font-size="11.5" text-anchor="middle">邊想邊推送，</text>
-<text x="280.0" y="151.6" font-size="11.5" text-anchor="middle">還能回滾</text>
-<text x="170" y="200" font-size="12" fill="#1d6fb8" font-weight="600" text-anchor="middle">差別不在速度，而在看不看得見過程</text>
-<text x="170" y="220" font-size="11.5" fill="#4f5d75" text-anchor="middle">同一條 10 秒影片：CLI 60 秒；ACP 連線 5 秒＋做事 44 秒</text>
+<svg class="dg" viewBox="0 0 340 312" width="100%" role="img" aria-labelledby="tr-t tr-d" xmlns="http://www.w3.org/2000/svg">
+<title id="tr-t">依任務挑入口</title>
+<desc id="tr-d">樹狀圖。頂端是「手上的任務」，往下分成三個入口。T3 Code：寫工具、改專案；改壞了要退回；多個 AI 代理接力。Antigravity CLI：批量拆影片（/swarm）；自動出片（MCP＋Skill）；agy -p 借給別的 AI 代理。Gemini App：聊天、查資料、做調研；用「任務」模式。</desc>
+<rect x="0" y="0" width="340" height="312" fill="#f5f5f5"/>
+<g stroke="#4f5d75" stroke-width="1.2" fill="none">
+<line x1="170" y1="54" x2="170" y2="76"/>
+<line x1="58" y1="76" x2="282" y2="76"/>
+<line x1="58" y1="76" x2="58" y2="94"/>
+<line x1="170" y1="76" x2="170" y2="94"/>
+<line x1="282" y1="76" x2="282" y2="94"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>2. 地區問題要一層層往裡查</h3>
-<p>登入報「not currently available in your location」，通常是地區沒過。作者的排查順序是：先換乾淨的節點；再處理 Google 帳號底層的「關聯國家」（只改 Google Play 沒用，要填表單）；最後確認節點沒有被 Google 的 IP 資料庫認成香港。裝好後用一段「健檢」指令，讓它報出會員檔位和模型列表，三關就一次確認完。</p>
+<rect x="95" y="10" width="150" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="38" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">手上的任務</text>
+<g fill="#ffffff" stroke="#4f5d75" stroke-width="1.2">
+<rect x="6" y="94" width="104" height="206" rx="6"/>
+<rect x="118" y="94" width="104" height="206" rx="6"/>
+<rect x="230" y="94" width="104" height="206" rx="6"/>
+</g>
+<g font-size="12" fill="#2d3142" text-anchor="middle">
+<text x="58" y="122" font-size="13" font-weight="600" fill="#1d6fb8">T3 Code</text>
+<text x="58" y="154">寫工具</text>
+<text x="58" y="172">改專案</text>
+<text x="58" y="202">改壞了</text>
+<text x="58" y="220">要退回</text>
+<text x="58" y="250">多 AI 代理</text>
+<text x="58" y="268">接力</text>
+<text x="170" y="122" font-size="12.5" font-weight="600" fill="#1d6fb8">Antigravity</text>
+<text x="170" y="140" font-size="12.5" font-weight="600" fill="#1d6fb8">CLI</text>
+<text x="170" y="172">批量拆影片</text>
+<text x="170" y="190">/swarm</text>
+<text x="170" y="220">自動出片</text>
+<text x="170" y="238">MCP＋Skill</text>
+<text x="170" y="268">agy -p</text>
+<text x="282" y="122" font-size="12.5" font-weight="600" fill="#1d6fb8">Gemini App</text>
+<text x="282" y="162">聊天</text>
+<text x="282" y="180">查資料</text>
+<text x="282" y="198">做調研</text>
+<text x="282" y="240">用「任務」</text>
+<text x="282" y="258">模式</text>
+</g>
+</svg></div>
+<figcaption>樹狀圖（tree）：依原文第三部分「兩個怎麼選，什麼任務用哪個」整理。看影片、拆爆款兩邊都行，批量才用 CLI 的 <code>/swarm</code>；出門用手機盯兩邊都行，想要手機 App 選 T3。</figcaption>
+</figure>
+
+<h3>裝好之後，把「每次都要說的話」存起來</h3>
+<ul>
+<li><strong>規則</strong>：全域規則放 <code>~/.gemini/GEMINI.md</code> 或 <code>~/.gemini/AGENTS.md</code>，專案規則放專案根目錄，單一檔案最多 24KB。作者同時用好幾個 AI 代理工具，所以只維護一份正本，用同步腳本產生 <code>GEMINI.md</code>。</li>
+<li><strong>Skill</strong>：把做熟的流程寫成一個資料夾裡的 <code>SKILL.md</code>，放進 <code>~/.gemini/antigravity-cli/skills/</code>，敲 <code>/skills reload</code> 生效。作者的 15 個 Skill 是從 Claude Code 用符號連結（symbolic link）連過來的，一份兩邊用。</li>
+<li><strong>MCP</strong>：讓 AI 代理呼叫外部服務的插頭，例如瀏覽器、資料庫、影片產生。設定檔在 <code>~/.gemini/config/mcp_config.json</code>，對話裡敲 <code>/mcp</code> 管理。</li>
+</ul>
+
+<h3>依任務的形狀挑斜線工作流程</h3>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>命令</th><th>做什麼</th><th>什麼時候用</th></tr></thead>
+<tbody>
+<tr><td><code>/plan</code></td><td>先摸清情況、列計畫，批准了再動手</td><td>怕它亂改</td></tr>
+<tr><td><code>/grill-me</code></td><td>動手前一個個問你問題</td><td>需求沒想清楚</td></tr>
+<tr><td><code>/goal</code></td><td>給目標，它自己跑到驗證完成</td><td>驗收標準明確</td></tr>
+<tr><td><code>/swarm</code></td><td>一隊 AI 代理並行做事，配一個檢查員</td><td>批量、互不相干的任務</td></tr>
+<tr><td><code>/boost</code></td><td>多 AI 代理深度推理</td><td>難纏的 bug、跨檔案</td></tr>
+<tr><td><code>/teamwork</code></td><td>更大的團隊、更長的週期</td><td>很燒額度，慎用</td></tr>
+<tr><td><code>/btw</code></td><td>在背景問個旁支問題，不打斷主任務</td><td>隨時</td></tr>
+<tr><td><code>/learn</code></td><td>把這次的糾正存成規則或 Skill</td><td>同一個錯糾正了兩次</td></tr>
+<tr><td><code>/schedule</code></td><td>定時或週期性喚醒它做事</td><td>每日巡檢</td></tr>
+<tr><td><code>/browser</code></td><td>派瀏覽器子代理（subagent）去點網頁、截圖</td><td>驗收網頁效果</td></tr>
+</tbody>
+</table></div>
+
+<h3>出片的兩條額度怎麼選</h3>
+<ul>
+<li><strong>Flow 點數</strong>：能直接餵 15 秒參考影片，能出 720p；沒有官方介面（API），要靠 MCP 或瀏覽器操作，審核也嚴。</li>
+<li><strong>AI Studio 贈金（credit）</strong>：純背景跑，最省心；參考影片最長 10 秒，用 360p 試錯最划算。贈金不會自動入帳，要去 AI Studio 左下角手動領，領完還要先預先儲值 5 美元才呼叫得通。</li>
+</ul>
+
+<p><strong>常見誤區</strong></p>
+<ul>
+<li>安裝命令前面加 <code>sudo</code>：會繞開你的代理，下載容易卡死。</li>
+<li>影片放在中文路徑：作者遇過反覆斷線、沒有產出，改放純英文路徑。</li>
+<li>批量任務交給 Orchestrator：它是「規劃、執行、回饋」一圈一圈串行，彼此不相干的任務會慢很多。</li>
+<li>T3 新對話串預設是 Full access，新手容易在沒看清楚前就讓它全部放行。</li>
+</ul>
+<p class="tn"><strong>適用邊界／反例</strong>：這套分工的前提，是你要讓 Gemini 4 在自己的電腦上讀檔、跑命令或出片；如果只是聊天、查資料、做調研，作者的建議是直接用 Gemini App 的「任務」模式，兩個入口都不用。另外，T3 對 Antigravity 的支援更新很快，上面列出的 ACP 限制之後可能改變；只偶爾用一次的人，也不一定值得為了分工同時維護兩個入口。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 280" role="img" aria-labelledby="d2-t d2-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d2-t">地區問題的三層排查</title>
-<desc id="d2-d">由上而下三個方塊：一、節點，用美國或日本的乾淨節點；二、帳號的關聯國家，要填 Google 表單，只改 Google Play 沒用；三、節點被 Google 認成香港，因為 Google 用自家 IP 資料庫，要換一組節點。最下方虛線方塊：確認方式是它報得出會員檔位和模型列表。</desc>
-<defs><marker id="d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="280" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="170" y="24" font-size="12.5" fill="#1d6fb8" font-weight="600" text-anchor="middle">掛著梯子還報錯：一層層往裡查</text>
-<rect x="20" y="38" width="300" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="57.4" font-size="11.5" text-anchor="middle" font-weight="600">① 節點</text>
-<text x="170.0" y="72.9" font-size="11.5" text-anchor="middle">用美國或日本的乾淨節點，別用共用的</text>
-<polyline points="170,84 170,100" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d2-a)"/>
-<rect x="20" y="102" width="300" height="46" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170.0" y="121.4" font-size="11.5" text-anchor="middle" font-weight="600">② 帳號的「關聯國家」</text>
-<text x="170.0" y="136.9" font-size="11.5" text-anchor="middle">填 Google 表單；只改 Google Play 沒用</text>
-<polyline points="170,148 170,164" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d2-a)"/>
-<rect x="20" y="166" width="300" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="185.4" font-size="11.5" text-anchor="middle" font-weight="600">③ 被 Google 認成香港</text>
-<text x="170.0" y="200.9" font-size="11.5" text-anchor="middle">Google 用自家 IP 資料庫，換一組節點</text>
-<polyline points="170,212 170,228" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d2-a)"/>
-<rect x="40" y="230" width="260" height="36" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="170.0" y="252.1" font-size="11.5" text-anchor="middle">確認：報得出會員檔位和模型列表</text>
+<svg class="dg" viewBox="0 0 340 272" width="100%" role="img" aria-labelledby="ar-t ar-d" xmlns="http://www.w3.org/2000/svg">
+<title id="ar-t">同一個 Gemini 4，三個入口</title>
+<desc id="ar-d">架構圖。上方是 Gemini 4，標示同一台引擎，往下連到三個入口。Antigravity App：只看到思考中；離開 10 分鐘沒有輸出。Antigravity CLI：看得到工具呼叫；10 秒影片約 60 秒。T3 Code：經 ACP 接入，邊想邊回報，可回滾；連線 5 秒加做事 44 秒。</desc>
+<defs><marker id="ar-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
+<rect x="0" y="0" width="340" height="272" fill="#f5f5f5"/>
+<g stroke="#4f5d75" stroke-width="1.2" fill="none">
+<line x1="170" y1="72" x2="170" y2="84"/>
+<line x1="58" y1="84" x2="282" y2="84"/>
+<line x1="58" y1="84" x2="58" y2="100" marker-end="url(#ar-a)"/>
+<line x1="170" y1="84" x2="170" y2="100" marker-end="url(#ar-a)"/>
+<line x1="282" y1="84" x2="282" y2="100" marker-end="url(#ar-a)"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>3. 把每次都要交代的話存起來</h3>
-<p>規則檔（GEMINI.md／AGENTS.md）記住你的習慣，Skill 把做熟的流程變成一條斜線命令，MCP 接上外部工具。作者手上有好幾個 AI 代理工具，所以只維護 Claude Code 那一份規則當正本，用同步腳本自動產生 GEMINI.md；Skill 則用符號連結（symbolic link）一份兩邊用。改一處、處處生效，才不會總有一家忘了改。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 252" role="img" aria-labelledby="d3-t d3-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d3-t">規則、Skill、MCP 三層設定</title>
-<desc id="d3-d">上排三欄：規則記住習慣，放在 GEMINI.md 或 AGENTS.md；Skill 把做熟的流程變成一條斜線命令；MCP 接外部工具，例如 Flow、瀏覽器、資料庫。下排：多個工具時只維護一份正本，Claude Code 的規則是正本，經同步腳本自動重新產生 GEMINI.md；Skill 用符號連結，一份兩邊用。</desc>
-<defs><marker id="d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="252" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="170" y="24" font-size="12.5" fill="#1d6fb8" font-weight="600" text-anchor="middle">把「每次都要說的話」存起來</text>
-<rect x="10" y="38" width="100" height="84" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="60.0" y="60.9" font-size="11.5" text-anchor="middle" font-weight="600">規則</text>
-<text x="60.0" y="76.4" font-size="11.5" text-anchor="middle">記住習慣</text>
-<text x="60.0" y="91.9" font-size="11.5" text-anchor="middle">GEMINI.md</text>
-<text x="60.0" y="107.4" font-size="11.5" text-anchor="middle">AGENTS.md</text>
-<rect x="120" y="38" width="100" height="84" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="60.9" font-size="11.5" text-anchor="middle" font-weight="600">Skill</text>
-<text x="170.0" y="76.4" font-size="11.5" text-anchor="middle">做熟的流程</text>
-<text x="170.0" y="91.9" font-size="11.5" text-anchor="middle">變成一條</text>
-<text x="170.0" y="107.4" font-size="11.5" text-anchor="middle">斜線命令</text>
-<rect x="230" y="38" width="100" height="84" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="280.0" y="60.9" font-size="11.5" text-anchor="middle" font-weight="600">MCP</text>
-<text x="280.0" y="76.4" font-size="11.5" text-anchor="middle">接外部工具</text>
-<text x="280.0" y="91.9" font-size="11.5" text-anchor="middle">Flow、瀏覽器、</text>
-<text x="280.0" y="107.4" font-size="11.5" text-anchor="middle">資料庫</text>
-<text x="170" y="152" font-size="12" fill="#1d6fb8" font-weight="600" text-anchor="middle">多個工具時：只維護一份正本</text>
-<rect x="20" y="166" width="120" height="48" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="80.0" y="186.4" font-size="11.5" text-anchor="middle">Claude Code</text>
-<text x="80.0" y="201.9" font-size="11.5" text-anchor="middle">規則（正本）</text>
-<polyline points="140,190 198,190" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<text x="169" y="178" font-size="11.5" fill="#4f5d75" text-anchor="middle">同步腳本</text>
-<rect x="200" y="166" width="120" height="48" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="260.0" y="186.4" font-size="11.5" text-anchor="middle">自動重新產生</text>
-<text x="260.0" y="201.9" font-size="11.5" text-anchor="middle">GEMINI.md</text>
-<text x="170" y="238" font-size="11.5" fill="#4f5d75" text-anchor="middle">Skill 用符號連結，一份兩邊用</text>
+<rect x="90" y="8" width="160" height="64" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="36" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">Gemini 4</text>
+<text x="170" y="54" font-size="12" fill="#2d3142" text-anchor="middle">同一台引擎</text>
+<rect x="6" y="102" width="104" height="164" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
+<rect x="118" y="102" width="104" height="164" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.6"/>
+<rect x="230" y="102" width="104" height="164" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.6"/>
+<g font-size="12" fill="#2d3142" text-anchor="middle">
+<text x="58" y="130" font-size="12.5" font-weight="600">Antigravity</text>
+<text x="58" y="148" font-size="12.5" font-weight="600">App</text>
+<text x="58" y="180">只看到</text>
+<text x="58" y="198">「思考中」</text>
+<text x="58" y="228">離開 10 分鐘</text>
+<text x="58" y="246">沒有輸出</text>
+<text x="170" y="130" font-size="12.5" font-weight="600" fill="#1d6fb8">Antigravity</text>
+<text x="170" y="148" font-size="12.5" font-weight="600" fill="#1d6fb8">CLI</text>
+<text x="170" y="180">看得到</text>
+<text x="170" y="198">工具呼叫</text>
+<text x="170" y="228">10 秒影片</text>
+<text x="170" y="246">約 60 秒</text>
+<text x="282" y="130" font-size="12.5" font-weight="600" fill="#1d6fb8">T3 Code</text>
+<text x="282" y="148" font-size="12" fill="#5a6580">經 ACP 接入</text>
+<text x="282" y="178">邊想邊回報</text>
+<text x="282" y="196">可回滾</text>
+<text x="282" y="226">連線 5 秒</text>
+<text x="282" y="244">＋做事 44 秒</text>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>4. 依任務的形狀挑工作流程</h3>
-<p>作者用 Orchestrator 批量下載並反推 15 條影片、89 張圖，跑了一個半小時；後來才明白 Orchestrator 是「規劃、執行、回饋」一圈一圈串行，彼此不相干的批量任務應該用 <code>/swarm</code> 鋪開並行。同理：怕它亂改用 <code>/plan</code>，驗收標準明確用 <code>/goal</code>，難纏的 bug 用 <code>/boost</code>，<code>/teamwork</code> 很燒額度要慎用。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 244" role="img" aria-labelledby="d4-t d4-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d4-t">批量任務：串行與並行</title>
-<desc id="d4-d">左半是 Orchestrator：規劃、執行、回饋三個方塊繞成一圈，一圈一圈串行轉，作者實測批量任務跑了一個半小時。右半是 /swarm：一批任務分給四個小方塊代表的十幾個 AI 代理並行，下面配一個檢查員；彼此不相干的任務鋪開並行，快得多。</desc>
-<defs><marker id="d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="244" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="85" y="24" font-size="12.5" fill="#1d6fb8" font-weight="600" text-anchor="middle">Orchestrator</text>
-<text x="255" y="24" font-size="12.5" fill="#1d6fb8" font-weight="600" text-anchor="middle">/swarm</text>
-<rect x="35" y="38" width="100" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="58.3" font-size="12" text-anchor="middle">規劃</text>
-<rect x="35" y="92" width="100" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="112.3" font-size="12" text-anchor="middle">執行</text>
-<rect x="35" y="146" width="100" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="166.3" font-size="12" text-anchor="middle">回饋</text>
-<polyline points="85,70 85,90" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<polyline points="85,124 85,144" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<polyline points="35,162 20,162 20,54 33,54" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<text x="85" y="204" font-size="11.5" fill="#4f5d75" text-anchor="middle">一圈一圈串行轉</text>
-<text x="85" y="222" font-size="11.5" fill="#4f5d75" text-anchor="middle">實測跑了一個半小時</text>
-<line x1="170" y1="36" x2="170" y2="226" stroke="#c9d3de" stroke-width="1"/>
-<rect x="205" y="38" width="100" height="32" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="255.0" y="58.3" font-size="12" text-anchor="middle">一批任務</text>
-<polyline points="255,70 200,96" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="185" y="98" width="30" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="200.0" y="117.1" font-size="11.5" text-anchor="middle"></text>
-<polyline points="255,70 235,96" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="220" y="98" width="30" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="235.0" y="117.1" font-size="11.5" text-anchor="middle"></text>
-<polyline points="255,70 270,96" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="255" y="98" width="30" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="270.0" y="117.1" font-size="11.5" text-anchor="middle"></text>
-<polyline points="255,70 305,96" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="290" y="98" width="30" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="305.0" y="117.1" font-size="11.5" text-anchor="middle"></text>
-<text x="255" y="148" font-size="11.5" fill="#2d3142" text-anchor="middle">十幾個 AI 代理並行</text>
-<rect x="205" y="160" width="100" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="255.0" y="179.1" font-size="11.5" text-anchor="middle">檢查員</text>
-<text x="255" y="212" font-size="11.5" fill="#4f5d75" text-anchor="middle">彼此不相干的任務</text>
-<text x="255" y="230" font-size="11.5" fill="#4f5d75" text-anchor="middle">鋪開並行，快得多</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>5. 兩個入口分工，而不是二選一</h3>
-<p>作者的組合是 T3 Code 當日常駕駛艙、Antigravity CLI 當背景工人：寫工具、改專案、要回滾、要多個 AI 代理接力時用 T3；批量 <code>/swarm</code>、接 MCP 自動出片、讓 Claude Code 透過 <code>agy -p</code> 借用 Gemini 4 看影片時用 CLI。因為 T3 走 ACP 有邊界（<code>/swarm</code> 幾乎不能用、大的 MCP 工具會被丟掉、Skill 不能精確指定），重度任務還是回命令列。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 234" role="img" aria-labelledby="d5-t d5-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d5-t">兩個入口怎麼分工</title>
-<desc id="d5-d">左欄 T3 Code 是日常駕駛艙：寫小工具、改專案、一鍵回滾、多 AI 代理接力、手機 App 遠端。右欄 Antigravity CLI 是背景工人：用 /swarm 批量拆影片、用 MCP 加 Skill 自動出片、用 agy -p 當 Claude Code 的眼睛。最下方虛線方塊：聊天、查資料、做調研，兩個都不用，開 Gemini App 的「任務」。</desc>
-<defs><marker id="d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="234" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="16" width="155" height="40" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="87.5" y="32.3" font-size="12" text-anchor="middle" font-weight="600">T3 Code</text>
-<text x="87.5" y="48.3" font-size="12" text-anchor="middle">日常駕駛艙</text>
-<rect x="175" y="16" width="155" height="40" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="252.5" y="32.3" font-size="12" text-anchor="middle" font-weight="600">Antigravity CLI</text>
-<text x="252.5" y="48.3" font-size="12" text-anchor="middle">背景工人</text>
-<text x="87.5" y="82" font-size="11.5" fill="#2d3142" text-anchor="middle">寫小工具、改專案</text>
-<text x="87.5" y="104" font-size="11.5" fill="#2d3142" text-anchor="middle">一鍵回滾</text>
-<text x="87.5" y="126" font-size="11.5" fill="#2d3142" text-anchor="middle">多 AI 代理接力</text>
-<text x="87.5" y="148" font-size="11.5" fill="#2d3142" text-anchor="middle">手機 App 遠端</text>
-<text x="252.5" y="82" font-size="11.5" fill="#2d3142" text-anchor="middle">批量拆影片（/swarm）</text>
-<text x="252.5" y="104" font-size="11.5" fill="#2d3142" text-anchor="middle">自動出片（MCP＋Skill）</text>
-<text x="252.5" y="126" font-size="11.5" fill="#2d3142" text-anchor="middle">agy -p：</text>
-<text x="252.5" y="148" font-size="11.5" fill="#2d3142" text-anchor="middle">當 Claude Code 的眼睛</text>
-<rect x="10" y="62" width="155" height="100" rx="6" fill="none" stroke="#4f5d75" stroke-width="1"/>
-<rect x="175" y="62" width="155" height="100" rx="6" fill="none" stroke="#4f5d75" stroke-width="1"/>
-<rect x="40" y="178" width="260" height="42" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="170.0" y="195.4" font-size="11.5" text-anchor="middle">聊天、查資料、做調研</text>
-<text x="170.0" y="210.9" font-size="11.5" text-anchor="middle">兩個都不用：開 Gemini App 的「任務」</text>
-</g>
-</svg></div></figure></div>
+</svg></div>
+<figcaption>架構圖（architecture）：同一個 Gemini 4 接在三個入口後面。藍色實線框是作者推薦的兩個入口，虛線框是他勸退的 App。秒數是作者對同一條 10 秒影片、同一個 Hydrogen High 的實測。</figcaption>
+</figure>
+<ol>
+<li><strong>前提／問題</strong>：作者在 Antigravity App 裡給 Neon 發了一條指令，離開時顯示思考 75 秒，10 分鐘後切回來才顯示思考 78 秒，一行輸出都沒有，也看不到它在呼叫什麼工具。</li>
+<li><strong>推論</strong>：換到命令列，至少看得到它呼叫工具再往下走。再比較 T3：同一條 10 秒影片、同一個 Hydrogen High，命令列 <code>agy -p</code> 用了 60 秒（上午另一次 52 秒）；走 ACP 是連上加開工作階段 5 秒、做事 44 秒。速度差不多，差別在 T3 那一輪推了 11 段思考、2 次工具呼叫，第一段正式回答 35 秒才出來，但這 35 秒一直看得見它在做什麼。</li>
+<li><strong>結論</strong>：模型沒變，是入口決定了你能不能看見、接手和退回；所以作者從 App 換到命令列，再換到 T3。</li>
+</ol>
+<p><strong>證據與來源性質</strong></p>
+<ul>
+<li><strong>作者親身經驗</strong>：App 裡乾等 10 分鐘；10 秒影片的計時比較；白貓復刻影片有 7 萬多人看過，監視器畫面風短片只花 42 個 Flow 點數（Pro 每月 1000 點），「1999 年數碼寶貝錄影」花了 36 點；Logo 變機器人的工具有效開發時間 26 分鐘，中途斷了 4 次，每次發一句「繼續吧」就接著做。</li>
+<li><strong>作者親身經驗</strong>：用 Orchestrator 批量下載並反推 15 條爆款影片、89 張爆款圖，跑了一個半小時，後來看了 fini 的文章才發現該用 <code>/swarm</code>；9 月用命令列跑了 3 個小時的長影片解析，Gemini 官網額度才用了 1%。</li>
+<li><strong>社群使用者的比較</strong>：T3 的三個邊界（<code>/swarm</code> 基本上不能用、丟掉描述超過約 1280 位元組的 MCP 工具、Skill 不能精確指定），來自社群裡一位使用者對 T3 和原生命令列的深度比較。</li>
+</ul>
+<p class="tn">以上都是作者或社群使用者的個人實測，不是外部研究；數字會隨模型版本、網路和帳號方案改變。</p>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>「Gemini 4 還是那個 Gemini 4，換了入口，才算真正用上。」</p>
+<p class="src">—— 最後</p>
+</blockquote>
+<blockquote>
+<p>「App 慢，慢在你什麼都看不見、只能乾等；T3 順，順在你一直知道它在做什麼。」</p>
+<p class="src">—— 二、T3 Code：1. 為什麼它比 App 順手</p>
+</blockquote>
+<blockquote>
+<p>「速度差不多，引擎還是那一台。」</p>
+<p class="src">—— 二、T3 Code：1. 為什麼它比 App 順手</p>
+</blockquote>
+<blockquote>
+<p>「批量的任務用 /swarm，別用 Orchestrator。」</p>
+<p class="src">—— 一、Antigravity CLI：5. 進階</p>
+</blockquote>
+<blockquote>
+<p>「命令列的額度，跟 Gemini 官網是兩本帳。」</p>
+<p class="src">—— 一、Antigravity CLI：2. 上手</p>
+</blockquote>
+<p class="note">原文為簡體中文，金句取自第一頁的繁體中文譯文，不另列原文。</p>
+
 <h2>怎麼開始</h2>
 <ol>
-<li>確認會員方案能用你要的模型（作者建議 Pro），用一行命令裝好 Antigravity CLI，裝完用 <code>agy --version</code> 確認；不要加 <code>sudo</code>。</li>
-<li>進到專案資料夾輸入 <code>agy</code> 登入，丟出作者的「健檢」指令；如果報地區錯誤，照節點 → 關聯國家 → IP 被認成香港的順序查。</li>
-<li>放一條 10 秒影片到純英文路徑，用 Hydrogen 跑一次「拆分鏡表＋反推提示詞」，順便用 <code>/usage</code> 看三個額度池。</li>
-<li>把最常交代的話寫進 <code>~/.gemini/GEMINI.md</code>，把一個做熟的流程寫成 Skill，敲 <code>/skills reload</code> 後用 <code>/</code> 確認有出現。</li>
-<li>想看著它做事時裝 T3 Code，在 Providers 接上 Antigravity，並先把新對話串的預設權限從 Full access 改成 Supervised。</li>
+<li><strong>今天 10 分鐘：裝好 CLI，跑一次健檢。</strong>確認會員方案能用你要的模型（作者建議 Pro），打開終端機，貼上第一頁「安裝：一行命令」裡對應你系統的那一行（不要加 <code>sudo</code>），重開終端機後用 <code>agy --version</code> 確認。進到專案資料夾輸入 <code>agy</code> 登入，再貼上這段：<br>「幫我做一次健檢：1. 告訴我目前登入的會員檔位，能用哪些模型；2. 執行 /usage，用中文解釋每個額度池還剩多少、什麼時候重置；3. 檢查目前網路連 google.com 會不會被跳到 .hk，如果會，提醒我換節點。」<br>如果報地區錯誤，照順序查：節點 → Google 帳號的「關聯國家」→ 節點是否被 Google 認成香港。<br>驗收：它報得出你的會員檔位和模型列表。</li>
+<li><strong>接著：讓它看一條影片。</strong>把一條 10 秒影片放進純英文路徑，例如 <code>~/Downloads/agy_input/</code>，用 Hydrogen 貼上：「@clip.mp4 看一下這條影片，按鏡頭拆成分鏡表：每個鏡頭的時間、畫面、運鏡、字幕。最後反推一段能復刻它的影片提示詞，寫進 分鏡.md。」<br>驗收：資料夾裡出現 <code>分鏡.md</code>，裡面有分鏡表和可復刻的提示詞（prompt）。作者實測 52 到 60 秒。</li>
+<li><strong>這週：存規則，再裝 T3 當駕駛艙。</strong>把最常交代的話寫進 <code>~/.gemini/GEMINI.md</code>，新開對話問它「你的全域規則第一條是什麼」。想看著它做事就裝 T3 Code，在設定的 Providers 接上 Antigravity，並到 Settings → Threads 把新對話串的預設權限從 Full access 改成 Supervised。第一次交辦用這段：「先不要改任何檔案。1. 讀一遍這個專案，告訴我它是做什麼的、進入點檔案在哪；2. 列出你覺得最該先改的 3 個地方；3. 等我選一個，再開一個 worktree 去改，改完給我看 diff。」<br>驗收：它答得出規則第一條；T3 裡它先回報、等你選，沒有直接改檔，改完看得到 diff。</li>
 </ol>
 
 </section>

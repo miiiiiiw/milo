@@ -202,154 +202,209 @@ figcaption{font-size:12px;line-height:18px}
 </section>
 <section class="panel tk" id="panel-takeaways" role="tabpanel">
 <p class="note">以下為譯者整理，非原文內容。</p>
+
 <h2>這篇在說什麼</h2>
-<p class="lead">小墨同学（<a href="https://x.com/xiaomovps">@xiaomovps</a>）用過 Pi Agent、DeepSeek Harness、Claude Code、Codex、Hermes Agent 等多套工作環境（Harness），他的結論是：同一個模型換一套工作環境（Harness），表現就可能不一樣，差別主要出在脈絡管理、長時間任務的執行能力與結果驗證三件事。</p>
-<p>貼文很短，是一則心得加推薦：作者推薦 Anthropic 的工程文章〈Effective harnesses for long-running agents〉，並附上那篇文章的開頭截圖與「AI 代理的失敗模式與解法」表格。</p>
+<p class="lead">小墨同学（<a href="https://x.com/xiaomovps">@xiaomovps</a>）研究和使用過 Pi Agent、DeepSeek Harness、Claude Code、Codex、Hermes Agent 等多套工作環境（Harness），發現它們本質上很像，跑出來的結果卻各不相同；同一個模型放到不同的工作環境（Harness）上，表現可能就不一樣。</p>
+<p>他把差別歸納成三件事：脈絡管理、長時間任務的執行能力、結果驗證。文末推薦 Anthropic 的工程文章〈Effective harnesses for long-running agents〉，並附上那篇文章的開頭截圖與「AI 代理的失敗模式與解法」表格；貼文也引用了作者自己先前翻譯的〈從零開始理解 Agent Harness〉。</p>
+
 <h2>為什麼值得學</h2>
-<p>很多人比較 AI 代理時只比模型。這篇提醒你把眼光放到模型外面那一層：脈絡怎麼留、任務中斷怎麼接、完成了怎麼驗。這三點也剛好對應附圖表格裡 Anthropic 的具體做法（功能清單、進度筆記、git 提交、<code>init.sh</code>），可以直接拿來檢查自己在用的工具。要注意的是，作者的三點是個人使用心得，沒有附測試數據；具體做法以 Anthropic 原文為準。</p>
-<h2>你可以帶走的重點</h2>
-<div class="pt"><h3>1. 比 AI 代理時，別只比模型</h3>
-<p>作者用過的幾套工作環境（Harness）本質都很像，結果卻各不相同，同一個模型換個工作環境（Harness）就可能表現不一樣。他的結論是：強大的模型要搭配強大的工作環境（Harness）才行。評估工具時，同一個任務、同一個模型，換不同的工作環境（Harness）跑跑看，差異會比看規格表清楚。</p>
+<p>挑 AI 代理工具時，大家常只看背後是哪個模型。這篇把注意力拉到模型外面那一層：重要資訊怎麼留、任務中斷後怎麼接、說完成了要怎麼驗。附圖裡 Anthropic 的表格把這三件事對應到具體的產出物（功能清單、進度筆記、git 提交、<code>init.sh</code>），可以直接拿來檢查你手上的工具。要注意的是，作者的三點是個人研究和使用的心得，沒有附測試數據；表格裡的做法出自 Anthropic 的文章，不是作者自己的實驗。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 模型相同，結果不同，差別在模型外面</h3>
+<p>作者觀察到，幾套工作環境（Harness）本質上很像，表現卻不一樣。所以比較工具時，模型只是其中一個變數；包在模型外面、負責管理脈絡與執行流程的工作環境（Harness），同樣會左右結果。作者的結論是：只有強大的模型搭配強大的工作環境（Harness），才是唯一的出路。</p>
+<ul>
+<li><strong>傳統做法</strong>：哪個 AI 代理比較好，就看它用的模型比較強。</li>
+<li><strong>作者做法與代價</strong>：同一個模型，換不同的工作環境（Harness）比較結果。代價是要自己實際跑任務，不能只看規格表。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>2. 能跑完任務，不等於能把長任務跑好</h3>
+<p>作者踩過的雷是：任務跑了幾十分鐘突然卡死，或中途出問題只能從頭再來。他認為成熟的工作環境（Harness）不該只是能執行任務，還要處理任務狀態、異常復原，以及從中斷的位置繼續執行。換句話說，長任務的關鍵不只在「能不能開始」，而在「斷了之後能不能接回去」。</p>
+</div>
+
+<div class="pt">
+<h3>3. AI 代理說「完成了」，不等於真的完成</h3>
+<p>作者認為結果驗證很容易被忽略：AI 代理常告訴你任務已經完成，實際結果卻可能不符合預期。缺少可靠的驗證機制時，模型再強，也很難保證複雜任務的最終品質。附圖表格裡的對應做法是：程式開發 AI 代理（coding agent）要自我驗證所有功能，經過仔細測試後才標成「passing」（通過）。</p>
+<ul>
+<li><strong>傳統做法</strong>：AI 代理回報完成，就當作完成。</li>
+<li><strong>作者做法與代價</strong>：把驗證當成工作環境（Harness）的一部分，由機制確認結果。代價是每次都要多花時間測試。</li>
+</ul>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+<p>作者推薦的 Anthropic 文章，把長時間任務拆成兩種角色：初始化 AI 代理（initializer agent）只在第一次執行時把環境建好；程式開發 AI 代理（coding agent）在之後每個工作階段（session）做一點進展，並留下清楚的產出物給下一段。兩者之間靠的不是記憶，而是這些留下的檔案。</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 290" role="img" aria-labelledby="d1-t d1-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d1-t">同一個模型，換個工作環境（Harness）結果就不同</title>
-<desc id="d1-d">最上方是同一個模型，往下分成兩條路：左邊接上工作環境 A，結果是任務完成且經過驗證；右邊接上工作環境 B，結果是任務中途卡死或謊報完成。最下方說明：工作環境負責脈絡管理、長時間任務執行與結果驗證三件事。</desc>
-<defs><marker id="d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="290" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="100" y="10" width="140" height="40" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170.0" y="34.5" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">同一個模型</text>
-<polyline points="170,50 170,62 90,62 90,78" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<polyline points="170,62 250,62 250,78" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="20" y="78" width="140" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="90.0" y="102.0" font-size="11.5" text-anchor="middle">工作環境（Harness）A</text>
-<rect x="180" y="78" width="140" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="250.0" y="102.0" font-size="11.5" text-anchor="middle">工作環境（Harness）B</text>
-<polyline points="90,118 90,140" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<polyline points="250,118 250,140" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="20" y="140" width="140" height="52" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="90.0" y="162.2" font-size="12" text-anchor="middle">任務完成</text>
-<text x="90.0" y="178.2" font-size="12" text-anchor="middle">而且驗證過</text>
-<rect x="180" y="140" width="140" height="52" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="250.0" y="162.2" font-size="12" text-anchor="middle">中途卡死，</text>
-<text x="250.0" y="178.2" font-size="12" text-anchor="middle">或謊報「已完成」</text>
-<text x="170" y="222" font-size="12" font-weight="600" text-anchor="middle">差別出在模型之外的三件事：</text>
-<rect x="10" y="234" width="100" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="60.0" y="260.2" font-size="12" text-anchor="middle">脈絡管理</text>
-<rect x="120" y="234" width="100" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="252.2" font-size="12" text-anchor="middle">長時間任務</text>
-<text x="170.0" y="268.2" font-size="12" text-anchor="middle">執行</text>
-<rect x="230" y="234" width="100" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="280.0" y="260.2" font-size="12" text-anchor="middle">結果驗證</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>2. 脈絡管理：留下什麼，下一段才接得起來</h3>
-<p>複雜任務會不斷累積脈絡。好的工作環境（Harness）要決定保留哪些重要資訊、壓縮哪些沒用的內容，並在脈絡切換之後還能接回先前的任務。Anthropic 的附圖說得更直白：每個新的工作階段都不記得上一段，就像輪班的工程師，所以要靠留下的產出物交接。</p>
+<svg class="dg" viewBox="0 0 340 470" width="100%" role="img" aria-labelledby="ar-t ar-d" xmlns="http://www.w3.org/2000/svg">
+<title id="ar-t">初始化 AI 代理與程式開發 AI 代理之間的產出物交接</title>
+<desc id="ar-d">架構圖。上方的初始化 AI 代理只在第一次執行，往下建立四種產出物：功能清單、進度筆記與 git、init.sh 腳本、開發伺服器。下方每個工作階段的程式開發 AI 代理往上讀取這些產出物；結束前再以虛線回寫 git 提交與進度更新。右側虛線表示下一個工作階段重新開始。</desc>
+<defs><marker id="ar-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
+<rect x="0" y="0" width="340" height="470" fill="#f5f5f5"/>
+<rect x="30" y="10" width="280" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="37" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">初始化 AI 代理</text>
+<text x="170" y="57" font-size="12" fill="#5a6580" text-anchor="middle">只在第一次執行，建好環境</text>
+<line x1="170" y1="74" x2="170" y2="96" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#ar-a)"/>
+<text x="182" y="90" font-size="12" fill="#5a6580">建立</text>
+<rect x="14" y="98" width="312" height="196" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="170" y="126" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">留下的產出物</text>
+<rect x="28" y="140" width="136" height="64" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="96" y="167" font-size="12.5" font-weight="600" fill="#1d6fb8" text-anchor="middle">功能清單</text>
+<text x="96" y="187" font-size="12" fill="#1d6fb8" text-anchor="middle">JSON 檔</text>
+<rect x="176" y="140" width="136" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="244" y="167" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">進度筆記</text>
+<text x="244" y="187" font-size="12" fill="#5a6580" text-anchor="middle">與 git 儲存庫</text>
+<rect x="28" y="216" width="136" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="96" y="243" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">init.sh 腳本</text>
+<text x="96" y="263" font-size="12" fill="#5a6580" text-anchor="middle">啟動開發伺服器</text>
+<rect x="176" y="216" width="136" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="244" y="243" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">開發伺服器</text>
+<text x="244" y="263" font-size="12" fill="#5a6580" text-anchor="middle">開頭跑基本測試</text>
+<line x1="110" y1="362" x2="110" y2="296" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#ar-a)"/>
+<text x="98" y="334" font-size="12" fill="#5a6580" text-anchor="end">開頭讀取</text>
+<line x1="236" y1="294" x2="236" y2="360" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ar-a)"/>
+<text x="248" y="326" font-size="12" fill="#5a6580">結束前</text>
+<text x="248" y="342" font-size="12" fill="#5a6580">回寫</text>
+<rect x="30" y="362" width="280" height="64" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="389" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">程式開發 AI 代理</text>
+<text x="170" y="409" font-size="12" fill="#1d6fb8" text-anchor="middle">每個工作階段做一點進展</text>
+<text x="170" y="454" font-size="12" fill="#5a6580" text-anchor="middle">下一個工作階段：重新讀取產出物，接著做</text>
+</svg>
+</div>
+<figcaption>架構圖（architecture）：依原文附圖二「AI 代理的失敗模式與解法」表格整理。初始化 AI 代理（initializer agent）建立功能清單、進度筆記、git 儲存庫與 <code>init.sh</code>；程式開發 AI 代理（coding agent）每個工作階段（session）開頭讀取它們，結束前寫一次 git 提交（commit）並更新進度。底部文字表示下一個工作階段重新從產出物接手。</figcaption>
+</figure>
+
+<p>對照表格的四種失敗模式，可以整理成每個工作階段的固定循環：</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 262" role="img" aria-labelledby="d2-t d2-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d2-t">脈絡管理的三個動作</title>
-<desc id="d2-d">AI 代理執行中的脈絡不斷累積。工作環境要做三件事：保留重要資訊（例如需求、決定、進度），壓縮無用內容（例如冗長輸出、走過的死路），以及在脈絡切換後，靠留下的進度紀錄接回原本的任務。</desc>
-<defs><marker id="d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="262" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="10" width="320" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="34.4" font-size="12.5" font-weight="600" text-anchor="middle">執行中，脈絡不斷累積</text>
-<polyline points="170,50 170,66" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d2-a)"/>
-<rect x="10" y="66" width="100" height="74" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="60.0" y="91.0" font-size="11.5" text-anchor="middle">保留</text>
-<text x="60.0" y="107.0" font-size="11.5" text-anchor="middle">需求、決定、</text>
-<text x="60.0" y="123.0" font-size="11.5" text-anchor="middle">目前進度</text>
-<rect x="120" y="66" width="100" height="74" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="91.0" font-size="11.5" text-anchor="middle">壓縮</text>
-<text x="170.0" y="107.0" font-size="11.5" text-anchor="middle">冗長輸出、</text>
-<text x="170.0" y="123.0" font-size="11.5" text-anchor="middle">走過的死路</text>
-<rect x="230" y="66" width="100" height="74" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="280.0" y="91.0" font-size="11.5" text-anchor="middle">接續</text>
-<text x="280.0" y="107.0" font-size="11.5" text-anchor="middle">切換後讀紀錄</text>
-<text x="280.0" y="123.0" font-size="11.5" text-anchor="middle">接回原任務</text>
-<polyline points="60,140 60,160 280,160 280,176" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d2-a)"/>
-<rect x="10" y="176" width="320" height="48" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="170.0" y="196.0" font-size="11.5" text-anchor="middle">新的脈絡視窗（context window）</text>
-<text x="170.0" y="212.0" font-size="11.5" text-anchor="middle">不記得上一段，只看得到留下的紀錄</text>
-<text x="170" y="250" font-size="11.5" fill="#777" text-anchor="middle">設計重點：留下什麼，下一段才接得起來</text>
+<svg class="dg" viewBox="0 0 340 378" width="100%" role="img" aria-labelledby="lp-t lp-d" xmlns="http://www.w3.org/2000/svg">
+<title id="lp-t">程式開發 AI 代理每個工作階段的循環</title>
+<desc id="lp-d">循環圖。中央是留下的產出物：功能清單、進度筆記、git。五個站點順時針排列：讀取產出物、挑一項功能、逐步實作、自我驗證、提交並更新。每個站點以虛線連回中央，表示讀取或寫回產出物；最後一站回到第一站，進入下一個工作階段。</desc>
+<defs><marker id="lp-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
+<rect x="0" y="0" width="340" height="378" fill="#f5f5f5"/>
+<g fill="none" stroke="#4f5d75" stroke-width="1.4">
+<path d="M226,44 A140,140 0 0 1 303,150" marker-end="url(#lp-a)"/>
+<path d="M296,214 A140,140 0 0 1 214,318" marker-end="url(#lp-a)"/>
+<path d="M206,326 A140,140 0 0 1 134,326" marker-end="url(#lp-a)"/>
+<path d="M126,318 A140,140 0 0 1 44,214" marker-end="url(#lp-a)"/>
+<path d="M37,150 A140,140 0 0 1 114,44" marker-end="url(#lp-a)"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>3. 長時間任務：要能記住狀態、從斷點接著做</h3>
-<p>作者踩過的雷是任務跑幾十分鐘突然卡死，或中途出錯只能從頭來。成熟的工作環境（Harness）要管任務狀態、異常復原，以及從中斷的位置繼續執行。附圖表格裡對應的做法是：初始化時建好 git 儲存庫與進度筆記檔，每個工作階段開頭先讀進度筆記與 git 提交紀錄，結束前寫一次 git 提交（commit）並更新進度。</p>
+<g fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4 3">
+<line x1="170" y1="70" x2="170" y2="136"/>
+<line x1="248" y1="140" x2="230" y2="156"/>
+<line x1="222" y1="244" x2="212" y2="228"/>
+<line x1="118" y1="244" x2="128" y2="228"/>
+<line x1="92" y1="140" x2="110" y2="156"/>
+</g>
+<rect x="112" y="138" width="116" height="88" rx="6" fill="#2d3142"/>
+<text x="170" y="168" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle">留下的</text>
+<text x="170" y="186" font-size="12.5" font-weight="600" fill="#ffffff" text-anchor="middle">產出物</text>
+<text x="170" y="206" font-size="12" fill="#ffffff" text-anchor="middle">清單・筆記・git</text>
+<rect x="114" y="8" width="112" height="62" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="36" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">1 讀取產出物</text>
+<text x="170" y="54.5" font-size="12" fill="#5a6580" text-anchor="middle">含 git 紀錄</text>
+<rect x="232" y="116" width="104" height="62" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="284" y="152" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">2 挑一項功能</text>
+<rect x="214" y="286" width="112" height="62" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="270" y="322" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">3 逐步實作</text>
+<rect x="14" y="286" width="112" height="62" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="70" y="314" font-size="12.5" font-weight="600" fill="#1d6fb8" text-anchor="middle">4 自我驗證</text>
+<text x="70" y="332.5" font-size="12" fill="#1d6fb8" text-anchor="middle">測過才標通過</text>
+<rect x="4" y="116" width="104" height="62" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="56" y="144" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">5 提交並</text>
+<text x="56" y="162" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">更新進度</text>
+<text x="170" y="368" font-size="12" fill="#5a6580" text-anchor="middle">回到 1：下一個工作階段</text>
+</svg>
+</div>
+<figcaption>循環圖（loop）：依附圖二表格整理的每個工作階段（session）流程。中央是跨工作階段保留下來的產出物；虛線表示各步驟讀取或寫回這些產出物。第 4 步「自我驗證」是作者點名最容易被忽略的結果驗證。</figcaption>
+</figure>
+
+<ol>
+<li><strong>第一次執行：由初始化 AI 代理（initializer agent）建環境。</strong>依規格建立功能清單（結構化的 JSON 檔，列出端到端的功能描述）、初始的 git 儲存庫與進度筆記檔，以及能啟動開發伺服器的 <code>init.sh</code>。</li>
+<li><strong>每個工作階段開頭：先讀，再跑一次基本測試。</strong>讀功能清單、進度筆記、git 提交紀錄與 <code>init.sh</code>，並在開發伺服器上跑一次基本測試，抓出沒記錄下來的錯誤。</li>
+<li><strong>一次只做一項功能。</strong>從功能清單挑一項開始做，避免一次想做完全部。</li>
+<li><strong>驗證通過才標完成。</strong>自我驗證所有功能，經過仔細測試後才標成「passing」（通過）。</li>
+<li><strong>結束前留下交接。</strong>寫一次 git 提交（commit）並更新進度，讓下一個工作階段接得上。</li>
+</ol>
+
+<p class="note">適用邊界／反例：這套做法是為了跨越數小時甚至數天、必須分成多個工作階段的程式開發任務設計的。幾分鐘就能在單一脈絡視窗（context window）內完成的小任務，不一定需要另外準備功能清單和進度筆記。另外，作者談的三個問題不限於寫程式，但表格裡的 git、<code>init.sh</code> 是程式開發情境的做法，換到寫作或研究任務時要換成對應的紀錄方式〔譯者補充〕。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>這條鏈來自作者自己研究和使用多套工作環境（Harness）的經驗，屬親身經驗，沒有附量化數據；表格部分是作者引用的 Anthropic 文章內容。</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 268" role="img" aria-labelledby="d3-t d3-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d3-t">中斷後從頭來過，還是從斷點接著做</title>
-<desc id="d3-d">上排：沒有狀態紀錄時，任務跑了幾十分鐘卡死，只能從頭再跑一次。下排：每完成一步就記錄任務狀態，例如進度筆記與 git 提交；卡死後從最後一個紀錄點繼續。</desc>
-<defs><marker id="d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="268" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="10" y="22" font-size="12" font-weight="600" text-anchor="start">沒有狀態紀錄</text>
-<rect x="10" y="32" width="70" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="45.0" y="52.0" font-size="11.5" text-anchor="middle">步驟 1</text>
-<polyline points="80,48 92,48" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<rect x="92" y="32" width="70" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="127.0" y="52.0" font-size="11.5" text-anchor="middle">步驟 2</text>
-<polyline points="162,48 174,48" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<rect x="174" y="32" width="70" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="209.0" y="52.0" font-size="11.5" text-anchor="middle">步驟 3</text>
-<rect x="256" y="32" width="74" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="293.0" y="52.0" font-size="11.5" text-anchor="middle">卡死 ✕</text>
-<polyline points="246,48 256,48" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<polyline points="293,64 293,82 45,82 45,68" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d3-a)"/>
-<text x="170" y="100" font-size="11" fill="#777" text-anchor="middle">只能從頭再來</text>
-<line x1="10" y1="116" x2="330" y2="116" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5 4"/>
-<text x="10" y="140" font-size="12" font-weight="600" text-anchor="start">有任務狀態與復原</text>
-<rect x="10" y="150" width="70" height="32" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="45.0" y="170.0" font-size="11.5" text-anchor="middle">步驟 1 ✓</text>
-<polyline points="80,166 92,166" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<rect x="92" y="150" width="70" height="32" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="127.0" y="170.0" font-size="11.5" text-anchor="middle">步驟 2 ✓</text>
-<polyline points="162,166 174,166" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<rect x="174" y="150" width="70" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="209.0" y="170.0" font-size="11.5" text-anchor="middle">步驟 3</text>
-<rect x="256" y="150" width="74" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="293.0" y="170.0" font-size="11.5" text-anchor="middle">卡死 ✕</text>
-<polyline points="246,166 256,166" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<polyline points="293,182 293,200 209,200 209,186" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<rect x="10" y="212" width="320" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170.0" y="230.0" font-size="11.5" text-anchor="middle">每步寫進度筆記、git 提交（commit）</text>
-<text x="170.0" y="246.0" font-size="11.5" text-anchor="middle">中斷後從最後一個紀錄點接著做</text>
+<svg class="dg" viewBox="0 0 340 300" width="100%" role="img" aria-labelledby="tr-t tr-d" xmlns="http://www.w3.org/2000/svg">
+<title id="tr-t">工作環境造成的表現差異，拆成三個問題</title>
+<desc id="tr-d">樹狀圖。根節點是同一個模型在不同工作環境表現不同。往下分成三個子節點：脈絡管理，保留、壓縮、切換後接續；長時間任務，狀態、復原、從斷點續做；結果驗證，說完成不等於符合預期。</desc>
+<rect x="0" y="0" width="340" height="300" fill="#f5f5f5"/>
+<g fill="none" stroke="#4f5d75" stroke-width="1.2">
+<line x1="170" y1="74" x2="170" y2="96"/>
+<line x1="58" y1="96" x2="282" y2="96"/>
+<line x1="58" y1="96" x2="58" y2="120"/>
+<line x1="170" y1="96" x2="170" y2="120"/>
+<line x1="282" y1="96" x2="282" y2="120"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>4. 結果驗證：AI 代理說「完成了」不算數</h3>
-<p>作者認為最容易被忽略的是驗證：AI 代理常說任務完成，結果卻不符合預期。表格裡兩個問題都跟這有關：Claude 太早宣告整個專案完成、過早把功能標成完成。解法是先建一份結構化的功能清單，每次只做一項，自我驗證並仔細測試後才標成「passing」（通過）。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 164" role="img" aria-labelledby="d4-t d4-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d4-t">「已完成」要先過驗證</title>
-<desc id="d4-d">AI 代理回報任務已完成，先進入驗證：對照功能清單逐項實際測試。通過的才標成通過；沒通過的退回 AI 代理繼續修。</desc>
-<defs><marker id="d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="164" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="10" width="140" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="80.0" y="28.2" font-size="12" text-anchor="middle">AI 代理說：</text>
-<text x="80.0" y="44.2" font-size="12" text-anchor="middle">「已完成」</text>
-<polyline points="150,32 190,32" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="190" y="10" width="140" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="260.0" y="28.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">驗證</text>
-<text x="260.0" y="44.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">對照功能清單實測</text>
-<polyline points="275,54 275,80" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="220" y="80" width="110" height="40" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="275.0" y="96.0" font-size="11.5" text-anchor="middle">通過才標</text>
-<text x="275.0" y="112.0" font-size="11.5" text-anchor="middle">「passing」</text>
-<polyline points="200,54 200,100 150,100" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d4-a)"/>
-<rect x="10" y="80" width="140" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="80.0" y="104.0" font-size="11.5" text-anchor="middle">沒通過：退回再修</text>
-<polyline points="80,80 80,54" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d4-a)"/>
-<text x="170" y="150" font-size="11.5" fill="#777" text-anchor="middle">模型再強，沒有驗證也保證不了品質</text>
-</g>
-</svg></div></figure></div>
+<rect x="40" y="8" width="260" height="66" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="36" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">同一個模型</text>
+<text x="170" y="56" font-size="12.5" fill="#1d6fb8" text-anchor="middle">換工作環境，表現可能不同</text>
+<rect x="6" y="120" width="104" height="110" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="58" y="148" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">脈絡管理</text>
+<text x="58" y="174" font-size="12" fill="#5a6580" text-anchor="middle">保留重要資訊</text>
+<text x="58" y="194" font-size="12" fill="#5a6580" text-anchor="middle">壓縮無用內容</text>
+<text x="58" y="214" font-size="12" fill="#5a6580" text-anchor="middle">切換後接續</text>
+<rect x="118" y="120" width="104" height="110" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="148" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">長時間任務</text>
+<text x="170" y="174" font-size="12" fill="#5a6580" text-anchor="middle">任務狀態</text>
+<text x="170" y="194" font-size="12" fill="#5a6580" text-anchor="middle">異常復原</text>
+<text x="170" y="214" font-size="12" fill="#5a6580" text-anchor="middle">從斷點續做</text>
+<rect x="230" y="120" width="104" height="110" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="282" y="148" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">結果驗證</text>
+<text x="282" y="174" font-size="12" fill="#5a6580" text-anchor="middle">說完成了</text>
+<text x="282" y="194" font-size="12" fill="#5a6580" text-anchor="middle">不等於</text>
+<text x="282" y="214" font-size="12" fill="#5a6580" text-anchor="middle">符合預期</text>
+<text x="170" y="262" font-size="12" fill="#5a6580" text-anchor="middle">作者歸納：差別一般出在這三個問題</text>
+<text x="170" y="284" font-size="12" fill="#5a6580" text-anchor="middle">結論：強大模型要搭配強大工作環境</text>
+</svg>
+</div>
+<figcaption>樹狀圖（tree）：依原文三個小標整理。作者把「同一個模型在不同工作環境（Harness）上表現不同」的差別，拆成脈絡管理、長時間任務的執行能力、結果驗證三個問題。</figcaption>
+</figure>
+
+<ul>
+<li><strong>前提（親身經驗）：</strong>作者研究和使用過 Pi Agent、DeepSeek Harness、Claude Code、Codex、Hermes Agent 等不少工作環境（Harness），發現它們本質上很像，結果卻各不相同。</li>
+<li><strong>推論：</strong>既然模型可以相同，差異就出在工作環境（Harness）處理的事情上。作者列出三項：脈絡不斷累積時如何保留、壓縮與接續；長任務卡死或出錯後能否復原、從斷點續做；以及 AI 代理自稱完成時，結果是否真的符合預期。</li>
+<li><strong>旁證（外部文章，作者引用）：</strong>Anthropic 的表格列出長時間執行的 AI 代理四種常見失敗模式：太早宣告整個專案完成、留下有錯誤或沒記錄的進度、過早把功能標成完成、花時間摸索怎麼把應用程式跑起來。前三項分別呼應作者的結果驗證與長任務問題。</li>
+<li><strong>結論：</strong>只有強大的模型搭配強大的工作環境（Harness），才是唯一的出路。</li>
+</ul>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>每一個工作環境（Harness）本質上其實都很像，表現出來的結果卻各不相同，同一個模型放到不同的工作環境（Harness）上，表現可能就不一樣。</p>
+<p class="src">開頭觀察</p>
+<p class="note">適合在討論「換模型還是換工具」時引用。</p>
+</blockquote>
+<blockquote>
+<p>一個成熟的工作環境（Harness）不應該只是能執行任務，還要考慮任務狀態、異常復原，以及怎麼從中斷的位置繼續執行。</p>
+<p class="src">〈2、其次是長時間任務的執行能力〉</p>
+</blockquote>
+<blockquote>
+<p>如果缺少可靠的驗證機制，模型再強，也很難保證複雜任務的最終品質。</p>
+<p class="src">〈3、最後是結果驗證〉</p>
+<p class="note">適合提醒別人：AI 代理回報完成，還要再驗一次。</p>
+</blockquote>
+<blockquote>
+<p>只有強大的模型搭配強大的工作環境（Harness），才是唯一的出路。</p>
+<p class="src">結尾</p>
+</blockquote>
+<p class="note">原文為簡體中文，金句直接採用第一頁譯文，不另列原文。最後一句原文寫「唯一出入」，第一頁譯註已說明依文意譯為「唯一的出路」。</p>
+
 <h2>怎麼開始</h2>
 <ol>
-<li>先讀作者推薦的 Anthropic〈<a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Effective harnesses for long-running agents</a>〉，特別是附圖二那張失敗模式表。</li>
-<li>挑一個你常交給 AI 代理的長任務，用同一個模型在兩套工作環境（Harness）各跑一次，記下哪一套卡住、哪一套謊報完成。</li>
-<li>替長任務準備一份功能清單（例如 JSON 檔），要求 AI 代理每次只挑一項做。</li>
-<li>要求 AI 代理每個工作階段結束前更新進度筆記並做一次 git 提交（commit），下一段開頭先讀這兩樣。</li>
-<li>把「怎麼啟動與測試」寫成一支腳本（例如 <code>init.sh</code>），並規定只有實際測過的功能才能標成完成。</li>
+<li><strong>今天 10 分鐘：替一個長任務寫下交接三件套。</strong>挑一個你常交給 AI 代理、而且常常做不完的任務，在專案裡新增兩個檔案〔譯者補充的範本檔名〕：<code>features.md</code>（列出要完成的項目，每項一行）、<code>progress.md</code>（目前做到哪、下一步是什麼、已知問題），並確認專案有 git 儲存庫。<br>驗收：三個檔案都存在；<code>features.md</code> 至少列出 3 個項目；<code>progress.md</code> 寫得出「下一步」。</li>
+<li><strong>接著：把開場與收尾指令固定下來。</strong>每次開新對話時貼上：「先讀 features.md、progress.md 和 git log，告訴我下一步要做哪一項，再開始。」每次結束前貼上：「更新 progress.md，只把實際測試過的項目標成完成，然後做一次 git 提交。」<br>驗收：新對話的第一則回覆能正確說出上次進度與下一步；結束時 <code>git log</code> 多一筆提交，<code>progress.md</code> 的內容有更新。</li>
+<li><strong>這週：用同一個模型比較兩套工作環境（Harness）。</strong>選同一個任務、同一個模型，分別在兩套你用得到的工作環境（Harness）各跑一次，用下面的檢查表記錄：<br>□ 中途卡死或出錯時，能否從斷點繼續，而不是從頭再來？<br>□ 脈絡切換或開新對話後，能否接回先前的任務？<br>□ 它說完成時，你實際檢查的結果符合預期嗎？<br>驗收：兩套工作環境（Harness）各有一份勾選結果，你能指出差異出在哪一項。</li>
 </ol>
 
 </section>
