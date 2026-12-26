@@ -67,3 +67,4 @@ Grok Bot ──寫入──▶ grokbot-inbox 的 milo/watching/<檔名>.html
 - 同步時的分類來源：`category-map.json`（Claude 維護的「檔名 → 分類」）優先，其次是頁面自己標的 meta。對照表的值有變動時，該頁會重新同步。
 - 頁面標了名單以外的值 → 不通過。沒有分類 → 照常上線、放在「未分類」，報告提醒；上架時補進 `category-map.json`。
 - 要更正某篇的分類：改 `category-map.json` 後觸發同步即可，不用請 Grok 重推。
+- **行內樣式顏色**（2026-12-26）：頁面 CSS 蓋不過 `style="background:#…"`，所以 `scripts/page-enhance.mjs` 的 `INLINE_BG`／`INLINE_FG` 以屬性選擇器加 `!important` 覆寫，`inlineGaps()` 讓報告也提醒沒對照的行內顏色。補對照後兩邊 `VERSION` 都要 +1。

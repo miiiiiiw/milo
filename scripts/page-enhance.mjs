@@ -219,3 +219,35 @@ export const TAGS_JS =
   'a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});' +
   'var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}' +
   'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>';
+
+// ── 暗色模式：行內樣式（style="background:#…"）的顏色 ──
+// 頁面 CSS 蓋不過行內樣式，所以用屬性選擇器加 !important 覆寫；原文學習與影片學習共用。
+// 新增對照後，兩邊 sync.mjs 的 VERSION 都要 +1。
+// 背景：淺色 → 暗色；文字：深色或偏暗的灰 → 暗色版文字色。值用 D 的 key（見各 sync.mjs 的 D）。
+export const INLINE_BG = { "#ffffff": "surf", "#fff": "surf", "#fafafa": "surf", "#f7fafc": "surf", "#f5f5f5": "surf", "#f5f7fa": "surf", "#f2f2f2": "cell", "#f0f2f5": "cell", "#eef2f6": "cell", "#f3f8fc": "blueBg", "#eaf3fb": "blueBg", "#e8f1fa": "blueBg" };
+export const INLINE_FG = { "#1a1a1a": "ink", "#222": "ink", "#222222": "ink", "#333": "ink", "#333333": "ink", "#2d3142": "ink", "#555": "ink2", "#555555": "ink2", "#5a6580": "ink2", "#5b6b82": "ink2", "#666": "ink2", "#666666": "ink2", "#777": "ink3", "#888": "ink3" };
+// 這些顏色在暗色背景上也看得清楚，不必處理（例如強調藍的左框線）
+const INLINE_SAFE = new Set(["#1d9bf0", "#1d6fb8", "#c97a2c", "#2f7d4a", "#c0392b"]);
+
+export function inlineDarkRules(D) {
+  const val = (k) => (k === "blueBg" ? "rgba(29,155,240,.10)" : D[k]);
+  const sel = (prop, c) => [`${prop}:${c}`, `${prop}: ${c}`].map((x) => `[style*="${x}" i]`);
+  let out = "";
+  for (const [c, k] of Object.entries(INLINE_BG))
+    for (const prop of ["background", "background-color"]) for (const s of sel(prop, c)) out += `${s}{background:${val(k)}!important}`;
+  for (const [c, k] of Object.entries(INLINE_FG)) for (const s of sel("color", c)) out += `${s}{color:${val(k)}!important}`;
+  return out;
+}
+
+// 掃描行內樣式裡沒有對照的顏色，給 darkGaps 的報告用
+export function inlineGaps(t) {
+  const miss = new Set();
+  for (const [, st] of t.matchAll(/\sstyle=["']([^"']*)["']/gi))
+    for (const [, prop, v] of st.matchAll(/(?:^|;)\s*(background(?:-color)?|color)\s*:\s*([^;]+)/gi))
+      for (const c of v.match(/#[0-9a-f]{3,8}\b|rgba?\([^)]*\)/gi) || []) {
+        const k = c.toLowerCase(), isBg = /^background/i.test(prop);
+        if (INLINE_SAFE.has(k) || (isBg ? INLINE_BG[k] : INLINE_FG[k])) continue;
+        miss.add(`${isBg ? "背景" : "文字"} ${c}`);
+      }
+  return miss.size ? [`暗色模式可能未涵蓋的行內樣式顏色：${[...miss].slice(0, 8).map((x) => "`" + x + "`").join("、")}`] : [];
+}

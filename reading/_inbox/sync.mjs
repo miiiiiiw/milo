@@ -10,7 +10,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { extractInlineImages, pruneDir } from "../../scripts/inline-images.mjs";
-import { TABS_CSS, TABS_JS, FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS, TAGS_JS, LIGHT_CSS } from "../../scripts/page-enhance.mjs";
+import { TABS_CSS, TABS_JS, FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS, TAGS_JS, LIGHT_CSS, inlineDarkRules, inlineGaps } from "../../scripts/page-enhance.mjs";
 
 const [inboxDir, reportPath] = process.argv.slice(2);
 if (!inboxDir || !reportPath) { console.error("用法：node reading/_inbox/sync.mjs <收件匣資料夾> <報告.md>"); process.exit(2); }
@@ -30,7 +30,7 @@ const CSS =
   "h1+.meta{margin-top:18px}\n";
 
 // 轉換版本：改了 transform（例如配色）就 +1，已同步的頁面下次執行會全部重新套用
-const VERSION = 40;
+const VERSION = 41;
 
 // ── 暗色模式：配色取自 milo 導覽頁（index.html :root 的暗色變數），對應 Grok 翻譯頁模板寫死的顏色 ──
 // 規則同導覽頁：預設跟系統；導覽頁 ◐ 切換後寫入 localStorage「cab:theme」，頁面讀取並即時同步。
@@ -95,6 +95,7 @@ const SVG_MAP = [
 ];
 // 圖解裡刻意示範的顏色（例如配色色票），屬於內容，暗色模式維持原色，也不列入「未涵蓋」提醒
 const SVG_KEEP = ["#c8c6d8", "#7d8b63", "#e8cbc8", "#c96f4f", "#6e97bf"];
+const inlineRules = inlineDarkRules(D);
 const svgRules = SVG_MAP.map(([from, to]) => `svg [fill="${from}" i]{fill:${to}}svg [stroke="${from}" i]{stroke:${to}}`).join("");
 // 選擇器依「最外層」逗號切開：rgba(…)、[fill="…"]、:is(…) 裡的逗號不能切（2026-11-22 修正：之前 rgba 的暗色對照因此全部失效）
 const splitSel = (s) => { const out = []; let depth = 0, q = "", cur = "";
@@ -110,8 +111,8 @@ const splitSel = (s) => { const out = []; let depth = 0, q = "", cur = "";
 const scope = (sel, rules) => rules.replace(/(^|\})\s*([^{}]+)\{/g, (_, b, s) => `${b}${splitSel(s).map((x) => `${sel} ${x.trim()}`).join(",")}{`);
 const DARK_CSS =
   "\n/* ── milo 暗色模式（原文學習收件匣同步自動加入，請勿手改） ── */\n:root{color-scheme:light}\n" +
-  `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}${scope(':root:not([data-theme="light"])', DARK_RULES + svgRules)}}\n` +
-  `:root[data-theme="dark"]{color-scheme:dark}${scope(':root[data-theme="dark"]', DARK_RULES + svgRules)}\n`;
+  `@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}${scope(':root:not([data-theme="light"])', DARK_RULES + svgRules + inlineRules)}}\n` +
+  `:root[data-theme="dark"]{color-scheme:dark}${scope(':root[data-theme="dark"]', DARK_RULES + svgRules + inlineRules)}\n`;
 // ── 暗色覆蓋檢查：找出 Grok 頁面裡、暗色規則沒處理到的上色樣式與 SVG 顏色（只提醒，不擋上線）──
 // 這些顏色在暗色背景上也看得清楚，不必另外處理
 const DARK_SAFE = new Set(["#1d9bf0", "#0f1720", "#e6edf3", "#c97a2c", "#2f7d4a"]);
@@ -134,6 +135,7 @@ function darkGaps(html) {
   for (const [, c] of t.matchAll(/\s(?:fill|stroke)=["']([^"']+)["']/gi)) if (!SVG_KNOWN.has(c.toLowerCase()) && !c.startsWith("url(")) svg.add(c);
   const out = [];
   if (sels.size) out.push(`暗色模式可能未涵蓋的樣式：${[...sels].slice(0, 8).map((x) => "`" + x + "`").join("、")}${sels.size > 8 ? ` 等 ${sels.size} 項` : ""}`);
+  out.push(...inlineGaps(t));
   if (svg.size) out.push(`暗色模式可能未涵蓋的圖解顏色：${[...svg].slice(0, 8).map((x) => "`" + x + "`").join("、")}`);
   return out;
 }
