@@ -235,136 +235,318 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">AI 寫完功能常說「等持續整合（CI）檢查通過再合併（merge）」，這支影片用 Gary 的記帳軟體，白話拆解這句話背後的持續整合／持續部署（CI/CD）：持續整合（CI）是開合併請求（PR）之後自動跑的一份檢查清單，持續部署（CD）是程式碼合併進主線後自動部署上線。最後提醒：持續整合（CI）全綠只是品管的底線，不是保證。</p>
+<p class="lead">Gary_Chen 用一款「記帳軟體新增匯出月報表」的例子，帶非技術背景的 AI 開發者搞懂持續整合（CI）與持續部署（CD）到底在背後忙什麼。AI 寫程式越來越快之後，開發瓶頸不再是寫不出功能，而是有沒有自動化的品管防線接住 AI 產出，避免「做 A 壞 B」、陷入打地鼠的無限迴圈。</p>
 
 <h2>為什麼值得學</h2>
-<p>用 AI 寫程式越來越快，真正的瓶頸變成「你有沒有足夠的品管機制接住 AI 的產出」<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=786">13:06</a>。你不必會寫設定檔，但看得懂持續整合（CI）在擋什麼、看得懂 GitHub 上的綠勾和紅叉，才知道什麼時候能放心合併，也才能開口請 AI 幫你加上需要的關卡<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=709">11:49</a>。</p>
+<p>用 Claude Code、Codex 或 Cursor 做產品時，你不必親自寫出每一行設定檔，但你必須聽懂「等 CI 過了再合併（merge）」背後的工具箱有哪幾把武器。懂了這套機制，你才能精準叫 AI 補齊自動檢查、讀懂 GitHub 亮紅燈的原因，並在產品變大時放心持續疊加功能，而不必每次更新都提心吊膽手動點過全站。</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 加一個新功能，其實有五步，其中兩步是自動的</h3>
-<p>開分支（branch） → 開合併請求（PR） → 持續整合（CI）檢查 → 合併進主線（main） → 持續部署（CD）部署<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=87">01:27</a>。前兩步和合併由你或 AI 操作；持續整合（CI）和持續部署（CD）由機器自動完成：持續整合（CI）是 GitHub 把新舊程式碼合起來做一次通盤檢查<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=122">02:02</a>，持續部署（CD）是部署平台（例如 Render）盯著主線，一有更新就自動打包上線<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=183">03:03</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 138" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">加一個新功能的五步</title>
-<desc id="d-lt1">五個方塊由左到右：開分支、開 PR、CI 檢查、合併 main、CD 部署；CI 檢查與 CD 部署以藍色強調，下方分別標示自動檢查與自動上線。</desc>
-<rect x="4" y="4" width="332" height="130" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>1. 持續整合／持續部署（CI/CD）不是黑魔法，而是「自動檢查清單＋自動上線」</h3>
+<p>許多新手聽到 CI/CD 就卻步，其實拆開來看只有兩件事：持續整合（CI）是專案裡一份可客製的檢查指令清單（如 <code>.github/workflows/ci.yml</code>），每次開合併請求（PR）就由雲端自動跑完驗收；持續部署（CD）則是部署平台（Render、Vercel、Netlify）盯著主線 <code>main</code>，一有新合併就自動打包發布 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=191">03:11</a>。</p>
+<p class="eg"><strong>傳統手動做法 vs 講者自動化做法：</strong>傳統靠自己把功能手動點過一遍、手動上傳整包檔案，產品一大就耗時又容易漏測把壞版推上線；講者做法把「檢查有沒有改壞」與「打包上線」全交給流水線（pipeline），代價是前期要花一點時間寫好規則與測試，且每次開 PR 要等雲端跑完檢查，但換來長期敢放心讓 AI 加速迭代。</p>
+</div>
 
-<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">加一個新功能的五步</text>
-<rect x="8" y="40" width="56" height="34" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="36" y="61" text-anchor="middle" font-size="11" fill="#2d3142">開分支</text>
-<rect x="75" y="40" width="56" height="34" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="103" y="61" text-anchor="middle" font-size="11" fill="#2d3142">開 PR</text>
-<rect x="142" y="40" width="56" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">CI 檢查</text>
-<rect x="209" y="40" width="56" height="34" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="237" y="61" text-anchor="middle" font-size="11" fill="#2d3142">合併 main</text>
-<rect x="276" y="40" width="56" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="304" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">CD 部署</text>
-<path d="M64 57 H73" stroke="#7a8ba3" fill="none" marker-end="url(#ah1)"/>
-<path d="M131 57 H140" stroke="#7a8ba3" fill="none" marker-end="url(#ah1)"/>
-<path d="M198 57 H207" stroke="#7a8ba3" fill="none" marker-end="url(#ah1)"/>
-<path d="M265 57 H274" stroke="#7a8ba3" fill="none" marker-end="url(#ah1)"/>
-<text x="170" y="94" text-anchor="middle" font-size="11" fill="#1d6fb8">自動檢查</text>
-<text x="304" y="94" text-anchor="middle" font-size="11" fill="#1d6fb8">自動上線</text>
-<text x="170" y="124" text-anchor="middle" font-size="11" fill="#5b6b82">其餘三步由你或 AI 操作</text>
+<div class="pt">
+<h3>2. 一定要借「雲端空白電腦」重跑，才能抓出本機殘留環境的假象</h3>
+<p>GitHub Actions 每次跑檢查都會在雲端借一台全新的空白機器（如 <code>ubuntu-latest</code>），從零下載程式碼與安裝套件 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=482">08:02</a>。因為開發者自己的電腦早就裝滿舊套件與暫存檔，AI 漏寫安裝清單時本機跑完全沒事，一推上線卻立刻當機；空白機重跑能把「在我電腦上可以跑」的假象徹底歸零。</p>
+</div>
 
-</svg></div><figcaption>五步裡，藍色兩步由機器自動完成。</figcaption></figure>
+<div class="pt">
+<h3>3. 持續整合（CI）全綠只是最低底線，必須疊上第二層「獨立 AI 實機驗證」</h3>
+<p>不管持續整合（CI）設得多嚴格，它只能攔住你「事先定義好」的已知問題；真實使用者不會照著測試劇本點，會在各種混亂狀態下亂按、重整或斷網 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=732">12:12</a>。因此必須建立兩層防線：底層靠 CI/CD 確保每次改動都能安全打包上線，上層再用 <code>/create-verification-skill</code> 派另一批沒寫這段程式的獨立 AI 像真人一樣實機操作並錄影存證。</p>
+</div>
 
-<p class="eg">例子：Gary 想加「匯出月報表」。AI 在新分支寫好、開出合併請求（PR）後，GitHub 頁面底下會開始轉圈圈跑檢查；全綠才合併，合併後幾分鐘，朋友打開網頁就用得到新功能<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=594">09:54</a>。</p>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" role="img" aria-labelledby="g1-t g1-d">
+  <title id="g1-t">AI 開發兩層品管防線疊層圖</title>
+  <desc id="g1-d">由下而上分為四層：基本 CI 三關、進階 CI 關卡與 CD、上層獨立 AI 實機驗證，最後交付給真實用戶。</desc>
+  <rect x="0" y="0" width="340" height="318" fill="#fff"/>
+  <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">AI 開發的兩層品管防線（由底層到用戶）</text>
 
-<h3>2. 持續整合（CI）就是一份檢查清單，通常有三道基本關卡</h3>
-<p>持續整合（CI）沒有那麼玄，它就是專案裡 <code>.github/workflows</code> 底下像 <code>ci.yml</code> 這樣的檔案，寫著每次開合併請求（PR）要跑哪些指令，而且可以客製化。現在多半由 Claude Code、Codex、Cursor 這類 AI 代理幫你寫好<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=242">04:02</a>。三道基本關卡是：</p>
-<ul>
-<li><strong>程式碼檢查（Lint）＋型別檢查（Typecheck）</strong>：抓 AI 圖快留下的垃圾和危險寫法，以及資料類型放錯，例如把「100 元」這種文字當數字加總<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=273">04:33</a><a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=343">05:43</a>。</li>
-<li><strong>測試（Test）</strong>：一份事先寫好的「驗收考卷」，確認新功能沒算錯，舊功能也沒被改壞<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=368">06:08</a>。</li>
-<li><strong>打包（Build）</strong>：先預演一次把幾百個小檔案組裝成網站，免得上線後才發現網站打不開<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=418">06:58</a>。</li>
-</ul>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 186" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">CI 的三道基本關卡</title>
-<desc id="d-lt2">三個並排的關卡：第一道 Lint 加 Typecheck，抓壞習慣與型別錯誤；第二道 Test，照考卷確認功能沒壞；第三道 Build，預演組裝確認網站打得開。下方標示三道全綠才能合併，以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="178" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <!-- L4 Top: Real Users -->
+  <rect x="16" y="40" width="308" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <rect x="26" y="52" width="36" height="24" rx="4" fill="#2e7d32"/>
+  <text x="44" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">L4</text>
+  <text x="74" y="61" font-size="12" font-weight="700" fill="#2d3142">真實用戶使用正式網站</text>
+  <text x="74" y="78" font-size="11" fill="#5b6b82">產品維持「能用、體驗沒壞」才上線</text>
 
-<text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">ci.yml 的三道基本關卡</text>
-<rect x="8" y="34" width="100" height="104" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="58" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">① Lint</text>
-<text x="58" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">＋Typecheck</text>
-<text x="58" y="96" text-anchor="middle" font-size="11" fill="#5b6b82">抓壞習慣</text>
-<text x="58" y="114" text-anchor="middle" font-size="11" fill="#5b6b82">型別對不對</text>
-<rect x="120" y="34" width="100" height="104" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">② Test</text>
-<text x="170" y="96" text-anchor="middle" font-size="11" fill="#5b6b82">照考卷考一遍</text>
-<text x="170" y="114" text-anchor="middle" font-size="11" fill="#5b6b82">舊功能沒壞</text>
-<rect x="232" y="34" width="100" height="104" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="282" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">③ Build</text>
-<text x="282" y="96" text-anchor="middle" font-size="11" fill="#5b6b82">預演組裝</text>
-<text x="282" y="114" text-anchor="middle" font-size="11" fill="#5b6b82">網站打得開</text>
-<rect x="70" y="150" width="200" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="169" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">三道全綠，才能合併</text>
+  <!-- Up arrow -->
+  <line x1="170" y1="100" x2="170" y2="90" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="166,93 170,88 174,93" fill="#1d6fb8"/>
 
-</svg></div><figcaption>ci.yml 裡最常見的三道檢查，全部亮綠燈才合併。</figcaption></figure>
+  <!-- L3: Upper defense - Independent AI verification -->
+  <rect x="16" y="102" width="308" height="60" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <rect x="26" y="114" width="36" height="24" rx="4" fill="#1d6fb8"/>
+  <text x="44" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">L3</text>
+  <text x="74" y="122" font-size="12" font-weight="700" fill="#1d6fb8">上層防線：獨立 AI 實機驗證</text>
+  <text x="74" y="139" font-size="11" fill="#2d3142">未寫程式的 AI 依 SKILL.md 亂按、斷網、</text>
+  <text x="74" y="154" font-size="11" fill="#2d3142">重整並錄影存證，補齊未預期操作</text>
 
+  <!-- Up arrow -->
+  <line x1="170" y1="174" x2="170" y2="164" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="166,167 170,162 174,167" fill="#1d6fb8"/>
 
-<h3>3. 為什麼要借一台空白電腦重跑</h3>
-<p>GitHub 內建的 GitHub Actions 每次都在雲端借一台全新的電腦，從零下載安裝再跑檢查<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=482">08:02</a>。原因是你自己的電腦早就裝了一堆舊套件，AI 用到某個套件卻忘了寫進安裝清單時，在你電腦上沒事，一上正式網站就當機<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=501">08:21</a>。空白電腦測出來的結果才準。</p>
+  <!-- L2: Advanced CI + CD -->
+  <rect x="16" y="176" width="308" height="58" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="26" y="188" width="36" height="24" rx="4" fill="#5b6b82"/>
+  <text x="44" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">L2</text>
+  <text x="74" y="196" font-size="12" font-weight="700" fill="#2d3142">進階 CI 關卡 ＋ CD 自動部署</text>
+  <text x="74" y="213" font-size="11" fill="#5b6b82">Playwright 核心路徑、LLM 評審 20 題；</text>
+  <text x="74" y="227" font-size="11" fill="#5b6b82">合併 main 後由 Render／Vercel 自動上線</text>
 
-<h3>4. 看懂 GitHub 上的綠勾和紅叉</h3>
-<p>合併請求（PR）列表上，綠勾「3/3」代表三項檢查全過；紅叉「2/4」代表四項只過兩項<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=529">08:49</a>。點進合併請求（PR）的 Checks 分頁、再點 Details，就能看到錯誤報告；看不懂英文也沒關係，請 AI 透過 GitHub 的連接器（connectors）讀報錯、修好再推上來<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=553">09:13</a>。至於持續部署（CD），Render、Vercel 這類平台已經開箱即用，只要一開始把 GitHub 的儲存庫（repo）綁好就行<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=606">10:06</a>。</p>
+  <!-- Up arrow -->
+  <line x1="170" y1="246" x2="170" y2="236" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="166,239 170,234 174,239" fill="#1d6fb8"/>
 
-<h3>5. 進階關卡：依產品需要再往上疊</h3>
-<p>基本三關之外，持續整合（CI）還能加兩種常見的武器<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=622">10:22</a>：</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 156" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">兩種進階關卡</title>
-<desc id="d-lt3">左右兩個方塊：左邊 Playwright，模擬使用者點一遍，只測穩定的核心路徑，例如登入、付款、匯出報表；右邊 LLM as a judge，讓 AI 裁判替回答打分，準備二十題常見提問，低於門檻就亮紅燈。</desc>
-<rect x="4" y="4" width="332" height="148" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <!-- L1: Base CI 3 gates -->
+  <rect x="16" y="248" width="308" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="26" y="260" width="36" height="24" rx="4" fill="#2d3142"/>
+  <text x="44" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">L1</text>
+  <text x="74" y="268" font-size="12" font-weight="700" fill="#2d3142">底層底線：基本 CI 三道自動檢查</text>
+  <text x="74" y="285" font-size="11" fill="#5b6b82">Lint＋Typecheck、Test 驗收考卷、</text>
+  <text x="74" y="299" font-size="11" fill="#5b6b82">Build 打包預演（雲端空白機重跑）</text>
+</svg>
+</div>
+<figcaption>圖 1（層疊圖 Layer Stack）：底層 CI/CD 守住已知規格，上層獨立 AI 實機操作補齊真實世界的混亂。</figcaption>
+</figure>
 
-<rect x="8" y="10" width="158" height="136" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="87" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">Playwright</text>
-<text x="20" y="62" font-size="11" fill="#2d3142">模擬使用者點一遍</text>
-<text x="20" y="84" font-size="11" fill="#2d3142">只測穩定的核心路徑</text>
-<text x="20" y="112" font-size="11" fill="#7a8ba3">例：登入、付款、</text>
-<text x="20" y="130" font-size="11" fill="#7a8ba3">匯出報表</text>
-<rect x="174" y="10" width="158" height="136" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="253" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">LLM as a judge</text>
-<text x="186" y="62" font-size="11" fill="#2d3142">AI 裁判替回答打分</text>
-<text x="186" y="84" font-size="11" fill="#2d3142">準備 20 題常見提問</text>
-<text x="186" y="112" font-size="11" fill="#7a8ba3">通過率低於門檻</text>
-<text x="186" y="130" font-size="11" fill="#7a8ba3">就亮紅燈退貨</text>
+<h2>可套用的方法論／框架</h2>
+<p>Gary 把 AI 寫程式的完整交付拆成<strong>五步開發流程</strong>、<strong>保底三關</strong>與<strong>進階兩把武器</strong>，讓非工程師也能直接照單驗收：</p>
 
-</svg></div><figcaption>Playwright 測「點得動」，LLM as a judge 測「答得好」。</figcaption></figure>
-
-<ul>
-<li><strong>Playwright 這類自動化瀏覽器測試（browser automation testing）</strong>：在雲端真的打開網站、從頭點到尾。但全部塞進去會讓每次開合併請求（PR）等很久，所以只加「流程已穩定、壞了會傷核心體驗」的路徑；早期原型和實驗功能先不用<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=645">10:45</a>。</li>
-<li><strong>LLM 擔任評審（LLM as a judge）</strong>：AI 的回答每次都不一樣，傳統測試只能檢查一加一等不等於二。做法是準備約二十題常見提問，改到提示詞（prompt）或邏輯時就讓 AI 全部答一遍，再交給另一個 AI 依評分標準打分，查有沒有算錯金額、答非所問或瞎編<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=684">11:24</a>。</li>
-</ul>
-
-<h3>6. 持續整合（CI）全綠只是底線：再加一層實機驗證</h3>
-<p>持續整合（CI）再嚴格，也只能攔住你事先想到的問題；真實使用者會在各種意想不到的狀態下操作<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=732">12:12</a>。講者引用 Lauren 在 pstack 的做法：持續整合（CI）全綠之後，再用 <code>/create-<wbr>verification-<wbr>skill</code> 寫一套操作指南，派完全沒寫這段程式的獨立 AI 像使用者一樣到處點、錄下實機證據，玩不壞才放行<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=757">12:37</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 160" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">兩層防線</title>
-<desc id="d-lt4">上下兩層：上層以藍色強調，是實機驗證，由獨立 AI 像使用者一樣亂按並錄下證據，補真實世界的意外；底層是 CI 加 CD 自動化流水線，Lint、Test、Build 全綠才上線，擋事先定義好的問題。</desc>
-<rect x="4" y="4" width="332" height="152" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="8" y="10" width="324" height="64" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="20" y="34" font-size="12" font-weight="700" fill="#1d6fb8">上層：實機驗證</text>
-<text x="20" y="54" font-size="11" fill="#2d3142">獨立 AI 像使用者亂按、錄下證據</text>
-<text x="20" y="68" font-size="11" fill="#5b6b82">補真實世界的意外</text>
-<rect x="8" y="84" width="324" height="64" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="20" y="108" font-size="12" font-weight="700" fill="#2d3142">底層：CI＋CD 自動化流水線</text>
-<text x="20" y="128" font-size="11" fill="#2d3142">三道檢查全綠才上線</text>
-<text x="20" y="142" font-size="11" fill="#5b6b82">擋事先定義好的問題</text>
-
-</svg></div><figcaption>底層擋已知問題，上層補真實世界的意外。</figcaption></figure>
-
-
-<h2>怎麼開始</h2>
 <ol>
-<li>打開你的專案，看看有沒有 <code>.github/workflows</code> 資料夾和 <code>ci.yml</code>；沒有的話，請你的 AI 代理幫你建一份，至少包含 lint、typecheck、test、build。</li>
-<li>下次 AI 說「等持續整合（CI）過了再合併」，打開那張合併請求（PR）的 Checks 分頁看一看；遇到紅叉，把 Details 的錯誤報告交給 AI 修。</li>
-<li>列出你產品裡「壞了最痛」的兩三條路徑（例如登入、付款），問 AI 要不要替這幾條加上 Playwright 測試。</li>
+<li><strong>五步交接流程：</strong>① 從 <code>main</code> 開新分支（branch）讓 AI 寫功能 → ② 推上 GitHub 開合併請求（PR） → ③ GitHub Actions 在雲端空白機自動跑持續整合（CI）檢查 → ④ 亮綠燈後合併（merge）進 <code>main</code> → ⑤ Render／Vercel 監聽 <code>main</code> 變動，自動跑持續部署（CD）打包上線 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=87">01:27</a>。</li>
+<li><strong>持續整合（CI）保底三關：</strong>
+  <ul>
+  <li><strong>第一關：程式碼檢查（Lint）＋型別檢查（Typecheck）</strong>（<code>npm run lint</code>、<code>npm run typecheck</code>）——清掉 AI 留下的多餘元件、擋下危險寫法（如 <code>console.log</code>、<code>eval</code>、易造成無限重繪的 <code>useEffect</code>），並在不啟動網站的情況下攔截資料類型錯置（如把文字「100 元」當數字加減） <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=273">04:33</a>。</li>
+  <li><strong>第二關：自動功能測試（Test）</strong>（<code>npm run test</code>）——像一份標準驗收考卷，自動模擬虛擬用戶記三筆假帳、登入、匯出報表，確認加新功能沒把舊功能改壞 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=368">06:08</a>。</li>
+  <li><strong>第三關：打包測試（Build）</strong>（<code>npm run build</code>）——把幾百個零散開發檔案翻譯壓縮成瀏覽器看得懂的成品包，提前抓出組裝缺件 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=418">06:58</a>。</li>
+  </ul>
+</li>
+<li><strong>按需疊加兩把進階武器：</strong>核心路徑穩定後才加 <strong>Playwright 自動化瀏覽器測試</strong>（只測登入、付款、匯出報表等關鍵路徑，不測變動中的早期原型） <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=633">10:33</a>；若產品含生成式 AI（如 AI 理財顧問），改加 <strong>LLM 擔任評審（LLM as a judge）</strong>，準備 20 題常見提問，由裁判模型對照原始帳目與評分標準打分，低於門檻就退貨 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=684">11:24</a>。</li>
+<li><strong>紅燈處理法：</strong>在 GitHub PR 列表看 <code>3/3</code> 綠勾或 <code>2/4</code> 紅叉，點進 Checks → Details；新手不必硬啃英文報錯，直接請 AI 透過 GitHub 連接器（connectors）讀錯誤訊息修完重推即可 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=544">09:04</a>。</li>
 </ol>
 
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 370" role="img" aria-labelledby="g2-t g2-d">
+  <title id="g2-t">五步開發與 CI/CD 跨角色交接泳道圖</title>
+  <desc id="g2-d">三條泳道分別為開發者與 AI、GitHub 與 Actions 雲端空白機、部署平台 Render／Vercel，展示五步驟交接與紅燈退回迴圈。</desc>
+  <rect x="0" y="0" width="340" height="370" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">五步開發流程：三方交接泳道</text>
+
+  <!-- Lane headers -->
+  <rect x="10" y="34" width="102" height="32" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="61" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">開發者 ＋ AI</text>
+
+  <rect x="119" y="34" width="102" height="32" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="170" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">GitHub</text>
+  <text x="170" y="61" text-anchor="middle" font-size="10" fill="#5b6b82">Actions 空白機</text>
+
+  <rect x="228" y="34" width="102" height="32" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="279" y="48" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">部署平台</text>
+  <text x="279" y="61" text-anchor="middle" font-size="10" fill="#5b6b82">Render／Vercel</text>
+
+  <!-- Vertical lane guides -->
+  <line x1="61" y1="68" x2="61" y2="354" stroke="#c5d0dc" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"/>
+  <line x1="170" y1="68" x2="170" y2="354" stroke="#c5d0dc" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"/>
+  <line x1="279" y1="68" x2="279" y2="354" stroke="#c5d0dc" stroke-width="1" stroke-dasharray="3,3" opacity="0.7"/>
+
+  <!-- Step 1: Branch & Code -->
+  <rect x="12" y="80" width="98" height="44" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="61" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">1. 開新分支</text>
+  <text x="61" y="115" text-anchor="middle" font-size="10" fill="#5b6b82">隔離 main 開發</text>
+
+  <!-- Step 2: Push & Open PR -->
+  <line x1="61" y1="124" x2="61" y2="136" stroke="#1d6fb8" stroke-width="1.4"/>
+  <polygon points="57,133 61,139 65,133" fill="#1d6fb8"/>
+  <rect x="12" y="140" width="98" height="42" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="61" y="158" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">2. 推送開 PR</text>
+  <text x="61" y="173" text-anchor="middle" font-size="10" fill="#5b6b82">申請併入主線</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="110" y1="161" x2="117" y2="161" stroke="#1d6fb8" stroke-width="1.4"/>
+  <polygon points="115,157 120,161 115,165" fill="#1d6fb8"/>
+
+  <!-- Step 3: CI on blank Ubuntu -->
+  <rect x="121" y="138" width="98" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">3. 自動跑 CI</text>
+  <text x="170" y="172" text-anchor="middle" font-size="10" fill="#2d3142">雲端空白機重裝</text>
+  <text x="170" y="186" text-anchor="middle" font-size="10" fill="#5b6b82">Lint／Test／Build</text>
+
+  <!-- Red fail loopback dashed arrow -->
+  <path d="M 170 196 L 170 226 L 61 226 L 61 186" fill="none" stroke="#c0392b" stroke-width="1.3" stroke-dasharray="4,3"/>
+  <polygon points="57,189 61,183 65,189" fill="#c0392b"/>
+  <rect x="66" y="212" width="100" height="24" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1"/>
+  <text x="116" y="228" text-anchor="middle" font-size="10" font-weight="700" fill="#c0392b">紅叉：AI 修完重推</text>
+
+  <!-- Green pass arrow 3 -> 4 -->
+  <line x1="170" y1="196" x2="170" y2="254" stroke="#2e7d32" stroke-width="1.5"/>
+  <polygon points="166,251 170,257 174,251" fill="#2e7d32"/>
+  <rect x="175" y="232" width="44" height="18" rx="4" fill="#e8f5e9"/>
+  <text x="197" y="244" text-anchor="middle" font-size="10" font-weight="700" fill="#2e7d32">全綠</text>
+
+  <!-- Step 4: Merge to main -->
+  <rect x="121" y="258" width="98" height="44" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="170" y="277" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">4. Merge 進主線</text>
+  <text x="170" y="293" text-anchor="middle" font-size="10" fill="#5b6b82">main 正式更新</text>
+
+  <!-- Arrow 4 -> 5 -->
+  <line x1="219" y1="280" x2="226" y2="280" stroke="#1d6fb8" stroke-width="1.4"/>
+  <polygon points="224,276 229,280 224,284" fill="#1d6fb8"/>
+
+  <!-- Step 5: CD auto deploy -->
+  <rect x="230" y="254" width="98" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="279" y="272" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">5. 自動跑 CD</text>
+  <text x="279" y="288" text-anchor="middle" font-size="10" fill="#2d3142">監聽 main 變動</text>
+  <text x="279" y="302" text-anchor="middle" font-size="10" fill="#5b6b82">自動打包上線</text>
+
+  <!-- Footer note -->
+  <text x="170" y="348" text-anchor="middle" font-size="11" fill="#7a8ba3">紅燈退回 AI 修復（虛線），綠燈才合併並觸發自動上線</text>
+</svg>
+</div>
+<figcaption>圖 2（泳道圖 Swimlane）：開發者＋AI、GitHub Actions 雲端空白機與部署平台之間的五步交接與紅燈退回機制。</figcaption>
+</figure>
+
+<p class="note"><strong>適用邊界／反例：</strong>這套流程預設你已使用 Git 分支與合併請求（PR）協作。若只是 30 分鐘拋棄式原型或個人單頁小工具，把所有按鈕都寫進 Playwright 只會讓每次改版枯等測試、拖慢探索速度；此外，涉及金流或高風險後端變更時，持續交付（Continuous Delivery，上線前保留人工按確認）往往比全自動持續部署（Continuous Deployment）更穩妥〔譯者補充〕。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>核心推導骨架：</strong>AI 讓寫程式速度暴增 → 改動頻率提高後，人工全站重測與手動上傳必然疏漏 → 必須把「已知規格驗證」交給雲端空白機的 CI 流水線（pipeline），把「自動發布」交給 CD → 但 CI 只能測事先寫好的規則，無法涵蓋真人混亂操作 → 因此必須在 CI 全綠之上再疊一層獨立 AI 實機驗證。</p>
+<ul>
+<li><strong>具體案例一（Lint 擋下前端死迴圈｜引述業界實務案例）：</strong>片中引用 pstack 訪談裡 Lauren 的做法，因為 AI 寫前端愛用 <code>useEffect</code> 且容易讓網頁卡死在無限重繪迴圈，她直接把「禁止使用 <code>useEffect</code>」寫進 ESLint 規則，AI 一寫出來跑 <code>npm run lint</code> 一秒退貨 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=303">05:03</a>。</li>
+<li><strong>具體案例二（Typecheck 攔截報表金額錯亂｜講者教學範例）：</strong>記帳軟體計算月支出規定只能用純數字，若 AI 改別頁時誤把純文字「100 元」送去加減，畫面會出現亂碼字串或無效數字；型別檢查（Typecheck）花幾秒掃碼即可在跑網站前攔下 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=343">05:43</a>。</li>
+<li><strong>具體案例三（LLM 評審解決非確定性輸出｜講者教學範例）：</strong>傳統 <code>npm run test</code> 只會驗 1+1 是否等於 2，測不出 AI 理財顧問有沒有瞎編數字或答非所問；準備 20 題常見提問交由裁判模型對照原始帳目評分，通過率低於門檻即亮紅燈退貨 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=668">11:08</a>。</li>
+<li><strong>具體案例四（兩層防線｜引述業界實務案例）：</strong>延續 Lauren 的工作流程，CI 全綠之上再用 <code>/create-verification-skill</code> 寫出實機操作指南（登入、記帳、匯出、亂按、重整、斷網、錄影存證），派獨立 AI 驗收 <a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=757">12:37</a>。</li>
+</ul>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 356" role="img" aria-labelledby="g3-t g3-d">
+  <title id="g3-t">CI 關卡分流與問題攔截流程圖</title>
+  <desc id="g3-d">從開啟 PR 開始，先跑基本三關攔截語法、型別、舊功能與組裝問題，再依核心路徑穩定度決定是否加 Playwright，依是否含 AI 生成決定是否加 LLM 評審。</desc>
+  <rect x="0" y="0" width="340" height="356" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">該幫專案加上哪些 CI 關卡？</text>
+
+  <!-- Base box -->
+  <rect x="30" y="36" width="280" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">所有專案保底：基本三關（ci.yml）</text>
+  <text x="170" y="74" text-anchor="middle" font-size="11" fill="#2d3142">Lint＋Typecheck → Test → Build</text>
+
+  <line x1="170" y1="88" x2="170" y2="104" stroke="#1d6fb8" stroke-width="1.4"/>
+  <polygon points="166,101 170,107 174,101" fill="#1d6fb8"/>
+
+  <!-- Decision 1: Diamond -->
+  <polygon points="170,108 260,136 170,164 80,136" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="170" y="133" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">核心路徑已穩定？</text>
+  <text x="170" y="148" text-anchor="middle" font-size="10" fill="#5b6b82">如登入、付款、匯出</text>
+
+  <!-- Branch No (Left) -->
+  <path d="M 80 136 L 46 136 L 46 184" fill="none" stroke="#c0392b" stroke-width="1.2"/>
+  <polygon points="42,181 46,187 50,181" fill="#c0392b"/>
+  <text x="58" y="129" font-size="10" font-weight="700" fill="#c0392b">否</text>
+  <rect x="12" y="188" width="128" height="44" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1"/>
+  <text x="76" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b">先不加 Playwright</text>
+  <text x="76" y="222" text-anchor="middle" font-size="10" fill="#5b6b82">早期原型免拖慢開發</text>
+
+  <!-- Branch Yes (Right) -->
+  <path d="M 260 136 L 274 136 L 274 184" fill="none" stroke="#2e7d32" stroke-width="1.2"/>
+  <polygon points="270,181 274,187 278,181" fill="#2e7d32"/>
+  <text x="278" y="129" font-size="10" font-weight="700" fill="#2e7d32">是</text>
+  <rect x="156" y="188" width="172" height="44" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="242" y="206" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">加 Playwright 自動操作</text>
+  <text x="242" y="222" text-anchor="middle" font-size="10" fill="#5b6b82">只測核心路徑、確認無白屏</text>
+
+  <!-- Converge to Decision 2 -->
+  <path d="M 76 232 L 76 248 L 170 248 L 170 256" fill="none" stroke="#5b6b82" stroke-width="1.2"/>
+  <path d="M 242 232 L 242 248 L 170 248" fill="none" stroke="#5b6b82" stroke-width="1.2"/>
+  <polygon points="166,253 170,259 174,253" fill="#5b6b82"/>
+
+  <!-- Decision 2 -->
+  <rect x="30" y="260" width="280" height="44" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="170" y="278" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">產品含非確定性 AI 回答？（如 AI 顧問）</text>
+  <text x="170" y="294" text-anchor="middle" font-size="10" fill="#1d6fb8">是 → 加 LLM 評審（20 題測驗，低於門檻退貨）</text>
+
+  <!-- Bottom note -->
+  <rect x="30" y="316" width="280" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="170" y="334" text-anchor="middle" font-size="11" fill="#5b6b82">CI 全綠僅是底線 → 上線前再疊獨立 AI 實機驗證</text>
+</svg>
+</div>
+<figcaption>圖 3（流程圖 Flowchart）：依專案成熟度與是否含 AI 生成功能，決定要加哪幾道 CI 檢查關卡。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+
+<blockquote>「在 AI 寫程式越來越快的時代，越來越多人的開發瓶頸變成：你有沒有足夠的品管機制去接住 AI 的產出。」<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=786">13:06</a></blockquote>
+<p class="note">適合引用：說明為何 AI 開發不能只比產碼速度，測試與品管才是決定產品能不能越做越大的關鍵。</p>
+
+<blockquote>「你不一定要知道所有的這些程式碼具體該怎麼一行一行寫出來，但一定要知道持續整合（CI）的工具箱裡有哪些武器，才有能力根據你的專案需求去跟 AI 溝通，叫它幫你把這些防線加上去。」<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=709">11:49</a></blockquote>
+<p class="note">適合引用：給非技術背景或剛用 AI 寫程式的新手建立學習界線——先懂「有哪些關卡與何時該用」，不必先背語法。</p>
+
+<blockquote>「上面這些持續整合（CI）關卡不管加得多嚴格，它們能攔住的，全都是你事先定義好的問題。」<a class="tc" href="https://www.bilibili.com/video/BV1jMsU6bEZo?t=732">12:12</a></blockquote>
+<p class="note">適合引用：提醒團隊不要把 CI 全綠當成「一定沒 bug」，上線前仍需真實情境或獨立視角的實機驗證。</p>
+
+<h2>怎麼開始</h2>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 272" role="img" aria-labelledby="g4-t g4-d">
+  <title id="g4-t">CI/CD 防線三階段落地步驟</title>
+  <desc id="g4-d">分三步落地：第一步今天 10 分鐘建立或健檢 ci.yml 三道檢查；第二步這週實際開 PR 驗證紅燈回修並確認 CD 綁定；第三步按專案成熟度疊加 Playwright 或獨立驗證指南。</desc>
+  <rect x="0" y="0" width="340" height="272" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">三階段建立你的 AI 品管防線</text>
+
+  <!-- Step 1 -->
+  <rect x="16" y="38" width="308" height="62" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <circle cx="42" cy="69" r="14" fill="#1d6fb8"/>
+  <text x="42" y="74" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>
+  <text x="68" y="59" font-size="12" font-weight="700" fill="#1d6fb8">今天 10 分鐘：健檢 ci.yml 基本三關</text>
+  <text x="68" y="77" font-size="11" fill="#2d3142">請 AI 檢查 .github/workflows/ci.yml，</text>
+  <text x="68" y="92" font-size="11" fill="#5b6b82">補齊 lint、typecheck、test、build 指令</text>
+
+  <line x1="42" y1="100" x2="42" y2="114" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="38,111 42,117 46,111" fill="#1d6fb8"/>
+
+  <!-- Step 2 -->
+  <rect x="16" y="118" width="308" height="62" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <circle cx="42" cy="149" r="14" fill="#2d3142"/>
+  <text x="42" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
+  <text x="68" y="139" font-size="12" font-weight="700" fill="#2d3142">這週放進流程：開 PR 走完 CI → CD</text>
+  <text x="68" y="157" font-size="11" fill="#2d3142">不直接推 main；故意觸發一次紅燈讓 AI</text>
+  <text x="68" y="172" font-size="11" fill="#5b6b82">讀錯修到全綠，再確認部署平台自動上線</text>
+
+  <line x1="42" y1="180" x2="42" y2="194" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="38,191 42,197 46,191" fill="#1d6fb8"/>
+
+  <!-- Step 3 -->
+  <rect x="16" y="198" width="308" height="60" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <circle cx="42" cy="228" r="14" fill="#2e7d32"/>
+  <text x="42" y="233" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3</text>
+  <text x="68" y="219" font-size="12" font-weight="700" fill="#2e7d32">產品穩定後：疊加進階與實機防線</text>
+  <text x="68" y="237" font-size="11" fill="#2d3142">核心路徑加 Playwright；AI 功能加 20 題</text>
+  <text x="68" y="251" font-size="11" fill="#5b6b82">評審；再寫 SKILL.md 讓獨立 AI 實機測試</text>
+</svg>
+</div>
+<figcaption>圖 4（步驟圖 Steps）：從今天 10 分鐘檢查設定檔開始，分三階段把 CI/CD 與實機驗證放進日常開發。</figcaption>
+</figure>
+
+<ol>
+<li><strong>今天 10 分鐘最小動作——健檢專案裡的 <code>ci.yml</code>：</strong>打開你正在用 AI 開發的專案，直接把下面這段提示詞貼給你的 AI 代理（Claude Code／Cursor／Codex）：
+  <p><code>請檢查這個專案是否已有 .github/workflows/ci.yml。若沒有，請幫我建立一份在 pull_request 觸發的 CI 設定檔，在 ubuntu-latest 上依序執行 lint、typecheck、test 與 build；若專案缺少對應的 package.json 指令或基礎測試，請先列出缺口並補齊最小可用版本。</code></p>
+  <p class="eg"><strong>驗收標準：</strong>專案出現 <code>.github/workflows/ci.yml</code>，且本機跑完這幾條指令全部退出碼為 0（無錯誤）。</p>
+</li>
+<li><strong>這週放進流程的一步——走完一次「紅燈 → AI 自修 → 全綠 → 自動上線」：</strong>下次改任何小功能時，強制自己開新分支（branch）推上 GitHub 開合併請求（PR），不直接推 <code>main</code>；並用下方二元檢查表驗收：
+  <ul>
+  <li>[ ] PR 頁面底下自動出現 GitHub Actions 檢查項目並跑完。</li>
+  <li>[ ] 刻意製造一個小違規（例如留一行沒用到的變數），確認 CI 真的會亮紅燈攔下，再叫 AI 讀報錯修到全綠。</li>
+  <li>[ ] 按下 Merge 後，Render／Vercel／Netlify 在幾分鐘內自動部署新版，不需手動上傳。</li>
+  </ul>
+</li>
+<li><strong>產品穩定後的進階一步——補齊專屬防線：</strong>挑出 1–3 條「壞了會立刻讓用戶流失」的穩定核心路徑（如登入、結帳、核心匯出），叫 AI 補上 Playwright 測試；若你的產品有 AI 對話／生成功能，先寫 10–20 題真實用戶提問與明確評分標準，放進獨立評審腳本〔譯者補充〕，最後再整理一份實機驗證清單讓獨立 AI 照單點過一遍。</li>
+</ol>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Gary_Chen〈用 AI 寫程式你得懂的 CI/CD？新手一支影片看懂〉（Bilibili）。</footer>
 </main></body></html>

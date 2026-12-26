@@ -324,214 +324,331 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">题叶用三集（共約 24 分鐘）示範：一個小團隊用的活動報名網站，從一句話的想法到上線、再到長期維護，要做哪些事。上集講需求、技術選擇、和 AI 代理協作，以及後端、資料與環境；中集講自動檢查的流水線（pipeline）、部署與回滾（rollback）、網域與憑證、安全基線、效能與發布；下集講監控與警示（alert）、事故處理、備份、成本、持續更新，最後劃出 AI 代理能做與不能做的事。說明欄和片頭都註明：文稿與畫面由 AI 生成、配音由 AI 合成，片中服務名只是舉例，金額、門檻與耗時除註明外皆為示意。</p>
+<p class="lead">题叶以一個「活動報名網站」貫穿三集（共約 24 分鐘），完整拆解 AI 時代一人全端從想法到長期維運的全流程：上集涵蓋需求規格、技術選型、後端交易與資料模型；中集講持續整合（CI）、零停機部署、安全基線與上線順序；下集切入可觀測性、事故止損、備份演練、帳單控管，以及 AI 代理參與維運的權限紅線。</p>
 
 <h2>為什麼值得學</h2>
-<p>現在請 AI 代理寫程式很快，但講者在開場就說：網站真正上線並穩定運行，要做的事一件都沒少<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=21">P1 00:21</a>。就算你不寫程式，只要打算請人或請 AI 做網站，了解「上線前後有哪些關卡」，就知道該問什麼、哪些決定不能丟給 AI，也比較不會在出事那天手忙腳亂。</p>
+<p>有了 AI 代理之後，寫出一個「本機能動」的網站只要幾天，但多數獨立開發者與小團隊真正踩坑的，全都在寫完程式碼之後——付款回呼（webhook）重複扣款、未設權限導致越權外洩、伺服器連線爆量、測試金鑰誤上正式站，或忘關除錯日誌燒穿帳單。這套三集梳理出一份「一個人也能扛住」的工程底線地圖，讓你看清哪些決策絕不能外包給 AI。</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 寫程式只是四段路中的一段</h3>
-<p>講者把一個網站的一生分成需求、開發、上線、維護四段。AI 讓「寫程式」快了很多，其餘每一步並沒有變少<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=16">P1 00:16</a>。整個系列就是按這四段，一步一步走完。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 128" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">網站的四個階段</title>
-<desc id="d-lt1">四個方框由左到右：需求、開發、上線、維護。開發以藍色強調，下方標示「AI 讓這段變快」；其餘三格下方標示「一件沒少」。</desc>
-<rect x="4" y="4" width="332" height="120" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>1. AI 壓縮了「寫程式」的時間，卻一件也沒少掉「讓網站活著」的責任</h3>
+<p>無論程式碼是人手寫還是 AI 代理生成，網站只要公開上線，需求界定、資料一致性、權限邊界、部署回滾（rollback）、監控與備份一件都不能省 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=16">P1 00:16</a>。全流程最清楚的分工是三句話：<strong>人負責決定</strong>（範圍、資料模型、權限、花錢與對使用者的承諾）、<strong>AI 負責加速</strong>（追問邊界、寫程式與測試、審查、排查）、<strong>工具負責兜底</strong>（流水線、自動部署、警示、備份） <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=240">P1 04:00</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=427">P3 07:07</a>。</p>
+<p class="eg"><strong>傳統手寫開發 vs AI 代理時代協作與代價：</strong>過去一人開發的瓶頸在打字與查文件，開發者邊寫邊理解每一行；AI 代理時代每天可產出大量程式碼，人不可能逐行細讀，若沒有把格式、型別檢查（type checking）、測試與相依套件稽核交給不會疲勞的 CI 流水線（pipeline），「寫得越快」反而會換來「線上壞得越難查」的代價 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=44">P2 00:44</a>。</p>
+</div>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">網站的四個階段</text>
-<rect x="8" y="42" width="70" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="43" y="67" text-anchor="middle" font-size="12" fill="#2d3142">需求</text>
-<rect x="94" y="42" width="70" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="129" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">開發</text>
-<rect x="180" y="42" width="70" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="215" y="67" text-anchor="middle" font-size="12" fill="#2d3142">上線</text>
-<rect x="262" y="42" width="70" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="297" y="67" text-anchor="middle" font-size="12" fill="#2d3142">維護</text>
-<path d="M78 62 H94" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<path d="M164 62 H180" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<path d="M250 62 H262" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="129" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">AI 讓這段變快</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="43" y="104" text-anchor="middle" font-size="11" fill="#7a8ba3">一件沒少</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="215" y="104" text-anchor="middle" font-size="11" fill="#7a8ba3">一件沒少</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="297" y="104" text-anchor="middle" font-size="11" fill="#7a8ba3">一件沒少</text>
-<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" role="img" aria-labelledby="t1-d1-title t1-d1-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t1-d1-title">全流程三角色泳道圖：人決定、AI 加速、工具兜底</title>
+  <desc id="t1-d1-desc">三條橫向泳道呈現人、AI 代理與自動化工具在需求、開發、上線、維護四個階段的責任分工與跨泳道交接。</desc>
+  <defs>
+    <marker id="t1-a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="t1-a1g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#5b6b82"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="318" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">全流程三角色泳道：人、AI 與工具</text>
+  <!-- Stage headers -->
+  <text x="90" y="42" font-size="11" font-weight="600" fill="#5b6b82" text-anchor="middle">需求</text>
+  <text x="158" y="42" font-size="11" font-weight="600" fill="#5b6b82" text-anchor="middle">開發</text>
+  <text x="228" y="42" font-size="11" font-weight="600" fill="#5b6b82" text-anchor="middle">上線</text>
+  <text x="298" y="42" font-size="11" font-weight="600" fill="#5b6b82" text-anchor="middle">維護</text>
+  <line x1="12" y1="48" x2="328" y2="48" stroke="#c5d0dc" stroke-width="1"/>
+  <!-- Lane 1: Human -->
+  <rect x="12" y="54" width="316" height="76" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="22" y="88" font-size="12" font-weight="700" fill="#1d6fb8">人</text>
+  <text x="22" y="104" font-size="11" fill="#1d6fb8">決定</text>
+  <rect x="58" y="64" width="64" height="54" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="90" y="86" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">規格與</text>
+  <text x="90" y="102" font-size="11" fill="#5b6b82" text-anchor="middle">不做清單</text>
+  <rect x="128" y="64" width="62" height="54" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="159" y="86" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">資料模型</text>
+  <text x="159" y="102" font-size="11" fill="#5b6b82" text-anchor="middle">審 Diff</text>
+  <rect x="196" y="64" width="64" height="54" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="228" y="86" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">手動拍板</text>
+  <text x="228" y="102" font-size="11" fill="#5b6b82" text-anchor="middle">正式發布</text>
+  <rect x="266" y="64" width="54" height="54" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="293" y="86" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">止損與</text>
+  <text x="293" y="102" font-size="11" fill="#5b6b82" text-anchor="middle">檢討</text>
+  <!-- Lane 2: AI -->
+  <rect x="12" y="142" width="316" height="76" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="22" y="176" font-size="12" font-weight="700" fill="#2d3142">AI</text>
+  <text x="22" y="192" font-size="11" fill="#5b6b82">加速</text>
+  <rect x="58" y="152" width="64" height="54" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="90" y="174" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">追問邊界</text>
+  <text x="90" y="190" font-size="11" fill="#5b6b82" text-anchor="middle">補齊案例</text>
+  <rect x="128" y="152" width="62" height="54" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="159" y="174" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">寫測試與</text>
+  <text x="159" y="190" font-size="11" fill="#5b6b82" text-anchor="middle">小步實作</text>
+  <rect x="196" y="152" width="64" height="54" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="228" y="174" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">依基線清單</text>
+  <text x="228" y="190" font-size="11" fill="#5b6b82" text-anchor="middle">安全審查</text>
+  <rect x="266" y="152" width="54" height="54" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="293" y="174" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">唯讀查</text>
+  <text x="293" y="190" font-size="11" fill="#5b6b82" text-anchor="middle">提 PR</text>
+  <!-- Lane 3: Tools -->
+  <rect x="12" y="230" width="316" height="76" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="22" y="264" font-size="12" font-weight="700" fill="#2d3142">工具</text>
+  <text x="22" y="280" font-size="11" fill="#5b6b82">兜底</text>
+  <rect x="128" y="240" width="62" height="54" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="159" y="262" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">CI 檢查</text>
+  <text x="159" y="278" font-size="11" fill="#5b6b82" text-anchor="middle">型別/測試</text>
+  <rect x="196" y="240" width="64" height="54" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="228" y="262" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">預發布與</text>
+  <text x="228" y="278" font-size="11" fill="#5b6b82" text-anchor="middle">一鍵回滾</text>
+  <rect x="266" y="240" width="54" height="54" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="293" y="262" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">警示與</text>
+  <text x="293" y="278" font-size="11" fill="#5b6b82" text-anchor="middle">自動備份</text>
+  <!-- Cross-lane handoff arrows -->
+  <line x1="90" y1="118" x2="90" y2="150" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#t1-a1)"/>
+  <line x1="159" y1="206" x2="159" y2="238" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#t1-a1g)"/>
+  <path d="M260 267 L263 267 L263 91 L262 91" fill="none" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#t1-a1)"/>
+  <line x1="293" y1="152" x2="293" y2="120" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#t1-a1)"/>
+</svg>
+</div>
+<figcaption>泳道圖：藍框泳道為不可外包的人類決策權，虛線代表預發布工具驗證後交由人拍板正式上線。</figcaption>
+</figure>
 
-</svg></div><figcaption>AI 加快的主要是開發；需求、上線、維護的工作量沒有跟著減少（畫面標語：其餘每一步，一件沒少）。</figcaption></figure>
+<div class="pt">
+<h3>2. 規格文件（spec）與「不做的清單」是管住 AI 代理的真正韁繩</h3>
+<p>AI 代理很擅長「順手多做」，一不注意就會把第一版膨脹成失控的大工程。把需求拆成「給定…當…應該…」的驗收標準（可直接轉成測試），並明寫「不做的清單（non-goals list）」放進儲存庫（repository）的規格文件裡，之後每次派工只指其中一小節，才能確保 AI 產出不飄移 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=71">P1 01:11</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=89">P1 01:29</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=123">P1 02:03</a>。上線後每次改功能都要同步更新文件，否則 AI 會照過時規則寫錯程式 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=343">P3 05:43</a>。</p>
+</div>
 
+<div class="pt">
+<h3>3. 選技術堆疊看「維運能力」而非尖峰效能，並替每個外部服務包一層隔離介面</h3>
+<p>一個人維護網站時，全託管（fully managed，如 Vercel＋託管 Postgres）省維運但隨用量變貴，自管伺服器省錢卻要扛升級與修補，沒有標準答案，只看你扛不扛得住維運 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=136">P1 02:16</a>。更重要的是把付款、郵件、檔案儲存包進自己的介面層：需要換服務商時只改這一層，寫測試時也能直接抽換成假實作 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=490">P1 08:10</a>。</p>
+</div>
 
-<h3>2. 先寫清楚「不做什麼」</h3>
-<p>需求不要只有一句「做個報名網站」。講者建議拆成使用者故事（誰、想做什麼、為什麼），每則配上能檢查的驗收標準（acceptance criteria），再寫一份「不做的清單」：第一版不做多語言、不做優惠券、不做行動應用程式、不支援多幣別<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=65">P1 01:05</a>。這份清單同時是你和 AI 代理之間的邊界，因為 AI 代理很容易順手多做<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=97">P1 01:37</a>。讓 AI 幫你追問你沒想到的情況，但每一條的答案由你決定<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=108">P1 01:48</a>。</p>
+<h2>可套用的方法論／框架：一人全端安全上線三件套</h2>
+<p>原片把最容易出事的後端金流、資料庫變更與線上告警，收斂成三套可直接落地的操作框架：</p>
+<ol>
+<li><strong>報名與付款回呼（webhook）冪等狀態機：</strong>每次請求必走「登入驗證（401）→ 權限檢查（403，防 IDOR 越權）→ 輸入驗證（422）→ 資料庫交易（transaction）鎖名額 → 建立付款工作階段」 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=309">P1 05:09</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=475">P1 07:55</a>。付款與退款狀態<strong>只認驗過簽章的回呼（webhook）</strong>、不認前端按鈕；同一個事件 ID 在同一個交易裡記錄，做到冪等（idempotent，來十次結果都一樣），寄信丟背景任務佇列（job queue）非同步重試 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=334">P1 05:34</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=400">P1 06:40</a>。</li>
+<li><strong>資料庫「先加後刪」三次發布法：</strong>部署期間新舊程式碼會並存幾分鐘，改欄位拆三版：① 加新欄位並雙寫歷史與新資料；② 程式碼切讀新欄位；③ 確認無舊版執行後再刪舊欄位。每一步都能單獨回滾（rollback），且上線前先在預發布環境（staging）演練回滾 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=130">P2 02:10</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=147">P2 02:27</a>。</li>
+<li><strong>兩類才發警示（alert）的單人值班原則：</strong>只對「使用者已受影響」（如 5xx 飆高、已付款未入帳）與「馬上要出事」（磁碟快滿、憑證將到期、連線數逼近上限）推播到手機，其餘留儀表板定期看，避免警示疲勞 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=74">P3 01:14</a>。</li>
+</ol>
 
-<h3>3. 有幾類決定，必須由人來拍板</h3>
-<p>講者列了四類：資料模型（改起來最貴）、權限（誰能看到誰的資料）、花錢（選哪個付費服務、開多大的機器），以及對使用者的承諾（例如退款規則）。AI 代理可以給建議，不能替你決定<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=240">P1 04:00</a>。另外，AI 寫的程式碼和你自己寫的，要走同一條自動檢查流程，一樣都不能少<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=259">P1 04:19</a>。</p>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 310" role="img" aria-labelledby="t1-d2-title t1-d2-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t1-d2-title">報名與付款回呼冪等狀態機</title>
+  <desc id="t1-d2-desc">狀態機呈現報名請求經權限驗證、資料庫交易鎖名額、付款回呼簽章與冪等檢查後進入已付款並寄信，或走退款回呼與逾時釋放路徑。</desc>
+  <defs>
+    <marker id="t1-a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="t1-a2r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#c0392b"/>
+    </marker>
+    <marker id="t1-a2g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#5b6b82"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="310" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">報名與付款回呼（Webhook）狀態機</text>
+  <!-- Start dot -->
+  <circle cx="28" cy="58" r="6" fill="#2d3142"/>
+  <line x1="34" y1="58" x2="54" y2="58" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#t1-a2)"/>
+  <!-- State 1 -->
+  <rect x="56" y="40" width="118" height="38" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="115" y="56" font-size="12" font-weight="600" fill="#2d3142" text-anchor="middle">待驗證報名</text>
+  <text x="115" y="71" font-size="11" fill="#5b6b82" text-anchor="middle">登入/權限/輸入</text>
+  <!-- Reject branch -->
+  <line x1="174" y1="58" x2="216" y2="58" stroke="#c0392b" stroke-width="1.3" marker-end="url(#t1-a2r)"/>
+  <rect x="218" y="40" width="108" height="38" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.1"/>
+  <text x="272" y="56" font-size="11" font-weight="600" fill="#c0392b" text-anchor="middle">拒絕請求</text>
+  <text x="272" y="71" font-size="11" fill="#c0392b" text-anchor="middle">401 / 403 / 422</text>
+  <!-- Transition 1->2 -->
+  <line x1="115" y1="78" x2="115" y2="106" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#t1-a2)"/>
+  <text x="122" y="96" font-size="11" fill="#5b6b82">[交易鎖名額]</text>
+  <!-- State 2 -->
+  <rect x="56" y="108" width="118" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="115" y="125" font-size="12" font-weight="700" fill="#2d3142" text-anchor="middle">待付款鎖定</text>
+  <text x="115" y="141" font-size="11" fill="#5b6b82" text-anchor="middle">唯一約束防重複</text>
+  <!-- Timeout branch -->
+  <line x1="174" y1="128" x2="216" y2="128" stroke="#5b6b82" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#t1-a2g)"/>
+  <rect x="218" y="108" width="108" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="272" y="125" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">逾時釋放</text>
+  <text x="272" y="141" font-size="11" fill="#5b6b82" text-anchor="middle">例：15 分鐘歸還</text>
+  <!-- Transition 2->3 -->
+  <line x1="115" y1="148" x2="115" y2="180" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#t1-a2)"/>
+  <text x="122" y="168" font-size="11" fill="#1d6fb8">[驗簽章＋查事件 ID]</text>
+  <!-- State 3: Paid -->
+  <rect x="44" y="182" width="142" height="44" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+  <text x="115" y="201" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle">已付款（Paid）</text>
+  <text x="115" y="218" font-size="11" fill="#2e7d32" text-anchor="middle">記事件ID＋佇列寄信</text>
+  <!-- Idempotent self-loop -->
+  <path d="M186 196 L224 196 L224 214 L188 214" fill="none" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#t1-a2)"/>
+  <text x="230" y="202" font-size="11" font-weight="600" fill="#1d6fb8">重複回呼</text>
+  <text x="230" y="217" font-size="11" fill="#5b6b82">直接回 200</text>
+  <!-- Transition 3->4: Refund -->
+  <line x1="115" y1="226" x2="115" y2="254" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#t1-a2g)"/>
+  <text x="122" y="244" font-size="11" fill="#5b6b82">[後台申請＋退款回呼]</text>
+  <!-- State 4: Refunded -->
+  <rect x="56" y="256" width="118" height="38" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="115" y="273" font-size="12" font-weight="600" fill="#2d3142" text-anchor="middle">已退款</text>
+  <text x="115" y="288" font-size="11" fill="#5b6b82" text-anchor="middle">寫入稽核紀錄</text>
+  <!-- End ringed dot -->
+  <line x1="174" y1="275" x2="210" y2="275" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#t1-a2g)"/>
+  <circle cx="222" cy="275" r="8" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+  <circle cx="222" cy="275" r="4.5" fill="#2d3142"/>
+</svg>
+</div>
+<figcaption>狀態機：所有狀態轉換皆受伺服器端守衛保護；重複回呼走虛線自迴圈直接回 200，不重複扣款或重複寄信。</figcaption>
+</figure>
 
-<h3>4. 付款通知可能重複來：「驗身分」加「做了也不重做」</h3>
-<p>付款完成後，付款服務會透過回呼（webhook）通知你的網站。講者提醒兩件事：先驗證簽章，確認通知真的來自付款服務；再做到冪等（idempotent），也就是同一則通知來一次或十次，結果都一樣<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=334">P1 05:34</a>。生活化的比喻：像收到掛號通知先核對寄件人，再看這件事是不是已經登記過，登記過就不重複處理。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 214" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">付款回呼的冪等處理</title>
-<desc id="d-lt2">左側三個小方框代表同一則付款通知到達第一次、第二次、第三次，箭頭指向中間藍色方框「驗證簽章、按事件編號去重」，再指向右側「狀態只變一次」。下方文字：處理一次等於處理十次。</desc>
-<rect x="4" y="4" width="332" height="206" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<p class="eg"><strong>適用邊界／反例：</strong>這套框架假設你是 1–3 人小團隊、有真實帳號與線上收款的中小型 Web 應用。若只是純靜態活動介紹頁或個人作品集，硬搭三套環境、任務佇列與連線池反而是過度設計；反之，若涉及醫療個資、金融清算或大型多團隊系統，單人六面向安全基線遠遠不夠，仍須專業資安團隊與正式滲透測試〔譯者補充〕。</p>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">同一則通知來三次</text>
-<rect x="8" y="46" width="92" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="54" y="67" text-anchor="middle" font-size="12" fill="#2d3142">第 1 次到達</text>
-<rect x="8" y="90" width="92" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="54" y="111" text-anchor="middle" font-size="12" fill="#2d3142">第 2 次到達</text>
-<rect x="8" y="134" width="92" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="54" y="155" text-anchor="middle" font-size="12" fill="#2d3142">第 3 次到達</text>
-<path d="M100 62 H124 V92 H138" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah2)"/>
-<path d="M100 106 H138" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah2)"/>
-<path d="M100 150 H124 V120 H138" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah2)"/>
-<rect x="138" y="72" width="100" height="68" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="188" y="98" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">① 驗證簽章</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="188" y="122" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">② 按編號去重</text>
-<path d="M238 106 H254" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<rect x="254" y="86" width="78" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="293" y="110" text-anchor="middle" font-size="12" fill="#2d3142">只變一次</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="196" text-anchor="middle" font-size="11" fill="#5b6b82">處理一次＝處理十次</text>
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>推導骨架：</strong>前提是「AI 代理只加速寫程式，卻沒有減少生產環境的任何失敗點」→ 推論是「只要漏掉自動化的檢查、資源上限或演練，單人維運在流量尖峰、套件升級或人為手誤時必然連鎖翻車」→ 結論是「必須靠自動護欄（CI、連線池、啟動自檢、預算上限）與唯讀 <code>ai-ops</code> 權限把系統底線鎖死」。片中舉出五組具體證據與示意案例：</p>
+<ul>
+<li><strong>誤填測試金鑰事故（實務案例／畫面示意）：</strong>上線後 10 分鐘內「已付款未入帳」飆升（畫面示意影響 23 人），追時間線才發現生產環境誤填測試模式金鑰導致回呼驗簽章失敗；處理順序必先止損掛公告、改回金鑰並靠冪等重試＋對帳腳本補齊，最後在事後檢討加上「啟動時偵測到測試金鑰即拒絕啟動」的系統改進 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=108">P3 01:48</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=168">P3 02:48</a>。</li>
+<li><strong>無伺服器連線數爆量（架構實務／畫面示意）：</strong>無伺服器（serverless）部署下每個執行個體各開一條 Postgres 連線，尖峰時瞬間超過上限（畫面示意 33/30 報 <code>too many connections</code>），必須透過連線池（connection pool，如 PgBouncer、Hyperdrive 或託管池化字串）收斂成少量長連線（示意 4/30） <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=307">P2 05:07</a>。</li>
+<li><strong>帳單爆量四大意外（維運實務／畫面示意）：</strong>小網站帳單多半是被意外撐破——無速率限制的 AI 介面（示意 $300）、忘了關的除錯日誌（$180）、滿載慢查詢（$120）與未壓縮大圖／盜連（$90），需在服務端設預算警示並在程式碼加用量上限 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=241">P3 04:01</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=264">P3 04:24</a>。</li>
+<li><strong>HTTPS 憑證有效期縮短（產業規範／畫面所列 CA/B 論壇時程）：</strong>最長有效期正從 398 天一路縮至 2026-03 起 200 天、2027-03 起 100 天、2029-03 起 47 天（Let's Encrypt 亦計畫 2028 年預設 45 天），靠人記續期勢必漏接，必須全自動續期 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=182">P2 03:02</a>。</li>
+<li><strong>備份恢復演練（維運實務／畫面示意）：</strong>託管資料庫預設有備份，但沒演練過根本不知道要多久（畫面示意一次完整恢復耗時 47 分鐘），因此每季必做一次恢復演練（restore drill） <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=188">P3 03:08</a>。</li>
+</ul>
 
-</svg></div><figcaption>同一則通知重複到達，結果不變（畫面範例：事件 ID evt_8f2 到達三次，只處理一次）。</figcaption></figure>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" aria-labelledby="t1-d3-title t1-d3-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t1-d3-title">單人網站上線後四大翻車根因魚骨圖</title>
+  <desc id="t1-d3-desc">魚骨圖從帳單與容量失控、備份與憑證假象、權限與金鑰失誤、告警疲勞與越權授權四條主骨，追溯單人維護網站線上翻車的根本原因。</desc>
+  <defs>
+    <marker id="t1-a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#c0392b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">單人上線四大翻車根因（魚骨圖）</text>
+  <!-- Main spine -->
+  <line x1="16" y1="146" x2="246" y2="146" stroke="#c0392b" stroke-width="2" marker-end="url(#t1-a3)"/>
+  <!-- Effect head -->
+  <rect x="248" y="118" width="80" height="56" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.4"/>
+  <text x="288" y="142" font-size="12" font-weight="700" fill="#c0392b" text-anchor="middle">線上翻車</text>
+  <text x="288" y="160" font-size="11" fill="#c0392b" text-anchor="middle">停機／爆帳</text>
+  <!-- Upper-left bone: 帳單與容量 -->
+  <rect x="14" y="34" width="104" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="66" y="52" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="middle">帳單與容量失控</text>
+  <line x1="88" y1="62" x2="112" y2="146" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="20" y1="84" x2="94" y2="84" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="14" y="80" font-size="11" fill="#2d3142">缺連線池爆滿</text>
+  <line x1="20" y1="112" x2="102" y2="112" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="14" y="108" font-size="11" fill="#2d3142">AI/日誌無上限</text>
+  <!-- Upper-right bone: 備份與憑證 -->
+  <rect x="132" y="34" width="108" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="186" y="52" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="middle">備份與憑證假象</text>
+  <line x1="196" y1="62" x2="218" y2="146" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="126" y1="84" x2="202" y2="84" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="120" y="80" font-size="11" fill="#2d3142">備份從未演練</text>
+  <line x1="126" y1="112" x2="209" y2="112" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="120" y="108" font-size="11" fill="#2d3142">憑證靠人續期</text>
+  <!-- Lower-left bone: 權限與金鑰 -->
+  <rect x="14" y="236" width="104" height="28" rx="6" fill="#f3f8fc" stroke="#5b6b82" stroke-width="1.1"/>
+  <text x="66" y="254" font-size="11" font-weight="700" fill="#2d3142" text-anchor="middle">權限與金鑰失誤</text>
+  <line x1="88" y1="236" x2="112" y2="146" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="20" y1="184" x2="102" y2="184" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="14" y="180" font-size="11" fill="#2d3142">只靠前端藏鈕</text>
+  <line x1="20" y1="212" x2="94" y2="212" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="14" y="208" font-size="11" fill="#2d3142">錯填測試金鑰</text>
+  <!-- Lower-right bone: 告警與 AI 授權 -->
+  <rect x="132" y="236" width="108" height="28" rx="6" fill="#f3f8fc" stroke="#5b6b82" stroke-width="1.1"/>
+  <text x="186" y="254" font-size="11" font-weight="700" fill="#2d3142" text-anchor="middle">告警與 AI 越權</text>
+  <line x1="196" y1="236" x2="218" y2="146" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="126" y1="184" x2="209" y2="184" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="120" y="180" font-size="11" fill="#2d3142">告警多被無視</text>
+  <line x1="126" y1="212" x2="202" y2="212" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="120" y="208" font-size="11" fill="#2d3142">給 AI 寫入權限</text>
+</svg>
+</div>
+<figcaption>魚骨圖：四類常見翻車皆可追溯至缺少自動化底線，而非單純寫錯一行程式。</figcaption>
+</figure>
 
+<h2>原文金句</h2>
 
-<h3>5. 權限要在後端檢查，不是把按鈕藏起來</h3>
-<p>講者說最常見的漏洞，是只在前端把按鈕藏起來，後端介面卻誰都能呼叫；例如只要改一下網址裡的編號，就看到別人的報名資訊<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=481">P1 08:01</a>。換句話說：每一個介面都要問「目前這個人，能不能做這件事」<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=475">P1 07:55</a>。</p>
+<blockquote>
+<p>「AI 讓一個人能做的事情變多了，但網站對你的要求沒有變少。把判斷留給自己，把重複交給 AI 代理，把底線交給工具。」 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=447">P3 07:27</a></p>
+</blockquote>
+<p class="note">適合引用：向團隊或非技術夥伴解釋「為什麼有了 AI 還是需要完整工程與維運流程」時。</p>
 
-<h3>6. 改資料表要「先加、再用、最後才刪」</h3>
-<p>部署過程中，新舊版本會同時存在幾分鐘，所以資料表不能一次改完。講者的做法是拆成三次發布，每一次都能單獨退回<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=130">P2 02:10</a>：像換房子時，先把新房子布置好、新舊兩邊都能住，確認沒人再用舊房子，才把舊房子退租。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 132" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">先加後刪的三次發布</title>
-<desc id="d-lt3">三個方框由左到右：發布一加，新增欄位，新舊程式碼都能跑；發布二用，程式改用新欄位；發布三刪，確認舊程式碼沒有在跑再刪舊欄位。第三格以藍色強調，每格下方標示可單獨回滾。</desc>
-<rect x="4" y="4" width="332" height="124" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<blockquote>
+<p>「對一個人來說，最重要的標準不是效能，而是你能不能維護得了它。」 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=136">P1 02:16</a></p>
+</blockquote>
+<p class="note">適合引用：獨立開發者或小團隊技術選型、猶豫該自建架構還是買託管服務時。</p>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">先加後刪</text>
-<rect x="8" y="38" width="100" height="58" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">① 加</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="80" text-anchor="middle" font-size="11" fill="#5b6b82">新舊都能跑</text>
-<rect x="120" y="38" width="100" height="58" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">② 用</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="80" text-anchor="middle" font-size="11" fill="#5b6b82">改用新欄位</text>
-<rect x="232" y="38" width="100" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">③ 刪</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="80" text-anchor="middle" font-size="11" fill="#1d6fb8">最後才刪舊的</text>
-<path d="M108 67 H120" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<path d="M220 67 H232" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="116" text-anchor="middle" font-size="11" fill="#7a8ba3">可單獨回滾</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="116" text-anchor="middle" font-size="11" fill="#7a8ba3">可單獨回滾</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="116" text-anchor="middle" font-size="11" fill="#7a8ba3">可單獨回滾</text>
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<blockquote>
+<p>「AI 代理一天能寫出很多程式碼，人不可能逐行看懂每一行。流水線（pipeline）就是那道不會疲勞的檢查：它不管程式碼是誰寫的，只管有沒有通過。」 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=44">P2 00:44</a></p>
+</blockquote>
+<p class="note">適合引用：說服團隊優先補齊 CI 自動化測試與靜態檢查，而不是只靠人工審查時。</p>
 
-</svg></div><figcaption>一次改動拆成三次發布，每次都可以退回（畫面範例：把 name 拆成 display_name）。</figcaption></figure>
-
-
-<h3>7. 憑證的有效期越來越短，所以續期要自動化</h3>
-<p>網站的 HTTPS 憑證，最長有效期正在逐年縮短，講者的結論是續期必須自動化，不能靠人記<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=191">P2 03:11</a>。畫面上列出的時程是：2026 年 3 月以前 398 天，2026-03-15 起 200 天，2027-03-15 起 100 天，2029-03-15 起 47 天，另標 Let's Encrypt 計畫 2028 年起預設 45 天<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=182">P2 03:02</a>。這些數字出自畫面，講者沒有口述，譯者未另查證。</p>
-
-<h3>8. 新功能先「上線但不打開」，出事關開關比退版快</h3>
-<p>功能開關（feature flag）讓新功能的程式碼先部署、但保持關閉，先只給自己用，確認沒問題再對所有人打開；出問題時關掉開關，比回滾（rollback）程式碼快得多<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=380">P2 06:20</a>。灰階發布（canary release）則是新版本先只接一小部分流量（例如百分之五），錯誤率沒上升再逐步放大<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=392">P2 06:32</a>。</p>
-
-<h3>9. 警示（alert）要克制：只對「使用者受影響」和「馬上要出事」響</h3>
-<p>警示（alert）太多，你很快就會習慣性地忽略。講者建議只對兩類事情發警示（alert），其餘放在儀表板上定期看<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=70">P3 01:10</a>；一個人值班時再分級，真正緊急的才推送到手機，其他進郵件、第二天處理<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=93">P3 01:33</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 206" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">警示的取捨</title>
-<desc id="d-lt4">兩欄對照。左欄綠色「值得警示」：使用者受影響，例如報名介面錯誤率超標；馬上要出事，例如磁碟快滿、憑證快過期、連線數接近上限。右欄紅色「放儀表板就好」：CPU 偏高、單次慢查詢、404 增加、延遲小抖動。</desc>
-<rect x="4" y="4" width="332" height="198" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">警示的取捨</text>
-<rect x="8" y="36" width="160" height="150" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="88" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">值得警示</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="82" font-size="11" fill="#2d3142">使用者受影響</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="98" font-size="11" fill="#5b6b82">報名介面錯誤率超標</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="114" font-size="11" fill="#5b6b82">已付款卻沒入帳</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="138" font-size="11" fill="#2d3142">馬上要出事</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="154" font-size="11" fill="#5b6b82">磁碟快滿、憑證快過期</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="170" font-size="11" fill="#5b6b82">資料庫連線數快滿</text>
-<rect x="172" y="36" width="160" height="150" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="252" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">放儀表板就好</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="182" y="86" font-size="11" fill="#5b6b82">CPU 偏高</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="182" y="110" font-size="11" fill="#5b6b82">單次慢查詢</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="182" y="134" font-size="11" fill="#5b6b82">404 增加</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="182" y="158" font-size="11" fill="#5b6b82">延遲小幅抖動</text>
-
-</svg></div><figcaption>畫面上的警示門檻皆為示意；重點是只留兩類。</figcaption></figure>
-
-
-<h3>10. 出事先止損，再找原因</h3>
-<p>講者用一次「付款成功但報名狀態沒更新」的事故走完五步：發現、止損、定位、恢復、事後檢討（postmortem）。第一步是止損，不是找原因：確認影響範圍，剛發布過就先回滾（rollback），不確定就先在頁面掛提示告訴使用者付款已收到<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=118">P3 01:58</a>。這次的原因是生產環境填成了測試模式的金鑰（secret）；事後檢討（postmortem）不追究個人，只改進系統，例如加上啟動時自檢<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=142">P3 02:22</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 132" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">事故處理的五步</title>
-<desc id="d-lt5">五個方框由左到右：發現、止損、定位、恢復、檢討。止損以藍色強調，下方標示先於找原因。</desc>
-<rect x="4" y="4" width="332" height="124" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">事故處理的五步</text>
-<rect x="8" y="40" width="58" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="37" y="65" text-anchor="middle" font-size="12" fill="#2d3142">發現</text>
-<rect x="74" y="40" width="58" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="103" y="65" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">止損</text>
-<rect x="140" y="40" width="58" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="169" y="65" text-anchor="middle" font-size="12" fill="#2d3142">定位</text>
-<rect x="206" y="40" width="58" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="235" y="65" text-anchor="middle" font-size="12" fill="#2d3142">恢復</text>
-<rect x="272" y="40" width="58" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="301" y="65" text-anchor="middle" font-size="12" fill="#2d3142">檢討</text>
-<path d="M66 60 H74" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah5)"/>
-<path d="M132 60 H140" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah5)"/>
-<path d="M198 60 H206" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah5)"/>
-<path d="M264 60 H272" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah5)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="37" y="102" text-anchor="middle" font-size="11" fill="#7a8ba3">收到警示</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="103" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">先於找原因</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="169" y="102" text-anchor="middle" font-size="11" fill="#7a8ba3">看時間線</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="235" y="102" text-anchor="middle" font-size="11" fill="#7a8ba3">改正補單</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="301" y="102" text-anchor="middle" font-size="11" fill="#7a8ba3">寫下來</text>
-<defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-
-</svg></div><figcaption>先止損、再找原因（畫面標示的五步）。</figcaption></figure>
-
-
-<h3>11. 沒有恢復過的備份，等於沒有備份</h3>
-<p>講者說備份是「最容易被假裝做好」的事。託管資料庫通常預設有備份，但要確認三件事：保留多久、能不能恢復到某個時間點、恢復一次要多久；每個季度做一次恢復演練（restore drill），把備份恢復到新的資料庫並記下耗時<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=188">P3 03:08</a>。畫面上的演練紀錄（示意）寫總耗時 47 分鐘<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=205">P3 03:25</a>。</p>
-
-<h3>12. 小網站的帳單，常被幾個意外撐大</h3>
-<p>講者列的常見意外：忘了關的除錯日誌（log）、沒壓縮或被盜連的大圖片、被慢查詢拖到滿載的按用量計費實例，以及沒有速率限制（rate limiting）的 AI 介面。對策是每個付費服務都設預算警示（alert）、每月看一次帳單構成、對按呼叫計費的介面在程式碼裡加用量上限<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=241">P3 04:01</a>。</p>
-
-<h3>13. AI 代理能幫忙維運，但要劃清邊界</h3>
-<p>可以交給 AI 代理：讀警示（alert）和日誌（log）做摘要、寫排查用的查詢、根據錯誤回報（error tracking）提修復的合併請求（PR）、起草事後檢討（postmortem）、定期檢查相依套件（dependency）。不能不經確認就交給它：直接改生產資料庫、接觸金鑰（secret）和權限、花錢的操作、對使用者發的任何通知<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=362">P3 06:02</a>。實用做法是給它一個唯讀的生產帳號，改動仍要經過你和流水線（pipeline）<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=400">P3 06:40</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 206" width="100%" role="img" aria-labelledby="t-lt6 d-lt6">
-<title id="t-lt6">AI 代理的邊界</title>
-<desc id="d-lt6">兩欄對照。左欄綠色「可以交給 AI」：讀警示與日誌做摘要、寫排查用的查詢、提修復的合併請求、起草事後檢討初稿。右欄紅色「必須人確認」：改生產資料庫、接觸金鑰與權限、帳單與擴容、通知使用者。下方藍色文字：唯讀帳號加合併請求走流水線。</desc>
-<rect x="4" y="4" width="332" height="198" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">AI 代理的邊界</text>
-<rect x="8" y="36" width="160" height="116" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="88" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">可以交給 AI</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="80" font-size="11" fill="#2d3142">讀警示日誌做摘要</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="98" font-size="11" fill="#2d3142">寫排查用的查詢</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="116" font-size="11" fill="#2d3142">提修復的合併請求</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="18" y="134" font-size="11" fill="#2d3142">起草事後檢討初稿</text>
-<rect x="172" y="36" width="160" height="116" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="252" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">必須人確認</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="182" y="80" font-size="11" fill="#2d3142">改生產資料庫</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="182" y="98" font-size="11" fill="#2d3142">碰金鑰與權限</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="182" y="116" font-size="11" fill="#2d3142">帳單、擴容</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="182" y="134" font-size="11" fill="#2d3142">通知使用者</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="180" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">折衷：唯讀帳號，改動走合併請求</text>
-
-</svg></div><figcaption>畫面所列的分工；給 AI 代理唯讀的生產帳號，改動走合併請求與流水線。</figcaption></figure>
-
-
-<h3>14. 人決定、AI 加速、工具兜底</h3>
-<p>最後一張總表把每一步分成三種角色：人負責決定（範圍、資料模型、權限、花錢、對使用者的承諾），AI 負責加速（追問需求、寫程式和測試、審查、排查），工具負責兜底（流水線（pipeline）、自動部署、監控警示（alert）、備份）<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=427">P3 07:07</a>。講者的結語是：把判斷留給自己，把重複交給 AI 代理，把底線交給工具<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=454">P3 07:34</a>。</p>
+<blockquote>
+<p>「沒有恢復過的備份，等於沒有備份。」 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=188">P3 03:08</a></p>
+</blockquote>
+<p class="note">適合引用：排定季度恢復演練（restore drill）、破除「平台有預設自動備份就安心」的盲點時。</p>
 
 <h2>怎麼開始</h2>
-<ul>
-<li><strong>動手前先寫兩份清單：</strong>要做的故事，和「第一版不做」的清單；請 AI 追問你沒想到的情況，答案自己決定<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=97">P1 01:37</a>。</li>
-<li><strong>請 AI 寫程式時：</strong>一次只做一件小事，先寫測試、看它失敗再實作，改動自己看一遍差異<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=225">P1 03:45</a>。</li>
-<li><strong>上線前補齊「出事才有用」的東西：</strong>確認備份已開並知道怎麼恢復、故意觸發一個錯誤確認手機收得到警示（alert）、寫一頁維運手冊（runbook）<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=325">P2 05:25</a>。</li>
-<li><strong>選對上線時間：</strong>挑你有空處理問題的時候，不要在週五晚上，也不要在活動開放報名前一小時<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=423">P2 07:03</a>。</li>
-<li><strong>每個季度固定做兩件事：</strong>做一次恢復演練（restore drill），並檢查帳號與權限（合作者離開了就收回存取權）<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=205">P3 03:25</a><a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=291">P3 04:51</a>。</li>
-</ul>
-<p>講者提到的金額、門檻、耗時與憑證有效期時程，依畫面與講者所述翻譯，譯者未另查證；片中的服務名只是舉例，不代表推薦。</p>
+<p>不必一次把所有監控與架構鋪滿，照三階段把底線裝上去：</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 246" role="img" aria-labelledby="t1-d4-title t1-d4-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t1-d4-title">一人全端三階段落地步驟</title>
+  <desc id="t1-d4-desc">三步驟依序為今天 10 分鐘寫規格與不做清單、本週搭 CI 與預發布彩排、每季做備份恢復演練與建唯讀 AI 維運帳號。</desc>
+  <defs>
+    <marker id="t1-a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#1d6fb8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="246" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">三階段落地：先把最痛的底線裝起來</text>
+  <!-- Step 1 -->
+  <rect x="16" y="38" width="308" height="54" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <circle cx="38" cy="65" r="12" fill="#1d6fb8"/>
+  <text x="38" y="69" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+  <text x="60" y="59" font-size="12" font-weight="700" fill="#2d3142">今天 10 分鐘：寫 SPEC 與不做清單</text>
+  <text x="60" y="77" font-size="11" fill="#5b6b82">加驗收標準＋AI 追問邊界＋根目錄說明檔</text>
+  <!-- Arrow 1->2 -->
+  <line x1="38" y1="92" x2="38" y2="108" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#t1-a4)"/>
+  <!-- Step 2 -->
+  <rect x="16" y="110" width="308" height="54" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <circle cx="38" cy="137" r="12" fill="#5b6b82"/>
+  <text x="38" y="141" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+  <text x="60" y="131" font-size="12" font-weight="700" fill="#2d3142">本週進流程：CI 護欄＋預發布彩排</text>
+  <text x="60" y="149" font-size="11" fill="#5b6b82">打通測／建置、驗回滾、設預算與雙類警示</text>
+  <!-- Arrow 2->3 -->
+  <line x1="38" y1="164" x2="38" y2="180" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#t1-a4)"/>
+  <!-- Step 3 -->
+  <rect x="16" y="182" width="308" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <circle cx="38" cy="209" r="12" fill="#2e7d32"/>
+  <text x="38" y="213" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+  <text x="60" y="203" font-size="12" font-weight="700" fill="#2d3142">每季固定做：恢復演練＋唯讀 ai-ops</text>
+  <text x="60" y="221" font-size="11" fill="#5b6b82">實測還原耗時、清過期權限、AI 只讀不寫</text>
+</svg>
+</div>
+<figcaption>步驟圖：由今天就能寫出的規格檔起步，再把 CI 與季度演練固化成習慣。</figcaption>
+</figure>
+
+<ol>
+<li><strong>今天 10 分鐘最小動作——補齊規格檔與 AI 邊界追問：</strong>在專案根目錄建立 <code>SPEC.md</code>，寫下至少 3 條「第一版不做什麼」，再把需求丟給 AI 代理跑這段提示詞：<code>「請針對這份需求列出 10 個最容易出事的邊界情況（含重複提交、付款成功但頁面關閉、權限越權、名額競態），先不要寫程式，逐題讓我拍板處理規則。」</code> <strong>驗收標準：</strong>所有邊界題都有明確文字答案寫回 <code>SPEC.md</code>，且儲存庫根目錄已有給 AI 看的專案說明檔（標明怎麼測、哪些目錄不可碰） <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=108">P1 01:48</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=1&amp;t=212">P1 03:32</a>。</li>
+<li><strong>本週放進流程——跑完「上線前 6 題二元檢查表」：</strong>正式開站前逐題確認皆為「是」才放行：
+  <ul>
+    <li>[ ] 所有金鑰（secret）皆已移出程式碼庫，且正式環境啟動時會拒收測試金鑰？</li>
+    <li>[ ] 每個寫入與查詢私密資料的後端介面都檢查了「是不是本人」，而非只藏前端按鈕？</li>
+    <li>[ ] 郵件網域已設好 SPF／DKIM／DMARC，且登入與高價 AI 介面皆有速率限制與預算警示？</li>
+    <li>[ ] 已在預發布環境（staging）實際演練過一次回滾（rollback）？</li>
+    <li>[ ] 已故意觸發一次正式環境錯誤，確認手機真的收到警示（alert）？</li>
+    <li>[ ] 上線後已用真實付款走完一筆最小金額的「報名 → 收信 → 後台可見 → 退款」全路徑？</li>
+  </ul>
+  <strong>驗收標準：</strong>6 題全勾，且有一頁維運手冊（runbook）記下回滾指令與各服務後台位置 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=345">P2 05:45</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=2&amp;t=407">P2 06:47</a>。</li>
+<li><strong>本月固定化——替 AI 代理開唯讀帳號並預約第一次恢復演練：</strong>建立只有日誌、指標與資料庫唯讀副本權限的 <code>ai-ops</code> 帳號（無部署、無金鑰、無帳單寫權限），讓 AI 幫你排查與提修復 PR；同時在行事曆訂下本季備份恢復演練（restore drill），把備份還原到新資料庫接上預發布環境。<strong>驗收標準：</strong>記下真實還原耗時與驗證結果，確認不靠記憶就能救回資料 <a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=205">P3 03:25</a>、<a class="tc" href="https://www.bilibili.com/video/BV1t44J66EWa?p=3&amp;t=400">P3 06:40</a>。</li>
+</ol>
+
+<p class="note">註：片中提到的金額、警示門檻、還原耗時與憑證有效期時程皆依原片口述與畫面整理，譯者未另查證；片中提及之服務商僅為舉例，不代表推薦。</p>
 
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：题叶（Bilibili 上傳者）〈AI 時代全端工程師｜一個網站從需求到上線和維護（全 3P）〉。</footer>

@@ -302,164 +302,190 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">Lauren Tan（poteto）的主張是：要讓 AI 代理大量出貨又不出亂子，靠的不是盲目信任或更長的提示詞，而是投資 AI 代理所在的環境。把限制寫進程式碼庫（codebase）和程式碼檢查規則（lint rule），再加上執行期驗證（runtime verification）與形式化驗證（formal verification），讓 AI 代理自己證明做對了；地基打好之後才談軟體工廠（software factory）。</p>
-<h2>信任要花在哪一層</h2>
-<p>她用倒金字塔排出投資順序：越上層越便宜、越可靠，越下層越貴。每次糾正 AI 代理，都先問「能不能變成一條確定性檢查（deterministic check）」，而不是在 <code>AGENTS.md</code> 裡多加一句。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 272" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">poteto 金字塔</title>
-<desc id="d-lt1">由上而下五層：程式碼庫、靜態分析、驗證、文字說明、人工審查；越往下成本越高。最上面兩層以藍色標示，屬於確定性的檢查。</desc>
-<rect x="4" y="4" width="332" height="264" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">poteto 金字塔：先投資上層</text>
-<polygon points="46.0,38.0 326.0,38.0 308.6,78.0 63.4,78.0" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="186" y="57.0" text-anchor="middle" font-size="10.5" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">程式碼庫（codebase）</text>
-<text x="186" y="71.0" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">API 設計、架構、重構</text>
-<polygon points="63.4,78.0 308.6,78.0 291.3,118.0 80.7,118.0" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="186" y="97.0" text-anchor="middle" font-size="10.5" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">靜態分析（static analysis）</text>
-<text x="186" y="111.0" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">檢查規則、型別、編譯器、測試、CI</text>
-<polygon points="80.7,118.0 291.3,118.0 273.9,158.0 98.1,158.0" fill="#fff" stroke="#c5d0dc"/>
-<text x="186" y="137.0" text-anchor="middle" font-size="10.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">驗證（verification）</text>
-<text x="186" y="151.0" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">執行期、形式化</text>
-<polygon points="98.1,158.0 273.9,158.0 256.6,198.0 115.4,198.0" fill="#fff" stroke="#c5d0dc"/>
-<text x="186" y="177.0" text-anchor="middle" font-size="9.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">文字說明（prose）</text>
-<text x="186" y="191.0" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">規則、技能、AGENTS.md</text>
-<polygon points="115.4,198.0 256.6,198.0 239.2,238.0 132.8,238.0" fill="#fff" stroke="#c5d0dc"/>
-<text x="186" y="217.0" text-anchor="middle" font-size="9.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">人工審查（human review）</text>
-<text x="186" y="231.0" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">成本最高，放最後</text>
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<path d="M22 38 V238" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah)"/>
-<text x="16" y="138.0" font-size="9.5" fill="#7a8ba3" text-anchor="middle" transform="rotate(-90 16 138.0)" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">越往下成本越高</text>
-<text x="170" y="260" text-anchor="middle" font-size="9.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">藍色兩層是確定性的：寫進程式碼，最能重現、最可信</text>
-</svg></div><figcaption>講者的排序：先把限制寫進程式碼與檢查工具，人工審查放在最後、也最貴。</figcaption></figure>
+<p class="lead">Lauren Tan（poteto）在 AI Engineer Code Summit 演講，主張別人寫的程式碼看起來像濫作（slop），也可以被變成黃金。她說上個月自己把 3,000 張合併請求（pull request）送上正式環境（production），並用「信任金字塔」說明如何投資 AI 代理的環境，讓它們預設就寫出好程式碼、自己驗證。</p>
 
-<h2>從人驗證到 AI 代理驗證</h2>
-<p>多數人卡在「AI 代理寫、人來審」的低信任迴圈。要往右走，得先讓 AI 代理寫出好程式碼，並且有辦法自己驗證；在那之前把迴圈自動化，只是更快產出濫作（slop）、燒掉更多詞元（token）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 234" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">從低信任迴圈到高信任迴圈</title>
-<desc id="d-lt2">左邊低信任迴圈：AI 代理寫程式碼、由人驗證、發現問題再修；右邊高信任迴圈：由 AI 代理自己驗證。下方提醒先改善迴圈再自動化。</desc>
-<rect x="4" y="4" width="332" height="226" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="92" y="36" text-anchor="middle" font-size="11.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">低信任</text>
-<text x="92" y="51" text-anchor="middle" font-size="8.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">多數人卡在這裡</text>
-<circle cx="92" cy="118" r="44" fill="none" stroke="#c5d0dc" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="92" y="72" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">AI 代理</text>
-<text x="92" y="84" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">寫程式碼</text>
-<rect x="58" y="112" width="68" height="22" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="92" y="127" text-anchor="middle" font-size="9.5" fill="#c0392b" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">人來驗證</text>
-<text x="92" y="176" text-anchor="middle" font-size="9" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">發現問題 → 再修</text>
-<text x="248" y="36" text-anchor="middle" font-size="11.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">高信任</text>
-<text x="248" y="51" text-anchor="middle" font-size="8.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">走完金字塔之後</text>
-<circle cx="248" cy="118" r="44" fill="none" stroke="#c5d0dc" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="248" y="72" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">AI 代理</text>
-<text x="248" y="84" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">寫程式碼</text>
-<rect x="214" y="112" width="68" height="22" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="248" y="127" text-anchor="middle" font-size="9.5" fill="#2e7d32" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">AI 代理驗證</text>
-<text x="248" y="176" text-anchor="middle" font-size="9" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">發現問題 → 再修</text>
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<path d="M148 118 H190" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah)"/>
-<rect x="24" y="192" width="292" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="211" text-anchor="middle" font-size="9.5" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">先改善迴圈再自動化，否則只會產出更多濫作（slop）</text>
-</svg></div><figcaption>瓶頸不在 AI 寫得多快，而在誰來驗證：驗證交給 AI 代理之後，才放得了手。</figcaption></figure>
+<h2>為什麼值得學</h2>
+<p>有了 AI 代理，任何人都可以是「寫程式機器」。她認為軟體工程師的新工作，是在大幅提高產能的同時，維持甚至提升品質 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=66">01:06</a>。她花了六個月才走到可以送出幾千張合併請求的程度，但也說後來的人會比她少花很多時間 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=100">01:40</a>。</p>
 
-<h2>程式碼庫就是 AI 代理最大的輸入</h2>
-<p>AI 代理會照抄程式碼庫（codebase）裡既有的模式，所以一個權宜做法（workaround）會像雜草一樣蔓延（Cursor 的 <code>setTimeout</code> 一個月內變成 183 個計時器（timer））。對策是讓錯誤「不可能發生」：禁用 <code>useEffect</code> 這類需要細膩拿捏的 API、用目錄結構（directory structure）和匯入禁令區隔主執行緒與渲染執行緒、刪掉 99% 的程式碼註解（code comments），改用會說明修法的程式碼檢查規則（lint rule）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 260" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">把糾正變成確定性檢查的五個步驟</title>
-<desc id="d-lt3">一、糾正 AI 代理；二、寫成程式碼檢查規則或改 API、架構；三、錯誤訊息引導修根本原因；四、清掉舊模式；五、程式碼審查少一件事。下方紅框提醒避免只在 AGENTS.md 或註解裡加提醒。</desc>
-<rect x="4" y="4" width="332" height="252" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">每次糾正都變成確定性檢查</text>
-<rect x="16" y="36" width="308" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="32" cy="51" r="9" fill="#5b6b82"/>
-<text x="32" y="55" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">1</text>
-<text x="48" y="55" text-anchor="start" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">糾正 AI 代理一次</text>
-<rect x="16" y="72" width="308" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<circle cx="32" cy="87" r="9" fill="#1d6fb8"/>
-<text x="32" y="91" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">2</text>
-<text x="48" y="84" text-anchor="start" font-size="9" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">寫成程式碼檢查規則（lint rule）</text>
-<text x="48" y="97" text-anchor="start" font-size="9" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">或改 API／架構，讓錯誤不可能發生</text>
-<rect x="16" y="108" width="308" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="32" cy="123" r="9" fill="#5b6b82"/>
-<text x="32" y="127" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">3</text>
-<text x="48" y="127" text-anchor="start" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">錯誤訊息直接告訴 AI 代理怎麼修根本原因</text>
-<rect x="16" y="144" width="308" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="32" cy="159" r="9" fill="#5b6b82"/>
-<text x="32" y="163" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">4</text>
-<text x="48" y="156" text-anchor="start" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">清掉程式碼庫（codebase）裡的舊模式</text>
-<text x="48" y="169" text-anchor="start" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">免得被下一個 AI 代理照抄</text>
-<rect x="16" y="180" width="308" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="32" cy="195" r="9" fill="#5b6b82"/>
-<text x="32" y="199" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">5</text>
-<text x="48" y="199" text-anchor="start" font-size="9.5" fill="#2e7d32" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">程式碼審查（code review）少一件事要看</text>
-<rect x="16" y="218" width="308" height="30" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="170" y="237" text-anchor="middle" font-size="9.5" fill="#c0392b" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">避免：在 AGENTS.md 或註解（comments）裡多寫一行提醒</text>
-</svg></div><figcaption>Grok Bot 的檢查規則從 7 月的 0 條長到 167 條，註解從 65,824 則降到 1,227 則（投影片數字）。</figcaption></figure>
+<h2>核心洞見</h2>
 
-<h2>驗證是最重要的一步</h2>
-<p>Grok Bot 團隊的程式碼審查（code review）已經縮減成看驗證（verification）產物（artifact）。功能地圖（feature map）給 AI 代理和人一套共同詞彙，自訂命令列工具（CLI）讓每次驗證可重複、省詞元（token）；TLA+ 和 Lean 用來檢查流程和演算法，Bombadil 做介面的屬性測試（property-based testing）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 236" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">驗證工具箱</title>
-<desc id="d-lt4">四種驗證方式：執行期驗證用功能地圖與命令列工具（CLI）驅動真實應用程式；形式化驗證用 TLA+ 與 Lean；屬性測試用 Bombadil；人類改看影片、截圖、狀態圖等產物。</desc>
-<rect x="4" y="4" width="332" height="228" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">驗證工具箱：讓 AI 代理自己證明</text>
-<rect x="16" y="36" width="150" height="78" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="91" y="58" text-anchor="middle" font-size="11" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">執行期驗證</text>
-<text x="91" y="73" text-anchor="middle" font-size="8.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">（runtime verification）</text>
-<text x="91" y="96" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">功能地圖＋命令列工具（CLI）</text>
-<rect x="174" y="36" width="150" height="78" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="249" y="58" text-anchor="middle" font-size="11" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">形式化驗證</text>
-<text x="249" y="73" text-anchor="middle" font-size="8.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">（formal verification）</text>
-<text x="249" y="96" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">TLA+ 驗流程、Lean 證演算法</text>
-<rect x="16" y="122" width="150" height="78" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="91" y="144" text-anchor="middle" font-size="11" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">屬性測試</text>
-<text x="91" y="159" text-anchor="middle" font-size="8.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">（property-based testing）</text>
-<text x="91" y="182" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Bombadil 對介面灌隨機輸入</text>
-<rect x="174" y="122" width="150" height="78" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="249" y="144" text-anchor="middle" font-size="11" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">審查產物</text>
-<text x="249" y="159" text-anchor="middle" font-size="8.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">（artifact）</text>
-<text x="249" y="182" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">影片、截圖、狀態圖</text>
-<text x="170" y="222" text-anchor="middle" font-size="9.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Cindy Sridharan：每天 70% 的詞元（token）花在驗證</text>
-</svg></div><figcaption>這些都不是新技術，只是以前太貴；AI 代理把成本壓低了。</figcaption></figure>
+<div class="pt">
+<h3>1. 關鍵不是盲目信任，而是投資環境</h3>
+<p>她說這一切都跟信任有關：不是盲目的信任，而是投資在 AI 代理的環境上，讓你可以相信它們會做對的事 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=92">01:32</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>低信任時，AI 代理寫出濫作，由人來驗證，多數人卡在這裡。高信任時，AI 代理寫好程式碼，並自己驗證 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=116">01:56</a>。代價是要先投入時間改善程式碼庫（codebase）、靜態分析（static analysis）與驗證（verification）。</p>
+</div>
 
-<h2>換來的成果</h2>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 250" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">Grok Bot 團隊每月合併的合併請求（PR）與回滾率（revert rate）</title>
-<desc id="d-lt5">6 月 809 張、7 月 1,784 張、8 月 4,203 張、9 月 5,648 張、10 月 10,926 張；回滾率依序為 0.98%、0.61%、0.47%、0.48%、0.47%。</desc>
-<rect x="4" y="4" width="332" height="242" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Grok Bot 團隊：合併請求（PR）暴增，回滾率反降</text>
-<rect x="62" y="171.1" width="40" height="8.9" rx="3" fill="#fff" stroke="#1d6fb8"/>
-<text x="82" y="166.11477210323997" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">809</text>
-<text x="82" y="194" text-anchor="middle" font-size="9" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">6月</text>
-<text x="82" y="212" text-anchor="middle" font-size="9" fill="#c0392b" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">0.98%</text>
-<rect x="114" y="160.4" width="40" height="19.6" rx="3" fill="#fff" stroke="#1d6fb8"/>
-<text x="134" y="155.40637012630424" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">1,784</text>
-<text x="134" y="194" text-anchor="middle" font-size="9" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">7月</text>
-<text x="134" y="212" text-anchor="middle" font-size="9" fill="#c0392b" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">0.61%</text>
-<rect x="166" y="133.8" width="40" height="46.2" rx="3" fill="#fff" stroke="#1d6fb8"/>
-<text x="186" y="128.83855024711698" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">4,203</text>
-<text x="186" y="194" text-anchor="middle" font-size="9" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">8月</text>
-<text x="186" y="212" text-anchor="middle" font-size="9" fill="#2e7d32" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">0.47%</text>
-<rect x="218" y="118.0" width="40" height="62.0" rx="3" fill="#fff" stroke="#1d6fb8"/>
-<text x="238" y="112.96814936847886" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">5,648</text>
-<text x="238" y="194" text-anchor="middle" font-size="9" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">9月</text>
-<text x="238" y="212" text-anchor="middle" font-size="9" fill="#2e7d32" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">0.48%</text>
-<rect x="270" y="60.0" width="40" height="120.0" rx="3" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="290" y="55.0" text-anchor="middle" font-size="9" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">10,926</text>
-<text x="290" y="194" text-anchor="middle" font-size="9" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">10月</text>
-<text x="290" y="212" text-anchor="middle" font-size="9" fill="#2e7d32" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">0.47%</text>
-<path d="M54 180 H322" stroke="#7a8ba3"/>
-<text x="54" y="212" text-anchor="end" font-size="8.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">回滾率</text>
-<text x="170" y="238" text-anchor="middle" font-size="9" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">每月合併請求（PR）數（投影片數字）</text>
-</svg></div><figcaption>產量變成十幾倍，回滾率卻從近 1% 降到約 0.5%；多數效能指標也比 5 月好。</figcaption></figure>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 292" width="100%" role="img" aria-labelledby="t-la1 d-la1" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+<title id="t-la1">poteto 信任金字塔的五層（層疊圖）</title>
+<desc id="d-la1">層疊圖由上而下：程式碼庫、靜態分析、驗證、文字說明、人工審查。越往下成本越高。上面兩層是確定性的，以藍色標示；文字說明與人工審查需要判斷，成本最高。</desc>
+<defs><marker id="ah-la1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker><marker id="ag-la1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker></defs>
+<rect x="0" y="0" width="340" height="292" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">把時間花在哪一層？</text>
+<rect x="70" y="36" width="200" height="42" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">程式碼庫</text>
+<rect x="56" y="84" width="228" height="42" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">靜態分析</text>
+<rect x="42" y="132" width="256" height="42" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="170" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">驗證</text>
+<rect x="28" y="180" width="284" height="42" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="170" y="206" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">文字說明</text>
+<rect x="14" y="228" width="312" height="42" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="170" y="254" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">人工審查</text>
+<text x="318" y="286" text-anchor="end" font-size="12" fill="#7a8ba3">越往下，成本越高</text>
+</svg></div><figcaption>層疊圖：優先投資上面的確定性層；越靠下的文字說明與人工審查，成本越高。</figcaption></figure>
 
-<h2>可以帶走的做法</h2>
+<div class="pt">
+<h3>2. 程式碼庫是 AI 代理最大的輸入之一</h3>
+<p>AI 代理根據輸入產生輸出，而程式碼庫剛好是最大的輸入之一 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=181">03:01</a>。任何權宜做法（workaround）、反模式（anti-pattern）或技術債（tech debt），都可能被下一個 AI 代理照抄 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=264">04:24</a>。她把工程師的工作比作園丁 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=258">04:18</a>。</p>
+</div>
+
+<div class="pt">
+<h3>3. 註解無法強制執行，檢查規則可以</h3>
+<p>她觀察到 AI 代理會用註解或文件，寫下「為什麼不做對的事」的理由 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=416">06:56</a>。註解容易過時，也給了 AI 代理逃生口（escape hatch） <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=513">08:33</a>。Grok Bot 因此禁止 99% 的註解，改用會給出有幫助錯誤訊息的程式碼檢查規則（lint rule） <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=500">08:20</a>、<a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=534">08:54</a>。</p>
+</div>
+
+<div class="pt">
+<h3>4. 別把爛迴圈自動化</h3>
+<p>如果寫程式的內迴圈（inner loop）產出的是濫作，把這個迴圈自動化只會產出更多濫作，還要砸更多詞元（token） <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=933">15:33</a>。先把地基打好，再蓋自己的工廠 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=949">15:49</a>。</p>
+</div>
+
+<h2>可套用的方法論／框架：每次糾正，都變成確定性檢查</h2>
 <ol>
-<li>同一個錯誤糾正第二次時，就寫成程式碼檢查規則（lint rule）或改 API，讓錯誤訊息直接告訴 AI 代理該怎麼修。</li>
-<li>新規則上線後，順手清掉程式碼庫（codebase）裡的舊寫法，免得 AI 代理繼續照抄。</li>
-<li>把容易誤用的東西直接禁掉，只在少數受控的地方開放。</li>
-<li>少寫程式碼註解（code comments）：它們會過時、無法強制，還會變成 AI 代理不做對事的藉口。</li>
-<li>給 AI 代理一份功能地圖（feature map）和固定的命令列工具（CLI），讓它能像使用者一樣操作 App 並留下截圖、影片當證據。</li>
-<li>把詞元（token）預算往驗證（verification）傾斜；確定迴圈可靠之後，才把它接上外迴圈（outer loop）自動化。</li>
+<li><strong>糾正時先想程式碼：</strong>每次糾正 AI 代理，想想怎麼把它變成確定性檢查（deterministic check），而不是在規則或 AGENTS.md 裡再加一行 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=192">03:12</a>。</li>
+<li><strong>禁掉難用好的東西：</strong>需要細膩拿捏的東西往往導致濫作。他們在產品程式碼（product code）裡禁用 React 的 useEffect，只在 Dune API 內部少數地方允許 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=326">05:26</a>、<a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=352">05:52</a>。</li>
+<li><strong>用目錄結構提供脈絡：</strong>把渲染執行緒與主執行緒分成兩個最上層目錄，禁止互相匯入，由相依關係圖分析器和程式碼檢查規則擋下 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=388">06:28</a>。</li>
+<li><strong>讓 AI 代理能自己驗證：</strong>提供功能地圖（feature map）和固定的命令列工具（CLI），讓它像使用者一樣操作應用程式，並留下截圖等證據 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=616">10:16</a>、<a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=637">10:37</a>。</li>
+<li><strong>再疊上形式化驗證：</strong>用 TLA+ 檢查主要使用者流程，用 Lean 證明演算法；她也提醒這不是萬靈丹 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=654">10:54</a>、<a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=685">11:25</a>。</li>
 </ol>
-<p class="note">本頁照演講口述與投影片整理；Grok Bot 團隊的數字照講者與投影片，本頁未另查證。pstack 的 <code>/statechart</code>、<code>/no-comments</code>、<code>/create-<wbr>formal-<wbr>verification-<wbr>skill</code> 已對照 GitHub cursor/plugins 的 pstack README。</p>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 300" width="100%" role="img" aria-labelledby="t-la2 d-la2" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+<title id="t-la2">內迴圈品質與自動化（四象限圖）</title>
+<desc id="d-la2">四象限圖：橫軸是內迴圈產出的品質，由低到高；縱軸是自動化程度，由低到高。左上是把爛迴圈自動化，只會產出更多濫作；右上是地基扎實後再自動化，能高速出貨；下方是尚未自動化的狀態。</desc>
+<defs><marker id="ah-la2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker><marker id="ag-la2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker></defs>
+<rect x="0" y="0" width="340" height="300" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">先看內迴圈品質，再談自動化</text>
+<line x1="170" y1="44" x2="170" y2="262" stroke="#5b6b82" stroke-width="1.2"/>
+<line x1="36" y1="154" x2="312" y2="154" stroke="#5b6b82" stroke-width="1.2"/>
+<text x="170" y="40" text-anchor="middle" font-size="12" fill="#5b6b82">自動化高</text>
+<text x="170" y="282" text-anchor="middle" font-size="12" fill="#5b6b82">自動化低</text>
+<text x="40" y="148" font-size="12" fill="#5b6b82">品質低</text>
+<text x="300" y="148" text-anchor="end" font-size="12" fill="#5b6b82">品質高</text>
+<rect x="42" y="56" width="118" height="76" rx="6" fill="#fdecea" stroke="#c0392b"/>
+<text x="101" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">爛迴圈自動化</text>
+<text x="101" y="108" text-anchor="middle" font-size="12" fill="#2d3142">更多濫作</text>
+<rect x="180" y="56" width="118" height="76" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="239" y="86" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">地基好再自動化</text>
+<text x="239" y="108" text-anchor="middle" font-size="12" fill="#2d3142">高速又保品質</text>
+<rect x="42" y="172" width="118" height="76" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="101" y="202" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">多數人卡在這</text>
+<text x="101" y="224" text-anchor="middle" font-size="12" fill="#5b6b82">人逐一驗證</text>
+<rect x="180" y="172" width="118" height="76" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="239" y="202" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">品質已改善</text>
+<text x="239" y="224" text-anchor="middle" font-size="12" fill="#5b6b82">尚未擴大規模</text>
+</svg></div><figcaption>四象限：內迴圈產出濫作時就自動化，只會把濫作放大；右上角才是目標。</figcaption></figure>
+
+<p class="eg"><strong>適用邊界／反例：</strong>這套做法建立在團隊願意長期整理程式碼庫、撰寫檢查規則的前提上。如果程式碼庫很小、改動很少，或成果很難自動驗證，先投入大量規則和形式化驗證可能不划算。形式化驗證她自己也說還在實驗 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=676">11:16</a>。另外，自動合併是在程式碼庫已經好到合併請求預設就會是好的之後才做 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=1002">16:42</a>，不適合一開始就打開。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>推導骨架：</strong>前提是 AI 代理會照抄程式碼庫裡的模式，而且產出速度遠超過人工審查 → 推論是把糾正寫成確定性檢查、清掉舊寫法，並讓 AI 代理能自己驗證，就能讓合併請求預設是好的 → 結論是產量可以提高，品質不必跟著下降。</p>
+<ul>
+<li><strong>快速修補會擴散（團隊案例）：</strong>9 月 9 日一個用計時器（timer）修閃爍的快速修補，10 月 3 日被複製進共用模組，10 月 17 日累積成 183 個計時器 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=453">07:33</a>。</li>
+<li><strong>註解數量（團隊數據）：</strong>7 月 31 日有 65,824 則註解，之後剩 1,227 則 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=500">08:20</a>。</li>
+<li><strong>檢查規則逐步增加（團隊數據）：</strong>程式碼檢查規則從 7 月初的 0 條，增加到 167 條 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=550">09:10</a>。</li>
+<li><strong>驗證占掉大部分詞元（外部說法）：</strong>Cindy Sridharan 說她每天 70% 的詞元花在驗證上，講者說這和她看到的情況吻合 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=725">12:05</a>。</li>
+<li><strong>成果（團隊數據）：</strong>團隊 10 月合併約 11,000 張合併請求 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=812">13:32</a>；回滾（revert）率穩定在大約 0.5% <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=861">14:21</a>；啟動、打字、切換對話等比剛上線時更快 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=883">14:43</a>。</li>
+</ul>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 286" width="100%" role="img" aria-labelledby="t-la3 d-la3" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+<title id="t-la3">Grok Bot 團隊每月合併的合併請求數（折線圖）</title>
+<desc id="d-la3">折線圖：投影片上的每月合併請求數，6 月 809、7 月 1,784、8 月 4,203、9 月 5,648、10 月 10,926，逐月上升。</desc>
+<defs><marker id="ah-la3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker><marker id="ag-la3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker></defs>
+<rect x="0" y="0" width="340" height="286" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">每月合併的合併請求（PR）</text>
+<line x1="48" y1="230" x2="322" y2="230" stroke="#c5d0dc"/>
+<line x1="48" y1="145" x2="322" y2="145" stroke="#e5e5e5"/>
+<line x1="48" y1="60" x2="322" y2="60" stroke="#e5e5e5"/>
+<text x="44" y="234" text-anchor="end" font-size="12" fill="#7a8ba3">0</text>
+<text x="44" y="149" text-anchor="end" font-size="12" fill="#7a8ba3">6k</text>
+<text x="44" y="64" text-anchor="end" font-size="12" fill="#7a8ba3">12k</text>
+<polyline points="64,218.5 124,204.7 184,170.5 244,150.0 304,75.2" fill="none" stroke="#1d6fb8" stroke-width="2"/>
+<circle cx="64" cy="218.5" r="4" fill="#1d6fb8"/>
+<circle cx="124" cy="204.7" r="4" fill="#1d6fb8"/>
+<circle cx="184" cy="170.5" r="4" fill="#1d6fb8"/>
+<circle cx="244" cy="150.0" r="4" fill="#1d6fb8"/>
+<circle cx="304" cy="75.2" r="4" fill="#1d6fb8"/>
+<text x="64" y="208.5" text-anchor="middle" font-size="12" fill="#2d3142">809</text>
+<text x="124" y="194.7" text-anchor="middle" font-size="12" fill="#2d3142">1,784</text>
+<text x="184" y="160.5" text-anchor="middle" font-size="12" fill="#2d3142">4,203</text>
+<text x="244" y="140.0" text-anchor="middle" font-size="12" fill="#2d3142">5,648</text>
+<text x="304" y="65.2" text-anchor="middle" font-size="12" fill="#2d3142">10,926</text>
+<text x="64" y="250" text-anchor="middle" font-size="12" fill="#5b6b82">6 月</text>
+<text x="124" y="250" text-anchor="middle" font-size="12" fill="#5b6b82">7 月</text>
+<text x="184" y="250" text-anchor="middle" font-size="12" fill="#5b6b82">8 月</text>
+<text x="244" y="250" text-anchor="middle" font-size="12" fill="#5b6b82">9 月</text>
+<text x="304" y="250" text-anchor="middle" font-size="12" fill="#5b6b82">10 月</text>
+<text x="170" y="274" text-anchor="middle" font-size="12" fill="#7a8ba3">同期回滾率由 0.98% 降到約 0.47%</text>
+</svg></div><figcaption>折線圖：合併數量逐月上升，回滾率反而下降並穩定在約 0.5%。</figcaption></figure>
+
+<h2>原文金句</h2>
+<blockquote>「但今天我要說服你：你可以把那些濫作（slop）變成黃金。」 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=35">00:35</a></blockquote>
+<p class="note">適合引用：談 AI 產出的程式碼品質，不必只停留在抱怨時。</p>
+
+<blockquote>「所以從很多方面來看，當軟體工程師的工作越來越像在當園丁。」 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=258">04:18</a></blockquote>
+<p class="note">適合引用：說明工程師的重心轉向維護程式碼庫、清除會被照抄的壞寫法時。</p>
+
+<blockquote>「但註解最糟的地方是它們無法強制執行。」 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=521">08:41</a></blockquote>
+<p class="note">適合引用：討論該寫註解提醒，還是寫成自動檢查時。</p>
+
+<blockquote>「如果你的寫程式內迴圈（inner loop）產出的是濫作（slop），那把這個迴圈自動化，只會產出更多濫作（slop），而且你得對這個問題砸越來越多的詞元（token），大家都知道這非常貴。」 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=933">15:33</a></blockquote>
+<p class="note">適合引用：有人急著把開發流程全部自動化，但品質還沒穩定時。</p>
+<p class="note">本機沒有這支影片的英文逐字稿，金句只列第一頁譯文，不回譯英文原句。</p>
+
+<h2>怎麼開始</h2>
+<p>三個動作由小到大：先找出會被照抄的壞寫法，再把一條糾正寫成檢查，最後才考慮自動化。</p>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 300" width="100%" role="img" aria-labelledby="t-la4 d-la4" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+<title id="t-la4">濫作從哪裡來（魚骨圖）</title>
+<desc id="d-la4">魚骨圖：結果是 AI 代理產出濫作。原因分成四類：需要細膩拿捏的 API，例如 useEffect；程式碼庫裡的舊權宜做法被照抄；註解成為不做對事的逃生口；缺少能自行驗證的工具。其中舊寫法被照抄以藍色標示為講者強調的原因。</desc>
+<defs><marker id="ah-la4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker><marker id="ag-la4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker></defs>
+<rect x="0" y="0" width="340" height="300" fill="#fff"/>
+<line x1="16" y1="150" x2="236" y2="150" stroke="#5b6b82" stroke-width="1.4" marker-end="url(#ag-la4)"/>
+<rect x="238" y="118" width="94" height="64" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="285" y="145" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">AI 代理</text>
+<text x="285" y="165" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">產出濫作</text>
+<line x1="120" y1="150" x2="78" y2="78" stroke="#5b6b82" stroke-width="1.2"/>
+<line x1="190" y1="150" x2="148" y2="78" stroke="#1d6fb8" stroke-width="1.6"/>
+<line x1="120" y1="150" x2="78" y2="222" stroke="#5b6b82" stroke-width="1.2"/>
+<line x1="190" y1="150" x2="148" y2="222" stroke="#5b6b82" stroke-width="1.2"/>
+<rect x="8" y="36" width="124" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="70" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">難用好的 API</text>
+<text x="70" y="72" text-anchor="middle" font-size="12" fill="#5b6b82">如 useEffect</text>
+<rect x="140" y="36" width="124" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="202" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">舊寫法被照抄</text>
+<text x="202" y="72" text-anchor="middle" font-size="12" fill="#2d3142">權宜做法蔓延</text>
+<rect x="8" y="222" width="124" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="70" y="241" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">註解當藉口</text>
+<text x="70" y="258" text-anchor="middle" font-size="12" fill="#5b6b82">無法強制執行</text>
+<rect x="140" y="222" width="124" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="202" y="241" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">缺少驗證工具</text>
+<text x="202" y="258" text-anchor="middle" font-size="12" fill="#5b6b82">只能靠人檢查</text>
+</svg></div><figcaption>魚骨圖：濫作不只來自模型，也來自程式碼庫本身提供的壞範例與無法強制的文字規則。</figcaption></figure>
+
+<ol>
+<li><strong>今天 10 分鐘：找出一個會被照抄的壞寫法。</strong>在程式碼庫裡搜尋一處權宜做法、已棄用的寫法，或一段解釋「為什麼這樣做」的註解，記下來。<strong>驗收標準：</strong>寫出一條「這個寫法不該再出現」的具體描述 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=264">04:24</a>。</li>
+<li><strong>這週：把一條反覆出現的糾正寫成檢查規則。</strong>可以這樣請 AI 代理：「請找出這個程式碼庫裡重複出現的［壞寫法］。寫一條程式碼檢查規則（lint rule）禁止它，錯誤訊息要說明根本原因和正確做法，並列出目前所有出現的位置，先不要自動修改。」<strong>驗收標準：</strong>故意寫入那個壞寫法時，檢查會失敗，而且錯誤訊息告訴 AI 代理該怎麼改正 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=534">08:54</a>。</li>
+<li><strong>之後：讓 AI 代理自己留下驗證證據。</strong>整理一份功能地圖（feature map）：列出主要功能、使用者怎麼到達、怎麼證明它能用。請 AI 代理改完後自己操作並附上截圖。<strong>驗收標準：</strong>你審查時主要看這些證據，而不是逐行讀程式碼 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=590">09:50</a>、<a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=616">10:16</a>。確認內迴圈穩定之前，不要把整個流程自動化 <a class="tc" href="https://www.youtube.com/watch?v=O_zcc6Xl12g&amp;t=933">15:33</a>。</li>
+</ol>
+
+<p class="note">註：Grok Bot 團隊的數字照講者口述與投影片，本頁未另查證。起步提示詞為譯者依演講內容整理〔譯者補充〕。</p>
+
+</div>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：AI Engineer〈All Code Is Slop (Except Mine)〉，講者 Lauren Tan。</footer>
 </main></body></html>

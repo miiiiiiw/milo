@@ -346,189 +346,271 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">题叶用三集（共約 39 分鐘）講同一件事：你在瀏覽器裡開一個後台系統、線上表格或編輯器，從按下 Enter 到能順手操作，中間經過十幾層東西。上集把這些層畫成一張地圖，中集講「慢」要在哪一層、用什麼順序處理，下集講大型應用怎麼搭，以及怎麼把網頁包成可以雙擊打開的軟體。說明欄註明本系列由 AI 生成：文稿與畫面由 Claude 製作，配音是 Gemini TTS 合成；圖表裡的數字除特別說明外都是示意或典型值。</p>
+<p class="lead">题叶聚焦「長時間開啟、資料量大、互動密集」的桌面瀏覽器應用（三集共約 38 分鐘）：上集由下而上畫出平台、語言、框架、工程四塊共十層的知識地圖；中集建立「度量 → 定位 → 優化 → 寫入管線」的效能閉環，涵蓋 INP、關鍵路徑、十萬行虛擬化、主執行緒切片與記憶體洩漏；下集拆解桌面級架構（領域分層、Worker 池、OPFS 本地資料、PWA／Tauri／Electron 用戶端）與 AI 時代的「理解債」防線。</p>
 
 <h2>為什麼值得學</h2>
-<p>你不必會寫程式，也常聽到「網頁好慢」「這要重寫」「換個框架就好」這類爭論。講者的看法是：很多爭論，是把不同層的問題混在一起說<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=53">P1 00:53</a>。先知道問題落在哪一層，才知道該找誰、問什麼；也才看得出哪些「優化」其實在錯的層上白費力氣。</p>
+<p>多數前端文章只談手機內容頁怎麼衝首屏分數，但後台系統、線上試算表與設計工具一開就是一整天，真正的殺手是點擊卡頓、捲動掉幀與數小時後的記憶體洩漏。這三集給你一張「一眼定位問題在哪一層」的地圖與可落地的效能管線，讓你在工程選型與 AI 代理大量產碼的時代，既不會在錯誤層級白費力氣，也能守住系統可維護性。</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 先問「哪一層」出問題，再談解法</h3>
-<p>上集把前端分成四塊，由下往上：<strong>平台</strong>（事件迴圈（event loop）與渲染管線（rendering pipeline））、<strong>語言</strong>（TypeScript 與 CSS）、<strong>框架</strong>（反應式模型（reactivity model）、狀態（state）、渲染（render）位置）、<strong>工程</strong>（工具鏈（toolchain）與供應鏈（supply chain））。講者舉的例子：頁面卡頓是平台層的問題，換狀態函式庫沒用；重複送出請求是狀態層的問題，換打包工具（bundler）也沒用；套件太大是工程層的問題，優化元件（component）沒有意義<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=848">P1 14:08</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 246" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">前端四層地圖</title>
-<desc id="d-lt1">由上而下四層：工程、框架、語言、平台。工程包含工具鏈與供應鏈安全；框架包含反應式模型、狀態、渲染位置；語言包含 TypeScript 與 CSS；平台包含事件迴圈與渲染管線。最底下的平台層以藍色強調，因為頁面卡頓屬於這一層。</desc>
-<rect x="4" y="4" width="332" height="238" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>1. 桌面級前端的除錯第一原則：問題發生在哪一層，就去哪一層解決</h3>
+<p>瀏覽器裡的桌面應用橫跨十層，可歸納為四塊：<strong>平台</strong>（事件迴圈與渲染管線）、<strong>語言</strong>（TypeScript 與現代 CSS）、<strong>框架</strong>（反應式模型、狀態與渲染位置）、<strong>工程</strong>（工具鏈與供應鏈安全） <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=830">P1 13:50</a>。頁面卡頓是平台層阻塞，換狀態庫解不了；重複發 API 是狀態層問題，換打包器沒用；套件過肥是工程層問題，重寫元件毫無意義 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=848">P1 14:08</a>。</p>
+<p class="eg"><strong>內容型網站 vs 桌面級應用與代價：</strong>內容網站停留幾十秒，拚的是 SSR 首屏與 SEO；桌面應用登入後會開一整天，首屏慢半秒不是主要矛盾，每一次拖曳、快速鍵、撤銷重做（undo/redo）與長時間不爆記憶體才是關鍵 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=649">P1 10:49</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=2">P3 00:02</a>。因此多數桌面應用採用用戶端渲染加骨架畫面就夠，硬套全套伺服器元件（RSC）反而引入序列化與安全面代價 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=678">P1 11:18</a>。</p>
+</div>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">前端的四層地圖</text>
-<rect x="16" y="38" width="308" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="28" y="63" font-size="13" font-weight="700" fill="#2d3142">工程</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="63" font-size="11" fill="#5b6b82">工具鏈・供應鏈安全</text>
-<rect x="16" y="86" width="308" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="28" y="111" font-size="13" font-weight="700" fill="#2d3142">框架</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="111" font-size="11" fill="#5b6b82">反應式模型・狀態・渲染位置</text>
-<rect x="16" y="134" width="308" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="28" y="159" font-size="13" font-weight="700" fill="#2d3142">語言</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="159" font-size="11" fill="#5b6b82">TypeScript・CSS</text>
-<rect x="16" y="182" width="308" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="28" y="207" font-size="13" font-weight="700" fill="#1d6fb8">平台</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="207" font-size="11" fill="#2d3142">事件迴圈・渲染管線</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="318" y="207" text-anchor="end" font-size="11" fill="#1d6fb8">卡頓在這</text>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" aria-labelledby="t3-d1-title t3-d1-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t3-d1-title">現代桌面前端四塊十層知識地圖</title>
+  <desc id="t3-d1-desc">層疊圖由下而上展示平台層、語言層、框架層與工程層的職責與常見問題對應，提醒問題發生在哪一層就去哪一層解決。</desc>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">現代前端四塊知識地圖（由下而上）</text>
+  <!-- Layer 4 (Top): Engineering -->
+  <rect x="16" y="38" width="308" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="24" y="48" width="56" height="32" rx="6" fill="#5b6b82"/>
+  <text x="52" y="68" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">工程層</text>
+  <text x="92" y="59" font-size="12" font-weight="700" fill="#2d3142">Rust 工具鏈＋供應鏈安全</text>
+  <text x="92" y="77" font-size="11" fill="#5b6b82">解：套件肥大、CI 投毒、回饋慢</text>
+  <!-- Layer 3: Framework -->
+  <rect x="16" y="98" width="308" height="52" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="24" y="108" width="56" height="32" rx="6" fill="#1d6fb8" opacity="0.8"/>
+  <text x="52" y="128" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">框架層</text>
+  <text x="92" y="119" font-size="12" font-weight="700" fill="#2d3142">反應式模型＋四種狀態＋渲染</text>
+  <text x="92" y="137" font-size="11" fill="#5b6b82">解：重複請求、子樹多餘重繪</text>
+  <!-- Layer 2: Language -->
+  <rect x="16" y="158" width="308" height="52" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="24" y="168" width="56" height="32" rx="6" fill="#1d6fb8" opacity="0.9"/>
+  <text x="52" y="188" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">語言層</text>
+  <text x="92" y="179" font-size="12" font-weight="700" fill="#2d3142">TypeScript 7＋現代 CSS 原語</text>
+  <text x="92" y="197" font-size="11" fill="#5b6b82">解：型別契約、容器查詢與錨點</text>
+  <!-- Layer 1 (Bottom, Highlighted Foundation): Platform -->
+  <rect x="16" y="218" width="308" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <rect x="24" y="228" width="56" height="32" rx="6" fill="#1d6fb8"/>
+  <text x="52" y="248" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">平台層</text>
+  <text x="92" y="239" font-size="12" font-weight="700" fill="#1d6fb8">事件迴圈＋渲染管線（底層）</text>
+  <text x="92" y="257" font-size="11" fill="#2d3142">解：主執行緒長任務、版面抖動</text>
+</svg>
+</div>
+<figcaption>層疊圖：底層平台決定 60fps 與卡頓生死；先定層級再選工具，避免跨層白忙。</figcaption>
+</figure>
 
-</svg></div><figcaption>前端的四層地圖（上集）。頁面卡頓屬於最底下的平台層；問題在哪一層，就去那一層解決。</figcaption></figure>
+<div class="pt">
+<h3>2. 狀態按四種來源拆乾淨，且主執行緒絕不能被任何任務連續占超過 50 毫秒</h3>
+<p>狀態混亂的根源是把四種不同生命週期的資料全塞進同一個全域倉庫（store）：<strong>本地狀態</strong>留元件內、<strong>伺服器端狀態</strong>交給專責快取庫處理去重與失效、<strong>URL 狀態</strong>存網址確保可分享與返回、<strong>持久狀態</strong>存本地儲存並帶版本號，最後真正要全域共享的其實只剩使用者、主題與通知 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=550">P1 09:10</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=621">P1 10:21</a>。在執行面，螢幕每秒 60 幀、每幀僅約 16 毫秒，超過 50 毫秒就算長任務（long task）；動畫改 <code>transform</code>／<code>opacity</code> 可直達 GPU 合成層而不觸發昂貴的版面配置（layout） <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=113">P1 01:53</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=204">P1 03:24</a>。</p>
+</div>
 
+<div class="pt">
+<h3>3. AI 寫得比人審得快會累積「理解債」：靠自動護欄與領域分層止血</h3>
+<p>2026 年大量前端程式碼由 AI 代理產出，瓶頸已從「寫程式」移到「審查與理解」，業界稱之為<strong>理解債（comprehension debt）</strong>（畫面註記 Addy Osmani 提出，且 GitClear 統計重複程式碼比例上升） <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=553">P3 09:13</a>。唯一解法是把護欄自動化——TypeScript 型別檢查、Oxlint（含 React Compiler 專用規則）與自動化測試缺一不可，同時讓「領域層在內、命令物件作入口」保持清楚分層，AI 改單一功能才不會把商業邏輯寫散或誤傷其他模組 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=570">P3 09:30</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=590">P3 09:50</a>。</p>
+</div>
 
-<h3>2. 卡頓的本質：一件事占住「唯一的那條線」太久</h3>
-<p>瀏覽器的主執行緒（main thread）只有一條，要跑程式、處理點擊、還要把畫面畫出來。螢幕每秒更新 60 次，每個影格（frame）大約只有 16 毫秒；超過 50 毫秒的任務，瀏覽器稱為長任務（long task）<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=135">P1 02:15</a>。就像餐廳只有一位服務生：有人點了一桌複雜的菜，其他客人全都得等。</p>
-<p>解法的共通想法是「切短」：把大任務拆成小塊，每塊做完就讓出主執行緒（切片，time slicing），讓瀏覽器有機會先處理你的點擊。總工作量沒少，但感覺完全不同<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=536">P2 08:56</a>。重活也可以搬去 Worker 這條另外的執行緒<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=513">P2 08:33</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">切片前後的差別</title>
-<desc id="d-lt2">上方是切片前：一整條紅色長條，代表一次連續算三百毫秒，這段時間畫面凍住。下方是切片後：六個綠色小方塊，中間留有空隙，每個空隙都能處理使用者的點擊。空隙處以藍色箭頭強調。</desc>
-<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<h2>可套用的方法論／框架：效能閉環與桌面級分層架構</h2>
+<p>原片將中集的優化技巧與下集的架構設計，收斂成兩套可直接套用的實戰骨架：</p>
+<ol>
+<li><strong>效能優化五步閉環（防三個月後退步）：</strong>① <strong>度量</strong>：以真實使用者監控（RUM）第 75 百分位看 Core Web Vitals，桌面應用最重互動到下一次繪製（INP ≤ 200ms），搭配 Long Animation Frames API 直接從線上抓出超過 50ms 的元兇函式 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=65">P2 01:05</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=135">P2 02:15</a>；② <strong>載入與套件減重</strong>：路由程式碼分割、避免桶檔案（barrel file）破壞搖樹最佳化、大圖表或編輯器延遲載入 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=250">P2 04:10</a>；③ <strong>渲染與主執行緒</strong>：讀寫分離防版面配置抖動、<code>content-visibility: auto</code> 跳過視口外繪製、大表格做虛擬化、超過 50ms 純計算搬進 Worker 池（Comlink 封裝成 <code>await</code>） <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=317">P2 05:17</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=249">P3 04:09</a>；④ <strong>資料與記憶體</strong>：走「記憶體 → IndexedDB／OPFS（可跑 Wasm SQLite）→ 網路」三層快取，並用「三次堆積快照」抓分離 DOM 與未清監聽 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=579">P2 09:39</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=678">P2 11:18</a>；⑤ <strong>寫進 CI 效能預算管線</strong>：超標直接擋合併，讓效能成為系統約束而非個人突擊 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=751">P2 12:31</a>。</li>
+<li><strong>領域分層＋命令物件架構：</strong>把商業邏輯抽出成沒有 DOM 的「領域層」，中間「應用層」把每次操作包成具執行與撤銷方法的「命令物件（command object）」放進堆疊——這讓你同時獲得撤銷重做（undo/redo）、批次操作、快速鍵與選單共用入口，且日後換掉前端框架時領域層一行不用改 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=42">P3 00:42</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=88">P3 01:28</a>。</li>
+</ol>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">同樣的工作量，兩種做法</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="52" font-size="11" fill="#c0392b" font-weight="700">切片前</text>
-<rect x="20" y="60" width="300" height="26" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="78" text-anchor="middle" font-size="11" fill="#c0392b">一口氣算 300 毫秒，畫面凍住</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="116" font-size="11" fill="#2e7d32" font-weight="700">切片後</text>
-<rect x="20" y="124" width="36" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<rect x="66" y="124" width="36" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<rect x="112" y="124" width="36" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<rect x="158" y="124" width="36" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<rect x="204" y="124" width="36" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<rect x="250" y="124" width="36" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<path d="M61 172 V154" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<path d="M107 172 V154" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<path d="M153 172 V154" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="190" text-anchor="middle" font-size="11" fill="#1d6fb8">每個空隙都能先回應點擊</text>
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" aria-labelledby="t3-d2-title t3-d2-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t3-d2-title">桌面前端效能優化閉環圖</title>
+  <desc id="t3-d2-desc">循環圖呈現度量 RUM 與 INP、定位最慢層、實作優化與寫入 CI 效能預算四站，並以虛線回饋箭頭回到度量，中心樞紐為系統約束不退步。</desc>
+  <defs>
+    <marker id="t3-a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#1d6fb8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">效能優化閉環：從突擊變系統約束</text>
+  <!-- Top node: 1. 度量 -->
+  <rect x="92" y="38" width="156" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="170" y="57" font-size="12" font-weight="700" fill="#1d6fb8" text-anchor="middle">1. 真實度量（RUM）</text>
+  <text x="170" y="73" font-size="11" fill="#2d3142" text-anchor="middle">盯 INP ≤ 200ms 與記憶體</text>
+  <!-- Right node: 2. 定位 -->
+  <rect x="206" y="114" width="120" height="48" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="266" y="134" font-size="12" font-weight="700" fill="#2d3142" text-anchor="middle">2. 定位最慢層</text>
+  <text x="266" y="151" font-size="11" fill="#5b6b82" text-anchor="middle">LoAF / 三次快照</text>
+  <!-- Bottom node: 3. 優化 -->
+  <rect x="86" y="198" width="168" height="48" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="218" font-size="12" font-weight="700" fill="#2d3142" text-anchor="middle">3. 對症優化該層</text>
+  <text x="170" y="235" font-size="11" fill="#5b6b82" text-anchor="middle">切片/Worker/虛擬化/快取</text>
+  <!-- Left node: 4. 管線 -->
+  <rect x="14" y="114" width="118" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="73" y="134" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle">4. 寫入 CI 預算</text>
+  <text x="73" y="151" font-size="11" fill="#2e7d32" text-anchor="middle">超標即擋合併</text>
+  <!-- Center Hub -->
+  <rect x="140" y="122" width="58" height="32" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="169" y="142" font-size="11" font-weight="700" fill="#5b6b82" text-anchor="middle">不退步</text>
+  <!-- Orthogonal cycle arrows -->
+  <path d="M248 60 L266 60 L266 112" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#t3-a2)"/>
+  <path d="M266 162 L266 222 L256 222" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#t3-a2)"/>
+  <path d="M86 222 L73 222 L73 164" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#t3-a2)"/>
+  <!-- Feedback loop dashed arrow -->
+  <path d="M73 114 L73 60 L90 60" fill="none" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#t3-a2)"/>
+  <text x="170" y="266" font-size="11" fill="#7a8ba3" text-anchor="middle">虛線：線上每日退步告警，自動觸發下一輪閉環</text>
+</svg>
+</div>
+<figcaption>循環圖：效能不是做完就結束的一次性專案，必須寫進 CI 預算與每日線上監控形成閉環。</figcaption>
+</figure>
 
-</svg></div><figcaption>同樣 300 毫秒的工作：一口氣做完，畫面凍住；切成小塊，每個空隙都能先回應你的點擊（中集）。</figcaption></figure>
+<p class="eg"><strong>適用邊界／反例：</strong>這套領域分層、Worker 池與 OPFS 本地同步架構，是為長時間開啟、操作複雜的桌面 Web 應用（如編輯器、BI 儀表板、協作白板）設計的。若你的專案是行銷活動頁、輕量展示站或單純表單，硬套命令堆疊與本地資料庫只會增加不必要的開發與載入負擔；反之，若在長時桌面應用裡漏掉「切換回前景時主動校準狀態」（因背景分頁計時器會被瀏覽器節流），即時同步與倒數功能就會悄悄失準 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=376">P3 06:16</a>〔譯者補充〕。</p>
 
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>推導骨架：</strong>前提是「瀏覽器主執行緒只有一條，同時要跑腳本、接輸入並以 60fps 畫畫面，且專案常背負一兩千個外部依賴」→ 推論是「任何長任務阻塞、套件膨脹或供應鏈破口，都會把使用者體驗與安全性直接擊穿」→ 結論是「必須用時間切片／虛擬化釋放主執行緒、用 Rust／Go 工具鏈縮短回饋迴圈、並用分層供應鏈策略縮小攻擊面」。片中關鍵數據與實證：</p>
+<ul>
+<li><strong>INP 三段延遲與主執行緒切片（平台機制／實測示意）：</strong>一次互動延遲拆成「輸入延遲（最常被忽略，因別的任務占線）＋處理時間＋呈現延遲」；篩選十萬行耗時 300ms 會讓整個畫面凍住，改用 <code>scheduler.yield</code> 切片、React <code>startTransition</code> 分優先級或搬到 Worker 後，總計算時間沒少，INP 卻能從 300ms 降到幾十毫秒（穩居 200ms 門檻內） <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=94">P2 01:34</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=536">P2 08:56</a>。</li>
+<li><strong>十萬行表格虛擬化與畫布文字排版（實測數據）：</strong>十萬行 × 二十欄＝兩百萬個儲存格，全渲染成 DOM 耗時十幾秒直接卡死；改虛擬化後首次渲染降至幾十毫秒、捲動維持 60fps <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=457">P2 07:37</a>。Canvas 排版文字耗時極高，2026 年的 Pretext 函式庫改用快取字寬不碰 DOM，速度提升兩個數量級 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=661">P2 11:01</a>。</li>
+<li><strong>Go／Rust 工具鏈縮短回饋迴圈（官方與實務量級）：</strong>TypeScript 7 以 Go 重寫提速約 10 倍；Vite 8 以 Rust 寫的 Rolldown 統一開發與正式建置，建置快 10–30 倍；React Compiler 走 Oxc 比 Babel 快十幾倍——讓檢查縮進「存檔那一秒」 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=311">P1 05:11</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=732">P1 12:12</a>。</li>
+<li><strong>兩起關鍵資安與供應鏈事件（真實產業事件）：</strong>2025 年底 React2Shell（RSC 反序列化免登入遠端執行程式碼漏洞，滿分 10 分）；2026 年 5 月攻擊者藉 CI 快取投毒（cache poisoning）竊取發布臨時權杖，在 6 分鐘內對 42 個 TanStack 套件發布 84 個惡意版本——證實單靠一層防禦不夠，必須並用 lockfile、來源證明（provenance）、CI 最小權限、人工確認發布與「新版本等幾天再升」的土辦法 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=678">P1 11:18</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=785">P1 13:05</a>。</li>
+</ul>
 
-<h3>3. 先度量，再動手：三個「體感」指標</h3>
-<p>優化不是一次衝刺，而是閉環：先度量，找到最慢的那一層，改，再度量<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=13">P2 00:13</a>。瀏覽器廠商定義了三個核心指標（Core Web Vitals）：最大內容繪製（Largest Contentful Paint，LCP）看主要內容多久出現，累計版面配置位移（Cumulative Layout Shift，CLS）看載入時內容跳了多少，互動到下一次繪製（Interaction to Next Paint，INP）看你點下去之後多久有回饋<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=44">P2 00:44</a>。門檻是 LCP 兩秒半內、CLS 0.1 內、INP 兩百毫秒內，統計的是真實使用者的第 75 百分位（75th percentile）。對一開就是幾小時的桌面應用，最重要的是 INP<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=81">P2 01:21</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">優化閉環與三個指標</title>
-<desc id="d-lt3">上方是四個步驟形成的閉環：度量、找最慢的一層、改、再度量，最後一步以虛線箭頭回到度量。下方列出三個指標的好門檻：LCP 兩秒半內，CLS 零點一內，INP 兩百毫秒內。</desc>
-<rect x="4" y="4" width="332" height="240" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 248" role="img" aria-labelledby="t3-d3-title t3-d3-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t3-d3-title">一次互動延遲（INP）三段拆解與切片優化瀑布圖</title>
+  <desc id="t3-d3-desc">瀑布圖拆解未優化 300 毫秒互動為輸入延遲、處理時間與呈現延遲三段（超出 200 毫秒良好門檻），對照切片與搬往 Worker 後壓回約 50 毫秒達標。</desc>
+  <rect x="0" y="0" width="340" height="248" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">INP 三段拆解與切片優化（瀑布圖）</text>
+  <!-- Baseline & 200ms threshold -->
+  <line x1="20" y1="196" x2="324" y2="196" stroke="#c5d0dc" stroke-width="1.2"/>
+  <!-- 200ms threshold line (scale: 0ms at y=196, 300ms at y=58 -> 0.46 px/ms -> 200ms at y=104) -->
+  <line x1="20" y1="104" x2="324" y2="104" stroke="#2e7d32" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="322" y="98" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="end">門檻 200ms</text>
+  <!-- Bar 1: Input delay (0 -> 140ms: y=196 down to 132, h=64) -->
+  <rect x="26" y="132" width="44" height="64" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="48" y="126" font-size="11" font-weight="600" fill="#1d6fb8" text-anchor="middle">+140</text>
+  <text x="48" y="212" font-size="11" fill="#2d3142" text-anchor="middle">輸入</text>
+  <text x="48" y="226" font-size="11" fill="#5b6b82" text-anchor="middle">延遲</text>
+  <!-- Connector 1->2 -->
+  <line x1="70" y1="132" x2="82" y2="132" stroke="#c5d0dc" stroke-width="1" stroke-dasharray="2 2"/>
+  <!-- Bar 2: Processing (140 -> 250ms: y=81, h=51) -->
+  <rect x="82" y="81" width="44" height="51" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="104" y="75" font-size="11" font-weight="600" fill="#1d6fb8" text-anchor="middle">+110</text>
+  <text x="104" y="212" font-size="11" fill="#2d3142" text-anchor="middle">處理</text>
+  <text x="104" y="226" font-size="11" fill="#5b6b82" text-anchor="middle">時間</text>
+  <!-- Connector 2->3 -->
+  <line x1="126" y1="81" x2="138" y2="81" stroke="#c5d0dc" stroke-width="1" stroke-dasharray="2 2"/>
+  <!-- Bar 3: Presentation (250 -> 300ms: y=58, h=23) -->
+  <rect x="138" y="58" width="44" height="23" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="160" y="52" font-size="11" font-weight="600" fill="#1d6fb8" text-anchor="middle">+50</text>
+  <text x="160" y="212" font-size="11" fill="#2d3142" text-anchor="middle">呈現</text>
+  <text x="160" y="226" font-size="11" fill="#5b6b82" text-anchor="middle">延遲</text>
+  <!-- Connector 3->4 -->
+  <line x1="182" y1="58" x2="196" y2="58" stroke="#c5d0dc" stroke-width="1" stroke-dasharray="2 2"/>
+  <!-- Bar 4: Total Unoptimized (300ms) -->
+  <rect x="196" y="58" width="52" height="138" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.3"/>
+  <text x="222" y="52" font-size="11" font-weight="700" fill="#c0392b" text-anchor="middle">300ms</text>
+  <text x="222" y="132" font-size="11" font-weight="700" fill="#c0392b" text-anchor="middle">卡頓</text>
+  <text x="222" y="212" font-size="11" font-weight="600" fill="#c0392b" text-anchor="middle">未切片</text>
+  <text x="222" y="226" font-size="11" fill="#5b6b82" text-anchor="middle">總 INP</text>
+  <!-- Bar 5: After Yield / Worker (~45ms -> h=21, y=175) -->
+  <rect x="264" y="175" width="54" height="21" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="291" y="168" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle">~45ms</text>
+  <text x="291" y="212" font-size="11" font-weight="600" fill="#2e7d32" text-anchor="middle">切片後</text>
+  <text x="291" y="226" font-size="11" fill="#5b6b82" text-anchor="middle">達標</text>
+  <text x="170" y="242" font-size="10.5" fill="#7a8ba3" text-anchor="middle">（三段毫秒數為依片中 300ms 篩選案例所繪之示意拆解）</text>
+</svg>
+</div>
+<figcaption>瀑布圖：總計算時間沒減少，但切短長任務讓出主執行緒後，每幀都能回應點擊，INP 立刻達標。</figcaption>
+</figure>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">優化的閉環</text>
-<rect x="24" y="42" width="120" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="84" y="67" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">① 度量</text>
-<rect x="196" y="42" width="120" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="256" y="67" text-anchor="middle" font-size="12" fill="#2d3142">② 找最慢的一層</text>
-<rect x="196" y="112" width="120" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="256" y="137" text-anchor="middle" font-size="12" fill="#2d3142">③ 改</text>
-<rect x="24" y="112" width="120" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="84" y="137" text-anchor="middle" font-size="12" fill="#2d3142">④ 再度量</text>
-<path d="M144 62 H196" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<path d="M256 82 V112" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<path d="M196 132 H144" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<path d="M84 112 V82" stroke="#1d6fb8" stroke-width="1.6" stroke-dasharray="4 3" fill="none" marker-end="url(#ah3)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="100" text-anchor="middle" font-size="11" fill="#7a8ba3">再來一圈</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="178" text-anchor="middle" font-size="11" fill="#5b6b82">好的門檻（第 75 百分位）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="40" y="198" font-size="11" fill="#2d3142">LCP 主要內容出現：2.5 秒內</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="40" y="214" font-size="11" fill="#2d3142">CLS 版面跳動：0.1 內</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="40" y="230" font-size="11" fill="#1d6fb8" font-weight="700">INP 點擊後回饋：200 毫秒內</text>
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<h2>原文金句</h2>
 
-</svg></div><figcaption>優化是閉環，不是衝刺（中集）。每一圈都從度量開始，也從度量結束。</figcaption></figure>
+<blockquote>
+<p>「地圖的用處不是記住每一個名詞，而是遇到問題時，知道它發生在哪一層、該去哪一層解決。很多前端的爭論，其實是把不同層的問題混在一起說。」 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=46">P1 00:46</a></p>
+</blockquote>
+<p class="note">適合引用：團隊爭論「該不該換框架」或排查效能問題不知從何下手時。</p>
 
+<blockquote>
+<p>「所以前端效能的第一條規則非常樸素：不要讓任何一件事在主執行緒（main thread）上連續待太久。」 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=148">P1 02:28</a></p>
+</blockquote>
+<p class="note">適合引用：向工程師解釋為什麼要切長任務、搬 Worker 或避免一次渲染過多元件時。</p>
 
-<h3>4. 打開慢，多半是「帶太多東西」</h3>
-<p>瀏覽器載入網頁是一條鏈：下載 HTML、發現腳本、下載、執行、再去要資料、再渲染（render），每一步等上一步，這叫關鍵路徑（critical path）。縮短它的辦法包括：只載入首屏需要的程式碼（程式碼分割，code splitting）、讓瀏覽器提前並行去取資源（預先載入，preload）<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=147">P2 02:27</a>。另一半是套件體積：打包工具本來會做搖樹最佳化（tree shaking），把沒用到的程式碼丟掉，但常因桶檔案（barrel file）、副作用（side effect）、動態引用（dynamic reference）而失效<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=240">P2 04:00</a>。還有一個容易被忽略的事實：1 MB 的 JavaScript 下載可能只要 1 秒，但解析和執行在普通機器上可能要兩三秒，這段時間主執行緒（main thread）是滿的<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=301">P2 05:01</a>。</p>
+<blockquote>
+<p>「能力的邊界，就是責任的邊界。」 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=678">P1 11:18</a></p>
+</blockquote>
+<p class="note">適合引用：評估導入伺服器元件（RSC）或 Electron 桌面外殼、提醒同步扛起資安邊界時。</p>
 
-<h3>5. 長表格不是「全部畫出來」，而是「只畫看得到的」</h3>
-<p>十萬行、每行二十欄的表格，就是兩百萬個儲存格；全部做成 DOM，瀏覽器會直接卡死。辦法是虛擬化（virtualization）：只渲染（render）視口（viewport）裡的幾十行，捲動時重複使用這些行、換上新資料，再用一個占位元素撐出完整高度，讓捲軸看起來是真的<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=399">P2 06:39</a>。講者舉的量級：全部渲染（render）要十幾秒；虛擬化後首次渲染（render）幾十毫秒，捲動維持 60 影格（frame）<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=457">P2 07:37</a>。生活上的類比：用一扇小窗看一幅很長的捲軸畫，你只需要畫出窗口裡的那一段。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 190" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">虛擬化：只畫看得到的行</title>
-<desc id="d-lt4">左邊是一長列灰色的資料行，其中一小段被藍色視窗框住，代表只渲染視口裡的幾十行。右邊文字說明：十萬行乘二十欄等於兩百萬個儲存格，只畫視窗裡的幾十行，捲動時重複使用。</desc>
-<rect x="4" y="4" width="332" height="182" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="24" y="30" width="120" height="140" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<path d="M34 46 H134 M34 58 H134 M34 70 H134 M34 82 H134 M34 94 H134 M34 106 H134 M34 118 H134 M34 130 H134 M34 142 H134 M34 154 H134" stroke="#c5d0dc" stroke-width="1" fill="none"/>
-<rect x="28" y="78" width="112" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" opacity="0.9"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="84" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">視口</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="160" y="50" font-size="12" fill="#2d3142">10 萬行 × 20 欄</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="160" y="70" font-size="12" fill="#c0392b" font-weight="700">＝ 200 萬個儲存格</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="160" y="102" font-size="12" fill="#1d6fb8" font-weight="700">只畫視口裡的幾十行</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="160" y="122" font-size="11" fill="#5b6b82">捲動時換資料、重複使用</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="160" y="146" font-size="11" fill="#7a8ba3">占位元素撐出完整高度</text>
-
-</svg></div><figcaption>虛擬化（virtualization）：長列表只渲染視口裡看得到的那一小段（中集）。</figcaption></figure>
-
-
-<h3>6. 「用久了越來越慢」多半是記憶體洩漏</h3>
-<p>桌面應用會被打開一整天，記憶體只漲不降，幾小時後分頁崩潰。洩漏的來源很固定：事件監聽器（event listener）加了沒移除、計時器設了沒清、閉包（closure）抓住大物件、快取（cache）只放不取，以及從頁面移除了卻還被引用的節點（分離的 DOM，detached DOM）<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=562">P2 09:22</a>。找法是三次堆積快照（heap snapshot）：做一組操作、記一次，重複三次，一直增長沒被回收的就是洩漏點<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=579">P2 09:39</a>。</p>
-
-<h3>7. 把效能寫成規矩，而不是靠一次突擊</h3>
-<p>優化若只靠某一次衝刺，三個月後一切回到原樣。講者的做法是把它放進管線：把效能預算（performance budget）寫進設定、在持續整合（CI）裡每次提交自動量套件體積和核心指標、超了就擋住合併；線上每天看真實使用者資料，退步（regression）就告警，並能追到是哪次發布引入的。這讓效能從一個人的責任，變成系統的約束<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=742">P2 12:22</a>。</p>
-
-<h3>8. 大型應用的骨架：領域在裡，介面在外</h3>
-<p>下集第一個決定是分層（layering）：最裡面的領域層（domain layer）只放資料與規則，不知道介面存在；中間的應用層（application layer）把使用者操作翻成命令；最外面才是介面。直接的好處是撤銷重做（undo/redo）：每個操作都是一個有「執行」和「撤銷」兩個動作的命令物件（command object），放進堆疊（stack），撤銷就是從頂端拿一個出來反做<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=42">P3 00:42</a>。間接的好處是好測試，而且換掉介面框架，領域層一行不用改<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=88">P3 01:28</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 214" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">分層架構</title>
-<desc id="d-lt5">三層同心的方框。最外層是介面，可替換；中間是應用層，把操作翻成命令；最裡面是領域層，只放資料與規則，不知道介面存在，以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="206" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="16" y="32" width="308" height="170" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="52" text-anchor="middle" font-size="12" fill="#5b6b82">介面層（可替換）</text>
-<rect x="40" y="62" width="260" height="128" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="82" text-anchor="middle" font-size="12" fill="#5b6b82">應用層：把操作翻成命令</text>
-<rect x="70" y="96" width="200" height="82" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">領域層</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="146" text-anchor="middle" font-size="11" fill="#2d3142">只放資料與規則</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="162" text-anchor="middle" font-size="11" fill="#5b6b82">不知道介面存在</text>
-
-</svg></div><figcaption>下集的架構：領域在裡，介面在外。領域層不知道介面存在，所以換介面不必動它。</figcaption></figure>
-
-
-<h3>9. 鍵盤、無障礙，也順便是給 AI 代理的入口</h3>
-<p>桌面使用者大量用鍵盤，所以快速鍵要有作用域（scope）：同一個按鍵在編輯器和列表裡可能是不同命令<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=155">P3 02:35</a>。焦點管理（focus management）是無障礙（accessibility）的基礎，照 ARIA 規範做，螢幕閱讀器（screen reader）就能正常運作。講者的觀察是：一個鍵盤能完整操作的應用，自動化測試也更容易寫；給螢幕閱讀器的標籤，同時也是給 AI 代理操作介面的標籤<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=200">P3 03:20</a>。</p>
-
-<h3>10. 把網頁變成「可以雙擊的軟體」：先輕後重</h3>
-<p>三種辦法，能力和代價一起上升：PWA（漸進式網頁應用程式）最輕，更新就是重新整理，但不能讀任意檔案、不能常駐系統匣；Tauri 用作業系統自帶的 WebView，套件只有幾 MB，但各系統版本不一，要做相容性測試；Electron 內含一整個 Chromium 與 Node.js，什麼都能做、各系統一致，但套件一兩百 MB、記憶體幾百 MB。講者建議的順序是：先問 PWA 夠不夠，不夠再問 Tauri，最後才是 Electron<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=486">P3 08:06</a>。另外，殼最容易出事的是安全：渲染行程（renderer process）不能直接碰系統，系統能力要透過預載腳本（preload script）只開放必要的幾個<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=455">P3 07:35</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 204" width="100%" role="img" aria-labelledby="t-lt6 d-lt6">
-<title id="t-lt6">PWA、Tauri、Electron 怎麼選</title>
-<desc id="d-lt6">三個並排的方框：PWA 最輕、能力有限；Tauri 套件幾 MB、使用系統 WebView；Electron 套件一兩百 MB、內含 Chromium。下方一條藍色箭頭從左指到右，標示能力越強、套件越大、攻擊面越大。PWA 以藍色強調，表示先從它問起。</desc>
-<rect x="4" y="4" width="332" height="196" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="26" text-anchor="middle" font-size="12" fill="#2d3142">從最輕的開始問起</text>
-<rect x="14" y="38" width="98" height="92" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="63" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">PWA</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="63" y="84" text-anchor="middle" font-size="11" fill="#2d3142">最輕</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="63" y="102" text-anchor="middle" font-size="11" fill="#5b6b82">能力有限</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="63" y="120" text-anchor="middle" font-size="11" fill="#5b6b82">更新＝重整</text>
-<rect x="121" y="38" width="98" height="92" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">Tauri</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="84" text-anchor="middle" font-size="11" fill="#2d3142">套件幾 MB</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="102" text-anchor="middle" font-size="11" fill="#5b6b82">系統 WebView</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="120" text-anchor="middle" font-size="11" fill="#5b6b82">要測相容性</text>
-<rect x="228" y="38" width="98" height="92" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="277" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">Electron</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="277" y="84" text-anchor="middle" font-size="11" fill="#2d3142">一兩百 MB</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="277" y="102" text-anchor="middle" font-size="11" fill="#5b6b82">內含 Chromium</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="277" y="120" text-anchor="middle" font-size="11" fill="#5b6b82">什麼都能做</text>
-<path d="M24 158 H314" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah6)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="180" text-anchor="middle" font-size="11" fill="#1d6fb8">能力越強，套件越大，攻擊面也越大</text>
-<defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-
-</svg></div><figcaption>選擇的順序：先問 PWA 夠不夠，不夠再問 Tauri，最後才是 Electron（下集）。</figcaption></figure>
-
-
-<h3>11. AI 時代：寫得快了，審得慢了</h3>
-<p>講者說，2026 年的前端程式碼有很大一部分由 AI 代理寫出來，瓶頸從「寫」移到「審」。畫面上引用 Addy Osmani 提出的「理解債（comprehension debt）」：團隊產出程式碼的速度，超過了理解它的速度；並註記 GitClear 的統計顯示重複程式碼比例在上升（這些來源譯者未另查證）。應對辦法是把護欄做成自動的：第一道型別檢查、第二道程式碼檢查（lint）、第三道測試，沒有測試覆蓋的改動不合併<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=553">P3 09:13</a>。前面講的分層與命令模式，也讓 AI 改一個功能時不容易碰到別的地方<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=590">P3 09:50</a>。</p>
+<blockquote>
+<p>「有了這條管線，效能就從一個人的責任，變成了系統的約束。」 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=771">P2 12:51</a></p>
+</blockquote>
+<p class="note">適合引用：推動在 CI 裡加入套件體積上限與 Core Web Vitals 自動化卡關時。</p>
 
 <h2>怎麼開始</h2>
-<ul>
-<li><strong>下次聽到「網頁很慢」，先問是哪一種慢：</strong>「打開慢」（載入）、「操作卡」（互動），還是「用久了越來越慢」（記憶體）。三種慢在中集是三條不同的處理路線。</li>
-<li><strong>請工程師用數字說話：</strong>問「INP 現在是多少毫秒？」這比「感覺有點卡」更容易對齊。講者的門檻是 200 毫秒以內<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=65">P2 01:05</a>。</li>
-<li><strong>想把網頁做成可以雙擊打開的軟體：</strong>先問 PWA 夠不夠用，再考慮 Tauri，最後才是 Electron。</li>
-<li><strong>團隊用 AI 代理寫程式：</strong>先確認型別檢查、程式碼檢查、測試這三道自動護欄都在，再談寫得多快。</li>
-<li><strong>想要地圖：</strong>把上集最後一張圖記起來：平台、語言、框架、工程，遇到問題先問「發生在哪一層」<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=830">P1 13:50</a>。</li>
-</ul>
+<p>先照決策圖選對用戶端與效能戰場，再分三步落地：</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 288" role="img" aria-labelledby="t3-d4-title t3-d4-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t3-d4-title">桌面 Web 用戶端選型決策流程圖</title>
+  <desc id="t3-d4-desc">流程圖依序判斷 PWA 是否滿足需求、能否接受各系統 WebView 差異，最後才選擇 Electron 並強制開啟安全隔離。</desc>
+  <defs>
+    <marker id="t3-a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="t3-a4g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#5b6b82"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="288" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">需要桌面用戶端？三層選型決策</text>
+  <!-- Start oval -->
+  <rect x="52" y="34" width="136" height="28" rx="14" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="120" y="52" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="middle">網頁想變雙擊用戶端</text>
+  <line x1="120" y1="62" x2="120" y2="78" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#t3-a4)"/>
+  <!-- Diamond 1: PWA enough? -->
+  <polygon points="120,80 194,108 120,136 46,108" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="120" y="105" font-size="11" font-weight="700" fill="#2d3142" text-anchor="middle">PWA 能力</text>
+  <text x="120" y="120" font-size="11" fill="#5b6b82" text-anchor="middle">夠用嗎？</text>
+  <!-- Yes -> PWA -->
+  <line x1="194" y1="108" x2="226" y2="108" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#t3-a4)"/>
+  <text x="208" y="102" font-size="11" font-weight="600" fill="#2e7d32" text-anchor="middle">夠</text>
+  <rect x="228" y="88" width="98" height="40" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="277" y="105" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle">選 PWA</text>
+  <text x="277" y="121" font-size="11" fill="#2e7d32" text-anchor="middle">最輕、零外殼</text>
+  <!-- No -> Diamond 2 -->
+  <line x1="120" y1="136" x2="120" y2="156" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#t3-a4g)"/>
+  <text x="108" y="149" font-size="11" fill="#5b6b82" text-anchor="end">不夠</text>
+  <polygon points="120,158 196,188 120,218 44,188" fill="#f3f8fc" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="120" y="185" font-size="11" font-weight="700" fill="#2d3142" text-anchor="middle">可承受各系統</text>
+  <text x="120" y="200" font-size="11" fill="#5b6b82" text-anchor="middle">WebView 差異？</text>
+  <!-- Yes -> Tauri -->
+  <line x1="196" y1="188" x2="226" y2="188" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#t3-a4)"/>
+  <text x="209" y="182" font-size="11" font-weight="600" fill="#1d6fb8" text-anchor="middle">可</text>
+  <rect x="228" y="166" width="98" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="277" y="185" font-size="12" font-weight="700" fill="#1d6fb8" text-anchor="middle">選 Tauri</text>
+  <text x="277" y="201" font-size="11" fill="#2d3142" text-anchor="middle">幾 MB、省記憶體</text>
+  <!-- No -> Electron -->
+  <line x1="120" y1="218" x2="120" y2="236" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#t3-a4g)"/>
+  <text x="108" y="230" font-size="11" fill="#5b6b82" text-anchor="end">不可</text>
+  <rect x="34" y="238" width="292" height="40" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="180" y="255" font-size="12" font-weight="700" fill="#c0392b" text-anchor="middle">最後才選 Electron（100–200 MB）</text>
+  <text x="180" y="271" font-size="11" fill="#2d3142" text-anchor="middle">必開 Context Isolation＋Preload 限權＋CSP</text>
+</svg>
+</div>
+<figcaption>流程圖：能力越強、體積與攻擊面越大；從 PWA 往 Electron 逐級升級，絕不一開始就背最重的殼。</figcaption>
+</figure>
+
+<ol>
+<li><strong>今天 10 分鐘最小動作——開 DevTools 替你的核心頁面做「兩項體檢」：</strong>打開 Chrome 開發者工具效能面板錄一次最常點擊的操作，看紫色「版面配置」與超過 50ms 的長任務落在哪個函式；同時進 Memory 面板做一次「三次堆積快照（操作前 → 做兩輪進出頁面 → 比較增長物件）」。<strong>驗收標準：</strong>抓出至少 1 個最長的卡頓函式或未清理的事件監聽器，記下它屬於知識地圖的哪一層 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=1&amp;t=239">P1 03:59</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=2&amp;t=579">P2 09:39</a>。</li>
+<li><strong>本週放進流程——跑完「桌面前端 6 題工程護欄檢查表」：</strong>
+  <ul>
+    <li>[ ] 四種狀態（本地／伺服器端／URL／持久）是否已拆開，列表篩選條件重新整理或貼連結不會丟？</li>
+    <li>[ ] 套件分析是否清掉了桶檔案（barrel file）與未延遲載入的重型圖表／編輯器庫？</li>
+    <li>[ ] 超過 50ms 的純計算（解析、搜尋索引、Diff）是否已透過 Worker＋Comlink 移出主執行緒？</li>
+    <li>[ ] CI 是否已卡死三道防線：TypeScript 型別檢查＋Oxlint／ESLint＋套件體積效能預算？</li>
+    <li>[ ] 供應鏈是否啟用 lockfile、最小權限 CI 與「新套件觀察幾天再升級」規則？</li>
+    <li>[ ] 若有 Electron／Tauri 外殼，渲染行程是否禁止直碰 Node，並已開啟上下文隔離與 CSP？</li>
+  </ul>
+  <strong>驗收標準：</strong>6 題至少先補齊第 4、5 兩題自動護欄，讓 AI 代理提交的程式碼必須過關才能合併 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=570">P3 09:30</a>。</li>
+<li><strong>本月架構升級——把最常改動的一個核心模組抽出「領域層＋命令物件」：</strong>選一個商業邏輯與介面糾纏最深的頁（例如表單編輯器或資料看板），先請 AI 代理幫你重構出不碰 DOM 的領域規則與 <code>execute()/undo()</code> 命令物件，並用 Vitest 寫單元測試鎖住行為。<strong>驗收標準：</strong>核心規則測試不開瀏覽器就能在一秒內跑完，且頁面上按 Ctrl/Cmd+Z 可穩定撤銷重做 <a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=42">P3 00:42</a>、<a class="tc" href="https://www.bilibili.com/video/BV11U4j6ZETF?p=3&amp;t=534">P3 08:54</a>。</li>
+</ol>
+
+<p class="note">註：片中提到的效能數字、毫秒範例與工具版本皆依原片口述與畫面整理（除特別說明外多為示意或典型值），譯者未另查證。</p>
 
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：题叶（Bilibili 上傳者）〈現代前端｜桌面瀏覽器裡的知識與優化體系（全 3P）〉。</footer>

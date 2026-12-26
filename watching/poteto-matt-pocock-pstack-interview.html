@@ -283,179 +283,192 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">Matt Pocock 請 pstack 作者 poteto（Lauren Tan）拆解她「一個月交付約 2,500 個合併請求（PR）」背後的做法。她的答案不是更多提示詞（prompt），而是先花時間經營 AI 代理工作的環境：驗證（verification）、確定性（deterministic）工具、程式碼檢查規則（lint rule）與嚴格的目錄約定；環境夠可靠之後，再用外迴圈（outer loop）與協調 AI 代理（coordinator agent）把工作規模放大，最後改成合併後抽樣（sampling）審查。</p>
-<h2>信任要一級一級爬</h2>
-<p>她在 Cursor 一開始也是事事親自做，盯著火焰圖（flame graph）和堆積快照（heap snapshot），覺得自己只是 AI 代理和 Chrome DevTools 之間的人肉代理（meat proxy）。轉折點是驗證技能（verification skill）：讓 AI 代理能自己執行、操作、除錯並檢查成果，信任階梯（trust ladder）才開始往上爬。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 282" width="100%" role="img" aria-labelledby="t-pm1 d-pm1">
-<title id="t-pm1">信任階梯（trust ladder）五級</title>
-<desc id="d-pm1">由下而上：一、盯著單一 AI 代理、自己當人肉代理；二、驗證技能讓 AI 代理能執行與檢查；三、確定性命令列工具與程式碼檢查規則；四、例行任務與外迴圈自動帶進脈絡；五、AI 代理自己合併，隔天抽樣審查。</desc>
-<rect x="4" y="4" width="332" height="274" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">信任階梯（trust ladder）：由下往上爬</text>
-<rect x="40" y="36" width="284" height="38" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<circle cx="56" cy="55.0" r="9" fill="#2e7d32"/>
-<text x="56" y="58.5" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">5</text>
-<text x="72" y="58.5" text-anchor="start" font-size="8.8" fill="#2e7d32" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">AI 代理自己合併，隔天抽樣（sampling）審查</text>
-<rect x="40" y="80" width="284" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<circle cx="56" cy="99.0" r="9" fill="#1d6fb8"/>
-<text x="56" y="102.5" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">4</text>
-<text x="72" y="96" text-anchor="start" font-size="8.8" fill="#1d6fb8" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">例行任務（Routines）＋外迴圈（outer loop）</text>
-<text x="72" y="110" text-anchor="start" font-size="8.8" fill="#1d6fb8" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">自動帶進脈絡（context）</text>
-<rect x="40" y="124" width="284" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="56" cy="143.0" r="9" fill="#2d3142"/>
-<text x="56" y="146.5" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">3</text>
-<text x="72" y="140" text-anchor="start" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">確定性（deterministic）命令列工具（CLI）＋</text>
-<text x="72" y="154" text-anchor="start" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">程式碼檢查規則（lint rule），把錯誤擋在環境裡</text>
-<rect x="40" y="168" width="284" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="56" cy="187.0" r="9" fill="#2d3142"/>
-<text x="56" y="190.5" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">2</text>
-<text x="72" y="190.5" text-anchor="start" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">驗證技能（verification skill）：給 AI 代理手和眼</text>
-<rect x="40" y="212" width="284" height="38" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<circle cx="56" cy="231.0" r="9" fill="#c0392b"/>
-<text x="56" y="234.5" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">1</text>
-<text x="72" y="234.5" text-anchor="start" font-size="8.8" fill="#c0392b" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">盯著一個 AI 代理，自己當人肉代理（meat proxy）</text>
-<path d="M24 250 V40" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah)"/>
-<text x="170" y="270" text-anchor="middle" font-size="9.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">越往上，越能放手讓更多 AI 代理同時工作</text>
-</svg></div><figcaption>譯者依訪談內容整理的階段，不是 poteto 原有的分級。</figcaption></figure>
+<p class="lead">Matt Pocock 訪問 poteto（Lauren Tan），以她上個月交付約 2,500 個合併請求（PR）的演講為起點，談她怎麼一步步建立對 AI 代理的信任。她用「米其林廚房（Michelin kitchen）」比喻軟體工廠（software factory），說明驗證（verification）、確定性（deterministic）工具、環境約束，以及外迴圈（outer loop）與內迴圈（inner loop）如何讓 AI 代理在她睡覺時也能自行合併程式碼。</p>
 
-<h2>確定性的事交給程式碼</h2>
-<p>技能（skill）裡能機械化的部分（重複的驗證（verification）腳本、程式碼轉換腳本（codemod）、遷移（migration））寫成命令列工具（CLI），AI 代理只負責真正需要判斷的部分。這樣既省脈絡（context），也不會讓每個 AI 代理各自重造一遍、結果還不一樣。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" width="100%" role="img" aria-labelledby="t-pm2 d-pm2">
-<title id="t-pm2">確定性與判斷的光譜</title>
-<desc id="d-pm2">左邊是完全機械的工作，寫成腳本、命令列工具、程式碼轉換腳本、程式碼檢查規則與型別系統；右邊是需要判斷的工作，交給 AI 代理。下方說明技能是把工具與流程說明包在一起的封裝。</desc>
-<rect x="4" y="4" width="332" height="240" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">確定性（deterministic）與判斷的光譜</text>
-<path d="M30 52 H310" stroke="#c5d0dc" stroke-width="6" stroke-linecap="round"/>
-<text x="30" y="72" text-anchor="start" font-size="9.5" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">完全機械</text>
-<text x="310" y="72" text-anchor="end" font-size="9.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">需要判斷</text>
-<rect x="16" y="84" width="150" height="112" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="91" y="104" text-anchor="middle" font-size="11" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">寫成程式碼</text>
-<text x="91" y="124" text-anchor="middle" font-size="8.6" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">腳本、命令列工具（CLI）</text>
-<text x="91" y="141" text-anchor="middle" font-size="8.6" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">程式碼轉換腳本（codemod）</text>
-<text x="91" y="158" text-anchor="middle" font-size="8.6" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">程式碼檢查規則（lint rule）</text>
-<text x="91" y="175" text-anchor="middle" font-size="8.6" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">型別系統（type system）</text>
-<rect x="174" y="84" width="150" height="112" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="249" y="104" text-anchor="middle" font-size="11" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">交給 AI 代理</text>
-<text x="249" y="124" text-anchor="middle" font-size="8.6" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">綜合多份背景資訊</text>
-<text x="249" y="141" text-anchor="middle" font-size="8.6" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">從錯誤回報（bug report）</text>
-<text x="249" y="158" text-anchor="middle" font-size="8.6" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">找出共同根源</text>
-<text x="249" y="175" text-anchor="middle" font-size="8.6" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">決定怎麼修</text>
-<rect x="16" y="206" width="308" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="225" text-anchor="middle" font-size="9.5" fill="#5b6b82" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">技能（skill）＝封裝：工具在裡面，說明只寫流程</text>
-</svg></div><figcaption>poteto：AI 代理不必每次重造驗證腳本；確定性的部分做成工具，省脈絡（context）也更穩定。</figcaption></figure>
+<h2>為什麼值得學</h2>
+<p>很多人卡在盯著單一個 AI 代理、事事過問的狀態 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=1574">26:14</a>。這場訪談把「怎麼從那裡走到可以放手」拆成可以理解的幾層：先讓 AI 代理能自己檢查成果，再把常犯的錯寫進環境，最後才接上自動觸發的外迴圈。她也坦白，這需要很多時間，不是裝一套技能（skill）就能做到 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=3052">50:52</a>。</p>
 
-<h2>把每個錯誤變成環境裡的約束</h2>
-<p>她的內部框架 Dune 讓每件事只有一種做法：功能一律放進自己的目錄，搭配很嚴格的程式碼檢查規則（lint rule）。最早的 Grok Bot 由 8 個萬能大檔案（God file）組成，拆開之後新功能就不會再往大檔案裡塞。每看到 AI 代理犯一次錯，就問：能不能變成一條規則，讓程式碼庫（codebase）根本不允許？</p>
-<h2>擴大規模靠兩個迴圈</h2>
-<p>2,500 個合併請求（PR）不是她手動開了 2,500 個對話。Grok Bot 訂閱 Slack、X、Linear 等來源，把錯誤回報（bug report）和需求轉給 Cursor Projects；協調 AI 代理（coordinator agent）把相關問題合在一起分派，避免重複勞動，也比較容易看出共同根源。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 298" width="100%" role="img" aria-labelledby="t-pm3 d-pm3">
-<title id="t-pm3">外迴圈接上內迴圈</title>
-<desc id="d-pm3">Slack、X、Linear、郵件的訊息由 Grok Bot 訂閱收集，交給 Cursor Projects 的協調 AI 代理分派給多個子 AI 代理；子 AI 代理寫程式碼並驗證後合併，人早上再看提交歷史。</desc>
-<rect x="4" y="4" width="332" height="290" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">外迴圈（outer loop）接上內迴圈（inner loop）</text>
-<rect x="20" y="38" width="68" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="54" y="54" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Slack</text>
-<rect x="96" y="38" width="68" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="130" y="54" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">X</text>
-<rect x="172" y="38" width="68" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="206" y="54" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Linear</text>
-<rect x="248" y="38" width="68" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="282" y="54" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">郵件</text>
-<path d="M170 64 V80" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="60" y="84" width="220" height="36" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="99" text-anchor="middle" font-size="9.5" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Grok Bot：訂閱、收集脈絡（context）</text>
-<text x="170" y="113" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">外迴圈（outer loop）</text>
-<path d="M170 122 V138" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="40" y="142" width="260" height="36" rx="6" fill="#fff" stroke="#1d6fb8"/>
-<text x="170" y="157" text-anchor="middle" font-size="9.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Cursor Projects：協調 AI 代理</text>
-<text x="170" y="171" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">（coordinator agent）分派、合併重複問題</text>
-<path d="M170 180 V196" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah)"/>
-<rect x="40" y="200" width="80" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="80" y="219" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">子 AI 代理</text>
-<rect x="130" y="200" width="80" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="170" y="219" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">子 AI 代理</text>
-<rect x="220" y="200" width="80" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="260" y="219" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">子 AI 代理</text>
-<text x="170" y="248" text-anchor="middle" font-size="9" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">內迴圈（inner loop）：寫程式碼 → 驗證（verification）</text>
-<rect x="60" y="258" width="220" height="28" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="170" y="276" text-anchor="middle" font-size="9.5" fill="#2e7d32" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">合併 → 早上看提交歷史（commit history）</text>
-</svg></div><figcaption>poteto 的設定：Grok Bot 是外迴圈（outer loop），Cursor Projects 是內迴圈（inner loop）；兩者接起來，人就不必當中間人。</figcaption></figure>
+<h2>核心洞見</h2>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 272" width="100%" role="img" aria-labelledby="t-pm4 d-pm4">
-<title id="t-pm4">米其林廚房對照表</title>
-<desc id="d-pm4">主廚對應你、副廚對應 AI 代理、刀具與壓蒜器對應技能與工具、廚房布置對應環境與程式碼庫、連鎖分店對應多個專案、出餐調度對應協調 AI 代理、偶爾去嚐菜對應抽樣審查。</desc>
-<rect x="4" y="4" width="332" height="264" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">米其林廚房（Michelin kitchen）對照表</text>
-<text x="88" y="46" text-anchor="middle" font-size="10" fill="#7a8ba3" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">廚房</text>
-<text x="236" y="46" text-anchor="middle" font-size="10" fill="#7a8ba3" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">軟體開發</text>
-<rect x="16" y="54" width="144" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="88" y="70" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">主廚</text>
-<rect x="166" y="54" width="158" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="245" y="70" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">你：負責整個廚房與成果</text>
-<rect x="16" y="84" width="144" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="88" y="100" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">副廚</text>
-<rect x="166" y="84" width="158" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="245" y="100" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">AI 代理</text>
-<rect x="16" y="114" width="144" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="88" y="130" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">刀具、壓蒜器</text>
-<rect x="166" y="114" width="158" height="24" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="245" y="130" text-anchor="middle" font-size="9" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">技能（skill）與工具</text>
-<rect x="16" y="144" width="144" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="88" y="160" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">廚房布置</text>
-<rect x="166" y="144" width="158" height="24" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="245" y="160" text-anchor="middle" font-size="8.4" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">環境與程式碼庫（codebase）</text>
-<rect x="16" y="174" width="144" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="88" y="190" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">連鎖分店</text>
-<rect x="166" y="174" width="158" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="245" y="190" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">同時進行的多個專案</text>
-<rect x="16" y="204" width="144" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="88" y="220" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">出餐調度</text>
-<rect x="166" y="204" width="158" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="245" y="220" text-anchor="middle" font-size="8.4" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">協調 AI 代理（coordinator agent）</text>
-<rect x="16" y="234" width="144" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="88" y="250" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">偶爾去嚐菜</text>
-<rect x="166" y="234" width="158" height="24" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="245" y="250" text-anchor="middle" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">抽樣（sampling）審查</text>
-</svg></div><figcaption>她偏好「廚房」而不是「工廠」：規模要大，但手藝與品質一樣重要。</figcaption></figure>
+<div class="pt">
+<h3>1. 瓶頸常常是人自己：人肉代理（meat proxy）</h3>
+<p>poteto 發現自己花太多時間盯著單一個 AI 代理 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=197">03:17</a>。後來做效能調校時，她又意識到自己是連接 AI 代理和 Chrome DevTools 的人肉代理 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=272">04:32</a>。她認為模型已經很好，真正的瓶頸是人能不能把意圖說清楚 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=409">06:49</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>傳統做法是人在 AI 代理和工具之間來回傳遞資訊、逐一審查。她的做法是給 AI 代理驗證工具和環境，讓它自己檢查、自己修正。代價是前期要花很多時間觀察 AI 代理在哪裡失敗、設定防護欄（guardrails） <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=3052">50:52</a>。</p>
+</div>
 
-<h2>審查改成抽樣</h2>
-<p>她不再逐一審查，而是讓 AI 代理在「完全自動駕駛（full autopilot）」下派多個驗證 AI 代理（verification agent）做模糊測試（fuzzing），自己修到能合併；早上再看提交歷史（commit history）抽查。看到多個 AI 代理犯同一個錯，才回頭改環境。她也提醒：這很耗詞元（token），而且要花很多時間才做得到。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 208" width="100%" role="img" aria-labelledby="t-pm5 d-pm5">
-<title id="t-pm5">雙向門與單向門</title>
-<desc id="d-pm5">左邊雙向門：合併後可以回滾、驗證可靠，就能合併後再抽樣審查；右邊單向門：會造成資料遺失、難以撤回或很難用程式驗證，仍需人先把關。下方說明可驗證性是關鍵，形式化驗證能把部分單向門變成雙向門。</desc>
-<rect x="4" y="4" width="332" height="200" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">能不能讓 AI 代理自己合併？</text>
-<rect x="16" y="38" width="150" height="104" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="91" y="58" text-anchor="middle" font-size="11" fill="#2e7d32" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">雙向門</text>
-<text x="91" y="72" text-anchor="middle" font-size="8.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">（two-way door）</text>
-<text x="91" y="92" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">合併後可以回滾（revert）</text>
-<text x="91" y="108" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">驗證（verification）可靠</text>
-<text x="91" y="124" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">→ 合併後再抽樣審查</text>
-<rect x="174" y="38" width="150" height="104" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="249" y="58" text-anchor="middle" font-size="11" fill="#c0392b" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">單向門</text>
-<text x="249" y="72" text-anchor="middle" font-size="8.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">（one-way door）</text>
-<text x="249" y="92" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">資料遺失、難以撤回</text>
-<text x="249" y="108" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">很難用程式驗證</text>
-<text x="249" y="124" text-anchor="middle" font-size="8.8" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">→ 還得先由人把關</text>
-<rect x="16" y="152" width="308" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="170" text-anchor="middle" font-size="9.2" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">關鍵在可驗證性：形式化驗證（formal verification）</text>
-<text x="170" y="186" text-anchor="middle" font-size="9" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">能把一部分單向門變成雙向門（例：Bend、Lean、TLA+）</text>
-</svg></div><figcaption>poteto 坦言對無法驗證的領域她沒有答案；本圖只整理她的說法。</figcaption></figure>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 262" width="100%" role="img" aria-labelledby="t-po1 d-po1" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+<title id="t-po1">信任階梯（金字塔圖）</title>
+<desc id="d-po1">金字塔由下而上：低信任時人盯著單一個 AI 代理、當人肉代理；中段給 AI 代理驗證工具與確定性命令列工具；上段把錯誤變成環境約束；頂端是 AI 代理自行驗證並合併，人以抽樣審查。越往上越能同時運用更多 AI 代理。</desc>
+<defs><marker id="ah-po1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker><marker id="ag-po1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker></defs>
+<rect x="0" y="0" width="340" height="262" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">信任階梯：越往上越能放手</text>
+<polygon points="112,34 188,34 204,82 96,82" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="150" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">頂端</text>
+<rect x="224" y="36" width="108" height="46" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+<text x="278" y="55" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">自行合併</text>
+<text x="278" y="73" text-anchor="middle" font-size="12" fill="#2d3142">人事後抽樣</text>
+<line x1="196" y1="58" x2="222" y2="58" stroke="#1d6fb8"/>
+<polygon points="96,84 204,84 226,132 74,132" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="170" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">環境約束</text>
+<polygon points="74,134 226,134 248,182 52,182" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="170" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">驗證工具</text>
+<text x="170" y="172" text-anchor="middle" font-size="12" fill="#5b6b82">確定性命令列工具</text>
+<polygon points="52,184 248,184 270,232 30,232" fill="#fff" stroke="#c5d0dc"/>
+<text x="170" y="204" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">低信任：人盯著</text>
+<text x="170" y="222" text-anchor="middle" font-size="12" fill="#5b6b82">當人肉代理</text>
+<text x="170" y="252" text-anchor="middle" font-size="12" fill="#7a8ba3">底層最耗時，頂端才能擴大規模</text>
+</svg></div><figcaption>金字塔：信任不是一次給足，而是靠驗證工具和環境約束一層層累積上去。</figcaption></figure>
 
-<h2>可以帶走的做法</h2>
+<div class="pt">
+<h3>2. 驗證是最重要的技能</h3>
+<p>她把驗證（verification）比喻成給 AI 代理裝上雙手和眼睛：讓它能執行程式碼、像使用者一樣操作、除錯並留下紀錄 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=974">16:14</a>。迴圈（loop）能成立，關鍵就是 AI 代理能驗證自己的成果，人就不必介入 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=1049">17:29</a>。</p>
+</div>
+
+<div class="pt">
+<h3>3. 機械的部分交給程式，判斷的部分留給 AI 代理</h3>
+<p>她把技能（skill）看成一個光譜：有些工作完全靠判斷，有些是機械操作。確定性（deterministic）的部分寫成腳本或命令列工具（CLI），只把真正需要判斷的部分交給 AI 代理 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=1258">20:58</a>。早期每個 AI 代理都重造一次驗證工具，做成命令列工具後，每個使用它的 AI 代理都受益 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=1366">22:46</a>。</p>
+</div>
+
+<div class="pt">
+<h3>4. 專業知識比以往更重要</h3>
+<p>她認為有深厚專業、又願意摸清 AI 代理用法的人有巨大優勢，因為瓶頸已經從模型能力移到「把意圖傳達給 AI 代理」 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=409">06:49</a>、<a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=484">08:04</a>。</p>
+</div>
+
+<h2>可套用的方法論／框架：從低信任到可以放手</h2>
 <ol>
-<li>先做一個驗證技能（verification skill），讓 AI 代理能像使用者一樣實際操作你的應用程式，並留下追蹤資訊（traces）與截圖。</li>
-<li>AI 代理每次都要重寫的腳本，收進技能（skill）裡做成命令列工具（CLI）；技能（skill）說明只寫流程。</li>
-<li>同一類錯誤出現第二次，就改成程式碼檢查規則（lint rule）、型別或目錄約定，而不是多寫一句提醒。</li>
-<li>找出自己在哪裡還在當中間人傳話，把那些資訊來源接進外迴圈（outer loop）。</li>
-<li>例行任務（Routines）先把發現的問題寫進文件當緩衝，隔幾天整批看，比逐一派 AI 代理修更容易看出模式。</li>
-<li>用 pstack 的 Recall 這類做法回看過去的對話紀錄，把反覆介入的時刻整理成新技能（skill）。</li>
-<li>單向門（one-way door）的改動（資料遺失、難以撤回）先別交給自動合併；先問這個領域能不能被驗證（verification）。</li>
+<li><strong>先給驗證工具：</strong>讓 AI 代理能執行、操作、除錯自己的成果 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=974">16:14</a>。</li>
+<li><strong>把確定性步驟寫成工具：</strong>重複的機械操作做成命令列工具（CLI）或程式碼轉換腳本（codemod） <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=1442">24:02</a>。</li>
+<li><strong>把錯誤變成環境約束：</strong>每次看到錯誤，退一步想怎麼寫成程式碼檢查規則（lint rule），或讓程式碼庫（codebase）根本不允許這種事 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=1880">31:20</a>。她的內部框架 Dune 讓每件事只有一種做法，例如每個功能放進自己的目錄 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=1805">30:05</a>。</li>
+<li><strong>接上外迴圈：</strong>讓 Grok Bot 這類工具訂閱 Slack、Linear、X 的回報，把背景帶進 Cursor Projects，由協調 AI 代理（coordinator agent）分派 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=2212">36:52</a>、<a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=2508">41:48</a>。</li>
+<li><strong>用抽樣代替逐一審查：</strong>每天抽樣看品質；只有多個 AI 代理犯同一個錯時，才回頭改環境 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=2974">49:34</a>。</li>
 </ol>
-<p class="note">本頁照訪談口述整理；pstack、Recall、Dune、Cursor Projects 等名稱依講者口述與英文逐字稿，數字（每月 2,500 個合併請求、8 個萬能大檔案各至少一萬行等）本頁未另查證。</p>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 330" width="100%" role="img" aria-labelledby="t-po2 d-po2" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+<title id="t-po2">外迴圈與內迴圈（循環圖）</title>
+<desc id="d-po2">循環圖：外部來源如 Slack、Linear、X 的錯誤回報進入外迴圈 Grok Bot，交給內迴圈的 Cursor Projects 協調 AI 代理分派給子 AI 代理，經自我驗證後合併；合併後的新回饋再回到外部來源。中央是共用的環境、技能與驗證工具。</desc>
+<defs><marker id="ah-po2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker><marker id="ag-po2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker></defs>
+<rect x="0" y="0" width="340" height="330" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">外迴圈帶進背景，內迴圈完成工作</text>
+<rect x="14" y="40" width="140" height="62" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="84" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">外部來源</text>
+<text x="84" y="86" text-anchor="middle" font-size="12" fill="#5b6b82">Slack・Linear・X</text>
+<rect x="186" y="40" width="140" height="62" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="256" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">外迴圈</text>
+<text x="256" y="86" text-anchor="middle" font-size="12" fill="#2d3142">Grok Bot 收集</text>
+<rect x="186" y="214" width="140" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="256" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">內迴圈</text>
+<text x="256" y="260" text-anchor="middle" font-size="12" fill="#5b6b82">Projects 分派</text>
+<rect x="14" y="214" width="140" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="84" y="240" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">自我驗證</text>
+<text x="84" y="260" text-anchor="middle" font-size="12" fill="#5b6b82">通過後合併</text>
+<line x1="154" y1="71" x2="184" y2="71" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah-po2)"/>
+<line x1="256" y1="102" x2="256" y2="212" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah-po2)"/>
+<line x1="186" y1="245" x2="156" y2="245" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah-po2)"/>
+<line x1="84" y1="214" x2="84" y2="104" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#ah-po2)"/>
+<rect x="112" y="128" width="116" height="60" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="170" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">共用環境</text>
+<text x="170" y="172" text-anchor="middle" font-size="12" fill="#5b6b82">技能・驗證工具</text>
+<line x1="112" y1="158" x2="96" y2="158" stroke="#5b6b82" stroke-width="1.1" stroke-dasharray="3 3"/>
+<line x1="228" y1="158" x2="244" y2="158" stroke="#5b6b82" stroke-width="1.1" stroke-dasharray="3 3"/>
+<text x="170" y="312" text-anchor="middle" font-size="12" fill="#7a8ba3">虛線：新回饋回到外部來源</text>
+</svg></div><figcaption>循環圖：外迴圈把外部背景帶進來，內迴圈負責寫程式與驗證，人不必再當中間人。</figcaption></figure>
+
+<p>另外，她有一個檢查程式碼的例行任務（Routines）：不讓 AI 代理立刻修，而是把問題追加到文件，每隔幾天再看。這樣形成緩衝，比較容易看出其實都是同一類問題 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=2836">47:16</a>。她也說，2,500 個合併請求不等於 2,500 個功能，很多工作是「園藝養護（gardening）」 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=2751">45:51</a>。</p>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" width="100%" role="img" aria-labelledby="t-po3 d-po3" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+<title id="t-po3">抽樣審查後怎麼處理（流程圖）</title>
+<desc id="d-po3">流程圖：每天抽樣檢查合併請求；若只是單一 AI 代理偶發出錯，只修正那一個；若多個 AI 代理犯同一個錯，就調整技能、程式碼檢查規則或型別系統等環境，讓問題不再發生。</desc>
+<defs><marker id="ah-po3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker><marker id="ag-po3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker></defs>
+<rect x="0" y="0" width="340" height="318" fill="#fff"/>
+<rect x="80" y="12" width="180" height="42" rx="20" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="170" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">每天抽樣看合併請求</text>
+<line x1="170" y1="54" x2="170" y2="74" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah-po3)"/>
+<polygon points="170,76 262,116 170,156 78,116" fill="#fff" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">多個 AI 代理</text>
+<text x="170" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">犯同一個錯？</text>
+<line x1="78" y1="116" x2="62" y2="116" stroke="#5b6b82" stroke-width="1.3"/>
+<line x1="62" y1="116" x2="62" y2="190" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#ag-po3)"/>
+<text x="70" y="108" font-size="12" fill="#5b6b82">否</text>
+<line x1="262" y1="116" x2="278" y2="116" stroke="#1d6fb8" stroke-width="1.4"/>
+<line x1="278" y1="116" x2="278" y2="190" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah-po3)"/>
+<text x="262" y="108" text-anchor="end" font-size="12" fill="#1d6fb8">是</text>
+<rect x="8" y="192" width="150" height="62" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<text x="83" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">偶發錯誤</text>
+<text x="83" y="238" text-anchor="middle" font-size="12" fill="#5b6b82">只修那一個</text>
+<rect x="182" y="192" width="150" height="62" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="257" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">調整環境</text>
+<text x="257" y="236" text-anchor="middle" font-size="12" fill="#2d3142">技能・檢查規則</text>
+<text x="170" y="290" text-anchor="middle" font-size="12" fill="#7a8ba3">重複出現的錯，代表環境該改</text>
+</svg></div><figcaption>流程圖：審查的目的不是逐一挑錯，而是找出值得改環境的重複問題。</figcaption></figure>
+
+<p class="eg"><strong>適用邊界／反例：</strong>讓合併請求自行合併，前提是成果能被驗證。她說，如果做的事很難用程式驗證，就很難走到這一步；軟體開發多數情況能驗證，但不是全部 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=3387">56:27</a>。醫療、法律、金融等難以撤回的單向門（one-way door），不應直接套用。她也說這很耗詞元（token），可以減少驗證 AI 代理的數量來調節 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=3195">53:15</a>。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>推導骨架：</strong>前提是人盯著單一個 AI 代理，而且要親自傳遞外部背景 → 推論是只要 AI 代理能自己驗證，環境又能限制它犯錯，外部背景也能自動帶進來，人就不必當中間人 → 結論是大量合併請求可以在人不在場時完成，人事後抽樣即可。</p>
+<ul>
+<li><strong>產出規模（講者口述，親身經驗）：</strong>Matt 提到她上個月交付 2,500 個合併請求 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=62">01:02</a>；poteto 自己也說過 2,000 個或更多 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=2287">38:07</a>。她強調自己並沒有坐在那裡建立 2,500 個對話。</li>
+<li><strong>環境的起點（親身經驗）：</strong>Grok Bot 最早幾個版本由 8 個萬能大檔案（God file）組成，每個至少一萬行，她不得不拆小 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=1880">31:20</a>。</li>
+<li><strong>無人化的做法（親身經驗）：</strong>「完全自動駕駛（full autopilot）」會為每個合併請求派出一批驗證 AI 代理並做模糊測試（fuzzing），自己修到可以合併；她早上再看提交歷史（commit history） <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=3117">51:57</a>。</li>
+</ul>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 262" width="100%" role="img" aria-labelledby="t-po4 d-po4" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+<title id="t-po4">AI 代理的分工（組織圖）</title>
+<desc id="d-po4">組織圖：最上層是人，也就是主廚，負責布置環境並抽樣審查；中層是參謀長或協調 AI 代理，負責分派與傳遞背景；下層是多個子 AI 代理，分別寫程式、驗證與做模糊測試。</desc>
+<defs><marker id="ah-po4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker><marker id="ag-po4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker></defs>
+<rect x="0" y="0" width="340" height="262" fill="#fff"/>
+<rect x="80" y="12" width="180" height="54" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">人：主廚</text>
+<text x="170" y="54" text-anchor="middle" font-size="12" fill="#2d3142">布置環境・抽樣審查</text>
+<line x1="170" y1="66" x2="170" y2="92" stroke="#1d6fb8" stroke-width="1.4"/>
+<rect x="60" y="92" width="220" height="54" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+<text x="170" y="114" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">參謀長／協調 AI 代理</text>
+<text x="170" y="134" text-anchor="middle" font-size="12" fill="#5b6b82">分派任務・傳遞背景</text>
+<line x1="170" y1="146" x2="170" y2="166" stroke="#5b6b82" stroke-width="1.2"/>
+<line x1="60" y1="166" x2="280" y2="166" stroke="#5b6b82" stroke-width="1.2"/>
+<line x1="60" y1="166" x2="60" y2="184" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#ag-po4)"/>
+<line x1="170" y1="166" x2="170" y2="184" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#ag-po4)"/>
+<line x1="280" y1="166" x2="280" y2="184" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#ag-po4)"/>
+<rect x="8" y="186" width="104" height="58" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="60" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">寫程式</text>
+<text x="60" y="230" text-anchor="middle" font-size="12" fill="#5b6b82">子 AI 代理</text>
+<rect x="118" y="186" width="104" height="58" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="170" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">驗證</text>
+<text x="170" y="230" text-anchor="middle" font-size="12" fill="#5b6b82">子 AI 代理</text>
+<rect x="228" y="186" width="104" height="58" rx="6" fill="#fff" stroke="#c5d0dc"/>
+<text x="280" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">模糊測試</text>
+<text x="280" y="230" text-anchor="middle" font-size="12" fill="#5b6b82">子 AI 代理</text>
+</svg></div><figcaption>組織圖：人管環境與抽查，協調 AI 代理管分派，子 AI 代理負責執行與驗證。</figcaption></figure>
+
+<h2>原文金句</h2>
+<blockquote><p>poteto：「我其實覺得專業知識比以往任何時候都重要，我好像在 X 上寫過這個。」 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=409">06:49</a></p></blockquote>
+<p class="note">適合引用：回應「有了 AI，專業就不重要了」的說法時。</p>
+
+<blockquote><p>poteto：「我幾乎覺得工程師的新工作，就是花時間改善環境。」 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=1574">26:14</a></p></blockquote>
+<p class="note">適合引用：討論工程師的角色如何從寫程式轉向設計 AI 代理的工作環境時。</p>
+
+<blockquote><p>poteto：「每個人都該有自己的一套刀具。」 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=3635">60:35</a></p></blockquote>
+<p class="note">適合引用：談要不要照搬別人的技能庫（skill library），或鼓勵整理自己的工作流程時。</p>
+
+<blockquote><p>Matt：「裡面沒什麼魔法，對吧？」poteto：「對，就是這樣。」 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=3885">64:45</a></p></blockquote>
+<p class="note">適合引用：說明技能（skill）本質上就是把流程寫成文字時。</p>
+<p class="note">本機沒有這支影片的英文逐字稿，金句只列第一頁譯文，不回譯英文原句。</p>
+
+<h2>怎麼開始</h2>
+<ol>
+<li><strong>今天 10 分鐘：找出你在哪裡當人肉代理。</strong>回想最近一次和 AI 代理合作，寫下你親自替它做的事，例如打開畫面檢查、把 Slack 上的回報轉貼給它、手動跑測試。<strong>驗收標準：</strong>列出至少 3 件「其實可以讓 AI 代理自己做」的事 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=272">04:32</a>。</li>
+<li><strong>這週：替最常重複的檢查做一個驗證方式。</strong>可以這樣請 AI 代理：「請幫我做一個可以重複使用的驗證方式，讓你在改完之後自己啟動程式、像使用者一樣操作剛剛改的功能，並留下截圖或紀錄。把固定的操作寫成腳本，不要每次重新想。」<strong>驗收標準：</strong>下一次修改時，AI 代理能自己執行這個驗證並附上證據，你不必替它操作 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=974">16:14</a>。</li>
+<li><strong>之後：回看對話紀錄，把重複的糾正變成規則。</strong>請 AI 代理：「請回顧我過去的對話，找出我反覆糾正你的地方，依出現次數排序，並建議哪些可以寫成程式碼檢查規則（lint rule）或技能（skill）。」每隔幾天看一次累積的問題，找出重複的類型再一起處理。<strong>驗收標準：</strong>至少一條反覆出現的錯誤被寫成自動檢查，之後不再需要你口頭糾正 <a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=3635">60:35</a>、<a class="tc" href="https://www.bilibili.com/video/BV1AjH66gETc?t=2836">47:16</a>。</li>
+</ol>
+
+<p class="note">註：合併請求數量等數字照講者口述，本頁未另查證；「今天」「這週」的起步提示詞為譯者依訪談內容整理〔譯者補充〕。</p>
+
+</div>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Matt Pocock 直播〈LIVE: Poteto (creator of pstack) on shipping 1,000's of PR's a month at SpaceX〉，Bilibili 搬運：山人自有GoodIdea。</footer>
 </main></body></html>

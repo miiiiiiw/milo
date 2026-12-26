@@ -322,182 +322,280 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">题叶用三集（共約 27 分鐘）把前端三十年的歷史，從「技術的年代表」換成「問題的接力賽」來講：上集從 1990 年第一個瀏覽器講到 2010 年前後，網頁怎麼從文件長成應用；中集講接下來十年，程式碼、介面、樣式和多端怎麼跟上規模；下集看渲染（render）位置的鐘擺、框架與工具的提速，以及 AI 浪潮。說明欄是空的，但每一集開頭都說明文稿和畫面由 AI 生成、配音由 AI 合成；年份和版本以各項目官方紀錄為準，畫面上標「示意」的圖表只表示趨勢。</p>
+<p class="lead">题叶不按年份流水帳，而是用「舊問題 → 新解法 → 帶出下一個問題」的脈絡，在三集（共約 27 分鐘）裡梳理前端開發三十年（1990–2026）：上集從 CERN 靜態文件講到 JavaScript、CSS、Ajax、HTML5 與 Node.js；中集拆解規模爆發後的模組化、React／Vue 框架、TypeScript、五批樣式解法與工程化；下集解析渲染鐘擺、編譯期框架、Rust／Go 工具鏈提速、WebAssembly／WebGPU 與 AI 浪潮。</p>
 
 <h2>為什麼值得學</h2>
-<p>前端的名詞多到讓人眼花，連講者自己都說「框架和工具一波接一波」<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=10">P1 00:10</a>。但他的看法是：每一種技術，都是為了解決某個具體的問題；問題解決了，往往又帶出新的問題<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=20">P1 00:20</a>。你不必記住每個名字，只要學會問「它在解決哪一個問題」，就比較不容易被新名詞牽著走，也比較看得出哪些工具是真需要、哪些只是熱潮。</p>
+<p>前端是軟體業更迭最快的領域，框架與工具幾乎每隔幾年就換一輪名字，只靠背名詞很容易陷入「前端疲勞」。這三集把三十年壓縮成五條反覆上演的底層規律，無論你是工程師、產品經理，還是正用 AI 代理做網頁的創作者，都能看懂哪些能力會沉澱成長期標準、哪些只是時代過渡，選型時不再被熱詞牽著走。</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 三十年的一句話：在為文件設計的平台上造應用</h3>
-<p>網頁最初只是讓研究人員互相連結文件的方式。三十年來前端的很多難題，歸根結底，是在一個為文件設計的平台上，一步步造出應用<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=29">P1 00:29</a>。理解這一句，就能明白為什麼早期要用表格排版、為什麼要一直補上新功能，也明白為什麼講者在結尾說：最初的問題沒有變，是怎麼把資訊和功能可靠地送到每一個使用者面前<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=513">P3 08:33</a>。</p>
+<div class="pt">
+<h3>1. 三十年所有難題的總根源，是在「為文件設計的平台」上一步步造出應用</h3>
+<p>網頁誕生於 1989–1990 年歐洲核子研究組織（CERN），最初只為讓研究人員用 URL、HTTP 與 HTML 互連靜態文件 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=54">P1 00:54</a>。後來人們硬是在這層文件平台上塞進表單互動、局端局部更新（Ajax）、複雜狀態同步與多端版面，因此衍生出三十年的框架演化；其間反覆出現兩大鐵律：<strong>社群先試，平台再吸收</strong>（如 jQuery 變 <code>querySelector</code> 與 <code>fetch</code>、預處理器變數進原生 CSS），以及<strong>複雜度守恆</strong>（解決舊問題常把複雜度挪到設定檔或另一層） <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=297">P1 04:57</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=473">P3 07:53</a>。</p>
+<p class="eg"><strong>傳統「手寫框架與樣板」vs AI 時代「定義約束與審查」與代價：</strong>過去前端花最多時間在看設計稿、手寫元件（component）與調瀏覽器相容；AI 浪潮讓一句話就能生出可跑介面，工作重心轉向定義需求、設計系統、測試與程式碼審查（code review） <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=328">P3 05:28</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=422">P3 07:02</a>。代價是模型最熟悉訓練資料裡的主流寫法（如 React＋Tailwind＋shadcn/ui），讓強者恆強、新框架更難出頭，同時「看起來能跑但難維護」的風險大增 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=393">P3 06:33</a>。</p>
+</div>
 
-<h3>2. 技術是「問題接力」：答案會長出新問題</h3>
-<p>講者用的例子很具體：填表單漏了一項，也要送到伺服器等它檢查完才知道，於是有了 JavaScript<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=121">P1 02:01</a>；整頁一直白一下重新載入，於是有了 Ajax<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=308">P1 05:08</a>；各家瀏覽器寫法不同，於是 jQuery 把差異抹平<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=269">P1 04:29</a>；程式碼越寫越多，資料和介面對不上，於是有了 React 這類<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=101">P2 01:41</a>框架。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 250" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">問題接力</title>
-<desc id="d-lt1">四列「問題到答案」的對照：表單要等伺服器檢查，答案是 JavaScript（1995）；整頁重新整理，答案是 Ajax（2005）；各家瀏覽器寫法不一，答案是 jQuery（2006）；資料與介面對不上，答案是 React（2013）。最後一列以藍色強調，表示這個答案又帶出新問題。</desc>
-<rect x="4" y="4" width="332" height="242" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 286" role="img" aria-labelledby="t2-d1-title t2-d1-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t2-d1-title">前端三十年問題驅動演化時間軸</title>
+  <desc id="t2-d1-desc">時間軸依序標示 1990 文件起點、2005 Ajax 與 2008 V8 引擎、2013 React 與 TypeScript 工程化、2020 渲染鐘擺與 Rust 工具鏈、2026 AI 與 WebMCP。</desc>
+  <rect x="0" y="0" width="340" height="286" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">前端三十年：問題驅動演化時間軸</text>
+  <!-- Vertical timeline rail -->
+  <line x1="68" y1="44" x2="68" y2="266" stroke="#1d6fb8" stroke-width="2"/>
+  <!-- Node 1: 1990 -->
+  <circle cx="68" cy="54" r="5.5" fill="#1d6fb8"/>
+  <text x="56" y="58" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="end">1990</text>
+  <rect x="82" y="38" width="244" height="36" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="94" y="54" font-size="12" font-weight="600" fill="#2d3142">文件與連結（URL/HTTP/HTML）</text>
+  <text x="94" y="69" font-size="11" fill="#5b6b82">痛點：靜態無互動 → 催生 JS 與 CSS</text>
+  <!-- Node 2: 2005-09 -->
+  <circle cx="68" cy="104" r="5.5" fill="#1d6fb8"/>
+  <text x="56" y="108" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="end">2005</text>
+  <rect x="82" y="86" width="244" height="38" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="94" y="102" font-size="12" font-weight="600" fill="#2d3142">Ajax、jQuery、V8 與 Node.js</text>
+  <text x="94" y="118" font-size="11" fill="#5b6b82">網頁變持續運行程式 → 規模失控</text>
+  <!-- Node 3: 2013-19 -->
+  <circle cx="68" cy="156" r="5.5" fill="#1d6fb8"/>
+  <text x="56" y="160" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="end">2013</text>
+  <rect x="82" y="136" width="244" height="40" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="94" y="153" font-size="12" font-weight="600" fill="#2d3142">React/Vue、ES2015、TS、打包器</text>
+  <text x="94" y="169" font-size="11" fill="#5b6b82">元件化工程成熟 → 首屏慢、工具重</text>
+  <!-- Node 4: 2020-25 -->
+  <circle cx="68" cy="208" r="5.5" fill="#1d6fb8"/>
+  <text x="56" y="212" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="end">2020</text>
+  <rect x="82" y="188" width="244" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="94" y="205" font-size="12" font-weight="600" fill="#2d3142">渲染混合、Signals、Rust 工具鏈</text>
+  <text x="94" y="221" font-size="11" fill="#5b6b82">工作前移編譯期、Wasm/WebGPU 進場</text>
+  <!-- Node 5: 2026 -->
+  <circle cx="68" cy="256" r="6" fill="#1d6fb8"/>
+  <text x="56" y="260" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="end">2026</text>
+  <rect x="82" y="238" width="244" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="94" y="254" font-size="12" font-weight="700" fill="#1d6fb8">AI 代理寫碼＋網頁開放給 AI 讀</text>
+  <text x="94" y="269" font-size="11" fill="#2d3142">Vite 8/Rolldown、WebMCP、提示注入</text>
+</svg>
+</div>
+<figcaption>時間軸：每一代技術都解掉上一代的痛點，同時打開下一代的新問題。</figcaption>
+</figure>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">問題接力</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="46" text-anchor="middle" font-size="11" fill="#7a8ba3">當時的問題</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="46" text-anchor="middle" font-size="11" fill="#7a8ba3">技術的答案</text>
-<rect x="12" y="54" width="140" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="78" text-anchor="middle" font-size="12" fill="#2d3142">表單要等伺服器檢查</text>
-<path d="M152 73 H188" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<rect x="188" y="54" width="140" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="78" text-anchor="middle" font-size="12" fill="#2d3142">JavaScript（1995）</text>
-<rect x="12" y="104" width="140" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="128" text-anchor="middle" font-size="12" fill="#2d3142">整頁重新整理</text>
-<path d="M152 123 H188" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<rect x="188" y="104" width="140" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="128" text-anchor="middle" font-size="12" fill="#2d3142">Ajax（2005）</text>
-<rect x="12" y="154" width="140" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="178" text-anchor="middle" font-size="12" fill="#2d3142">各家瀏覽器寫法不一</text>
-<path d="M152 173 H188" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<rect x="188" y="154" width="140" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="178" text-anchor="middle" font-size="12" fill="#2d3142">jQuery（2006）</text>
-<rect x="12" y="204" width="140" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="228" text-anchor="middle" font-size="12" fill="#2d3142">資料與介面對不上</text>
-<path d="M152 223 H188" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<rect x="188" y="204" width="140" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="228" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">React（2013）</text>
-<path d="M258 92 V104 M258 142 V154 M258 192 V204" stroke="#7a8ba3" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
-<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<div class="pt">
+<h3>2. 執行期（runtime）的苦工持續前移到編譯期，工具鏈則由 Go／Rust 接棒</h3>
+<p>虛擬 DOM（virtual DOM）在執行期比對整棵樹的開銷，催生了三條路線：Svelte 在編譯期直接產出更新 DOM 的程式、SolidJS 用訊號（signals）只通知相依節點（已被 Vue、Angular、Preact 與 Svelte 5 採納並進入 TC39 提案）、React 則於 2025 年 10 月推出 React Compiler 1.0 在編譯期自動記憶化 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=125">P3 02:05</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=154">P3 02:34</a>。同時，大型專案建置過慢逼出 esbuild、swc、Rspack、Biome 與 Oxc 等 Go／Rust 工具，Vite 8 更用 Rust 寫的 Rolldown 統一開發與正式環境 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=171">P3 02:51</a>。</p>
+</div>
 
-</svg></div><figcaption>每個答案都在回應上一個問題，又帶出下一個問題（年份為畫面所列）。</figcaption></figure>
+<div class="pt">
+<h3>3. 網頁的新讀者不再只有人類：語意化 HTML 正變成 AI 代理的操作介面</h3>
+<p>AI 改寫的不只是「誰來寫程式碼」，還改寫了「網頁寫給誰看」 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=507">P3 08:27</a>。除了聊天框、串流輸出（streaming）、生成式介面（generative UI）與瀏覽器端 WebLLM 推論外，像 ChatGPT Atlas、Perplexity Comet 這類 AI 代理會直接替人點擊與填表；Google 與微軟共同起草的 WebMCP 讓網站主動暴露可執行的結構化操作，原本為無障礙（accessibility）寫的語意化 HTML 瞬間變成給 AI 讀的介面——但也同步帶來網頁文字對代理發起提示注入（prompt injection）的新資安課題 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=368">P3 06:08</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=408">P3 06:48</a>。</p>
+</div>
 
+<h2>可套用的方法論／框架：渲染鐘擺與現代技術選型法</h2>
+<p>面對層出不窮的框架與渲染術語，片中把渲染位置整理成「從伺服端擺到客戶端、如今停在混合位置」的鐘擺模型 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=111">P3 01:51</a>，可搭配二維定位做選型：</p>
+<ol>
+<li><strong>先判互動密度與首屏需求（四象限定位）：</strong>內容展示為主、重視 SEO 與首屏速度 → 選靜態生成（SSG）、島嶼架構（Astro，預設純 HTML、僅互動區塊載入 JS）或伺服器直傳 HTML 片段（htmx／Hotwire） <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=63">P3 01:03</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=101">P3 01:41</a>；資料與互動並重 → 選 SSR 加水合（Next.js／Nuxt）或伺服器元件（RSC，部分元件只跑伺服端不發給瀏覽器） <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=48">P3 00:48</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=92">P3 01:32</a>；長時間停留的複雜應用 → 用戶端渲染（SPA）為主。</li>
+<li><strong>樣式與原語先問「標準吸收了沒」：</strong>樣式歷經命名慣例（BEM）、預處理器（Sass）、CSS Modules、CSS-in-JS 到原子化（Tailwind）五批答案 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=293">P2 04:53</a>；如今原生 CSS 已補齊 Flexbox／Grid、變數、巢狀與容器查詢，彈出層有 <code>dialog</code>／Popover，轉場有 View Transitions，新專案動手前先查原生平台是否已內建，減少多餘依賴 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=338">P2 05:38</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=250">P3 04:10</a>。</li>
+<li><strong>避免踩「複雜度搬家」陷阱：</strong>引入單一程式碼庫（monorepo）、微前端（micro-frontend）或過重的 CSS-in-JS 執行期前，先問解決的痛點是否真的大於新增的設定檔與水合成本 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=463">P2 07:43</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=453">P3 07:33</a>。</li>
+</ol>
 
-<h3>3. 社群先試，平台再吸收</h3>
-<p>講者歸納的第一條規律：社群先用函式庫（library）、外掛（plugin）、預處理器（preprocessor）去解決問題，等大家都在用了，瀏覽器標準再把能力收進去<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=473">P3 07:53</a>。例如 jQuery 的選擇器變成 <code>querySelector</code>，Ajax 變成 <code>fetch</code><a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=297">P1 04:57</a>；Flash 能做的影片、畫布，被收進 HTML5<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=388">P1 06:28</a>；日期函式庫（library）的老大難，等到了標準的 Temporal<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=212">P3 03:32</a>；頁面切換動畫、彈出層也一樣<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=253">P3 04:13</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">從函式庫到標準</title>
-<desc id="d-lt2">五列對照，左邊是過去靠函式庫或外掛做的事，右邊是現在瀏覽器標準本身提供的能力：jQuery 選擇器變成 querySelector；jQuery 的 Ajax 變成 fetch；Flash 影片變成影片標籤；日期函式庫變成 Temporal；彈出層函式庫變成 Popover 與 dialog。右側標準那一欄以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="240" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 282" role="img" aria-labelledby="t2-d2-title t2-d2-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t2-d2-title">前端渲染架構四象限選型圖</title>
+  <desc id="t2-d2-desc">四象限圖以橫軸互動密度與縱軸渲染運算位置，定位 SSG 與 htmx、島嶼架構 Astro 與 Qwik、SSR 加 RSC 混合全端框架，以及重度 SPA 應用。</desc>
+  <rect x="0" y="0" width="340" height="282" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">渲染鐘擺選型四象限</text>
+  <!-- Quadrant backgrounds -->
+  <rect x="40" y="46" width="138" height="96" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <rect x="178" y="46" width="138" height="96" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <rect x="40" y="142" width="138" height="96" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <rect x="178" y="142" width="138" height="96" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <!-- Axes labels -->
+  <text x="178" y="40" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="middle">偏伺服端渲染（重首屏／SEO）</text>
+  <text x="178" y="256" font-size="11" font-weight="600" fill="#5b6b82" text-anchor="middle">偏客戶端渲染（重連續互動）</text>
+  <text x="40" y="272" font-size="11" fill="#7a8ba3">← 互動密度低（內容頁）</text>
+  <text x="316" y="272" font-size="11" fill="#7a8ba3" text-anchor="end">互動密度高（應用） →</text>
+  <!-- Q1 Top-Left -->
+  <text x="109" y="68" font-size="12" font-weight="700" fill="#2d3142" text-anchor="middle">純 HTML／靜態</text>
+  <text x="109" y="88" font-size="11" fill="#5b6b82" text-anchor="middle">SSG、Hugo</text>
+  <text x="109" y="106" font-size="11" fill="#5b6b82" text-anchor="middle">htmx、Hotwire</text>
+  <text x="109" y="128" font-size="11" fill="#7a8ba3" text-anchor="middle">零水合、最快首屏</text>
+  <!-- Q2 Top-Right (Highlighted sweet spot) -->
+  <text x="247" y="68" font-size="12" font-weight="700" fill="#1d6fb8" text-anchor="middle">混合全端（主流）</text>
+  <text x="247" y="88" font-size="11" fill="#2d3142" text-anchor="middle">Next.js、Nuxt</text>
+  <text x="247" y="106" font-size="11" fill="#2d3142" text-anchor="middle">React RSC／SvelteKit</text>
+  <text x="247" y="128" font-size="11" fill="#1d6fb8" text-anchor="middle">兼顧首屏與互動</text>
+  <!-- Q3 Bottom-Left -->
+  <text x="109" y="164" font-size="12" font-weight="700" fill="#2d3142" text-anchor="middle">局部互動島嶼</text>
+  <text x="109" y="184" font-size="11" fill="#5b6b82" text-anchor="middle">Astro 島嶼架構</text>
+  <text x="109" y="202" font-size="11" fill="#5b6b82" text-anchor="middle">Qwik 可恢復性</text>
+  <text x="109" y="224" font-size="11" fill="#7a8ba3" text-anchor="middle">用到才載 JS</text>
+  <!-- Q4 Bottom-Right -->
+  <text x="247" y="164" font-size="12" font-weight="700" fill="#2d3142" text-anchor="middle">重度 SPA 應用</text>
+  <text x="247" y="184" font-size="11" fill="#5b6b82" text-anchor="middle">後台／線上編輯器</text>
+  <text x="247" y="202" font-size="11" fill="#5b6b82" text-anchor="middle">Wasm／WebGPU</text>
+  <text x="247" y="224" font-size="11" fill="#7a8ba3" text-anchor="middle">登入後長時操作</text>
+</svg>
+</div>
+<figcaption>四象限圖：沒有放諸四海皆準的渲染方式，依互動密度與首屏需求落點選型。</figcaption>
+</figure>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">從函式庫到標準</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="46" text-anchor="middle" font-size="11" fill="#7a8ba3">過去：函式庫或外掛</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="46" text-anchor="middle" font-size="11" fill="#7a8ba3">現在：瀏覽器標準</text>
-<rect x="12" y="54" width="140" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="74" text-anchor="middle" font-size="12" fill="#2d3142">jQuery 選擇器</text>
-<path d="M152 69 H188" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<rect x="188" y="54" width="140" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="74" text-anchor="middle" font-size="12" fill="#1d6fb8">querySelector</text>
-<rect x="12" y="92" width="140" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="112" text-anchor="middle" font-size="12" fill="#2d3142">jQuery 的 Ajax</text>
-<path d="M152 107 H188" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<rect x="188" y="92" width="140" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="112" text-anchor="middle" font-size="12" fill="#1d6fb8">fetch</text>
-<rect x="12" y="130" width="140" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="150" text-anchor="middle" font-size="12" fill="#2d3142">Flash 影片外掛</text>
-<path d="M152 145 H188" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<rect x="188" y="130" width="140" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="150" text-anchor="middle" font-size="12" fill="#1d6fb8">HTML5 影片</text>
-<rect x="12" y="168" width="140" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="188" text-anchor="middle" font-size="12" fill="#2d3142">日期函式庫</text>
-<path d="M152 183 H188" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<rect x="188" y="168" width="140" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="188" text-anchor="middle" font-size="12" fill="#1d6fb8">Temporal</text>
-<rect x="12" y="206" width="140" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="82" y="226" text-anchor="middle" font-size="12" fill="#2d3142">彈出層函式庫</text>
-<path d="M152 221 H188" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<rect x="188" y="206" width="140" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="258" y="226" text-anchor="middle" font-size="12" fill="#1d6fb8">Popover／dialog</text>
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<p class="eg"><strong>適用邊界／反例：</strong>這套選型邏輯適用於一般網站與商業 Web 產品。若你做的是跨多個中國超級 App 的業務（需考慮微信小程式與 Taro／uni-app 生態） <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=411">P2 06:51</a>，或高度客製化的 3D／影音引擎（需直接上 WebGL／WebGPU 與 WebAssembly），就不能只套用內容網站的 SSR／島嶼框架；反之，若只是純部落格或說明文件卻硬上全套 RSC 與複雜狀態管理，反而背上不必要的水合與維運成本〔譯者補充〕。</p>
 
-</svg></div><figcaption>函式庫先探路，標準後吸收（例子皆來自影片，上集與下集）。</figcaption></figure>
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>推導骨架：</strong>前提是「前端三十年有大量曾經稱霸一時的方案相繼退場」→ 推論是「拆解退場的三大死因，再對照當前開發者調查數據，就能看清哪些屬於長期基石、哪些正在被吸收或取代」→ 結論是「把功夫押在語言標準、型別系統、底層平台能力與驗證流程，比追逐單一框架更抗週期」。片中提供四組核心證據：</p>
+<ul>
+<li><strong>技術被淘汰的三種歷史路徑（產業歷史）：</strong>① <strong>標準吸收了它</strong>（CoffeeScript 語法進 ES2015、RequireJS／SeaJS 讓位 ES Modules、jQuery 能力進原生 DOM 與 <code>fetch</code>）；② <strong>更好的方案取代</strong>（Grunt／Gulp 讓位 webpack 再讓位 Vite、TSLint 併入 ESLint、CSS-in-JS 遇伺服器元件退潮，styled-components 於 2025 進維護模式）；③ <strong>問題本身消失</strong>（IE 於 2022 退役使 Chrome Frame 失去意義、網頁變快使 Google AMP 失去特殊地位） <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=531">P2 08:51</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=453">P3 07:33</a>。</li>
+<li><strong>向後相容鐵律的經典餘波（產業歷史）：</strong>舊函式庫 MooTools 曾替陣列加上 <code>flatten</code> 方法，2018 年 JavaScript 標準想新增同名方法時發現會弄壞老網站，被迫改名為 <code>flat</code>——說明「不弄壞舊網頁」讓歷史包袱極具黏性 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=488">P1 08:08</a>。</li>
+<li><strong>State of JS 2025 趨勢數據（外部調查，依片中口述與畫面）：</strong>「只寫 TypeScript」比例由 2022 年 28% → 2024 年 34% → 2025 年 40%（只寫 JS 僅 6%） <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=269">P2 04:29</a>；Vite 使用率 84%、滿意度 98%（Rolldown 使用率由 1% 升至 10%） <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=188">P3 03:08</a>；AI 寫碼工具方面，Claude 比例從 22% 翻倍至 44%、Cursor 從 11% 升至 26% <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=318">P3 05:18</a>。</li>
+<li><strong>平台能力躍遷與新介面（官方發布紀錄，依片中與畫面）：</strong>WebAssembly（2017）把 Figma、網頁版 Photoshop 帶進瀏覽器；三大瀏覽器於 2025 年底全面支援 WebGPU；Chrome 138 內建本機小模型摘要／翻譯；Google 於 I/O 2026 與微軟共同起草 WebMCP（Chrome 149 origin trial），正式將網站操作結構化開放給 AI 代理 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=219">P3 03:39</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=368">P3 06:08</a>。</li>
+</ul>
 
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" aria-labelledby="t2-d3-title t2-d3-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t2-d3-title">前端技術被淘汰的三種原因因果樹</title>
+  <desc id="t2-d3-desc">樹狀圖從根節點「技術為何退場」分出標準吸收、更好方案出現、問題本身消失三大分支，各分支列出具體歷史案例。</desc>
+  <defs>
+    <marker id="t2-a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="#1d6fb8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">技術為何被淘汰？三條歷史路徑</text>
+  <!-- Root -->
+  <rect x="95" y="34" width="150" height="32" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="170" y="54" font-size="12" font-weight="700" fill="#1d6fb8" text-anchor="middle">前端技術退場三因</text>
+  <!-- Orthogonal trunk to 3 branches -->
+  <path d="M170 66 L170 82 M58 82 L282 82 M58 82 L58 96 M170 82 L170 96 M282 82 L282 96" fill="none" stroke="#1d6fb8" stroke-width="1.3"/>
+  <!-- Branch 1 -->
+  <rect x="12" y="96" width="94" height="36" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="59" y="112" font-size="11" font-weight="700" fill="#2d3142" text-anchor="middle">標準吸收</text>
+  <text x="59" y="126" font-size="11" fill="#5b6b82" text-anchor="middle">變原生能力</text>
+  <!-- Branch 2 -->
+  <rect x="122" y="96" width="96" height="36" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="170" y="112" font-size="11" font-weight="700" fill="#2d3142" text-anchor="middle">更好方案</text>
+  <text x="170" y="126" font-size="11" fill="#5b6b82" text-anchor="middle">效能/範式升級</text>
+  <!-- Branch 3 -->
+  <rect x="234" y="96" width="94" height="36" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="281" y="112" font-size="11" font-weight="700" fill="#2d3142" text-anchor="middle">問題消失</text>
+  <text x="281" y="126" font-size="11" fill="#5b6b82" text-anchor="middle">前提已不存在</text>
+  <!-- Lines to leaves -->
+  <line x1="59" y1="132" x2="59" y2="148" stroke="#5b6b82" stroke-width="1.2"/>
+  <line x1="170" y1="132" x2="170" y2="148" stroke="#5b6b82" stroke-width="1.2"/>
+  <line x1="281" y1="132" x2="281" y2="148" stroke="#5b6b82" stroke-width="1.2"/>
+  <!-- Leaves Col 1 -->
+  <rect x="12" y="148" width="94" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="59" y="166" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">CoffeeScript</text>
+  <text x="59" y="182" font-size="11" fill="#5b6b82" text-anchor="middle">→ ES2015</text>
+  <text x="59" y="196" font-size="11" fill="#7a8ba3" text-anchor="middle">語法收編</text>
+  <rect x="12" y="210" width="94" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="59" y="228" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">jQuery / AMD</text>
+  <text x="59" y="244" font-size="11" fill="#5b6b82" text-anchor="middle">→ fetch / ESM</text>
+  <text x="59" y="258" font-size="11" fill="#7a8ba3" text-anchor="middle">社群先探路</text>
+  <!-- Leaves Col 2 -->
+  <rect x="122" y="148" width="96" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="170" y="166" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">Grunt / CRA</text>
+  <text x="170" y="182" font-size="11" fill="#5b6b82" text-anchor="middle">→ Vite 8</text>
+  <text x="170" y="196" font-size="11" fill="#7a8ba3" text-anchor="middle">滿意度 98%</text>
+  <rect x="122" y="210" width="96" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="170" y="228" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">CSS-in-JS</text>
+  <text x="170" y="244" font-size="11" fill="#5b6b82" text-anchor="middle">→ 原子化/原生</text>
+  <text x="170" y="258" font-size="11" fill="#7a8ba3" text-anchor="middle">RSC 促退潮</text>
+  <!-- Leaves Col 3 -->
+  <rect x="234" y="148" width="94" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="281" y="166" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">Chrome Frame</text>
+  <text x="281" y="182" font-size="11" fill="#5b6b82" text-anchor="middle">IE 2022 退役</text>
+  <text x="281" y="196" font-size="11" fill="#7a8ba3" text-anchor="middle">相容坑消失</text>
+  <rect x="234" y="210" width="94" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="281" y="228" font-size="11" font-weight="600" fill="#2d3142" text-anchor="middle">Google AMP</text>
+  <text x="281" y="244" font-size="11" fill="#5b6b82" text-anchor="middle">行動網頁變快</text>
+  <text x="281" y="258" font-size="11" fill="#7a8ba3" text-anchor="middle">特殊地位消退</text>
+</svg>
+</div>
+<figcaption>樹狀圖：看懂三種退場機制，就不必為框架改朝換代焦慮，而是觀察哪一層正在被標準吸收。</figcaption>
+</figure>
 
-<h3>4. 「被淘汰」不等於「失敗」</h3>
-<p>三集都有一節「曇花一現」。講者說，這些方案大多不是失敗的設計，而是完成了探路的任務<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=482">P1 08:02</a>。被淘汰的原因大致有三種：標準吸收了它的能力、更好的方案出現了，或它要解決的問題本身消失了；但每一個都在當時推著前端往前走<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=531">P2 08:51</a>。對一般人的意思是：看到某個工具「過時了」，不必覺得當初選錯，也不必急著追下一個。</p>
+<h2>原文金句</h2>
 
-<h3>5. 渲染（render）的位置像鐘擺：從伺服器，到瀏覽器，再到兩邊混合</h3>
-<p>早年網頁由伺服器組好再送來（PHP、JSP、Rails）。單頁應用（SPA）把工作搬到瀏覽器，卻帶來首屏白屏、搜尋引擎只看到空殼的老毛病，於是渲染（render）又回到伺服器<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=30">P3 00:30</a>，加上水合（hydration）補回互動；後來的島嶼架構（islands architecture）、伺服器元件（server component）都是在兩邊之間找平衡<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=78">P3 01:18</a>。講者的說法是：鐘擺從伺服端擺到客戶端，現在停在了兩邊混合的位置<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=111">P3 01:51</a>；每次擺動都帶著上一次的教訓<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=481">P3 08:01</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 206" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">渲染位置的鐘擺</title>
-<desc id="d-lt3">三個方塊由左到右：伺服端（PHP、JSP、Rails）、客戶端（單頁應用）、兩邊混合（伺服器端渲染、島嶼、伺服器元件）。實線箭頭由左到右，一條虛線弧線從右邊的混合回到左邊，表示鐘擺會再擺動。混合方塊以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="198" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<blockquote>
+<p>「如果用一句話概括這三十年：在一個本來為文件設計的平台上，一步步造出應用。」 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=27">P1 00:27</a></p>
+</blockquote>
+<p class="note">適合引用：向非前端背景的夥伴快速解釋「為什麼網頁技術這麼多層、這麼複雜」時。</p>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">渲染位置的鐘擺</text>
-<rect x="10" y="62" width="96" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">伺服端</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="102" text-anchor="middle" font-size="11" fill="#5b6b82">PHP·JSP</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="116" text-anchor="middle" font-size="11" fill="#5b6b82">Rails</text>
-<rect x="122" y="62" width="96" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">客戶端</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="102" text-anchor="middle" font-size="11" fill="#5b6b82">單頁應用</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="116" text-anchor="middle" font-size="11" fill="#5b6b82">（SPA）</text>
-<rect x="234" y="62" width="96" height="62" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">兩邊混合</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="102" text-anchor="middle" font-size="11" fill="#2d3142">SSR·島嶼</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="116" text-anchor="middle" font-size="11" fill="#2d3142">伺服器元件</text>
-<path d="M106 93 H122" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<path d="M218 93 H234" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<path d="M282 62 V44 H58 V62" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#ah3)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="40" text-anchor="middle" font-size="11" fill="#7a8ba3">還會再擺，但帶著上次的教訓</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="160" text-anchor="middle" font-size="11" fill="#5b6b82">首屏白屏、搜尋引擎看不到內容</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="176" text-anchor="middle" font-size="11" fill="#5b6b82">是第一次擺回伺服端的原因</text>
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<blockquote>
+<p>「被淘汰的原因大致有三種：標準吸收了它的能力，更好的方案出現了，或者它要解決的問題本身消失了。但每一個都在當時推著前端往前走。」 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=531">P2 08:51</a></p>
+</blockquote>
+<p class="note">適合引用：團隊討論舊技術遷移或新人焦慮「學的框架會不會明年過時」時。</p>
 
-</svg></div><figcaption>渲染的位置在伺服端與客戶端之間擺盪（下集）；現在停在混合的位置。</figcaption></figure>
+<blockquote>
+<p>「AI 浪潮又添了一條：它正在改變誰來寫前端，也在改變網頁寫給誰看。」 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=507">P3 08:27</a></p>
+</blockquote>
+<p class="note">適合引用：規劃 2026 年產品介面與網站架構，討論無障礙語意結構與 AI 代理接入時。</p>
 
-
-<h3>6. 框架換個不停，是因為「資料和介面對不上」</h3>
-<p>用 jQuery 寫複雜介面時，資料在變數裡、介面在網頁裡，每次改資料都要記得去改介面，功能一多就對不上，程式碼被戲稱為「義大利麵」<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=101">P2 01:41</a>。React 的想法是：介面是狀態（state）的函式，狀態（state）一變就重新描述一遍，只修改真正變化的部分<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=154">P2 02:34</a>。後來的 Svelte 和訊號（signals）想更精準，React 則把力氣花在編譯器上<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=125">P3 02:05</a>。你不用懂細節，只要知道這些爭論的起點，是同一個問題：怎麼讓畫面和資料保持一致。</p>
-
-<h3>7. 越來越多工作交給「編譯期（compile time）」，工具也變快了</h3>
-<p>第三條規律：執行期（runtime）的工作，越來越多地交給編譯期（compile time）<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=490">P3 08:10</a>。用白話說，就是把原本打開網頁時才做的事，改成在做網站時先做好。同樣的精神也出現在工具上：大型專案啟動一次要等幾十秒，於是 esbuild、swc、Rspack、Turbopack 這類用 Go 或 Rust 重寫的工具接連出現<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=171">P3 02:51</a>；Vite 8 也改用 Rust 寫的 Rolldown，講者引用調查說 Vite 的滿意度達 98%<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=200">P3 03:20</a>。</p>
-
-<h3>8. 瀏覽器變強了：連 Figma 都能跑在裡面</h3>
-<p>2017 年 WebAssembly 成為標準後，Figma、網頁版 Photoshop 這樣的重量級應用跑進了瀏覽器<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=226">P3 03:46</a>；WebGL 和 WebGPU 讓網頁能畫三維，到 2025 年底三大瀏覽器都已支援 WebGPU<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=236">P3 03:56</a>。這是為什麼現在很多「軟體」其實只是一個網址。</p>
-
-<h3>9. AI 浪潮：寫的人在變，讀的也在變</h3>
-<p>下集最後一大段：前端是被 AI 最先改變的領域之一<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=300">P3 05:00</a>。工作流程正在從手寫元件（component），變成描述需求、讓 AI 生成、再由人審查<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=328">P3 05:28</a>。網頁的讀者裡也多了 AI 代理，會替人點擊和填表；原來為無障礙（accessibility）寫的語意化 HTML，現在也成了給 AI 看的介面<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=368">P3 06:08</a>。講者同時提醒新問題：AI 最熟悉最常見的寫法，主流方案更強勢、新框架更難出頭；生成的程式碼看起來能跑，不一定正確，也不一定好維護；網頁裡的文字還可能對代理發起提示注入（prompt injection）<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=393">P3 06:33</a>。他的結論是前端工程師的角色在轉向：定義需求、約束和驗收標準<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=422">P3 07:02</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 210" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">前端工作流程的轉變</title>
-<desc id="d-lt4">上下兩排流程。過去：看設計稿、手寫元件、調樣式、測試上線。現在：描述需求、AI 生成、人審查、測試上線。其中「人審查」以藍色強調，表示審查成為人的核心工作。</desc>
-<rect x="4" y="4" width="332" height="202" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">工作流程在變</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="8" y="50" font-size="11" fill="#7a8ba3">過去</text>
-<rect x="8" y="58" width="72" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="44" y="82" text-anchor="middle" font-size="12" fill="#2d3142">看設計稿</text>
-<rect x="94" y="58" width="72" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="130" y="82" text-anchor="middle" font-size="12" fill="#2d3142">手寫元件</text>
-<rect x="180" y="58" width="72" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="216" y="82" text-anchor="middle" font-size="12" fill="#2d3142">調樣式</text>
-<rect x="266" y="58" width="66" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="299" y="82" text-anchor="middle" font-size="12" fill="#2d3142">測試上線</text>
-<path d="M80 77 H94" stroke="#7a8ba3" stroke-width="1.4" fill="none" marker-end="url(#ah4)"/>
-<path d="M166 77 H180" stroke="#7a8ba3" stroke-width="1.4" fill="none" marker-end="url(#ah4)"/>
-<path d="M252 77 H266" stroke="#7a8ba3" stroke-width="1.4" fill="none" marker-end="url(#ah4)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="8" y="132" font-size="11" fill="#7a8ba3">現在</text>
-<rect x="8" y="140" width="72" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="44" y="164" text-anchor="middle" font-size="12" fill="#2d3142">描述需求</text>
-<rect x="94" y="140" width="72" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="130" y="164" text-anchor="middle" font-size="12" fill="#2d3142">AI 生成</text>
-<rect x="180" y="140" width="72" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="216" y="164" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">人審查</text>
-<rect x="266" y="140" width="66" height="38" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="299" y="164" text-anchor="middle" font-size="12" fill="#2d3142">測試上線</text>
-<path d="M80 159 H94" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah4)"/>
-<path d="M166 159 H180" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah4)"/>
-<path d="M252 159 H266" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah4)"/>
-<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-
-</svg></div><figcaption>工作流程的轉變（下集畫面）：重心從「手寫」移到「描述需求」與「審查」。</figcaption></figure>
-
+<blockquote>
+<p>「但最初的那個問題沒有變：怎麼把資訊和功能，可靠地送到每一個使用者面前。」 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=513">P3 08:33</a></p>
+</blockquote>
+<p class="note">適合引用：當團隊陷入工具鏈或框架之爭、需要拉回使用者價值本質時。</p>
 
 <h2>怎麼開始</h2>
-<ul>
-<li><strong>聽到新框架或新工具時，先問一句：</strong>「它在解決哪一個問題？」問題如果你們根本沒有，就不必急著換<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=1&amp;t=20">P1 00:20</a>。</li>
-<li><strong>看到舊技術「過時」，不要急著說當初錯了：</strong>它多半完成了探路的任務；先問是被標準吸收了、被更好的方案取代，還是問題本身消失了<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=2&amp;t=531">P2 08:51</a>。</li>
-<li><strong>請 AI 幫你做網頁時，把「怎麼驗收」一起寫進需求：</strong>講者提醒生成的程式碼看起來能跑，不代表正確；測試、程式碼審查和設計系統反而更重要<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=408">P3 06:48</a>。</li>
-<li><strong>自己做網站的人：</strong>用清楚的語意化 HTML，不只是為了無障礙（accessibility），也是為了讓 AI 代理讀得懂<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=386">P3 06:26</a>。</li>
-<li><strong>想看全貌：</strong>回看上集開場的時間軸與下集最後一節的「五條規律」，把三十年放進同一張圖<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=469">P3 07:49</a>。</li>
-</ul>
-<p>講者提到的年份、版本與調查數字（例如 State of JS 2025 的百分比），譯者未另查證，以畫面與講者所述為準。</p>
+<p>把這三十年的規律變成你現在就能套用的技術盤點與升級步驟：</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 236" role="img" aria-labelledby="t2-d4-title t2-d4-desc" font-family="'Noto Sans CJK TC','PingFang TC',-apple-system,sans-serif">
+  <title id="t2-d4-title">AI 時代前端角色轉型旅程圖</title>
+  <desc id="t2-d4-desc">旅程圖分三階段呈現前端工作者從手寫樣板、建立型別與測試護欄，到兼顧人類與 AI 代理雙重讀者的槓桿躍升曲線。</desc>
+  <rect x="0" y="0" width="340" height="236" fill="#fff"/>
+  <text x="14" y="22" font-size="13" font-weight="700" fill="#2d3142">AI 時代前端轉型旅程（三階段）</text>
+  <!-- Stage cards -->
+  <rect x="14" y="38" width="98" height="82" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="63" y="56" font-size="11" font-weight="700" fill="#5b6b82" text-anchor="middle">1. 今日盤點</text>
+  <text x="63" y="74" font-size="11" fill="#2d3142" text-anchor="middle">砍過時外掛</text>
+  <text x="63" y="90" font-size="11" fill="#2d3142" text-anchor="middle">改用原生 CSS</text>
+  <text x="63" y="106" font-size="11" fill="#7a8ba3" text-anchor="middle">定位渲染象限</text>
+  <rect x="121" y="38" width="98" height="82" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="170" y="56" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="middle">2. 本週加固</text>
+  <text x="170" y="74" font-size="11" fill="#2d3142" text-anchor="middle">立 TS＋測試</text>
+  <text x="170" y="90" font-size="11" fill="#2d3142" text-anchor="middle">定設計系統</text>
+  <text x="170" y="106" font-size="11" fill="#7a8ba3" text-anchor="middle">控住 AI 產出</text>
+  <rect x="228" y="38" width="98" height="82" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="277" y="56" font-size="11" font-weight="700" fill="#1d6fb8" text-anchor="middle">3. 面向雙讀者</text>
+  <text x="277" y="74" font-size="11" fill="#2d3142" text-anchor="middle">語意化 HTML</text>
+  <text x="277" y="90" font-size="11" fill="#2d3142" text-anchor="middle">防提示注入</text>
+  <text x="277" y="106" font-size="11" fill="#1d6fb8" text-anchor="middle">追蹤 WebMCP</text>
+  <!-- Leverage / Experience curve band -->
+  <rect x="14" y="134" width="312" height="88" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="24" y="152" font-size="11" font-weight="600" fill="#5b6b82">工程槓桿與抗過時程度</text>
+  <line x1="24" y1="204" x2="314" y2="204" stroke="#c5d0dc" stroke-width="1" stroke-dasharray="3 3"/>
+  <!-- Polyline curve rising across 3 stages -->
+  <polyline points="63,196 170,174 277,154" fill="none" stroke="#1d6fb8" stroke-width="2.2"/>
+  <circle cx="63" cy="196" r="5" fill="#5b6b82"/>
+  <circle cx="170" cy="174" r="5" fill="#1d6fb8"/>
+  <circle cx="277" cy="154" r="5.5" fill="#2e7d32"/>
+  <text x="63" y="216" font-size="11" fill="#5b6b82" text-anchor="middle">減重起點</text>
+  <text x="170" y="194" font-size="11" fill="#1d6fb8" text-anchor="middle">護欄成型</text>
+  <text x="277" y="174" font-size="11" fill="#2e7d32" text-anchor="middle">人與 AI 雙贏</text>
+</svg>
+</div>
+<figcaption>旅程圖：從減掉過渡性依賴開始，逐步把重心移到約束、測試與語意化介面。</figcaption>
+</figure>
+
+<ol>
+<li><strong>今天 10 分鐘最小動作——替現有專案跑「技術壽命 4 題檢查表」：</strong>打開你正在維護的網站或 <code>package.json</code>，逐題回答：
+  <ul>
+    <li>[ ] 目前使用的樣式／彈窗／動畫套件，有沒有已經被原生 CSS（變數、容器查詢、<code>dialog</code>、Popover）吸收可移除的？</li>
+    <li>[ ] 頁面到底屬於內容頁、混合頁還是重度應用？現在的渲染方式（SSG／SSR／SPA）是否對得上象限？</li>
+    <li>[ ] 專案是否已啟用 TypeScript 與現代打包器（如 Vite），讓型別檢查與建置不拖慢迭代？</li>
+    <li>[ ] 若明天改用 AI 代理協作，現有專案有沒有清楚的元件庫與驗收測試防止它寫出難維護的程式碼？</li>
+  </ul>
+  <strong>驗收標準：</strong>列出至少 1 個「可退場的過渡依賴」與 1 個「該補上的基礎護欄」寫進待辦清單。</li>
+<li><strong>本週放進流程——幫 AI 代理立好「技術選型與約束備忘」：</strong>在儲存庫說明檔補上固定一段約束（可直接複製改寫）：<code>「本專案採用 [框架/渲染模式]＋TypeScript＋原生 CSS/Tailwind；新增互動元件必須使用語意化 HTML（button/dialog/aria-label），不可新增未經核准的執行期樣式庫，每次修改須通過型別檢查與測試。」</code> <strong>驗收標準：</strong>下一次讓 AI 代理生成新頁面時，生成結果無須大改即符合語意化與型別規範 <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=408">P3 06:48</a>。</li>
+<li><strong>本月進階——檢查網站對「AI 代理讀者」的友善度與安全性：</strong>抽查網站最重要的 3 個表單或操作頁，確認無障礙標籤完整（這同時讓螢幕閱讀器與 AI 代理都能準確操作），並檢查頁面中由使用者生成的文字區塊是否可能對讀取網頁的 AI 代理發起提示注入（prompt injection） <a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=368">P3 06:08</a>、<a class="tc" href="https://www.bilibili.com/video/BV1ve4n69EmY?p=3&amp;t=408">P3 06:48</a>。<strong>驗收標準：</strong>3 個核心頁皆通過鍵盤與語意標籤檢查，並建立外部文字展示區的風險清單。</li>
+</ol>
+
+<p class="note">註：片中提到的年份、版本號與 State of JS 2025 百分比等數字皆依原片口述與畫面整理，譯者未另查證。</p>
 
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：题叶（Bilibili 上傳者）〈前端三十年：按問題梳理的技術史（三集）〉。</footer>

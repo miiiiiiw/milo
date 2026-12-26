@@ -220,178 +220,250 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">講者 Kareema 實測三種做火柴人動畫短片的方法，最後只用一個 Claude 聊天視窗：選 Fable 5.2 模型、透過 Higgsfield 模型上下文協定（MCP）呼叫 Gemini Omni Flash 生成畫面，再配上她自己寫的技能（skill）檔，做出一支 2D 短片，接著用同一個故事升級成 3D 版本，兩支共花約 625 點數（credits）。</p>
+<p class="lead">創作者 Kareema 實測三種製作不露臉火柴人動畫短片的做法，淘汰掉耗時又燒額度的 Blender 串接與畫面陽春的 Claude Code，展示如何只用普通 Claude 聊天視窗搭配 Fable 5.2、Higgsfield MCP、Gemini Omni Flash 1.2 與自訂技能（skill），幾分鐘內從 2D 角色設定圖一路做到 3D 動畫成片，兩版合計僅花約 625 點數（credits）。</p>
 
 <h2>為什麼值得學</h2>
-<p>不露臉的動畫短片是現在很熱門的內容格式，但很多人卡在「要先學 Blender 或寫程式」。這支影片示範了一條門檻比較低的路：把工具接好、把規則寫成技能（skill），你負責寫故事和挑毛病，生成與剪輯交給 AI<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=78">01:18</a>。就算你不做火柴人，「先定角色、再生成場景、看完具體回饋修改」這套流程也能套到其他動畫風格<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=821">13:41</a>。</p>
-<p class="note">標題的「單月千萬播放」是上傳者下的標題；片中口白說的是「短短幾週吸引數百萬次播放」「每月幾千美元」，這些數字都是講者的說法，譯者未另查證。Fable 5.2、Gemini Omni Flash 1.2 等名稱以影片畫面為準。</p>
+<p>這支教學最有價值的不是追某個單一新模型，而是拆解出一套可複製的「AI 短片導演思維」：把複雜軟體交給模型上下文協定（MCP）在後台橋接、先畫角色設定圖（character sheet）再拍片、看畫風挑便宜 5 倍的合適模型，以及在已被演算法驗證的爆款格式上「升級兩成」拉開同業差距。</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 同一個目標，三種做法的代價差很多</h3>
-<p>講者先試了兩種網路上常教的做法：讓 Claude 連到 Blender 建 3D 動畫，介面難、很耗時，一支短片就燒掉 20 萬到 30 萬個令牌（token）<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=162">02:42</a>；只用 Claude Code 寫動畫，成本還行，但畫面太陽春<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=197">03:17</a>。第三種是在一般的 Claude 聊天裡用 Fable 5.2，接上 Higgsfield 模型上下文協定（MCP），最後她選了這一種<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=229">03:49</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 214" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">三種做法比較</title>
-<desc id="d-lt1">三列對照：Blender 方法慢且耗令牌，Claude Code 方法便宜但畫面陽春，Claude 聊天加 Fable 5.2 加 Higgsfield MCP 是講者最後採用的方法，以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="206" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>1. 沒有萬能的最佳模型：挑對畫筆比追最貴模型省 5 倍</h3>
+<p>講者平時拍寫實電影廣告用 Seedance 2.5，但實測卡通火柴人時發現 Gemini Omni Flash 1.2 反而更擅長把扁平 2D 角色自然放進 3D 場景，而且 15 秒 1080p 只要 48 點數（credits），不到 Seedance 同畫質 240 點數的五分之一 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=382">06:22</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=419">06:59</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>傳統做法是一開始就硬學 Blender 串接或直接上最貴的寫實影片模型，結果做一支短片燒掉 20–30 萬個 Claude 令牌（token）或上千點數就棄坑 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=162">02:42</a>；講者做法是先測完三條路線，鎖定「Claude 聊天＋MCP 橋接＋卡通最合拍模型」，並把固定規則包進自訂技能（skill） <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=229">03:49</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=304">05:04</a>。代價是前期必須花時間試錯、整理角色表與剪輯規則，而不是期待一次盲抽就完美。</p>
+</div>
 
-<text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">三種做法比較</text>
-<rect x="8" y="36" width="324" height="48" rx="6" fill="#fdecea" stroke="#c5d0dc"/>
-<text x="20" y="56" font-size="12" font-weight="700" fill="#2d3142">① Claude＋Blender</text>
-<text x="20" y="74" font-size="12" fill="#c0392b">介面難、耗時、20–30 萬令牌</text>
-<rect x="8" y="94" width="324" height="48" rx="6" fill="#fdecea" stroke="#c5d0dc"/>
-<text x="20" y="114" font-size="12" font-weight="700" fill="#2d3142">② 只用 Claude Code</text>
-<text x="20" y="132" font-size="12" fill="#c0392b">成本還行，但畫面太陽春</text>
-<rect x="8" y="152" width="324" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="20" y="173" font-size="12" font-weight="700" fill="#1d6fb8">③ 聊天＋Fable 5.2</text>
-<text x="20" y="192" font-size="12" fill="#2d3142">接 Higgsfield MCP</text>
+<div class="pt">
+<h3>2. 演算法已驗證的格式不必重發明輪子，只要升級兩成就能脫穎而出</h3>
+<p>Kareema 分享自己六個月漲粉百萬的核心經驗：當 2D 火柴人已經被市場證明能帶來高留存率（high retention）與百萬觀看時，不需要從零發想冷門題材，只要保留同樣討喜的火柴人比例，順手升級成風格化 3D 動畫，就能立刻跟滿街 2D 頻道拉開視覺差距 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=629">10:29</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=651">10:51</a>。</p>
+</div>
 
-</svg></div><figcaption>講者實測後的結論：第三種又快又不用學新軟體。</figcaption></figure>
+<div class="pt">
+<h3>3. 創作者沒有被取代：AI 只是數位畫筆，你仍是把關細節的導演</h3>
+<p>就算 AI 能從腳本直接剪出完整短片，第一版仍常出現畫風飄移、人物多長一隻手（AI 濫作，slop）或開場背景交代不清等硬傷 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=496">08:16</a>。真正決定成品能不能爆的，是創作者一眼抓出這三個破綻、只下兩句精準修改指令局部換片，而不是整支重做 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=522">08:42</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=721">12:01</a>。</p>
+</div>
 
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 296" role="img">
+  <title>三種火柴人動畫做法四象限對比（Quadrant）</title>
+  <desc>以橫軸「技術門檻與耗時」與縱軸「視覺品質與角色一致性」比較三種實測路線：Claude 聊天搭配 Fable 5.2 與 Higgsfield MCP 落在左上高畫質低門檻象限。</desc>
+  <g font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+    <rect x="0" y="0" width="340" height="296" fill="#fff"/>
+    <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">三種動畫路線定位：門檻 vs 成品品質</text>
+    <!-- Quadrant background -->
+    <rect x="26" y="54" width="144" height="104" fill="#e8f5e9" opacity="0.55"/>
+    <rect x="170" y="54" width="144" height="104" fill="#f7fafc"/>
+    <rect x="26" y="158" width="144" height="104" fill="#fdecea" opacity="0.45"/>
+    <rect x="170" y="158" width="144" height="104" fill="#f7fafc"/>
+    <!-- Outer frame & axes -->
+    <rect x="26" y="54" width="288" height="208" rx="6" fill="none" stroke="#c5d0dc" stroke-width="1.2"/>
+    <line x1="170" y1="54" x2="170" y2="262" stroke="#5b6b82" stroke-width="1.2"/>
+    <line x1="26" y1="158" x2="314" y2="158" stroke="#5b6b82" stroke-width="1.2"/>
+    <!-- Axis labels -->
+    <text x="170" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">▲ 成品視覺品質與一致性高</text>
+    <text x="170" y="280" text-anchor="middle" font-size="11" fill="#5b6b82">▼ 畫面陽春、風格容易跑掉</text>
+    <text x="32" y="153" font-size="10.5" fill="#5b6b82">◀ 門檻低／快</text>
+    <text x="308" y="153" text-anchor="end" font-size="10.5" fill="#5b6b82">門檻高／慢 ▶</text>
+    <!-- Method 3: Top-Left Sweet Spot -->
+    <rect x="34" y="66" width="128" height="68" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1.5"/>
+    <text x="98" y="85" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">路線 3：推薦甜蜜點</text>
+    <text x="98" y="102" text-anchor="middle" font-size="11" fill="#2d3142">Claude＋Fable 5.2</text>
+    <text x="98" y="118" text-anchor="middle" font-size="10.5" fill="#5b6b82">免寫程式・約 625 點</text>
+    <!-- Method 1: Top-Right -->
+    <rect x="178" y="74" width="128" height="68" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.3"/>
+    <text x="242" y="93" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">路線 1：連 Blender</text>
+    <text x="242" y="110" text-anchor="middle" font-size="11" fill="#5b6b82">介面複雜、匯出慢</text>
+    <text x="242" y="126" text-anchor="middle" font-size="10.5" fill="#c0392b">燒 20–30 萬 token</text>
+    <!-- Method 2: Bottom-Left -->
+    <rect x="34" y="176" width="128" height="68" rx="6" fill="#fff" stroke="#c0392b" stroke-width="1.3"/>
+    <text x="98" y="195" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c0392b">路線 2：Claude Code</text>
+    <text x="98" y="212" text-anchor="middle" font-size="11" fill="#5b6b82">成本尚可但太陽春</text>
+    <text x="98" y="228" text-anchor="middle" font-size="10.5" fill="#5b6b82">質感難搶社群流量</text>
+  </g>
+</svg></div>
+<figcaption>四象限圖（Quadrant）：三種做法實測定位對比，解釋為何多數新手卡死在路線 1 或因路線 2 質感不足而放棄。</figcaption>
+</figure>
 
-<h3>2. 模型上下文協定（MCP）就是一座橋</h3>
-<p>模型上下文協定（MCP）讓 Claude 聊天可以直接呼叫別的平台的工具。這裡是 Higgsfield：Claude 在對話裡下指令，Higgsfield 那邊的模型負責生圖、生影片，你只要在一開始註冊、把連接器設好，花大約 30 秒，之後就不用再打開 Higgsfield 的網站<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=237">03:57</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">MCP 像一座橋</title>
-<desc id="d-lt2">左邊方塊是 Claude 聊天，右邊方塊是 Higgsfield，中間藍色的 MCP 連線雙向傳遞：往右送出生成請求，往左傳回圖片與影片。</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<h2>可套用的方法論／框架</h2>
+<p>這支影片的核心是一套<strong>「角色表先行＋MCP 對話導戲（4 步成片流程）」</strong>，可套用到任何 2D 或 3D 卡通短片（不限火柴人）：</p>
+<ol>
+<li><strong>一次性接橋（30 秒設定）：</strong>註冊 Higgsfield 後將 Higgsfield MCP 連到 Claude 聊天視窗，之後全程留在聊天介面操作，不必再手動切換繁雜的網站按鈕 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=249">04:09</a>。</li>
+<li><strong>載入設定與先畫三格角色表：</strong>在 Claude 選擇 Fable 5.2、把費力等級（effort level）調至 High，匯入自訂技能（skill）與簡短劇本，並在簡報明確要求「先畫角色設定圖（character sheet），指定 Gemini Omni Flash 1.2、1080p、強化開場視覺」 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=292">04:52</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=348">05:48</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=457">07:37</a>。</li>
+<li><strong>三點品管與局部換片：</strong>拿到初版後專查三件事——(1) 各場畫風是否統一、(2) 有無多手／變形等 AI 濫作（slop）、(3) 開場第一秒是否交代清楚場景地點；只針對有問題的片段發兩句指令局部重拍再拼回 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=496">08:16</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=522">08:42</a>。</li>
+<li><strong>同套素材無痛升 3D：</strong>確認 2D 故事跑通後，先請 Claude 把同一張 2D 角色表轉成帶體積感與陰影的 3D 角色表，再把 3D 角色表連同原腳本與技能一起丟回去生成完整 3D 版本 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=672">11:12</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=699">11:39</a>。</li>
+</ol>
+<p class="eg"><strong>常見誤區與適用邊界／反例：</strong>第一，別跳過角色設定圖直接生成影片，否則角色外型幾乎必在第二個鏡頭就走樣；第二，1080p 對短影音已足夠，別一開始就開 4K 白燒點數 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=419">06:59</a>。本流程的成立前提是「單一明確主角＋輕鬆幽默的短影音故事（15–60 秒）」，若你的需求是嚴格逐格對嘴、複雜多人武打或電影級寫實光影，仍需回歸專業剪輯軟體或寫實向影片模型，不適合硬套這套一鍵卡通流程。</p>
 
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">MCP 像一座橋</text>
-<rect x="8" y="46" width="104" height="60" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="60" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Claude 聊天</text>
-<text x="60" y="92" text-anchor="middle" font-size="11" fill="#5b6b82">你在這裡下指令</text>
-<rect x="228" y="46" width="104" height="60" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="280" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Higgsfield</text>
-<text x="280" y="92" text-anchor="middle" font-size="11" fill="#5b6b82">生圖、生影片</text>
-<path d="M114 64 H224" stroke="#1d6fb8" stroke-width="2" fill="none" marker-end="url(#ah2)"/>
-<path d="M226 90 H118" stroke="#1d6fb8" stroke-width="2" fill="none" marker-end="url(#ah2)"/>
-<text x="170" y="56" text-anchor="middle" font-size="11" fill="#1d6fb8">MCP：生成請求</text>
-<text x="170" y="108" text-anchor="middle" font-size="11" fill="#1d6fb8">傳回圖片與影片</text>
-<text x="170" y="138" text-anchor="middle" font-size="11" fill="#7a8ba3">只在註冊時開一次網站</text>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 316" role="img">
+  <title>2D 到 3D 動畫跨角色協作泳道圖（Swimlane）</title>
+  <desc>三條泳道呈現創作者、Claude Fable 5.2 與 Higgsfield MCP 之間的交接流程，包含角色設定圖鎖定、抽查局部重拍與無痛升級 3D。</desc>
+  <defs>
+    <marker id="f2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1d6fb8"/>
+    </marker>
+  </defs>
+  <g font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+    <rect x="0" y="0" width="340" height="316" fill="#fff"/>
+    <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">三方協作泳道：2D 成片到 3D 升級</text>
+    <!-- Lane 1: Creator -->
+    <rect x="12" y="38" width="316" height="82" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <rect x="12" y="38" width="64" height="82" rx="6" fill="#e8f2fa" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="44" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">創作者</text>
+    <text x="44" y="92" text-anchor="middle" font-size="10.5" fill="#5b6b82">導演</text>
+    <rect x="86" y="52" width="100" height="54" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.2"/>
+    <text x="136" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">丟腳本＋技能</text>
+    <text x="136" y="92" text-anchor="middle" font-size="10.5" fill="#5b6b82">High 費力等級</text>
+    <rect x="208" y="52" width="108" height="54" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+    <text x="262" y="74" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">審片抓三缺點</text>
+    <text x="262" y="92" text-anchor="middle" font-size="10.5" fill="#2d3142">下兩句局部修改</text>
+    <!-- Lane 2: Claude Fable 5.2 -->
+    <rect x="12" y="128" width="316" height="84" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <rect x="12" y="128" width="64" height="84" rx="6" fill="#e8f2fa" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="44" y="165" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">Claude</text>
+    <text x="44" y="182" text-anchor="middle" font-size="10.5" fill="#5b6b82">Fable 5.2</text>
+    <rect x="86" y="142" width="100" height="56" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.2"/>
+    <text x="136" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">先畫三格角色表</text>
+    <text x="136" y="182" text-anchor="middle" font-size="10.5" fill="#5b6b82">鎖定外觀與分鏡</text>
+    <rect x="208" y="142" width="108" height="56" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.2"/>
+    <text x="262" y="164" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">換片重拼與升級</text>
+    <text x="262" y="182" text-anchor="middle" font-size="10.5" fill="#5b6b82">角色表轉 3D 重生</text>
+    <!-- Lane 3: Higgsfield MCP -->
+    <rect x="12" y="220" width="316" height="82" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <rect x="12" y="220" width="64" height="82" rx="6" fill="#e8f2fa" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="44" y="256" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">Higgsfield</text>
+    <text x="44" y="273" text-anchor="middle" font-size="10.5" fill="#5b6b82">MCP 橋接</text>
+    <rect x="86" y="234" width="230" height="54" rx="6" fill="#fff" stroke="#2d3142" stroke-width="1.2"/>
+    <text x="201" y="256" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">自動呼叫 Gemini Omni Flash 1.2</text>
+    <text x="201" y="274" text-anchor="middle" font-size="10.5" fill="#5b6b82">以 1080p 產出 2D／3D 片段並回傳剪輯</text>
+    <!-- Handoff Arrows -->
+    <line x1="136" y1="106" x2="136" y2="140" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#f2-arr)"/>
+    <line x1="136" y1="198" x2="136" y2="232" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#f2-arr)"/>
+    <line x1="262" y1="234" x2="262" y2="200" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#f2-arr)"/>
+    <path d="M 262 142 L 262 108" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#f2-arr)"/>
+  </g>
+</svg></div>
+<figcaption>泳道圖（Swimlane）：創作者只管劇本與品管，Claude 管分鏡剪輯，Higgsfield MCP 在底層呼叫合適的影片模型。</figcaption>
+</figure>
 
-</svg></div><figcaption>你只跟左邊的 Claude 對話，右邊的生成工作由 MCP 轉過去。</figcaption></figure>
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>核心推導骨架：</strong>前提是動畫短片與卡通說話頭像（talking head）正以極高留存率收割社群流量，且能透過廣告、AI 公司推廣贊助與替品牌代工三路變現 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=42">00:42</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=829">13:49</a> → 推論是只要把製作成本壓到「低月費＋數百點數」、同時把質感從 2D 往上墊高兩成到 3D，單人創作者就能以極低風險批量測試爆款 → 結論是<strong>工具門檻已經歸零，勝負回到選題、開場鉤子與導演審片功力</strong> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=778">12:58</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=853">14:13</a>。</p>
+<ul>
+<li><strong>三種做法實測對照（講者親身實驗）：</strong>路線 1（Claude 連 Blender）做一支短片燒掉 20 萬至 30 萬個 Claude 令牌（token）且匯出慢；路線 2（純 Claude Code）成本尚可但畫面陽春；路線 3（Claude 聊天＋Fable 5.2＋Higgsfield MCP）幾分鐘出片且 2D／3D 皆達標 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=162">02:42</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=197">03:17</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=778">12:58</a>。</li>
+<li><strong>點數帳本實證（片中數據對比）：</strong>生成 15 秒片段時，Gemini Omni Flash 720p 要 33 點、1080p 要 48 點，對照 Seedance 720p 要 105 點、1080p 要 240 點；以達文西應徵矽谷工程師實例計算，2D 完整短片含修改共 336 點，3D 升級版共 290 點，兩版合計約 625 點，搭配每月 20 美元 Claude 訂閱即可完成 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=419">06:59</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=579">09:39</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=768">12:48</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=778">12:58</a>。</li>
+<li><strong>變現與成長經驗（講者親身經歷）：</strong>講者稱過去一年生成數百支 AI 影片、六個月累積破百萬粉絲，並指出三條變現路徑：YouTube Shorts 廣告分潤、AI 公司主動私訊付費推廣合作、替其他創作者與不想花數千美元找工作室的品牌製作高留存動畫 <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=42">00:42</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=629">10:29</a> <a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=829">13:49</a>。</li>
+</ul>
+<p class="note">〔譯者補充〕原片口白與畫面出現的「Fable 5.2」「Gemini Omni Flash 1.2」「Seedance 2.5」等版本號皆依原片實錄保留；各家平台點數費率與模型命名會隨版本變動，實作前請以當下後台實際計價為準。</p>
 
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" role="img">
+  <title>15 秒影片生成點數成本橫條圖（Bar chart）</title>
+  <desc>比較 Gemini Omni Flash 與 Seedance 2.5 在 720p 與 1080p 下生成 15 秒片段的點數花費：Gemini Omni Flash 1080p 僅 48 點，是 Seedance 1080p 240 點的五分之一。</desc>
+  <g font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+    <rect x="0" y="0" width="340" height="248" fill="#fff"/>
+    <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">15 秒片段點數實測：挑對畫筆省 5 倍</text>
+    <!-- Grid baseline x=116, max bar width=176 (240 credits -> 176px, scale 0.733px/credit) -->
+    <line x1="116" y1="42" x2="116" y2="186" stroke="#c5d0dc" stroke-width="1.2"/>
+    <!-- Row 1: Omni Flash 720p = 33 -->
+    <text x="108" y="62" text-anchor="end" font-size="11.5" fill="#2d3142">Omni Flash 720p</text>
+    <rect x="116" y="48" width="24" height="20" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+    <text x="148" y="62" font-size="11.5" font-weight="700" fill="#2e7d32">33 點</text>
+    <!-- Row 2: Omni Flash 1080p = 48 (Recommended) -->
+    <text x="108" y="96" text-anchor="end" font-size="11.5" font-weight="700" fill="#1d6fb8">Omni Flash 1080p</text>
+    <rect x="116" y="82" width="35" height="20" rx="4" fill="#1d6fb8"/>
+    <text x="159" y="96" font-size="11.5" font-weight="700" fill="#1d6fb8">48 點（實測採用）</text>
+    <!-- Row 3: Seedance 720p = 105 -->
+    <text x="108" y="130" text-anchor="end" font-size="11.5" fill="#5b6b82">Seedance 720p</text>
+    <rect x="116" y="116" width="77" height="20" rx="4" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="201" y="130" font-size="11.5" fill="#5b6b82">105 點</text>
+    <!-- Row 4: Seedance 1080p = 240 -->
+    <text x="108" y="164" text-anchor="end" font-size="11.5" fill="#c0392b">Seedance 1080p</text>
+    <rect x="116" y="150" width="176" height="20" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+    <text x="298" y="164" font-size="11.5" font-weight="700" fill="#c0392b">240 點</text>
+    <!-- Summary box -->
+    <rect x="16" y="196" width="308" height="38" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="170" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">全流程總帳：2D（336 點）＋3D（290 點）≈ 625 點</text>
+    <text x="170" y="228" text-anchor="middle" font-size="10.5" fill="#5b6b82">搭配每月 20 美元 Claude 方案即可跑完兩版成片</text>
+  </g>
+</svg></div>
+<figcaption>橫條圖（Bar chart）：每 15 秒生成點數實測對比，同一支 1080p 卡通短片選對模型可省下 80% 點數。</figcaption>
+</figure>
 
-<h3>3. 先定角色，再依序生成場景</h3>
-<p>她給 Claude 的第一份簡報很短：腳本給你，用 Gemini Omni Flash 1.2、1080p，依序生成每個場景，<strong>先做火柴人風格的角色設定圖（character sheet）</strong>，並確保開頭特別抓人<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=348">05:48</a>。角色設定圖（character sheet）就是同一個角色的正面、全身、側面三格圖，後面每個場景都照它畫，角色才不會一下長一個樣<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=457">07:37</a>。規則、版面結構和剪輯說明，她都事先寫進自訂技能（skill）檔，所以簡報不必寫長<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=314">05:14</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 236" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">一支短片的生成流程</title>
-<desc id="d-lt3">由上往下五步：腳本加技能檔、角色設定圖、依序生成場景、組裝成片、你看完給回饋；最後一步以虛線回到生成場景，表示修改的回圈。角色設定圖以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="228" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<h2>原文金句</h2>
+<p class="note">原片為簡體中文口白與字幕（已轉台灣繁體用語），無另行確認之英文逐字稿，以下僅列繁體中文原話。</p>
+<blockquote>「沒有哪個模型是萬能的最佳選擇，你得看工作挑合適的畫筆。」<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=382">06:22</a></blockquote>
+<p class="note">適合引用：團隊爭論哪家 AI 模型最強、或盲目全套開最貴模型燒預算時。</p>
 
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">一支短片的生成流程</text>
-<rect x="70" y="34" width="200" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="170" y="54" text-anchor="middle" font-size="12" fill="#2d3142">腳本＋自訂技能檔</text>
-<rect x="70" y="76" width="200" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">先做角色設定圖</text>
-<rect x="70" y="118" width="200" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="170" y="138" text-anchor="middle" font-size="12" fill="#2d3142">依序生成每個場景</text>
-<rect x="70" y="160" width="200" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="170" y="180" text-anchor="middle" font-size="12" fill="#2d3142">配旁白、組裝成片</text>
-<rect x="70" y="202" width="200" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="222" text-anchor="middle" font-size="12" fill="#2d3142">你看完、給具體回饋</text>
-<path d="M170 64 V74" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
-<path d="M170 106 V116" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
-<path d="M170 148 V158" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
-<path d="M170 190 V200" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
-<path d="M270 217 H300 V133 H274" stroke="#1d6fb8" stroke-dasharray="4 3" fill="none" marker-end="url(#ah3)"/>
-<text x="304" y="178" font-size="11" fill="#1d6fb8">修改</text>
+<blockquote>「一旦某種形式被演算法證明能爆紅，你根本沒必要重新發明輪子，只要把這個點子升級個兩成，就沒有人會在滑影片時滑過你的作品。」<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=629">10:29</a></blockquote>
+<p class="note">適合引用：規劃內容差異化策略，猶豫該硬想全新賽道還是把既有爆款升級質感時。</p>
 
-</svg></div><figcaption>角色設定圖是全片的錨點；不滿意就用回饋回到生成那一步。</figcaption></figure>
-
-
-<h3>4. 沒有萬能模型，選對的那支能省很多點數</h3>
-<p>講者平常用 Seedance 2.5 做寫實廣告，但測過幾個模型後，她認為 Gemini Omni Flash 最適合扁平 2D 火柴人<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=382">06:22</a>。在 Higgsfield 上同樣生成 15 秒，Gemini Omni Flash 的 1080p 約 48 點數（credits）、720p 約 33；Seedance 要 240 和 105<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=425">07:05</a>。她的比喻是「看工作挑畫筆」。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">15 秒片段的點數</title>
-<desc id="d-lt4">長條圖比較 Higgsfield 上生成 15 秒片段所需點數：Gemini Omni Flash 1080p 48、720p 33，以藍色強調；Seedance 1080p 240、720p 105。</desc>
-<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">15 秒片段要幾點？</text>
-<text x="8" y="50" font-size="11" fill="#2d3142">Omni 1080p</text>
-<rect x="84" y="38" width="40" height="18" rx="3" fill="#1d6fb8"/>
-<text x="130" y="51" font-size="11" fill="#1d6fb8">48</text>
-<text x="8" y="80" font-size="11" fill="#2d3142">Omni 720p</text>
-<rect x="84" y="68" width="28" height="18" rx="3" fill="#1d6fb8"/>
-<text x="118" y="81" font-size="11" fill="#1d6fb8">33</text>
-<text x="8" y="120" font-size="11" fill="#2d3142">Seedance 1080p</text>
-<rect x="100" y="108" width="200" height="18" rx="3" fill="#c5d0dc"/>
-<text x="306" y="121" font-size="11" fill="#5b6b82">240</text>
-<text x="8" y="150" font-size="11" fill="#2d3142">Seedance 720p</text>
-<rect x="100" y="138" width="88" height="18" rx="3" fill="#c5d0dc"/>
-<text x="194" y="151" font-size="11" fill="#5b6b82">105</text>
-<text x="170" y="184" text-anchor="middle" font-size="11" fill="#7a8ba3">1080p 約差 5 倍</text>
-
-</svg></div><figcaption>數字為講者在 Higgsfield 畫面上展示的點數，畫面按鈕實際顯示 48.75 與 33.75。</figcaption></figure>
-
-
-<h3>5. 不滿意就指出具體問題，不必重來</h3>
-<p>第一版她挑出三個問題：場景之間畫風會變、AI 濫作（slop）沒檢查好（合照時角色多了第三隻手）、開場看不出人在矽谷<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=496">08:16</a>。她只發了兩句話把三點講清楚，Claude 就換掉有問題的片段、重新剪好交回<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=522">08:42</a>。</p>
-<p class="eg">例子：與其說「再做好一點」，不如像她這樣寫：「每次生成風格都在變，請鎖定角色設定圖的扁平 2D 風格；合照那一幕多了一隻手；開頭要一看就知道是矽谷。」越具體，改得越準。</p>
-
-<h3>6. 爆款格式不用重新發明，升級兩成就好</h3>
-<p>她的心得是：某種格式被演算法證明會紅，就沿用它，再把點子升級個兩成，讓人滑影片時停下來<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=642">10:42</a>。大家都做 2D 火柴人，她就用同一個故事做 3D 版：先讓 Claude 把 2D 角色設定圖（character sheet）重生成 3D，再把 3D 角色表、腳本和技能（skill）放一起，一句話要它做完整的 3D 影片<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=681">11:21</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 168" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">2D 升級到 3D 的花費</title>
-<desc id="d-lt5">兩個方塊：第一步 2D 短片 336 點，第二步 3D 短片 290 點，中間以加號相連，下方藍色總計約 625 點。</desc>
-<rect x="4" y="4" width="332" height="160" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">兩支短片的點數</text>
-<rect x="18" y="38" width="128" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="82" y="62" text-anchor="middle" font-size="12" fill="#2d3142">第一步 2D 短片</text>
-<text x="82" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">336 點</text>
-<text x="170" y="76" text-anchor="middle" font-size="16" fill="#5b6b82">＋</text>
-<rect x="194" y="38" width="128" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="258" y="62" text-anchor="middle" font-size="12" fill="#2d3142">第二步 3D 短片</text>
-<text x="258" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">290 點</text>
-<rect x="70" y="116" width="200" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="140" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">合計約 625 點</text>
-
-</svg></div><figcaption>口白說總共大約 625 點；畫面總計寫 626（336＋290）。</figcaption></figure>
-
-
-<h3>7. AI 是畫筆，你還是導演</h3>
-<p>有人以為 AI 能從頭做完整影片，創作者就不重要了；講者認為剛好相反，AI 只是一支數位畫筆，故事、角色、哪裡要改，還是由你決定<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=721">12:01</a>。這支影片裡真正的人工作業，就是寫腳本、挑出三個問題、決定升級成 3D。</p>
-
-<h3>8. 三種變現方式</h3>
-<p>講者提到的收入來源有三種：YouTube Shorts 廣告收入、AI 公司找這類創作者付費推廣，以及替其他創作者和品牌代做這種高留存率（high retention）短片<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=50">00:50</a><a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=829">13:49</a>。這些是她的說法，片中沒有給實際收入的證明。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt6 d-lt6">
-<title id="t-lt6">三種變現方式</title>
-<desc id="d-lt6">三個並排方塊：Shorts 廣告收入、AI 公司贊助、代做短片給創作者與品牌，都來自同一套動畫流程。</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<defs><marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">同一套流程，三種收入</text>
-<rect x="100" y="32" width="140" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">動畫短片流程</text>
-<path d="M170 60 V72 H55 V84" stroke="#7a8ba3" fill="none" marker-end="url(#ah6)"/>
-<path d="M170 60 V84" stroke="#7a8ba3" fill="none" marker-end="url(#ah6)"/>
-<path d="M170 60 V72 H285 V84" stroke="#7a8ba3" fill="none" marker-end="url(#ah6)"/>
-<rect x="6" y="88" width="98" height="50" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="55" y="109" text-anchor="middle" font-size="12" fill="#2d3142">Shorts</text>
-<text x="55" y="127" text-anchor="middle" font-size="12" fill="#2d3142">廣告收入</text>
-<rect x="121" y="88" width="98" height="50" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="170" y="109" text-anchor="middle" font-size="12" fill="#2d3142">AI 公司</text>
-<text x="170" y="127" text-anchor="middle" font-size="12" fill="#2d3142">付費推廣</text>
-<rect x="236" y="88" width="98" height="50" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="285" y="109" text-anchor="middle" font-size="12" fill="#2d3142">代做短片</text>
-<text x="285" y="127" text-anchor="middle" font-size="12" fill="#2d3142">給創作者品牌</text>
-
-</svg></div><figcaption>同一套流程，三條收入來源（講者說法）。</figcaption></figure>
-
+<blockquote>「他們一聽 Claude 能從頭做出完整影片，就覺得創作者已經不重要了。其實完全相反。沒錯，它只是一支數位畫筆而已，你仍然是說了算的導演。」<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=721">12:01</a></blockquote>
+<p class="note">適合引用：回應「AI 一鍵出片會讓創作者失去價值」的質疑，強調品管與敘事判斷的不可替代性。</p>
 
 <h2>怎麼開始</h2>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 236" role="img">
+  <title>首支動畫短片三欄看板（Kanban）</title>
+  <desc>以準備設定、2D 初版驗片、3D 升級發布三個看板欄位控管製作狀態，每欄一次專注處理一支短片避免半途而廢。</desc>
+  <g font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+    <rect x="0" y="0" width="340" height="236" fill="#fff"/>
+    <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">首支短片製作看板（單片 WIP＝1）</text>
+    <!-- Col 1 -->
+    <rect x="12" y="38" width="100" height="184" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <rect x="12" y="38" width="100" height="26" rx="6" fill="#e8f2fa" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="62" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">1. 準備設定</text>
+    <rect x="20" y="74" width="84" height="58" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.1"/>
+    <text x="62" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">接 MCP 橋接</text>
+    <text x="62" y="110" text-anchor="middle" font-size="10.5" fill="#5b6b82">30 秒連完</text>
+    <text x="62" y="124" text-anchor="middle" font-size="10.5" fill="#5b6b82">不必開網頁</text>
+    <rect x="20" y="142" width="84" height="68" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.1"/>
+    <text x="62" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">寫 1 段腳本</text>
+    <text x="62" y="178" text-anchor="middle" font-size="10.5" fill="#5b6b82">切 Fable 5.2</text>
+    <text x="62" y="194" text-anchor="middle" font-size="10.5" fill="#5b6b82">開 High 等級</text>
+    <!-- Col 2 -->
+    <rect x="120" y="38" width="100" height="184" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+    <rect x="120" y="38" width="100" height="26" rx="6" fill="#1d6fb8"/>
+    <text x="170" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">2. 2D 驗片</text>
+    <rect x="128" y="74" width="84" height="58" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.1"/>
+    <text x="170" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">先出角色表</text>
+    <text x="170" y="110" text-anchor="middle" font-size="10.5" fill="#5b6b82">三格鎖外觀</text>
+    <text x="170" y="124" text-anchor="middle" font-size="10.5" fill="#5b6b82">再跑 1080p</text>
+    <rect x="128" y="142" width="84" height="68" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.1"/>
+    <text x="170" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">三項品管</text>
+    <text x="170" y="178" text-anchor="middle" font-size="10.5" fill="#5b6b82">畫風／多手</text>
+    <text x="170" y="194" text-anchor="middle" font-size="10.5" fill="#5b6b82">開場背景感</text>
+    <!-- Col 3 -->
+    <rect x="228" y="38" width="100" height="184" rx="6" fill="#f7fafc" stroke="#2e7d32" stroke-width="1.2"/>
+    <rect x="228" y="38" width="100" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+    <text x="278" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">3. 3D 升級</text>
+    <rect x="236" y="74" width="84" height="58" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1.1"/>
+    <text x="278" y="94" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">角色表轉 3D</text>
+    <text x="278" y="110" text-anchor="middle" font-size="10.5" fill="#5b6b82">保留比例</text>
+    <text x="278" y="124" text-anchor="middle" font-size="10.5" fill="#5b6b82">加體積陰影</text>
+    <rect x="236" y="142" width="84" height="68" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1.1"/>
+    <text x="278" y="162" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">發布測流量</text>
+    <text x="278" y="178" text-anchor="middle" font-size="10.5" fill="#5b6b82">比較 2D/3D</text>
+    <text x="278" y="194" text-anchor="middle" font-size="10.5" fill="#5b6b82">累積作品集</text>
+  </g>
+</svg></div>
+<figcaption>看板圖（Kanban）：一次只推進一支短片（WIP＝1），把 2D 驗片與 3D 升級切成清楚的驗收關卡。</figcaption>
+</figure>
+
 <ol>
-<li>先寫一個三五句的搞笑小故事，像片中「達文西去矽谷應徵工程師」那樣，有一個鮮明的角色和反差場景<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=327">05:27</a>。</li>
-<li>決定角色長相，先只做一張正面、全身、側面的角色設定圖（character sheet），確認滿意再往下做。</li>
-<li>把你在意的規則（畫風、版面、剪輯節奏、字幕）寫成一份固定的說明，當成自己的技能（skill）檔，之後每次都附上。</li>
-<li>生成前先比較模型的點數（credits），用 720p 或短片段試跑，滿意再出 1080p<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=425">07:05</a>。</li>
-<li>看完第一版，把問題寫成具體的幾點交回去修改，而不是整支重做<a class="tc" href="https://www.bilibili.com/video/BV1C8s26vEJ8?t=525">08:45</a>。</li>
+<li><strong>今天 10 分鐘最小動作：寫出 1 段 3 句話反差短劇本，並複製「角色表先行」簡報模板</strong><br>
+挑一個「歷史人物／日常角色＋現代荒謬場景」的反差題材（例如達文西到矽谷面試），直接套用這段起步簡報：<br>
+<code>我把腳本給你，請幫我生成並剪輯成一支 1080p 動畫短片。步驟一：先畫一張三格角色設定圖（正面、全身、側面），鎖定外觀細節等我確認；步驟二：用卡通表現佳且低點數的影片模型逐場生成，確保開場前 3 秒一眼就看得出故事背景與衝突。</code><br>
+<em>驗收標準：</em>完成 1 份 3 句話劇本，並產出第 1 張三格外觀一致的角色設定圖。</li>
+<li><strong>這週放進流程的一步：跑完 2D 初版並用「三點驗片檢查表」局部換片</strong><br>
+拿到第一版 2D 成片後不要急著重做，逐條打勾檢查，有打叉的鏡頭才用兩句話要求局部替換：<br>
+<code>[ ] 全部鏡頭的畫風與角色比例都跟角色設定圖一致嗎？</code><br>
+<code>[ ] 有沒有多長手指、肢體錯位或穿模等 AI 濫作（slop）？</code><br>
+<code>[ ] 開場第 1 個鏡頭不用看字幕就認得出地點與情境嗎？</code><br>
+<em>驗收標準：</em>完成至少 1 輪局部修片，拿到三項皆過關的 2D 定稿。</li>
+<li><strong>下週進階一步：把同一張角色表升級成 3D 版並發布 A/B 測試</strong><br>
+將過關的 2D 角色表轉成保留原比例、加入體積感與陰影的 3D 角色表，用完全相同的腳本產出 3D 版；把 2D 與 3D 版本發到短影音平台，在留言區直接問觀眾更喜歡哪一版，用真實留存率與互動決定後續頻道主力風格。<br>
+<em>驗收標準：</em>兩版影片皆上線，記錄各自的點數花費與前 3 秒留存率作為下一支影片的基準。</li>
 </ol>
 
 </div>
+
 <footer>繁體中文翻譯，僅供個人閱讀。原片：AI技能师vanch〈【實測】單月千萬播放！用 Claude+Fable 5.2 全流程製作爆款動畫短片〉（Bilibili）。</footer>
 </main></body></html>

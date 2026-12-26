@@ -317,201 +317,252 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
-<p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">Matt Pocock 把自己替影片剪輯工具加一個新功能（讓他直接在縮圖上畫圖解）的完整過程拍了下來，全程約 69 分鐘，最後產出約 21,000 行程式碼。他的做法不是丟一句話給 AI 代理就等結果，而是分成幾個階段：先讓 AI 代理不斷追問（grilling）他、把要做的東西和用語弄清楚，再做原型（prototype）、寫規格、拆工單（ticket），接著放手讓 AI 代理離線實作，最後自己做人工審查（human review），並用回顧把審查發現的問題變成讓下一次更好的規則。</p>
+<p class="lead">Matt Pocock 全程錄下自己用 <code>mattpocock/skills</code> 替影片剪輯工具新增「縮圖圖解」功能的 69 分鐘實戰，最終交付約 21,000 行程式碼。他不靠一句提示詞碰運氣，而是把人類精力集中在最前端的「對齊」（不斷追問、統一術語、寫下決策紀錄、做多版原型）與最尾端的「把關」（分層審查、跑回顧改進規則），中間實作完全放手讓 AI 代理離線（AFK）平行完成。</p>
 
 <h2>為什麼值得學</h2>
-<p>很多人用 AI 時卡在同一件事：自己也說不清楚要什麼，結果 AI 做出一堆「差不多但不對」的東西。這支影片示範的是，把力氣花在最前面的「對齊」和最後面的「把關」，中間讓 AI 代理去做<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=4110">1:08:30</a>。你不需要會寫程式也能用這個思路：先把問題講清楚、先統一用語、先看幾個草稿再決定、做完回頭檢討。講者特別說明，這是他的個人軟體，片中審查得那麼嚴，是假裝它是上線系統來示範<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3017">50:17</a>。</p>
+<p>多數人用 AI 寫程式或做專案，最常卡在「自己也沒想清楚要什麼」，結果 AI 產出一堆看似完整卻偏題的半成品。這支影片把「人類該出在哪裡力氣」示範得非常清楚：前期用對話把模糊決策收窄到幾乎零，後期把審查意見沉澱成可重複執行的系統規則 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=4110">1:08:30</a>。即使你不寫程式，這套「先講原因、統一詞彙、先看多版草稿、事後系統檢討」的節奏一樣能直接套用。講者也先說明，本片是他的個人專案，片中刻意以正式上線系統的標準示範嚴格審查 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3017">50:17</a>。</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 告訴 AI「為什麼」，不要只說「做什麼」</h3>
-<p>講者下提示詞（prompt）時，花很多心思描述「想解決什麼問題」，而不是指定怎麼做。他的觀察是：給了「為什麼」，AI 代理會有餘裕自己想出解法、甚至和你討論解法；只丟「我要做 X、Y、Z」，它多半給不出什麼有創意的答案<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=336">05:36</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 140" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">為什麼與做什麼</title>
-<desc id="d-lt1">左右兩個方框對照。左邊「只說做什麼」：我要 X、Y、Z，AI 代理照做，沒什麼新意。右邊「先說為什麼」：描述問題與困擾，AI 代理想解法、也能和你討論。右邊以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="132" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>1. 給 AI 代理「為什麼」，不要急著指定「做什麼」</h3>
+<p>講者下提示詞（prompt）時，花最多心思描述想解決的問題與背景原因，而不是直接開出實作步驟。給了「為什麼」，AI 代理才有餘裕提出有創意的解法並與你討論；如果一開始只丟「我要做 X、Y、Z」，它往往只會機械式照做，給不出好主意 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=336">05:36</a>。接著他呼叫 <code>grill-with-docs</code> skill，讓 AI 代理像熟悉程式碼庫（codebase）的同事般不斷追問（grilling），一次只問一題，隨時可喊停，主導權始終在人身上 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=371">06:11</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=951">15:51</a>。</p>
+<p class="eg"><strong>傳統下指令做法 vs 講者追問做法與代價：</strong>傳統做法一口氣寫長規格或直接叫 AI 動手，看似省時間，實作完卻常因隱含假設沒對齊而整批打掉重來；講者先花前半段接受 AI 追問、寫術語表（glossary）與做原型（prototype），代價是前期溝通時間拉長，換來的是進入實作後幾乎零返工、可放心離線執行 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2729">45:29</a>。</p>
+</div>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">兩種開口方式</text>
-<rect x="8" y="36" width="156" height="86" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">只說「做什麼」</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="80" text-anchor="middle" font-size="11" fill="#5b6b82">我要 X、Y、Z</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="98" text-anchor="middle" font-size="11" fill="#5b6b82">AI 代理照做</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="114" text-anchor="middle" font-size="11" fill="#7a8ba3">答案少有新意</text>
-<rect x="176" y="36" width="156" height="86" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">先說「為什麼」</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="80" text-anchor="middle" font-size="11" fill="#2d3142">描述問題與困擾</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="98" text-anchor="middle" font-size="11" fill="#2d3142">AI 代理想解法</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="114" text-anchor="middle" font-size="11" fill="#5b6b82">還能和你討論</text>
+<div class="pt">
+<h3>2. 名字決定資料結構，決策紀錄守住「柴斯特頓圍籬」，多版原型回答「手感」</h3>
+<p>專案裡反覆出現的概念必須先在術語表（glossary）定死，因為詞彙會直接變成資料表與模組名稱；遇到新概念就列出候選詞，用情境句子測試是否順口、會不會和既有詞撞名 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=624">10:24</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1371">22:51</a>。只記「現在長怎樣」還不夠，還得用架構決策紀錄（ADR）寫下「當初為什麼這樣決定」，才不會讓後來的自己或 AI 代理隨手拆掉「柴斯特頓圍籬（Chesterton's fence）」 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=976">16:16</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1011">16:51</a>。至於用起來順不順這種聊不出來的問題，則一次讓 AI 產出三個原型（prototype）變體親手試用——看見「不喜歡的版本」往往比喜歡的版本更能精準校準需求 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1995">33:15</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2201">36:41</a>。</p>
+</div>
 
-</svg></div><figcaption>講者的提示詞習慣：多講問題與原因，少指定做法。</figcaption></figure>
+<div class="pt">
+<h3>3. 脈絡（context）的「智能區與笨區」，如今更是成本與最佳化問題</h3>
+<p>講者引述 Dex Horthy 的說法：早期模型（如 Sonnet 3.5 約 8 萬、前幾代約 12–15 萬詞元 token）脈絡一長就容易進入「笨區」產生幻覺（hallucination） <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2417">40:17</a>。但對新一代模型而言，維持短脈絡（context）已不只是防幻覺，更是成本與效率問題：塞到 75 萬詞元（token）時，只要快取過期就要整段重算計費，非常昂貴；因此遇到棘手問題，講者寧可另開一個脈絡乾淨的子 AI 代理（subagent），或先壓縮（compact）再進實作 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2412">40:12</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2478">41:18</a>。</p>
+</div>
 
+<div class="pt">
+<h3>4. 人工審查（human review）不只審程式碼，更是調校「產出程式碼的系統」</h3>
+<p>Matt 強調你不必每一行都親眼細看；他審查時真正盯緊的，是「哪些不喜歡的模式反覆出現」，並把這些發現轉成自動化的程式碼檢查規則（lint rule）或更新進 skill，從源頭改善 AI 代理運作的環境 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3166">52:46</a>。對齊（grilling）與回顧（retro），正是人類和整套自動化系統互動最有價值的兩個支點 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=4110">1:08:30</a>。</p>
+</div>
 
-<h3>2. 讓 AI 代理不斷追問（grilling）你，直到雙方對齊再動手</h3>
-<p>這支影片的第一個主角是 <code>grill-with-docs</code> skill（技能）。你先用語音把問題倒出來，AI 代理回你一批問題，你一題一題回答；回答的同時，它還會派子 AI 代理（subagent）去查資料、做原型（prototype）。講者的比喻是：像和一位很了解程式碼庫（codebase）的同事做「橡皮鴨除錯」，講著講著，在寫任何程式碼前就走到更具體的解法<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=371">06:11</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1234">20:34</a>。如果你只想專心談一件事，可以要它「一次只問一個問題」；覺得聊夠了，隨時可以喊停，主導權在你，不在 AI 代理<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=951">15:51</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=869">14:29</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 236" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">不斷追問的循環</title>
-<desc id="d-lt2">由上而下四個方框：你說出問題、AI 代理追問、你回答並提出想法、雙方對齊後才開始做。「你回答」那一格右側有虛線箭頭繞回第二格，表示對齊前會一直循環。最後一格以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="228" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" role="img" aria-labelledby="mp-f1-t mp-f1-d">
+<title id="mp-f1-t">決策空間收斂漏斗：從模糊構想到離線零發揮實作</title>
+<desc id="mp-f1-d">五層倒梯形漏斗圖，展示如何依序透過說明原因、不斷追問與術語表、多版原型定型、規格與工單，把 AI 代理的決策空間一路收窄到最小，再放手離線實作。</desc>
+<rect x="0" y="0" width="340" height="318" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">把決策空間收窄到最小，再放手離線實作</text>
+<text x="170" y="38" text-anchor="middle" font-size="11" fill="#5b6b82">給 AI 的選項越少，實作選到壞解法的機率越低</text>
+<polygon points="18,52 322,52 304,96 36,96" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="170" y="71" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">1. 起點：只講「為什麼」</text>
+<text x="170" y="87" text-anchor="middle" font-size="11" fill="#5b6b82">保留解法空間，避免先入為主</text>
+<polygon points="36,102 304,102 286,146 54,146" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="170" y="121" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">2. 追問 ＋ Glossary ＋ ADR</text>
+<text x="170" y="137" text-anchor="middle" font-size="11" fill="#5b6b82">定死名詞與歷史決策理由</text>
+<polygon points="54,152 286,152 268,196 72,196" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="170" y="171" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">3. 多版原型（Prototype）</text>
+<text x="170" y="187" text-anchor="middle" font-size="11" fill="#5b6b82">親手試用刪掉不要的，定死體驗</text>
+<polygon points="62,202 278,202 262,246 78,246" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="170" y="221" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">4. 規格 47 故事 ＋ 9 工單</text>
+<text x="170" y="237" text-anchor="middle" font-size="11" fill="#2d3142">界定各子代理明確邊界</text>
+<polygon points="78,252 262,252 246,298 94,298" fill="#1d6fb8" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="170" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">5. 離線實作（AFK）</text>
+<text x="170" y="288" text-anchor="middle" font-size="11" fill="#e8f2fa">決策空間≈0，平行跑完</text>
+</svg>
+</div>
+<figcaption>圖 1（漏斗圖 Funnel）：前期逐層收窄需求、術語與互動細節，到第 5 層離線實作時幾乎不留自由發揮空間。</figcaption>
+</figure>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">追問的循環</text>
-<rect x="8" y="36" width="250" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="56" font-size="12" fill="#2d3142">① 你用語音說出問題</text>
-<rect x="8" y="78" width="250" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="98" font-size="12" fill="#2d3142">② AI 代理丟出一批追問</text>
-<rect x="8" y="120" width="250" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="140" font-size="12" fill="#2d3142">③ 你回答，順便釐清想法</text>
-<rect x="8" y="162" width="250" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="182" font-size="12" font-weight="700" fill="#1d6fb8">④ 雙方對齊，才開始做</text>
-<path d="M133 66 V78" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah2)"/>
-<path d="M133 108 V120" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah2)"/>
-<path d="M133 150 V162" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah2)"/>
-<path d="M258 135 H288 V93 H260" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#ah2)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="313" y="106" text-anchor="middle" font-size="11" fill="#5b6b82">還沒對齊</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="313" y="120" text-anchor="middle" font-size="11" fill="#5b6b82">就再問</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="216" text-anchor="middle" font-size="11" fill="#7a8ba3">Q1、Q2…一題題往下，講者全程主導</text>
+<h2>可套用的方法論／框架</h2>
+<p>Matt 示範的是一套<strong>「前後夾擊、中間離線（AFK）」的六階段開發迴圈</strong>，再搭配<strong>「雙向門／單向門」PR 分層審查規則</strong>：</p>
 
-</svg></div><figcaption>追問是來回的對話；你覺得夠了，或雙方對齊了，才進入下一步。</figcaption></figure>
+<ol>
+<li><strong>對齊（<code>grill-with-docs</code>）：</strong>用語音把問題倒出來，讓 AI 代理逐題追問，同時派子代理（subagent）查檔案、比對 <code>glossary</code> 與 <code>ADR</code> <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=371">06:11</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1234">20:34</a>。</li>
+<li><strong>原型（Prototype）：</strong>針對互動與視覺體驗，請 AI 一次做多個變體（本片為 A／B／C 三版），親手操作並明確指出喜歡與討厭的點，把產品長相鎖死 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1995">33:15</a>。</li>
+<li><strong>規格與拆票（<code>/to-spec</code>）：</strong>把討論整理成「目的地文件」（本片約 47 則使用者故事），再拆成可平行執行的工單（ticket，本片 9 張） <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2577">42:57</a>。</li>
+<li><strong>離線實作（<code>/implement-spec</code>）：</strong>先把長對話壓縮（compact）保留關鍵脈絡，啟動平行實作（約 45–60 分鐘），人類直接離開電腦 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2837">47:17</a>。</li>
+<li><strong>分層審查（Stacked Diffs ＋ 雙向門／單向門）：</strong>21,000 行大 PR 沒辦法直接審，請 AI 拆成堆疊式差異（stacked diffs），用功能旗標（feature flag）先藏起來：可隨時還原的「雙向門（two-way door）」快速過，動到資料、外部服務或資安邊界的「單向門（one-way door）」放在最後逐行親審 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2923">48:43</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2968">49:28</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3426">57:06</a>。</li>
+<li><strong>系統回顧（<code>/retro</code>）：</strong>合併後讓 AI 代理讀取全部 30 多份工作階段（session）紀錄與審查留言，整理出排序改進清單，把問題寫回程式碼檢查規則（lint rule）與 skills 儲存庫 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3513">58:33</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3738">1:02:18</a>。</li>
+</ol>
 
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 310" role="img" aria-labelledby="mp-f2-t mp-f2-d">
+<title id="mp-f2-t">六階段開發與 /retro 強化迴圈圖</title>
+<desc id="mp-f2-d">六站順時針循環圖，中央為專案脈絡庫（Glossary、ADR、Lint、Skills），第六站 /retro 透過虛線把審查教訓寫回中央脈絡庫，強化下一輪追問與實作。</desc>
+<defs>
+<marker id="mp-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#1d6fb8"/></marker>
+<marker id="mp-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9 Z" fill="#5b6b82"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="310" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">六階段開發與 /retro 系統強化迴圈</text>
+<!-- Center hub -->
+<rect x="108" y="128" width="124" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">專案脈絡庫</text>
+<text x="170" y="167" text-anchor="middle" font-size="11" fill="#2d3142">Glossary · ADR</text>
+<text x="170" y="180" text-anchor="middle" font-size="11" fill="#2d3142">Lint · Skills</text>
+<!-- 6 stations -->
+<!-- 1 Top-Left -->
+<rect x="16" y="42" width="136" height="44" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="84" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">1. 不斷追問</text>
+<text x="84" y="77" text-anchor="middle" font-size="11" fill="#5b6b82">grill-with-docs</text>
+<!-- 2 Top-Right -->
+<rect x="188" y="42" width="136" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="256" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">2. 多版原型</text>
+<text x="256" y="77" text-anchor="middle" font-size="11" fill="#5b6b82">A/B/C 試用定型</text>
+<!-- 3 Mid-Right -->
+<rect x="242" y="132" width="88" height="50" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="286" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">3. 寫規格</text>
+<text x="286" y="170" text-anchor="middle" font-size="11" fill="#5b6b82">拆 9 工單</text>
+<!-- 4 Bottom-Right -->
+<rect x="188" y="226" width="136" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="256" y="245" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">4. 離線實作</text>
+<text x="256" y="261" text-anchor="middle" font-size="11" fill="#5b6b82">壓縮後平行跑</text>
+<!-- 5 Bottom-Left -->
+<rect x="16" y="226" width="136" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="84" y="245" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">5. 分層審查</text>
+<text x="84" y="261" text-anchor="middle" font-size="11" fill="#5b6b82">雙向門 → 單向門</text>
+<!-- 6 Mid-Left -->
+<rect x="10" y="132" width="88" height="50" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="54" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">6. /retro</text>
+<text x="54" y="170" text-anchor="middle" font-size="11" fill="#2d3142">沉澱成規則</text>
+<!-- Solid outer ring arrows (right angles) -->
+<path d="M152,64 L186,64" fill="none" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#mp-arr-g)"/>
+<path d="M286,86 L286,130" fill="none" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#mp-arr-g)"/>
+<path d="M286,182 L286,224" fill="none" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#mp-arr-g)"/>
+<path d="M188,248 L154,248" fill="none" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#mp-arr-g)"/>
+<path d="M54,226 L54,184" fill="none" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#mp-arr-g)"/>
+<path d="M54,132 L54,88" fill="none" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#mp-arr-b)"/>
+<!-- Dashed feedback to hub and hub to step 1 -->
+<path d="M98,157 L106,157" fill="none" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#mp-arr-b)"/>
+<path d="M138,128 L138,88" fill="none" stroke="#1d6fb8" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#mp-arr-b)"/>
+<text x="170" y="294" text-anchor="middle" font-size="11" fill="#7a8ba3">虛線：/retro 寫回脈絡庫，讓下一輪追問更準</text>
+</svg>
+</div>
+<figcaption>圖 2（迴圈圖 Loop）：人類主要介入第 1 站（對齊）與第 5–6 站（審查與回顧），透過虛線回饋讓中央脈絡庫越跑越強。</figcaption>
+</figure>
 
-<h3>3. 先把「用語」定清楚：名字決定資料怎麼存</h3>
-<p>講者很在意詞，因為詞會變成資料表和程式模組的名字。他有一份術語表（glossary）檔案，裡面定義這個專案所有主要概念；AI 代理每次都讀它，所以他一句「縮圖的圖解算不算真正的圖解」就能傳達很多內容<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=624">10:24</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=752">12:32</a>。遇到新概念沒名字時，他讓 AI 代理列出幾個候選，再用幾個情境句子比較哪個好說、好懂、會不會和已有的詞撞名；最後選了「縮圖圖解」，因為那是他平常自然會說的詞，而「場景」這個詞在別處已經被用了<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1371">22:51</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1181">19:41</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">從用語到資料模型</title>
-<desc id="d-lt3">左邊候選名稱：圖解快照、縮圖圖解、縮圖場景，其中縮圖圖解以藍色強調；箭頭指向右邊兩個方框：術語表條目、資料表與程式模組。底下一行字：名字定了，資料怎麼存就跟著定。</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<p class="note"><strong>適用邊界／反例：</strong>這套六階段加堆疊審查的流程適用中大型功能或多人維護的正式系統；如果是拋棄式小工具、一次性腳本或低風險個人功能，沒必要為了每個「雙向門」都走完拆票與逐行審查（講者本人也坦言，平時個人專案不會審得這麼細，本片是刻意假裝上線系統來示範） <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3017">50:17</a>。另外，若舊專案主分支早已累積大量與新規範相反的程式碼，單靠寫文件或開審查留言很難扭轉 AI 代理模仿舊程式的慣性，必須搭配自動化 lint 規則強制把關〔譯者補充〕。</p>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">名字定了，結構就跟著定</text>
-<rect x="8" y="34" width="120" height="26" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="68" y="52" text-anchor="middle" font-size="11" fill="#5b6b82">圖解快照（太長）</text>
-<rect x="8" y="66" width="120" height="26" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="68" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">縮圖圖解</text>
-<rect x="8" y="98" width="120" height="26" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="68" y="116" text-anchor="middle" font-size="11" fill="#5b6b82">縮圖場景（撞名）</text>
-<path d="M128 79 H168" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<rect x="172" y="46" width="160" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="252" y="66" text-anchor="middle" font-size="12" fill="#2d3142">術語表條目</text>
-<rect x="172" y="84" width="160" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="252" y="104" text-anchor="middle" font-size="12" fill="#2d3142">資料表與程式模組</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="144" text-anchor="middle" font-size="11" fill="#7a8ba3">候選以情境句子比較後選定</text>
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>核心推導骨架：</strong>AI 代理拿到越多模糊決策權 → 選到壞解法的機率隨之上升 → 因此不能在實作中途邊寫邊猜，必須把人機協作重組成「前端把決策空間縮到趨近零 ＋ 中段離線平行實作 ＋ 後端把審查意見轉為系統規則」，才能穩定交付萬行級功能。</p>
+<ul>
+<li><strong>萬行功能全程實測（講者現場實證）：</strong>69 分鐘影片完整走完從構想到上線，規格寫出約 47 則使用者故事、拆成 9 張工單（ticket），離線實作約 45–60 分鐘產出約 21,000 行程式碼 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2577">42:57</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2837">47:17</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2923">48:43</a>。</li>
+<li><strong>12 則審查留言根因稽核（講者 <code>/retro</code> 實證）：</strong>回顧 skill 掃描 30 多份工作階段（session）紀錄與講者的 12 則審查留言後，抓出同一個根本原因——CVM 書面規範漏寫這些偏好，且主分支既有程式碼裡早已存在「成千上萬處」反面寫法（講者自嘲像「把一艘油輪調頭」），再加上原型（prototype）分支程式碼被直接複製 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3513">58:33</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3587">59:47</a>。</li>
+<li><strong>脈絡長度與成本臨界點（引述 Dex Horthy 經驗 ＋ 講者實測）：</strong>引述 HumanLayer（現 Factory）Dex Horthy 提出的 15 萬詞元（token）「笨區」現象，對照 Sonnet 3.5 約 8 萬、前幾代約 12 萬詞元（token）的衰退點，以及新一代模型放進 75 萬詞元（token）時快取過期重算的昂貴代價 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2417">40:17</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2478">41:18</a>。</li>
+<li><strong>歷史脈絡保全論證（經典文本引述）：</strong>援引「柴斯特頓圍籬（Chesterton's fence）」說明為何程式碼與術語表不夠，必須另存 ADR 記錄決策理由，否則 AI 代理會在下一次追問時誤拆既有設計 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1011">16:51</a>。</li>
+</ul>
 
-</svg></div><figcaption>講者比較三個候選名稱後選定「縮圖圖解」，名稱再變成術語表條目與資料表。</figcaption></figure>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 292" role="img" aria-labelledby="mp-f3-t mp-f3-d">
+<title id="mp-f3-t">魚骨圖：21,000 行 PR 出現 12 則審查留言的根因分析</title>
+<desc id="mp-f3-d">魚骨圖分析 12 則審查留言的四個來源，其中主分支既有程式碼存在成千上萬處反面範例為確認主因（以藍色標示），其餘包含書面規範缺漏、原型程式碼直接複製與未建立自動化檢查規則。</desc>
+<defs>
+<marker id="mp-fb-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="#1d6fb8"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="292" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">/retro 根因魚骨圖：12 則審查留言哪裡來</text>
+<!-- Spine -->
+<line x1="18" y1="152" x2="234" y2="152" stroke="#2d3142" stroke-width="1.6" marker-end="url(#mp-fb-arr)"/>
+<!-- Effect box -->
+<rect x="238" y="120" width="90" height="64" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="283" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">12 則審查</text>
+<text x="283" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">退回留言</text>
+<text x="283" y="174" text-anchor="middle" font-size="11" fill="#2d3142">21,000 行</text>
+<!-- Bone 1 (Top-Left, ROOT CAUSE - accent blue) -->
+<line x1="112" y1="152" x2="72" y2="82" stroke="#1d6fb8" stroke-width="1.6"/>
+<rect x="14" y="40" width="118" height="44" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+<text x="73" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">主分支既有反例</text>
+<text x="73" y="75" text-anchor="middle" font-size="11" fill="#2d3142">成千上萬處舊寫法</text>
+<line x1="92" y1="117" x2="54" y2="117" stroke="#1d6fb8" stroke-width="1"/>
+<text x="50" y="121" text-anchor="end" font-size="11" fill="#1d6fb8">AI 模仿</text>
+<!-- Bone 2 (Top-Right) -->
+<line x1="200" y1="152" x2="168" y2="82" stroke="#5b6b82" stroke-width="1.3"/>
+<rect x="140" y="40" width="118" height="44" rx="4" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="199" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">書面規範缺漏</text>
+<text x="199" y="75" text-anchor="middle" font-size="11" fill="#5b6b82">標準沒寫明偏好</text>
+<line x1="184" y1="117" x2="154" y2="117" stroke="#7a8ba3" stroke-width="1"/>
+<text x="150" y="121" text-anchor="end" font-size="11" fill="#5b6b82">文件相反</text>
+<!-- Bone 3 (Bottom-Left) -->
+<line x1="112" y1="152" x2="72" y2="222" stroke="#5b6b82" stroke-width="1.3"/>
+<rect x="14" y="220" width="118" height="44" rx="4" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="73" y="239" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">原型分支被複製</text>
+<text x="73" y="255" text-anchor="middle" font-size="11" fill="#5b6b82">草稿寫法帶進正式</text>
+<line x1="92" y1="187" x2="54" y2="187" stroke="#7a8ba3" stroke-width="1"/>
+<text x="50" y="191" text-anchor="end" font-size="11" fill="#5b6b82">未先清理</text>
+<!-- Bone 4 (Bottom-Right) -->
+<line x1="200" y1="152" x2="168" y2="222" stroke="#5b6b82" stroke-width="1.3"/>
+<rect x="140" y="220" width="118" height="44" rx="4" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="199" y="239" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">缺自動檢查規則</text>
+<text x="199" y="255" text-anchor="middle" font-size="11" fill="#5b6b82">未設 lint 規則攔截</text>
+<line x1="184" y1="187" x2="154" y2="187" stroke="#7a8ba3" stroke-width="1"/>
+<text x="150" y="191" text-anchor="end" font-size="11" fill="#5b6b82">靠人眼抓</text>
+<text x="170" y="281" text-anchor="middle" font-size="11" fill="#7a8ba3">藍框：確認主因 → 解法為補 lint 與更新 skills</text>
+</svg>
+</div>
+<figcaption>圖 3（魚骨圖 Fishbone）：12 則審查留言並非隨機失誤，而是指向既有程式碼庫慣性與規範缺漏，唯有改環境（lint＋skills）才能根治。</figcaption>
+</figure>
 
+<h2>原文金句</h2>
 
-<h3>4. 「感覺」的問題，用原型（prototype）回答</h3>
-<p>有些問題用想的、用聊的都答不出來，因為關鍵是用起來順不順。講者請 AI 代理一次做出三個版本的原型（prototype），親手試用後直接說：A 版很好，B 版沒有想像中好，分割檢視是垃圾。他還說，看到你不喜歡的版本，常常比看到喜歡的版本更能告訴 AI 代理你真正要什麼<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=791">13:11</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1995">33:15</a>。原型（prototype）階段的目的，是把產品長什麼樣子先定死，之後讓 AI 代理離線做事時，沒有發揮的空間<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2201">36:41</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">三個原型選一個</title>
-<desc id="d-lt4">三個並排方框：A 版臉在畫布內、B 版臉與編輯分開、C 版分割檢視。A 以藍色強調並標示選用；B 標示不如預期；C 標示講者形容為垃圾。底下一行：不喜歡的版本也提供資訊。</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<blockquote>「如果我給它『為什麼』，AI 代理會覺得自己有更多餘裕，能自己去產出解決方案，或是和我討論解決方案；反過來，如果你拿『做什麼』去找它，說『我要做 X、Y、Z』，它往往就想不出什麼有創意的答案。」<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=336">05:36</a></blockquote>
+<p class="note">適合引用：教團隊撰寫 AI 提示詞，或檢討為何 AI 總是只會交出平庸答案時。</p>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">三個原型，試過再選</text>
-<rect x="8" y="34" width="100" height="62" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">A 版</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="74" text-anchor="middle" font-size="11" fill="#1d6fb8">臉在畫布內</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">選這個</text>
-<rect x="120" y="34" width="100" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">B 版</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="74" text-anchor="middle" font-size="11" fill="#5b6b82">不如預期</text>
-<rect x="232" y="34" width="100" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">C 版</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="74" text-anchor="middle" font-size="11" fill="#5b6b82">分割檢視</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="88" text-anchor="middle" font-size="11" fill="#5b6b82">難用</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="122" text-anchor="middle" font-size="11" fill="#5b6b82">不喜歡的版本，也告訴 AI 代理</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="138" text-anchor="middle" font-size="11" fill="#5b6b82">你真正要什麼</text>
+<blockquote>「一旦你要求 AI 代理做決定，它就可能做出糟糕的決定。你給它越多決定、它的決策空間越大，它就越有可能選到糟糕的那個。」<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2729">45:29</a></blockquote>
+<p class="note">適合引用：說明為何規格與工單要切細、不能在需求還模糊時就放手讓 AI 代理自由發揮。</p>
 
-</svg></div><figcaption>講者試用三個原型後選 A，丟掉 B 和 C，並把喜歡與不喜歡的地方一併回饋。</figcaption></figure>
+<blockquote>「我感興趣的不只是程式碼做了什麼，我也對產生這些程式碼的系統感興趣。如果我注意到這段程式碼裡有什麼地方出了問題、或有某個我不喜歡的模式，我想做的就是建立一條程式碼檢查規則（lint rule）之類的，確保它不再發生。」<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3166">52:46</a></blockquote>
+<p class="note">適合引用：推動團隊把人工審查從「逐行改錯」升級為「持續強化自動化護欄」時。</p>
 
-
-<h3>5. 把「為什麼這樣決定」寫下來</h3>
-<p>程式碼和術語表（glossary）只說「現在是什麼樣子」，講者另外用 ADR（架構決策紀錄，architectural decision record）記下「當初為什麼這樣決定」。他引用柴斯特頓圍籬（Chesterton's fence）的比喻：看不出一道圍籬有什麼用，不代表可以拆；要先弄清楚它為什麼被立起來<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=976">16:16</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1011">16:51</a>。對 AI 代理也一樣：他花時間記錄決策，是為了讓之後每一次的追問（grilling）都有好的脈絡（context），不然下一次會差很多<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1333">22:13</a>。</p>
-
-<h3>6. 把決策空間縮到最小，再放手讓 AI 代理離線做</h3>
-<p>追問（grilling）和原型（prototype）做完，講者讓 AI 代理把討論寫成規格（約 47 則使用者故事），再拆成 9 張工單（ticket）；規格像「目的地文件」，工單（ticket）則界定每個子 AI 代理（subagent）這一趟的範圍。接著他把前面的對話壓縮（compact），用 <code>/implement-spec</code> 讓 AI 代理離線平行實作，自己走開<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2577">42:57</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2837">47:17</a>。他的邏輯是：給 AI 代理的選項越多，它選到糟糕選項的機會就越大，所以到實作階段，他盡量不留任何需要它自己拿主意的地方<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2729">45:29</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 176" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">從對話到合併請求</title>
-<desc id="d-lt5">五個方框由左到右分兩列：追問與原型，規格與工單，壓縮對話，AI 代理離線實作，產出一個合併請求。第四格離線實作以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="168" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">對齊在前，實作在後</text>
-<rect x="8" y="34" width="100" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="58" text-anchor="middle" font-size="12" fill="#2d3142">追問＋原型</text>
-<rect x="120" y="34" width="100" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="58" text-anchor="middle" font-size="12" fill="#2d3142">規格＋工單</text>
-<rect x="232" y="34" width="100" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="58" text-anchor="middle" font-size="12" fill="#2d3142">壓縮對話</text>
-<path d="M108 54 H118" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah5)"/>
-<path d="M220 54 H230" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah5)"/>
-<path d="M282 74 V96 H170 V106" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah5)"/>
-<rect x="60" y="108" width="220" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">AI 代理離線平行實作</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="141" text-anchor="middle" font-size="11" fill="#1d6fb8">產出一個合併請求</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="168" text-anchor="middle" font-size="11" fill="#7a8ba3">講者說：這段他走開，不盯著</text>
-
-</svg></div><figcaption>講者的流程：先對齊，再把決定寫成文件，最後交給 AI 代理離線做。</figcaption></figure>
-
-
-<h3>7. 大改動拆成小塊：分清「雙向門」和「單向門」</h3>
-<p>這次的合併請求（PR）約 21,000 行，太大沒辦法好好審。講者請 AI 代理改拆成一疊較小的合併請求（PR），並用功能旗標（feature flag）讓新功能先藏起來、最後一步才打開。他用門來比喻：雙向門的改動，合併後隨時可以還原；單向門的改動（動到資料、連到外部服務、可能留下安全漏洞）一合併就很難回頭，所以只有這類值得他一定要親自審<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2923">48:43</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2968">49:28</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3426">57:06</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt6 d-lt6">
-<title id="t-lt6">雙向門與單向門</title>
-<desc id="d-lt6">左右兩個方框對照。左邊綠色「雙向門」：可合併也可還原，例如純程式碼改動。右邊紅色「單向門」：合併後難以收回，例如動到資料、連外部服務、安全漏洞。</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">兩種門</text>
-<rect x="8" y="34" width="156" height="98" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">雙向門</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="78" text-anchor="middle" font-size="11" fill="#2d3142">合併後</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="94" text-anchor="middle" font-size="11" fill="#2d3142">隨時能還原</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="116" text-anchor="middle" font-size="11" fill="#5b6b82">可以放心走過去</text>
-<rect x="176" y="34" width="156" height="98" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">單向門</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="78" text-anchor="middle" font-size="11" fill="#2d3142">動到資料、連外部</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="94" text-anchor="middle" font-size="11" fill="#2d3142">服務、安全漏洞</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="116" text-anchor="middle" font-size="11" fill="#5b6b82">一定要親自審</text>
-
-</svg></div><figcaption>拆成小塊後，只需要特別小心單向門那一塊。</figcaption></figure>
-
-
-<h3>8. 人工審查（human review）不只審程式碼，更是在改「讓 AI 代理工作的環境」</h3>
-<p>講者逐行審查，但他強調你不需要每行都自己看。他真正在意的是：從程式碼裡看出哪些模式他不喜歡，把它變成一條規則（程式碼檢查規則（lint rule）），讓同樣的問題不再發生<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3166">52:46</a>。審完後他跑回顧（retro）skill，讓 AI 代理讀完 30 幾份工作階段（session）紀錄和他的 12 則審查留言，列出一份排序過的改進清單，其中很多會變成提給 skills 儲存庫（repo）的議題（issue）；他說自己的 skill 常常就是這樣被一點一點改進的<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3513">58:33</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3587">59:47</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3738">1:02:18</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 214" width="100%" role="img" aria-labelledby="t-lt7 d-lt7">
-<title id="t-lt7">審查變成規則的循環</title>
-<desc id="d-lt7">由上而下四個方框：審查程式碼，找出不喜歡的模式，回顧整理成規則與議題，下一次 AI 代理做得更好。最後一格右側有虛線箭頭繞回第一格，表示持續循環。第三格以藍色強調。</desc>
-<rect x="4" y="4" width="332" height="206" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">審查 → 規則 → 更好的下一次</text>
-<rect x="8" y="36" width="250" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="56" font-size="12" fill="#2d3142">① 審查程式碼，感受哪裡不對</text>
-<rect x="8" y="78" width="250" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="98" font-size="12" fill="#2d3142">② 找出自己不喜歡的模式</text>
-<rect x="8" y="120" width="250" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="140" font-size="12" font-weight="700" fill="#1d6fb8">③ 回顧：整理成規則與議題</text>
-<rect x="8" y="162" width="250" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="20" y="182" font-size="12" fill="#2d3142">④ 下一次，AI 代理一開始就做對</text>
-<path d="M133 66 V78" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah7)"/>
-<path d="M133 108 V120" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah7)"/>
-<path d="M133 150 V162" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah7)"/>
-<path d="M258 177 H288 V51 H260" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#ah7)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="313" y="108" text-anchor="middle" font-size="11" fill="#5b6b82">再次</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="313" y="122" text-anchor="middle" font-size="11" fill="#5b6b82">循環</text>
-
-</svg></div><figcaption>審查和回顧的目的，是讓下一次的 AI 代理一開始就做對。</figcaption></figure>
-
-
-<h3>9. 脈絡（context）太長會變貴也變差：智能區與笨區</h3>
-<p>講者引述 Dex Horthy 的說法：AI 代理用到大約 15 萬個詞元（token）後，表現會慢慢變差。但他的看法是，新一代模型的重點已不只是幻覺（hallucination）風險，而是成本與最佳化：脈絡（context）越短，AI 代理越聰明；而且在脈絡（context）裡放到 75 萬個詞元（token）非常貴，因為快取過期後，前面所有內容都要重算、重新計費<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2417">40:17</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2478">41:18</a>。所以他遇到棘手問題時，寧可另開一個脈絡（context）乾淨的子 AI 代理（subagent）<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2412">40:12</a>。</p>
+<blockquote>「不斷追問（grilling）和回顧（retro）真的是我和這個系統互動的兩個主要時間點。」<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=4110">1:08:30</a></blockquote>
+<p class="note">適合引用：向主管或非技術夥伴說明，在 AI 代理接手實作後，人類工程師的核心價值落在哪裡。</p>
 
 <h2>怎麼開始</h2>
-<ul>
-<li><strong>先讓 AI 問你：</strong>下次要 AI 幫你做事，開頭先說「先不要動手，一次問我一個問題，直到你完全理解我要什麼」，再回答它<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=951">15:51</a>。</li>
-<li><strong>寫下你的用語清單：</strong>開一個檔案，把專案裡反覆出現的詞各用一句話定義；有兩個詞容易搞混時，就改名<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=624">10:24</a><a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1371">22:51</a>。</li>
-<li><strong>先看幾個草稿再決定：</strong>遇到「用起來順不順」這類問題，請 AI 一次做出兩三個版本，親手試過再選，並說出喜歡與不喜歡的地方<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1995">33:15</a>。</li>
-<li><strong>決定的理由寫一句話：</strong>每次做出不明顯的決定，記下「為什麼」，以後別人（和 AI 代理）才不會把圍籬拆掉<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1011">16:51</a>。</li>
-<li><strong>做完請 AI 回頭檢討：</strong>把過程和你的修改意見一起交給它，請它列出可以改進的地方，把能自動檢查的變成規則<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3513">58:33</a>。</li>
-</ul>
-<p>片中的數字（21,000 行、47 則使用者故事、12 則審查留言、15 萬詞元（token）等）依講者口述與畫面翻譯，譯者未另查證；講者引述的 Dex Horthy 說法與 Lauren Tan 的做法也只是轉述。本片是講者以個人專案示範的流程，團隊與正式系統請依自身情況調整。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 242" role="img" aria-labelledby="mp-f4-t mp-f4-d">
+<title id="mp-f4-t">三步驟落地路線：從反問起手到系統回顧</title>
+<desc id="mp-f4-d">三步驟編號流程圖，依序為 01 今天 10 分鐘讓 AI 一次問一題、02 本週建立術語表與 ADR 並用多版原型定型（強調重點）、03 每次收尾區分單向門並跑回顧轉成規則。</desc>
+<rect x="0" y="0" width="340" height="242" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">三步把「前後夾擊」放進日常工作</text>
+<!-- Step 01 -->
+<rect x="16" y="38" width="308" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<rect x="28" y="49" width="32" height="32" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+<text x="44" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#5b6b82">01</text>
+<text x="72" y="59" font-size="12" font-weight="700" fill="#2d3142">今天 10 分鐘：先講 Why，讓 AI 反問</text>
+<text x="72" y="77" font-size="11" fill="#5b6b82">一次只問一題，至少對齊 3 輪才動手</text>
+<!-- Connector -->
+<line x1="44" y1="92" x2="44" y2="104" stroke="#c5d0dc" stroke-width="1.4"/>
+<!-- Step 02 (focal) -->
+<rect x="16" y="104" width="308" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<rect x="28" y="117" width="32" height="32" rx="6" fill="#1d6fb8"/>
+<text x="44" y="138" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">02</text>
+<text x="72" y="127" font-size="12" font-weight="700" fill="#1d6fb8">本週導入：術語表 ＋ ADR ＋ 多版原型</text>
+<text x="72" y="146" font-size="11" fill="#2d3142">定死名詞與理由；一次做 2–3 版試用</text>
+<!-- Connector -->
+<line x1="44" y1="162" x2="44" y2="174" stroke="#c5d0dc" stroke-width="1.4"/>
+<!-- Step 03 -->
+<rect x="16" y="174" width="308" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<rect x="28" y="185" width="32" height="32" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+<text x="44" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#5b6b82">03</text>
+<text x="72" y="195" font-size="12" font-weight="700" fill="#2d3142">每次收尾：單向門親審 ＋ 回顧成規則</text>
+<text x="72" y="213" font-size="11" fill="#5b6b82">把審查留言轉成 lint 或更新提示詞</text>
+</svg>
+</div>
+<figcaption>圖 4（步驟圖 Steps）：從單次對話的反問起手，逐步建起專案脈絡文件與事後回顧閉環。</figcaption>
+</figure>
+
+<ol>
+<li><strong>今天 10 分鐘最小動作（套用「反問起手提示詞」）：</strong>下次開新任務前，不要先寫步驟，直接把這段提示詞貼給 AI 代理：<code>「我先只說明我想解決的問題與原因（Why）。在你產出任何方案或程式碼之前，請一次只問我一個問題，針對模糊處與邊界條件不斷追問，直到我說可以開始再動手。」</code> <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=951">15:51</a><br><strong>驗收標準：</strong>你至少回答完 3 輪追問，並發現至少 1 個原本沒想到的邊界條件，才允許 AI 產出第一份草稿。</li>
+<li><strong>本週放進專案流程（建立對齊三件套）：</strong>在常用專案裡新建 <code>GLOSSARY.md</code>（挑出 5–10 個反覆出現的名詞各寫一句定義，遇撞名就寫 3 句情境句測試改名）與 <code>ADR.md</code>（每做一個不明顯決定就補三行：背景／決定／為何不能隨便拆） <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=624">10:24</a>、<a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1011">16:51</a>；遇到畫面或手感問題時，要求 AI 一次做出 2–3 版原型（prototype），試用後明確告訴它「最討厭哪一版、原因為何」 <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=1995">33:15</a>。<br><strong>驗收標準：</strong>下次開全新對話視窗，讓 AI 先讀這兩份檔後，它能零誤差使用正確專案名詞，不再混用舊稱呼。</li>
+<li><strong>下一次大改動收尾（雙向門／單向門二元檢查表 ＋ 回顧轉規則）：</strong>合併前逐項打勾：<code>[ ] 是否更動既有資料表或不可逆資料？</code> <code>[ ] 是否串接外部付費／公開服務？</code> <code>[ ] 是否觸及權限或資安邊界？</code>（三題皆「否」屬雙向門，可用功能旗標快速合併；任一為「是」屬單向門，必須獨立成最後一張 PR 逐行親審） <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=2968">49:28</a>。審完後把本次修改意見全部丟給 AI，執行一次回顧，提煉成至少 1 條自動化檢查規則（lint rule）或寫進你的共用提示詞／skill <a class="tc" href="https://www.bilibili.com/video/BV12bst6WEc6?t=3513">58:33</a>。<br><strong>驗收標準：</strong>同一類被你打回的寫法，在下一輪 AI 代理產出中出現次數降為 0。</li>
+</ol>
+
+<p class="note">片中的數字（21,000 行、47 則使用者故事、12 則審查留言、15 萬詞元（token）等）依講者口述與畫面翻譯，譯者未另查證；講者引述的 Dex Horthy 說法與 Lauren Tan 的做法也只是轉述。本片是講者以個人專案示範的流程，團隊與正式系統請依自身情況調整。</p>
 
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Matt Pocock〈Watch me ship a 21,000-line feature with mattpocock/skills〉（GoldenSpiderAI 於 Bilibili 轉載）。</footer>
