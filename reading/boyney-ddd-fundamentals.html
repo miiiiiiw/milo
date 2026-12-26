@@ -256,149 +256,195 @@ figcaption{font-size:12px;line-height:18px}
 <p class="note">以下為譯者整理，非原文內容。</p>
 
 <h2>這篇在說什麼</h2>
-<p class="lead">David Boyne 長年鑽研事件驅動架構（event-driven architecture），發現領域驅動設計（domain-driven design，簡稱 DDD）和它非常搭。他把自己的筆記整理成一份基本功清單：先看大局（領域、通用語言、限界脈絡、脈絡對映），再看程式碼裡的建構積木（實體、值物件、聚合、領域事件）。</p>
-<p>每個概念都只用兩三句話講完，文末附上一組書籍與工具資源，想深入的人可以順著往下讀。</p>
+<p class="lead">David Boyne 長年鑽研事件驅動架構（event-driven architecture），發現領域驅動設計（domain-driven design，簡稱 DDD）和它非常搭。他把 DDD 拆成兩半：策略性 DDD（strategic DDD）看大局，處理領域（domain）與邊界；戰術性 DDD（tactical DDD）則是在程式碼裡使用的建構積木。</p>
+<p>全文依序介紹子領域（subdomain）分類、通用語言（ubiquitous language）、限界脈絡（bounded context）、脈絡對映（context mapping），以及實體（entity）、值物件（value object）、聚合（aggregate）與領域事件（domain event），最後附上一組書籍與工具資源。</p>
 
 <h2>為什麼值得學</h2>
-<p>作者開頭就提出一個問題：不論是人寫程式還是 AI 寫程式，要怎麼確保程式碼／模型（model）符合業務實際運作的方式？他的看法是，即使現在寫程式碼的時間變少了（感謝 AI），學習 DDD 的實務做法仍然極具價值，因為我們可以引導 AI 代理，做出與業務一致的解決方案。</p>
-<p>就算你不寫程式，只要常和工程師、產品人員一起討論系統，這份清單也給你一套共通的詞彙：我們的核心是什麼？大家講的是同一件事嗎？每個部門各說各話的地方在哪裡？</p>
+<p>作者開頭提出一個問題：不論程式是人寫的還是 AI 寫的，要怎麼確保程式碼與模型（model）符合業務實際運作的方式？他的回答是，即使現在寫程式碼的時間變少了，學習 DDD 的實務做法仍然極具價值，因為我們可以引導 AI 代理，做出與業務一致的解決方案。</p>
+<p>就算你不寫程式，只要常和工程師、產品人員一起討論系統，這篇也給你一套共通的問法：我們的核心是什麼？大家講的是同一件事嗎？同一個詞在不同部門是不是指不同東西？</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
 <div class="pt">
-<h3>1. 學 DDD，是為了讓軟體貼近業務</h3>
-<p>作者把 DDD 說成一套工具的集合，幫助你打造「以業務領域（business domain）為核心」的軟體。他的理由很直接：當 AI 替我們寫愈來愈多程式碼，我們愈需要有辦法把它引導向與業務一致的方向。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 120" role="img" aria-labelledby="k1-t k1-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k1-t">DDD 如何引導 AI 代理</title>
-<desc id="k1-d">三個方塊由左到右以箭頭相連：領域驅動設計的實務做法（以藍色標出）、引導 AI 代理、做出與業務一致的解決方案。</desc>
-<defs>
-<marker id="k1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="120" fill="#f5f5f5"/>
-<rect x="8" y="24" width="96" height="62" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/><text x="56" y="50" font-size="12.5" font-weight="600" fill="#1d6fb8" text-anchor="middle">DDD 實務做法</text><text x="56" y="72" font-size="12.5" fill="#1d6fb8" text-anchor="middle">與業務對齊</text><path d="M104 55 H124" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k1-a)"/><rect x="124" y="24" width="96" height="62" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="172" y="50" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">引導</text><text x="172" y="72" font-size="12.5" fill="#2d3142" text-anchor="middle">AI 代理</text><path d="M220 55 H240" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k1-a)"/><rect x="240" y="24" width="92" height="62" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="286" y="50" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">解決方案</text><text x="286" y="72" font-size="12.5" fill="#2d3142" text-anchor="middle">與業務一致</text><text x="170" y="108" font-size="12.5" fill="#5a6580" text-anchor="middle">寫程式碼的時間少了，對齊業務的功夫仍然重要</text>
-</svg>
-</div><figcaption>圖：作者說，學 DDD 能引導 AI 代理做出與業務一致的解決方案。</figcaption>
-</figure>
+<h3>1. AI 寫的程式愈多，愈需要懂業務怎麼運作</h3>
+<p>一般直覺是：AI 能寫程式了，設計上的功夫就可以省下來。作者的看法相反：寫程式碼的時間少了，但要引導 AI 代理做出與業務一致的解決方案，仍然得先理解業務的領域（domain）。DDD 正是一套把業務領域（business domain）放在核心的工具。</p>
 </div>
 
 <div class="pt">
-<h3>2. 兩半：策略性（大局）與戰術性（積木）</h3>
-<p>DDD 常被分成策略性 DDD（strategic DDD）與戰術性 DDD（tactical DDD）。前者是大局：你的領域與邊界；後者是你在程式碼中使用的建構積木。作者特別建議：剛接觸的人先把力氣放在策略性這一半，因為價值很大；許多人甚至略過戰術面，但學了仍有幫助。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 150" role="img" aria-labelledby="k2-t k2-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k2-t">策略性與戰術性 DDD 對照</title>
-<desc id="k2-d">左欄以藍色標出策略性 DDD：大局，你的領域與邊界，新手建議先從這裡開始。右欄是戰術性 DDD：你在程式碼中使用的建構積木，許多人略過，但學了仍有幫助。</desc>
-<defs>
-<marker id="k2-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="150" fill="#f5f5f5"/>
-<rect x="8" y="12" width="156" height="126" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/><rect x="176" y="12" width="156" height="126" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="86" y="38" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">策略性 DDD</text><text x="86" y="55" font-size="12" fill="#1d6fb8" text-anchor="middle">strategic DDD</text><text x="86" y="82" font-size="12.5" fill="#1d6fb8" text-anchor="middle">大局：領域與邊界</text><text x="86" y="110" font-size="12.5" fill="#1d6fb8" text-anchor="middle">新手建議</text><text x="86" y="128" font-size="12.5" fill="#1d6fb8" text-anchor="middle">先從這裡開始</text><text x="254" y="38" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">戰術性 DDD</text><text x="254" y="55" font-size="12" fill="#2d3142" text-anchor="middle">tactical DDD</text><text x="254" y="82" font-size="12.5" fill="#2d3142" text-anchor="middle">程式碼中的積木</text><text x="254" y="110" font-size="12.5" fill="#2d3142" text-anchor="middle">許多人略過，</text><text x="254" y="128" font-size="12.5" fill="#2d3142" text-anchor="middle">學了仍有幫助</text>
-</svg>
-</div><figcaption>圖：作者建議剛接觸 DDD 的人，先專注在策略性這一半。</figcaption>
-</figure>
+<h3>2. 不是每個部分都同等重要</h3>
+<p>領域（domain）之內，有些部分讓你與眾不同，有些只是輔助，有些根本買現成的就好。先分清楚，才知道時間與精力該投在哪裡。</p>
 </div>
 
 <div class="pt">
-<h3>3. 先分清楚：哪些讓你與眾不同，哪些用買的就好</h3>
-<p>領域（domain）是你的業務所處的問題空間，例如零售、保險或物流。作者把其中的部分切成三種子領域（subdomain）：核心子領域（core subdomains）是讓你與眾不同、公司最肯投入的地方；支援子領域（supporting subdomains）輔助核心，但不會拉開與對手的差距；通用子領域（generic subdomains）通常是現成的解決方案，例如身分驗證（auth）、寄送電子郵件。</p>
-<p class="eg">以作者的電商例子來看：核心可能是你的產品，支援可能是產品管理系統，通用可能是付款，用買的而不是自己打造。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 190" role="img" aria-labelledby="k3-t k3-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k3-t">三種子領域與電商例子</title>
-<desc id="k3-d">三列由上到下：核心子領域以藍色標出，讓你與眾不同，例如你的產品；支援子領域輔助核心但不拉開差距，例如產品管理系統；通用子領域是現成解決方案，例如付款，用買的。</desc>
-<defs>
-<marker id="k3-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="190" fill="#f5f5f5"/>
-<text x="170" y="22" font-size="12.5" fill="#5a6580" text-anchor="middle">電商（commerce）應用程式的例子</text><rect x="8" y="34" width="324" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/><text x="20" y="53" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="start">核心</text><text x="20" y="71" font-size="12" fill="#1d6fb8" text-anchor="start">core</text><text x="120" y="61" font-size="12.5" fill="#1d6fb8" text-anchor="start">讓你與眾不同：你的產品</text><rect x="8" y="86" width="324" height="44" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="20" y="105" font-size="13" font-weight="600" fill="#2d3142" text-anchor="start">支援</text><text x="20" y="123" font-size="12" fill="#2d3142" text-anchor="start">supporting</text><text x="120" y="113" font-size="12.5" fill="#2d3142" text-anchor="start">輔助核心：產品管理系統</text><rect x="8" y="138" width="324" height="44" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="20" y="157" font-size="13" font-weight="600" fill="#2d3142" text-anchor="start">通用</text><text x="20" y="175" font-size="12" fill="#2d3142" text-anchor="start">generic</text><text x="120" y="165" font-size="12.5" fill="#2d3142" text-anchor="start">現成方案：付款（用買的）</text>
-</svg>
-</div><figcaption>圖：核心、支援、通用三種子領域，與作者的電商例子。</figcaption>
-</figure>
+<h3>3. 同一個詞，換個場合意思就不同</h3>
+<div class="pt">
+<h3>「product」這個詞</h3>
+<p><strong>傳統做法：</strong>全公司共用單一個模型（model），硬套所有情況。</p>
+<p><strong>作者做法與代價：</strong>每個限界脈絡（bounded context）有自己的模型（model）；代價是邊界之間要另外處理溝通與轉譯。</p>
+</div>
+<div class="pt">
+<h3>團隊用語</h3>
+<p><strong>傳統做法：</strong>各自用各自的詞，靠默契溝通。</p>
+<p><strong>作者做法與代價：</strong>一起定義通用語言（ubiquitous language）並記錄下來；代價是要花時間一起討論、維護。</p>
+</div>
 </div>
 
 <div class="pt">
-<h3>4. 通用語言：大家說同一套話</h3>
-<p>作者指出常見的問題：團隊對同一個意思用不同的詞，誤解就會一路進到正式環境，悄悄滲入程式碼。做法是一起定義通用語言（ubiquitous language）並記錄下來；他說現今最簡單的方式，是共用儲存庫（shared repo）裡的一個 Markdown 檔案。</p>
-<p class="eg">譯者補充的白話比喻：像一個社團先把「活動結束」到底是指「散會」還是「收拾完畢」講清楚，之後大家的訊息才不會對不上。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 130" role="img" aria-labelledby="k4-t k4-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k4-t">讓大家用同一套語言</title>
-<desc id="k4-d">三個方塊由左到右以箭頭相連：大家各用各的詞講同一件事，一起定義語言（以藍色標出），把語言寫成共用儲存庫裡的 Markdown 檔案。</desc>
-<defs>
-<marker id="k4-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="130" fill="#f5f5f5"/>
-<rect x="8" y="30" width="96" height="62" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="56" y="56" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">各用各的詞</text><text x="56" y="78" font-size="12.5" fill="#2d3142" text-anchor="middle">說同一件事</text><path d="M104 61 H124" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k4-a)"/><rect x="124" y="30" width="96" height="62" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/><text x="172" y="56" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">一起定義</text><text x="172" y="78" font-size="12.5" fill="#1d6fb8" text-anchor="middle">共同語言</text><path d="M220 61 H240" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k4-a)"/><rect x="240" y="30" width="92" height="62" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="286" y="56" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">寫成檔案</text><text x="286" y="78" font-size="12.5" fill="#2d3142" text-anchor="middle">放共用儲存庫</text><text x="170" y="118" font-size="12.5" fill="#5a6580" text-anchor="middle">否則誤解會一路進到正式環境與程式碼</text>
-</svg>
-</div><figcaption>圖：團隊先把用語定下來，記錄在共用的地方。</figcaption>
-</figure>
+<h3>4. 新手先學大局，再學積木</h3>
+<p>作者認為策略性 DDD（strategic DDD）價值極大，建議剛接觸的人先從這裡開始。許多人甚至跳過或忽略戰術面，但他認為學了仍然有幫助。</p>
 </div>
 
-<div class="pt">
-<h3>5. 限界脈絡：同一個詞，換個場合意思就不同</h3>
-<p>限界脈絡（bounded context）是一條邊界，在邊界內適用特定的模型（model）與語言。作者的例子是「product」：在商品目錄（catalogue）脈絡裡，它可能有名稱、圖片與評價；在出貨（shipping）脈絡裡，它可能只有重量與尺寸。與其硬把單一模型套給所有情況，不如讓每個脈絡有自己的模型。</p>
-<p>邊界一旦劃定，就要弄清楚彼此怎麼溝通。這就是脈絡對映（context mapping）：把脈絡之間、以及背後團隊之間的關係視覺化，例如某個脈絡依賴另一個，或訊息在脈絡之間流動時需要轉譯，藉此降低耦合（coupling）。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 170" role="img" aria-labelledby="k5-t k5-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k5-t">同一個詞，在不同脈絡有不同意思</title>
-<desc id="k5-d">左右兩個脈絡各自有模型：商品目錄脈絡的 product 有名稱、圖片與評價，以藍色標出；出貨脈絡的 product 只有重量與尺寸。兩者之間以雙向箭頭相連，表示脈絡對映。</desc>
-<defs>
-<marker id="k5-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="170" fill="#f5f5f5"/>
-<text x="170" y="22" font-size="12.5" fill="#5a6580" text-anchor="middle">同一個詞：product（產品）</text><rect x="8" y="36" width="132" height="84" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/><text x="74" y="60" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">商品目錄脈絡</text><text x="74" y="78" font-size="12" fill="#1d6fb8" text-anchor="middle">catalogue</text><text x="74" y="98" font-size="12.5" fill="#1d6fb8" text-anchor="middle">名稱、圖片、評價</text><rect x="200" y="36" width="132" height="84" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="266" y="60" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">出貨脈絡</text><text x="266" y="78" font-size="12" fill="#2d3142" text-anchor="middle">shipping</text><text x="266" y="98" font-size="12.5" fill="#2d3142" text-anchor="middle">重量、尺寸</text><path d="M142 78 H198" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-start="url(#k5-a)" marker-end="url(#k5-a)"/><text x="170" y="150" font-size="12.5" fill="#5a6580" text-anchor="middle">脈絡對映（context mapping）：理清兩邊如何溝通</text>
-</svg>
-</div><figcaption>圖：各脈絡有自己的模型，脈絡之間要理清如何溝通。</figcaption>
-</figure>
-</div>
-
-<div class="pt">
-<h3>6. 戰術性積木：實體、值物件、聚合與領域事件</h3>
-<p>實體（entity）有唯一身分，屬性變了身分不變，例如有客戶編號（customer ID）的客戶；值物件（value object）沒有身分，由屬性定義，例如含幣別的金額；聚合（aggregate）是把一組實體與值物件當成單一單元，由其中一個實體擔任聚合根（aggregate root），例如訂單聚合包含訂單明細，對明細的變更都要經過訂單本身。</p>
-<p>領域事件（domain event）則記錄領域中發生的有意義的事，例如 OrderPlaced 或 PaymentReceived，用過去式、通用語言（ubiquitous language）命名，讓業務與開發都看得懂。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 190" role="img" aria-labelledby="k6-t k6-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k6-t">訂單聚合與領域事件</title>
-<desc id="k6-d">一個大框是訂單聚合，內含訂單（根，以藍色標出）、訂單明細（實體）與金額（值物件）。右邊一個方塊是 OrderPlaced 領域事件，聚合以箭頭連到它。</desc>
-<defs>
-<marker id="k6-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="190" fill="#f5f5f5"/>
-<rect x="8" y="12" width="206" height="166" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="20" y="32" font-size="12.5" fill="#5a6580" text-anchor="start">訂單聚合（order aggregate）</text><rect x="54" y="44" width="114" height="38" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/><text x="111" y="61" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">訂單</text><text x="111" y="76" font-size="12" fill="#1d6fb8" text-anchor="middle">根 root</text><path d="M111 82 V98 H62 V112" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k6-a)"/><path d="M111 98 H158 V112" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k6-a)"/><rect x="16" y="112" width="92" height="56" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="62" y="132" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">訂單明細</text><text x="62" y="149" font-size="12.5" fill="#2d3142" text-anchor="middle">實體</text><text x="62" y="163" font-size="12" fill="#2d3142" text-anchor="middle">entity</text><rect x="112" y="112" width="92" height="56" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="158" y="132" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">金額</text><text x="158" y="149" font-size="12.5" fill="#2d3142" text-anchor="middle">值物件</text><text x="158" y="163" font-size="12" fill="#2d3142" text-anchor="middle">value object</text><path d="M214 78 H236" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k6-a)"/><rect x="236" y="40" width="96" height="78" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="284" y="70" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">OrderPlaced</text><text x="284" y="90" font-size="12.5" fill="#2d3142" text-anchor="middle">領域事件</text><text x="284" y="106" font-size="12" fill="#2d3142" text-anchor="middle">domain event</text>
-</svg>
-</div><figcaption>圖：聚合把相關的實體與值物件包成一個單元，變更都經過根；事件記錄「發生了什麼」。</figcaption>
-</figure>
-</div>
-
-<h2>怎麼開始</h2>
-<p>以下是依原文整理的小步驟，今天挑一個就能試：</p>
+<h2>可套用的方法論／框架</h2>
+<p>原文沒有寫成編號步驟，但依各章順序，可以整理成一套由大局走向程式碼的做法：</p>
 <ol>
-<li>想一想你的業務屬於哪個領域，並試著分出核心、支援、通用三種子領域。</li>
-<li>和相關人員一起定義你們的語言，寫成一個 Markdown 檔案放進共用儲存庫（shared repo）。</li>
-<li>留意同一個詞在不同場合是否指不同東西，讓各個脈絡有自己的模型（model）。</li>
-<li>畫出各脈絡之間，以及背後團隊之間的關係。</li>
-<li>剛接觸 DDD，先專注策略性這一半；之後再看實體、值物件、聚合與領域事件。想深入，可從作者列的免費資源 DDD Reference 開始。</li>
+<li><strong>界定領域（domain）並分類。</strong>把領域（domain）想成業務所處的問題空間，例如零售、保險或物流，再把其中的部分分成三類：
+<ul>
+<li>核心子領域（core subdomains）：讓業務與眾不同、公司投入最多時間與精力的地方。</li>
+<li>支援子領域（supporting subdomains）：輔助核心領域（core domain），但不會讓你和競爭對手拉開差距。</li>
+<li>通用子領域（generic subdomains）：通常是現成的解決方案，例如身分驗證（auth）、寄送電子郵件。</li>
+</ul>
+<p class="eg">作者的電商例子：核心可能是你的產品，支援可能是產品管理系統，通用可能是付款（用買的，而不是自己打造）。</p></li>
+<li><strong>定義通用語言（ubiquitous language）。</strong>和所有相關人員（開發人員、產品人員、專家等）一起定義，並記錄下來。作者說現今最簡單的做法，是共用儲存庫（shared repo）裡的一個 Markdown 檔案。</li>
+<li><strong>劃出限界脈絡（bounded context）。</strong>找出同一個詞在不同場合意思不同的地方，讓每個脈絡（context）擁有自己的模型（model）與語言。</li>
+<li><strong>做脈絡對映（context mapping）。</strong>畫出各脈絡（context）之間、以及背後團隊之間的關係，例如誰依賴誰、訊息在流動時是否需要轉譯，藉此降低耦合（coupling）。</li>
+<li><strong>用戰術性 DDD（tactical DDD）落進程式碼。</strong>依下列規則挑選積木：
+<ul>
+<li>有唯一身分、屬性改變而身分不變的，是實體（entity），例如有客戶編號（customer ID）的客戶。</li>
+<li>沒有身分、由屬性定義的，是值物件（value object），例如含幣別的金額。</li>
+<li>一組實體（entity）與值物件（value object）當成單一單元時，就是聚合（aggregate），由一個實體（entity）擔任聚合根（aggregate root）；對成員的變更都要經過根，例如訂單明細的變更要透過訂單本身。</li>
+<li>領域（domain）中發生的有意義的事，記成領域事件（domain event），用過去式與通用語言（ubiquitous language）命名，例如 OrderPlaced、PaymentReceived。</li>
+</ul></li>
 </ol>
 <figure class="dgf">
 <div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 262" role="img" aria-labelledby="k7-t k7-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k7-t">開始的五個小步驟</title>
-<desc id="k7-d">由上到下五個步驟：把領域分成核心、支援、通用子領域（以藍色標出）；與相關人員定義語言並寫成檔案；找出同詞不同義並讓各脈絡有自己的模型；畫出脈絡之間的關係；新手先專注策略性，再看戰術性。</desc>
-<defs>
-<marker id="k7-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="262" fill="#f5f5f5"/>
-<rect x="8" y="8" width="324" height="36" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/><text x="20" y="31" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="start">1　把領域分成核心、支援、通用</text><path d="M170 44 V60" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k7-a)"/><rect x="8" y="60" width="324" height="36" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="20" y="83" font-size="12.5" fill="#2d3142" text-anchor="start">2　和相關人員定義語言，寫成檔案</text><path d="M170 96 V112" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k7-a)"/><rect x="8" y="112" width="324" height="36" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="20" y="135" font-size="12.5" fill="#2d3142" text-anchor="start">3　找出同詞不同義，各脈絡各有模型</text><path d="M170 148 V164" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k7-a)"/><rect x="8" y="164" width="324" height="36" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="20" y="187" font-size="12.5" fill="#2d3142" text-anchor="start">4　畫出脈絡之間的關係</text><path d="M170 200 V216" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k7-a)"/><rect x="8" y="216" width="324" height="36" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/><text x="20" y="239" font-size="12.5" fill="#2d3142" text-anchor="start">5　新手先專注策略性，再看戰術性</text>
+<svg class="dg" viewBox="0 0 340 372" role="img" aria-labelledby="n1-t n1-d" xmlns="http://www.w3.org/2000/svg">
+<title id="n1-t">領域、子領域與限界脈絡的包含關係</title>
+<desc id="n1-d">巢狀圖：最外層是業務領域，內含核心、支援、通用三種子領域（subdomain）；核心子領域（core subdomains）以藍色標出，其中再框出一個限界脈絡（bounded context），限界脈絡（bounded context）內適用特定的模型（model）與語言。</desc>
+<rect x="0" y="0" width="340" height="372" fill="#f5f5f5"/>
+<rect x="8" y="8" width="324" height="356" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.35)" stroke-width="1.2"/>
+<text x="24" y="38" font-size="13" font-weight="600" fill="#2d3142">業務領域（domain）</text>
+<rect x="24" y="54" width="292" height="122" rx="6" fill="rgba(29,111,184,0.07)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="40" y="82" font-size="13" font-weight="600" fill="#1d6fb8">核心子領域（core）</text>
+<rect x="40" y="94" width="260" height="70" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="56" y="122" font-size="12.5" font-weight="600" fill="#1d6fb8">限界脈絡（bounded context）</text>
+<text x="56" y="144" font-size="12.5" fill="#2d3142">特定的模型與語言</text>
+<rect x="24" y="188" width="292" height="76" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="40" y="216" font-size="13" font-weight="600" fill="#2d3142">支援子領域（supporting）</text>
+<text x="40" y="240" font-size="12.5" fill="#5a6580">輔助核心，不拉開差距</text>
+<rect x="24" y="276" width="292" height="76" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="40" y="304" font-size="13" font-weight="600" fill="#2d3142">通用子領域（generic）</text>
+<text x="40" y="328" font-size="12.5" fill="#5a6580">現成方案，例如身分驗證</text>
 </svg>
-</div><figcaption>圖：五個小步驟，由大局走向細節。</figcaption>
+</div><figcaption>圖：巢狀包含圖（nested）。領域（domain）之內分成三種子領域（subdomain）；限界脈絡（bounded context）是模型（model）與語言適用的邊界。〔譯者補充〕子領域（subdomain）屬於問題空間，限界脈絡（bounded context）屬於解法空間，兩者不一定一對一，圖中只示意「邊界之內」的包含關係。</figcaption>
 </figure>
+<p class="tn">常見誤區：還沒弄清領域（domain）與邊界，就先鑽進實體（entity）、聚合（aggregate）等程式碼積木；或直接照抄作者的分類例子。適用邊界：作者說分類是為了幫助理解領域（domain），不是規定每個系統都要畫齊所有積木。用語已經一致、範圍很小的系統，不必為了套用 DDD 而硬拆邊界。另外，付款在作者的電商例子裡是用買的，但如果你的業務本身就是付款服務，它就可能是核心，不能照抄例子。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ul>
+<li><strong>前提／問題：</strong>團隊對同一個意思使用不同的詞彙，這些誤解會一路進入正式環境（production），並悄悄滲入程式碼。</li>
+<li><strong>推論：</strong>相關人員一起定義通用語言（ubiquitous language）並記錄下來，讓這套語言能用在架構、程式碼與產品本身。</li>
+<li><strong>前提／問題：</strong>同一個詞在不同脈絡（context）中可能有不同意思。作者舉「product」為例：在商品目錄（catalogue）脈絡（context）中，它可能有名稱、圖片與評價；在出貨（shipping）脈絡（context）中，它可能只有重量與尺寸。</li>
+<li><strong>推論：</strong>與其強迫用單一個模型（model）去套用所有情況，不如讓每個脈絡（context）擁有自己的模型（model）。</li>
+<li><strong>前提／問題：</strong>邊界一旦劃定，各部分之間仍要溝通，而溝通會帶來耦合（coupling）。</li>
+<li><strong>推論：</strong>用脈絡對映（context mapping）看清依賴與需要轉譯的地方，降低耦合（coupling），掌控系統各部分如何溝通、使用什麼語言。</li>
+<li><strong>結論：</strong>這些做法讓軟體的模型（model）貼近業務實際運作的方式；在 AI 代寫程式的時代，也能用來引導 AI 代理。</li>
+</ul>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 262" role="img" aria-labelledby="e1-t e1-d" xmlns="http://www.w3.org/2000/svg">
+<title id="e1-t">同一個「product」，兩個模型（model）</title>
+<desc id="e1-d">實體關係圖（ER）風格的兩個模型（model）框：左側商品目錄脈絡（context）的產品，欄位為名稱、圖片、評價；右側出貨脈絡（context）的產品，欄位為重量、尺寸。兩框之間以直線相連，下方標示同一個詞、兩套欄位。</desc>
+<rect x="0" y="0" width="340" height="262" fill="#f5f5f5"/>
+<rect x="8" y="14" width="148" height="170" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.6"/>
+<path d="M8 78 V20 a6 6 0 0 1 6 -6 H150 a6 6 0 0 1 6 6 V78 Z" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="82" y="42" font-size="12.5" fill="#1d6fb8" text-anchor="middle">目錄脈絡（context）</text>
+<text x="82" y="62" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">產品（product）</text>
+<text x="24" y="104" font-size="13" fill="#2d3142">名稱</text>
+<text x="24" y="130" font-size="13" fill="#2d3142">圖片</text>
+<text x="24" y="156" font-size="13" fill="#2d3142">評價</text>
+<rect x="184" y="14" width="148" height="170" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<path d="M184 78 V20 a6 6 0 0 1 6 -6 H326 a6 6 0 0 1 6 6 V78 Z" fill="#f0f2f5" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="258" y="42" font-size="12.5" fill="#5a6580" text-anchor="middle">出貨脈絡（context）</text>
+<text x="258" y="62" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">產品（product）</text>
+<text x="200" y="104" font-size="13" fill="#2d3142">重量</text>
+<text x="200" y="130" font-size="13" fill="#2d3142">尺寸</text>
+<path d="M156 100 H184" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<text x="170" y="212" font-size="12.5" fill="#5a6580" text-anchor="middle">同一個詞，兩套欄位</text>
+<text x="170" y="236" font-size="12.5" fill="#5a6580" text-anchor="middle">各脈絡（context）保留自己的模型（model）</text>
+</svg>
+</div><figcaption>圖：實體關係圖（ER）風格。作者的例子：商品目錄（catalogue）與出貨（shipping）兩個脈絡（context）裡的「product」，各自有不同的欄位。</figcaption>
+</figure>
+<p class="tn">證據來源：作者多年鑽研事件驅動架構（event-driven architecture）的親身經驗，以及他與許多架構師的交談；文中沒有提出統計數字或外部研究。電商分類與「product」的例子，是作者用來說明概念的常見案例。</p>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>在打造軟體時（或由 AI 打造軟體時），我們要如何確保自己的程式碼／模型（model）符合業務實際運作的方式？</p>
+<p class="orig">When building software (or AI builds the software), how can we make sure our code/models match the way the business actually works?</p>
+<p class="src">〈領域驅動設計（domain-driven design）的基本功（Fundamentals of domain-driven design）〉</p>
+</blockquote>
+<p class="note">適合在討論「AI 寫程式之後，人還要懂什麼」時引用。</p>
+<blockquote>
+<p>即使我們現在花在寫程式碼的時間變少了（感謝 AI），學習 DDD 的實務做法仍然極具價值，因為我們可以引導我們的 AI 代理，做出與業務一致的解決方案。</p>
+<p class="orig">Even if we spend less time writing the code these days (thanks AI), learning practices from DDD can be hugely valuable, as we can steer our agents into solutions that align with the business.</p>
+<p class="src">前言</p>
+</blockquote>
+<blockquote>
+<p>與其強迫用單一個模型（model）去套用所有情況，不如讓每個脈絡（context）擁有自己的模型（model）。</p>
+<p class="orig">Rather than forcing one model to fit everything, each context has its own model.</p>
+<p class="src">〈限界脈絡（Bounded contexts）〉</p>
+</blockquote>
+<p class="note">適合在團隊爭論「要不要統一資料模型」時引用。</p>
+<blockquote>
+<p>一個常見的問題是，團隊對同一個意思使用不同的詞彙，這些誤解會一路進入正式環境（production），並悄悄滲入程式碼。</p>
+<p class="orig">A common problem is when teams use different words for the same meaning, these misunderstandings lead into production and creep into the code.</p>
+<p class="src">〈通用語言（Ubiquitous language）〉</p>
+</blockquote>
+
+<h2>怎麼開始</h2>
+<ol>
+<li><strong>今天 10 分鐘：替你的業務分類。</strong>拿一張紙分三欄，把你的業務或產品裡的各項工作分別填進「核心」「支援」「通用」。
+<p class="eg">可照抄的欄位：核心＝讓我們與眾不同的是＿＿；支援＝輔助核心但不拉開差距的是＿＿；通用＝可以買現成的是＿＿。</p>
+<p class="fit">驗收標準：每一項只歸一類，而且通用那一欄的每一項都能回答「市面上有沒有現成方案」。</p></li>
+<li><strong>這週：建立一份通用語言（ubiquitous language）檔案。</strong>找一位開發人員、一位產品人員或領域專家（domain experts），一起列出至少 5 個常用詞，每個詞寫下大家同意的意思，存成共用儲存庫（shared repo）裡的 Markdown 檔案。
+<p class="eg">可照抄的格式：<code>詞彙｜大家同意的意思｜使用的脈絡（context）</code>，例如 <code>product｜＿＿｜目錄／出貨</code>。</p>
+<p class="fit">驗收標準：每個詞只有一個意思；若同一個詞在不同脈絡（context）意思不同，就分成兩列，各自註明脈絡（context）。</p></li>
+<li><strong>接著：畫一個聚合（aggregate）。</strong>挑一個你熟悉的業務物件，例如訂單，列出它包含哪些實體（entity）與值物件（value object），標出聚合根（aggregate root），並寫下一個用過去式命名的領域事件（domain event）。
+<p class="fit">驗收標準：能指出對成員的變更要經過哪一個根；事件名稱是過去式，而且業務人員看得懂。</p></li>
+</ol>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 330" role="img" aria-labelledby="u1-t u1-d" xmlns="http://www.w3.org/2000/svg">
+<title id="u1-t">訂單聚合（aggregate）的類別圖</title>
+<desc id="u1-d">UML 類別圖：上方是訂單聚合的邊界框，框內上方為訂單，標示聚合根（aggregate root）；訂單以實心菱形的組合關係連到左下的訂單明細（實體 entity）與右下的金額（值物件 value object）。邊界框外右下方是領域事件（domain event）OrderPlaced，以虛線表示由聚合（aggregate）發布。</desc>
+<defs>
+<marker id="u1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="330" fill="#f5f5f5"/>
+<rect x="8" y="8" width="324" height="226" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.35)" stroke-width="1.2"/>
+<text x="24" y="36" font-size="12.5" fill="#5a6580">訂單聚合（aggregate）</text>
+<rect x="82" y="48" width="176" height="66" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="76" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">訂單（Order）</text>
+<text x="170" y="98" font-size="12.5" fill="#1d6fb8" text-anchor="middle">聚合根（aggregate root）</text>
+<path d="M170 126 L178 134 L170 142 L162 134 Z" fill="#2d3142"/>
+<path d="M170 114 V126" fill="none" stroke="#2d3142" stroke-width="1.2"/>
+<path d="M170 142 V152 H89 V160" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<path d="M170 152 H251 V160" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
+<rect x="16" y="160" width="146" height="64" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="89" y="188" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">訂單明細</text>
+<text x="89" y="208" font-size="12" fill="#5a6580" text-anchor="middle">實體（entity）</text>
+<rect x="174" y="160" width="154" height="64" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="251" y="188" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">金額（Money）</text>
+<text x="251" y="208" font-size="12" fill="#5a6580" text-anchor="middle">值物件（value object）</text>
+<path d="M245 234 V262" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#u1-a)"/>
+<text x="255" y="254" font-size="12" fill="#5a6580">發布</text>
+<rect x="158" y="262" width="174" height="64" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="245" y="289" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">OrderPlaced</text>
+<text x="245" y="309" font-size="12" fill="#5a6580" text-anchor="middle">領域事件（domain event）</text>
+</svg>
+</div><figcaption>圖：UML 類別圖（UML class），依原文封面的戰術性示意重畫。訂單是聚合根（aggregate root），實心菱形表示訂單明細與金額屬於這個聚合（aggregate）；對明細的變更都要透過訂單本身。右側虛線表示聚合（aggregate）發布領域事件（domain event）OrderPlaced。</figcaption>
+</figure>
+<p class="tn">想深入時，作者建議從免費的 DDD Reference（Eric Evans 著）開始；若想把領域專家（domain experts）與開發人員聚在一起探索領域（domain）、找出邊界，可以參考事件風暴（EventStorming）工作坊。</p>
+
 </div>
 
 </section>

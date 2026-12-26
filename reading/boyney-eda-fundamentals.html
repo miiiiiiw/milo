@@ -212,187 +212,203 @@ figcaption{font-size:12px;line-height:18px}
 <p class="note">以下為譯者整理，非原文內容。</p>
 
 <h2>這篇在說什麼</h2>
-<p class="lead">David Boyne 投入事件驅動架構（event-driven architecture）已將近十年，他把「怎麼讓它今天、明天、幾年後都成功」濃縮成三件事：先搞懂系統的行為並識別事件（event）、再認識訊息傳遞與整合模式（pattern）、最後替未來的營運與維護預做打算。</p>
-<p>全文很短，每個領域各配一小段做法，文末附上一組圖解（visual）與工具連結，可以順著往下讀。</p>
+<p class="lead">David Boyne 問：打造事件驅動架構（event-driven architecture）時，怎麼確保它在今天、明天，以及幾年之後都能成功？他把答案濃縮成三大領域：識別事件（event）並理解系統的行為、理解訊息傳遞模式（messaging pattern）與整合模式（integration pattern），以及預先思考未來的營運與維護。</p>
+<p>全文很短，每個領域各配幾條做法，文末附上一組視覺圖解（visual）與文件工具 EventCatalog 的連結。</p>
 
 <h2>為什麼值得學</h2>
-<p>作者的提問從一開始就把時間拉長：這套架構要在今天、明天，以及幾年之後都成功。所以他不只談怎麼蓋，也要你先理解系統、認識模式，並想到 6 個月、12 個月，甚至 24 個月後，人們要如何找到事件（event）、如何更動事件（event），以及誰在產生什麼。</p>
-<p>即使你不寫程式，只要和工程師、產品負責人一起討論系統，這三個領域也給你一套共通的提問方式：我們有沒有先對齊對系統行為的理解？我們用的是哪幾種模式？將來要怎麼記錄、怎麼維護？</p>
+<p>很多架構文章只談怎麼把系統蓋起來，這篇把時間軸拉到 6、12、甚至 24 個月後，追問人們要如何找到事件（event）、如何更動事件（event）、誰在產生（produce）什麼。它提醒我們：架構的成敗，有一部分是在上線之後才決定的。</p>
+<p>就算你不寫程式，只要會和工程師、產品負責人一起討論系統，這篇也提供一套共通的提問順序：我們對系統的行為有共同理解嗎？我們用的是哪幾種模式？將來誰要維護、怎麼維護？</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
 <div class="pt">
-<h3>1. 成功的事件驅動架構，來自三個領域</h3>
-<p>作者說，他把成功的事件驅動架構（event-driven architecture）濃縮成三個領域：識別與設計（identify and design）、模式的集合（collection of patterns）、營運與維護（operational and maintenance）。他依序排列：先理解系統，接著認識模式，最後顧到未來。</p>
-<p class="eg">譯者補充的白話比喻：像蓋房子，先弄清楚家人怎麼生活（識別與設計），再挑結構與管線的做法（模式），最後想好以後怎麼修繕與加蓋（營運與維護）。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 130" role="img" aria-labelledby="k1-t k1-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k1-t">成功的事件驅動架構的三個領域</title>
-<desc id="k1-d">三個方塊由左到右以箭頭相連：識別與設計（以藍色標出，先理解系統並找出事件）、模式的集合（認識訊息傳遞與整合模式）、營運與維護（為 6、12、24 個月後設想）。</desc>
-<defs>
-<marker id="k1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="130" fill="#f5f5f5"/>
-<text x="170" y="22" font-size="12.5" fill="#5a6580" text-anchor="middle">作者的三個領域</text>
-<rect x="8" y="34" width="96" height="62" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="56" y="58" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">識別與設計</text>
-<text x="56" y="80" font-size="12.5" fill="#1d6fb8" text-anchor="middle">找出事件</text>
-<path d="M104 65 H124" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k1-a)"/>
-<rect x="124" y="34" width="96" height="62" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="172" y="58" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">模式的集合</text>
-<text x="172" y="80" font-size="12.5" fill="#2d3142" text-anchor="middle">認識兩類模式</text>
-<path d="M220 65 H240" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k1-a)"/>
-<rect x="240" y="34" width="92" height="62" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="286" y="58" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">營運與維護</text>
-<text x="286" y="80" font-size="12.5" fill="#2d3142" text-anchor="middle">為未來設想</text>
-<text x="170" y="118" font-size="12.5" fill="#2d3142" text-anchor="middle">先理解系統，再選模式，最後顧到未來</text>
-</svg>
-</div><figcaption>圖：作者的三個領域，依序為識別與設計、模式的集合、營運與維護。</figcaption>
-</figure>
+<h3>1. 開工前的第一個決定，是要不要先停下來</h3>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>面向</th><th>傳統做法</th><th>作者做法與代價</th></tr></thead>
+<tbody>
+<tr><td>起手式</td><td>直接開始實作</td><td>先停下來，理解系統的行為並識別事件（event）</td></tr>
+<tr><td>命名</td><td>各自替事件（event）取名</td><td>和領域專家（domain experts）一起討論、協商名稱；代價是要花時間開會</td></tr>
+<tr><td>工作坊</td><td>專案開頭辦一次就結束</td><td>日後回頭再辦，持續維持共同理解；代價是要反覆投入</td></tr>
+</tbody>
+</table>
+</div>
 </div>
 
 <div class="pt">
-<h3>2. 動手前先停下來：用事件風暴（event storming）對齊系統的行為</h3>
-<p>作者給開發者兩個選擇：直接實作，或先停下來理解系統的行為並找出事件（event）。他推薦的方法是事件風暴（event storming）：把領域專家（domain experts）找來，一起討論系統如何運作，並談定領域（domain）與事件（event）的名稱；事件名稱要明確而清楚。</p>
-<p>他也提醒，這不是只在專案開頭做一次的工作坊（workshop），日後要再回頭使用，才能持續維持共同理解。</p>
-<p class="eg">譯者補充的白話說明：事件（event）可以想成系統裡「已經發生的一件事」，例如「訂單已成立」；命令（command）則是「要求系統去做某件事」。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 176" role="img" aria-labelledby="k2-t k2-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k2-t">事件風暴帶來共同理解，並可日後回頭再做</title>
-<desc id="k2-d">三個方塊由左到右：事件風暴工作坊（以藍色標出）、共同理解、為架構與事件建立模型，以實線箭頭相連。一條虛線從共同理解回到事件風暴，表示日後要回頭再做，持續維持共同理解。</desc>
-<defs>
-<marker id="k2-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="176" fill="#f5f5f5"/>
-<text x="170" y="22" font-size="12.5" fill="#5a6580" text-anchor="middle">與領域專家（domain experts）一起</text>
-<rect x="8" y="36" width="96" height="62" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="56" y="60" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">事件風暴</text>
-<text x="56" y="82" font-size="12.5" fill="#1d6fb8" text-anchor="middle">工作坊</text>
-<path d="M104 67 H124" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k2-a)"/>
-<rect x="124" y="36" width="96" height="62" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="172" y="60" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">共同理解</text>
-<text x="172" y="82" font-size="12.5" fill="#2d3142" text-anchor="middle">事件名稱明確</text>
-<path d="M220 67 H240" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k2-a)"/>
-<rect x="240" y="36" width="92" height="62" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="286" y="60" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">建立模型</text>
-<text x="286" y="82" font-size="12.5" fill="#2d3142" text-anchor="middle">架構與事件</text>
-<path d="M172 98 V126 H56 V100" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#k2-a)"/>
-<text x="170" y="150" font-size="12.5" fill="#5a6580" text-anchor="middle">日後回頭再做，持續維持共同理解</text>
-</svg>
-</div><figcaption>圖：事件風暴不是只做一次；虛線代表日後要回頭再做。</figcaption>
-</figure>
+<h3>2. 事件驅動架構不是單一技術，而是一組模式</h3>
+<p>作者說事件驅動架構（event-driven architecture）「就只是一組模式的集合」。所以重點不在挑一個工具，而在認識兩類模式：負責傳遞訊息（message）／事件（event）的訊息傳遞模式（messaging pattern），以及幫你克服特定狀況的整合模式（integration pattern）。隨著時間推移，一套架構很可能同時用上許多種。</p>
 </div>
 
 <div class="pt">
-<h3>3. 你的架構，就是一組模式的集合</h3>
-<p>作者把事件驅動架構（event-driven architecture）看成「模式的集合」，而且分成兩類。訊息傳遞模式（messaging pattern）負責在架構裡傳遞訊息或事件，例如點對點訊息傳遞（point-to-point messaging）、發布／訂閱（publish/subscribe）、事件串流（event streaming）。整合模式（integration pattern）則是遇到特定狀況時的解法，例如領取憑證模式（claim check pattern）、拆分器模式（splitter pattern）、訊息轉譯器模式（message translator pattern），可在《Enterprise Integration Patterns》一書中找到。</p>
-<p class="eg">譯者補充的白話比喻：點對點訊息傳遞（point-to-point messaging）像寫信給一個特定的人；發布／訂閱（publish/subscribe）像把公告貼出來，讓下游關心的人各自去看。作者對後者的描述是「通知下游的消費者（consumer）：有事情發生了」。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 196" role="img" aria-labelledby="k3-t k3-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k3-t">兩類模式對照</title>
-<desc id="k3-d">左欄以藍色標出訊息傳遞模式：用來在架構中傳遞訊息或事件，包含點對點訊息傳遞、發布／訂閱、事件串流。右欄是整合模式：用來克服特定狀況，包含領取憑證模式、拆分器模式、訊息轉譯器模式。底部說明你的架構是這些模式的集合。</desc>
-<rect x="0" y="0" width="340" height="196" fill="#f5f5f5"/>
-<rect x="8" y="10" width="156" height="130" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<rect x="176" y="10" width="156" height="130" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="86" y="32" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">訊息傳遞模式</text>
-<text x="86" y="48" font-size="12" fill="#1d6fb8" text-anchor="middle">messaging pattern</text>
-<text x="254" y="32" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">整合模式</text>
-<text x="254" y="48" font-size="12" fill="#2d3142" text-anchor="middle">integration pattern</text>
-<text x="86" y="72" font-size="12.5" fill="#1d6fb8" text-anchor="middle">用來傳遞訊息／事件</text>
-<text x="254" y="72" font-size="12.5" fill="#2d3142" text-anchor="middle">用來克服特定狀況</text>
-<text x="86" y="96" font-size="12.5" fill="#1d6fb8" text-anchor="middle">點對點訊息傳遞</text>
-<text x="86" y="114" font-size="12.5" fill="#1d6fb8" text-anchor="middle">發布／訂閱</text>
-<text x="86" y="132" font-size="12.5" fill="#1d6fb8" text-anchor="middle">事件串流</text>
-<text x="254" y="96" font-size="12.5" fill="#2d3142" text-anchor="middle">領取憑證模式</text>
-<text x="254" y="114" font-size="12.5" fill="#2d3142" text-anchor="middle">拆分器模式</text>
-<text x="254" y="132" font-size="12.5" fill="#2d3142" text-anchor="middle">訊息轉譯器模式</text>
-<text x="170" y="168" font-size="12.5" fill="#2d3142" text-anchor="middle">你的架構 ＝ 這些模式的集合</text>
-<text x="170" y="186" font-size="12.5" fill="#5a6580" text-anchor="middle">隨時間推移會用到越來越多</text>
-</svg>
-</div><figcaption>圖：訊息傳遞模式負責傳遞，整合模式負責克服特定狀況。</figcaption>
-</figure>
+<h3>3. 維護不是事後補救，而是設計時就要回答的問題</h3>
+<p>作者把營運與維護列為第三個領域，要你現在就想像 6、12、24 個月後的樣子。文件與事件（event）標準不是上線後才補的雜事，而是讓架構能擴展（scale）、讓維護不失控的前提。</p>
 </div>
 
-<div class="pt">
-<h3>4. 把時間拉到 6、12、24 個月後再想</h3>
-<p>作者要你先問：6 個月、12 個月，甚至 24 個月後，這套架構會是什麼樣子？他列出三個提問：人們要如何找到事件（event）？你要如何更動事件（event）？誰在產生（produce）什麼？並建議試著想想未來可能遇到的問題，預先花時間思考可以導入哪些實務做法來避開它們。</p>
-<figure class="dgf">
-<div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 190" role="img" aria-labelledby="k4-t k4-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k4-t">往後 6、12、24 個月要回答的三個問題</title>
-<desc id="k4-d">上方是一條時間軸，從現在經過 6 個月、12 個月到 24 個月，箭頭向右。下方以藍色框標出三個問題：人們要如何找到事件、你要如何更動事件、誰在產生什麼。</desc>
-<defs>
-<marker id="k4-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
-</defs>
-<rect x="0" y="0" width="340" height="190" fill="#f5f5f5"/>
-<path d="M20 44 H322" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k4-a)"/>
-<rect x="34" y="38" width="12" height="12" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<rect x="112" y="38" width="12" height="12" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<rect x="190" y="38" width="12" height="12" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<rect x="268" y="38" width="12" height="12" rx="2" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="40" y="28" font-size="12.5" fill="#2d3142" text-anchor="middle">現在</text>
-<text x="118" y="28" font-size="12.5" fill="#2d3142" text-anchor="middle">6 個月</text>
-<text x="196" y="28" font-size="12.5" fill="#2d3142" text-anchor="middle">12 個月</text>
-<text x="274" y="28" font-size="12.5" fill="#2d3142" text-anchor="middle">24 個月</text>
-<rect x="8" y="70" width="324" height="112" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="20" y="94" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="start">往後每個時間點，都要答得出來：</text>
-<text x="28" y="120" font-size="12.5" fill="#1d6fb8" text-anchor="start">1　人們要如何找到事件？</text>
-<text x="28" y="144" font-size="12.5" fill="#1d6fb8" text-anchor="start">2　你要如何更動事件？</text>
-<text x="28" y="168" font-size="12.5" fill="#1d6fb8" text-anchor="start">3　誰在產生什麼？</text>
-</svg>
-</div><figcaption>圖：作者要你先把時間拉長，再回答這三個問題。</figcaption>
-</figure>
-</div>
-
-<div class="pt">
-<h3>5. 文件與標準，讓維護不失控</h3>
-<p>作者建議為事件驅動架構（event-driven architecture）撰寫文件，開始記錄「誰在消費（consume）／產生（produce）什麼」，說這能幫助你把維護工作控制住。</p>
-<p>他也提到，讓事件（event）具備標準，有助於擴展（scale）：所有事件（event）都應該包含哪些資訊？或許可以建立一套自訂的 SDK，幫助組織內的人建立這些事件（event）。文末他推薦自己的專案 EventCatalog，用來為架構撰寫文件。</p>
-<p class="eg">譯者補充的白話比喻：這像是公司規定每張單據都要有固定欄位、並有一本通訊錄記著誰負責哪一張，日後新人才找得到、改得動。</p>
-</div>
-
-<h2>怎麼開始</h2>
-<p>以下是依原文整理的小步驟，今天就能試一個：</p>
+<h2>可套用的方法論／框架</h2>
+<p>原文沒有寫成編號步驟，但依三大領域的順序，可以整理成一套做法：</p>
 <ol>
-<li>約幾位熟悉這個系統的人，辦一場事件風暴（event storming），把事件（event）與命令（command）寫出來，並讓事件名稱明確而清楚。</li>
-<li>讀一下作者連結裡的圖解（visual），認識點對點訊息傳遞（point-to-point messaging）、發布／訂閱（publish/subscribe）這幾種訊息傳遞模式（messaging pattern）。</li>
-<li>開始記錄誰在消費（consume）／產生（produce）什麼。</li>
-<li>討論所有事件（event）都應該包含哪些資訊，必要時考慮自訂的 SDK。</li>
-<li>想想 6、12、24 個月後可能遇到的問題，預先決定要導入哪些做法；之後再回頭辦事件風暴（event storming），維持共同理解。</li>
+<li><strong>識別與設計（Identify and design）。</strong>和領域專家（domain experts）辦事件風暴（event storming），找出事件（event）、命令（command）、系統與聚合（aggregate），一起討論系統如何運作，並談定領域（domain，亦即聚合 aggregate）與事件（event）的名稱；事件名稱要明確而清楚。有了共同理解、識別出事件（event）之後，就能用這幅圖像開始為架構與事件（event）建立模型。日後要再回頭辦。</li>
+<li><strong>認識模式的集合（Collection of patterns）。</strong>依需求挑選並組合：
+<ul>
+<li>訊息傳遞模式（messaging pattern）：點對點訊息傳遞（point-to-point messaging）、發布／訂閱（publish/subscribe）、事件串流（event streaming），用來在架構中傳遞訊息（message）／事件（event）。</li>
+<li>整合模式（integration pattern）：領取憑證模式（claim check pattern）、拆分器模式（splitter pattern）、訊息轉譯器模式（message translator pattern），用來克服處理事件驅動架構（event-driven architecture）或訊息傳遞模式（messaging pattern）時遇到的某些狀況，都收錄在《Enterprise Integration Patterns》（企業整合模式）一書。</li>
+</ul></li>
+<li><strong>規劃營運與維護（Operational and maintenance）。</strong>先問三個問題：人們要如何找到事件（event）？你要如何更動事件（event）？誰在產生（produce）什麼？接著為架構撰寫文件，記錄誰在消費（consume）／產生（produce）什麼；訂出所有事件（event）都該包含的資訊，必要時建立自訂的 SDK；並預想未來的問題，事先決定要導入哪些實務做法。</li>
 </ol>
 <figure class="dgf">
 <div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 262" role="img" aria-labelledby="k5-t k5-d" xmlns="http://www.w3.org/2000/svg">
-<title id="k5-t">開始的五個小步驟</title>
-<desc id="k5-d">由上到下五個步驟：辦一場事件風暴並列出事件與命令（以藍色標出）、認識兩種訊息傳遞模式、記錄誰產生與消費什麼、討論事件的共同欄位、預想未來問題並預先決定做法。右側虛線箭頭從最後一步回到第一步，表示日後回頭再辦事件風暴。</desc>
+<svg class="dg" viewBox="0 0 340 372" role="img" aria-labelledby="em-t em-d" data-diagram-type="event-modeling" xmlns="http://www.w3.org/2000/svg">
+<title id="em-t">事件建模：命令、事件與讀取模型</title>
+<desc id="em-d">事件建模圖（event modeling），以譯者補充的訂單例子示意。兩個階段由左到右：階段一「下單」、階段二「付款」。每一階段由上而下三層：命令（command）、事件（event）、讀取模型（read model）。階段一為命令「下單」、事件「訂單已成立」、讀取模型「訂單清單」；階段二為命令「收款」、事件「款項已收到」、讀取模型「付款狀態」。實線箭頭由命令指向事件，虛線箭頭由事件指向讀取模型。</desc>
 <defs>
-<marker id="k5-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
+<marker id="em-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
 </defs>
-<rect x="0" y="0" width="340" height="262" fill="#f5f5f5"/>
-<rect x="8" y="8" width="256" height="36" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="20" y="31" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="start">1　辦事件風暴，列出事件與命令</text>
-<path d="M136 44 V60" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k5-a)"/>
-<rect x="8" y="60" width="256" height="36" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="20" y="83" font-size="12.5" fill="#2d3142" text-anchor="start">2　認識兩種訊息傳遞模式</text>
-<path d="M136 96 V112" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k5-a)"/>
-<rect x="8" y="112" width="256" height="36" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="20" y="135" font-size="12.5" fill="#2d3142" text-anchor="start">3　記錄誰產生、誰消費什麼</text>
-<path d="M136 148 V164" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k5-a)"/>
-<rect x="8" y="164" width="256" height="36" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="20" y="187" font-size="12.5" fill="#2d3142" text-anchor="start">4　討論所有事件都該有的資訊</text>
-<path d="M136 200 V216" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#k5-a)"/>
-<rect x="8" y="216" width="256" height="36" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
-<text x="20" y="239" font-size="12.5" fill="#2d3142" text-anchor="start">5　預想未來問題，預先決定做法</text>
-<path d="M264 234 H322 V26 H266" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#k5-a)"/>
-<text x="293" y="118" font-size="12.5" fill="#5a6580" text-anchor="middle">日後</text>
-<text x="293" y="136" font-size="12.5" fill="#5a6580" text-anchor="middle">回頭</text>
-<text x="293" y="154" font-size="12.5" fill="#5a6580" text-anchor="middle">再辦</text>
+<rect x="0" y="0" width="340" height="372" fill="#f5f5f5"/>
+<g data-event-stage="S1" id="em-s1" data-stage-order="1" data-diagram-role="timeframe">
+<text x="86" y="30" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">階段一：下單</text>
+<rect x="12" y="44" width="148" height="76" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2" data-event-kind="command" data-event-id="C1" data-diagram-role="command"/>
+<text x="86" y="74" font-size="12" fill="#5a6580" text-anchor="middle">命令（command）</text>
+<text x="86" y="98" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">下單</text>
+<path d="M86 120 V140" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#em-a)" data-diagram-role="event-link" data-event-rel="emits" data-from="C1" data-to="E1"/>
+<rect x="12" y="144" width="148" height="76" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6" data-event-kind="event" data-event-id="E1" data-diagram-role="event"/>
+<text x="86" y="174" font-size="12" fill="#1d6fb8" text-anchor="middle">事件（event）</text>
+<text x="86" y="198" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">訂單已成立</text>
+<path d="M86 220 V240" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#em-a)" data-diagram-role="event-link" data-event-rel="projects" data-from="E1" data-to="R1"/>
+<rect x="12" y="244" width="148" height="76" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2" data-event-kind="read-model" data-event-id="R1" data-diagram-role="read-model"/>
+<text x="86" y="274" font-size="12" fill="#5a6580" text-anchor="middle">讀取模型</text>
+<text x="86" y="298" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">訂單清單</text>
+</g>
+<g data-event-stage="S2" id="em-s2" data-stage-order="2" data-diagram-role="timeframe">
+<text x="254" y="30" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">階段二：付款</text>
+<rect x="180" y="44" width="148" height="76" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2" data-event-kind="command" data-event-id="C2" data-diagram-role="command"/>
+<text x="254" y="74" font-size="12" fill="#5a6580" text-anchor="middle">命令（command）</text>
+<text x="254" y="98" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">收款</text>
+<path d="M254 120 V140" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#em-a)" data-diagram-role="event-link" data-event-rel="emits" data-from="C2" data-to="E2"/>
+<rect x="180" y="144" width="148" height="76" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6" data-event-kind="event" data-event-id="E2" data-diagram-role="event"/>
+<text x="254" y="174" font-size="12" fill="#1d6fb8" text-anchor="middle">事件（event）</text>
+<text x="254" y="198" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">款項已收到</text>
+<path d="M254 220 V240" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#em-a)" data-diagram-role="event-link" data-event-rel="projects" data-from="E2" data-to="R2"/>
+<rect x="180" y="244" width="148" height="76" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2" data-event-kind="read-model" data-event-id="R2" data-diagram-role="read-model"/>
+<text x="254" y="274" font-size="12" fill="#5a6580" text-anchor="middle">讀取模型</text>
+<text x="254" y="298" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">付款狀態</text>
+</g>
+<text x="170" y="348" font-size="12.5" fill="#5a6580" text-anchor="middle">實線：命令產生事件</text>
 </svg>
-</div><figcaption>圖：五個小步驟；虛線代表日後要回頭再辦事件風暴。</figcaption>
+</div><figcaption>圖：事件建模（event modeling）。〔譯者補充〕原文談的是用事件風暴（event storming）找出命令（command）、事件（event）與聚合（aggregate），沒有提到讀取模型（read model，供查詢用的資料視圖）；這裡用訂單例子示意命令如何產生事件、事件又如何更新可供查詢的資料，例子本身不是原文內容。</figcaption>
 </figure>
+<p class="tn">常見誤區：把事件風暴（event storming）當成一次性的開場會議；事件名稱含糊，例如只寫「更新」，看不出發生了什麼；還沒理解系統行為就先挑訊息傳遞工具。適用邊界：這套做法適合多人協作、會長期演進的系統。若只是一次性的小工具、或系統行為已經人人清楚，完整工作坊的成本可能高於收益；原文也沒有規定一定要照這個順序，而是把「先停下來理解」列為兩個選擇之一。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ul>
+<li><strong>前提／問題：</strong>事件驅動架構（event-driven architecture）要在今天、明天，以及幾年之後都成功。</li>
+<li><strong>推論一：</strong>成功的模型從理解系統行為開始。花時間找出事件（event）、命令（command）、系統與聚合（aggregate），並透過事件風暴（event storming）取得共同理解，才能開始為架構建立模型。</li>
+<li><strong>推論二：</strong>架構會隨時間累積多種訊息傳遞模式（messaging pattern），也會遇到需要整合模式（integration pattern）才能克服的狀況，所以要理解這兩類模式。</li>
+<li><strong>推論三：</strong>時間拉長後，找事件、改事件、知道誰產生什麼都會變成問題；文件與事件（event）標準能把維護控制住、幫助擴展（scale）。</li>
+<li><strong>結論：</strong>識別與設計、模式、營運與維護三者合起來，才是作者所說的成功事件驅動架構（event-driven architecture）。</li>
+</ul>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 498" role="img" aria-labelledby="ar-t ar-d" data-diagram-type="architecture" xmlns="http://www.w3.org/2000/svg">
+<title id="ar-t">訊息傳遞模式與整合模式在架構中的位置</title>
+<desc id="ar-d">架構圖：上方是產生者（producer），向下發出訊息或事件，進入以虛線框起的「訊息傳遞模式」區域，區域內並列點對點、發布／訂閱、事件串流三種模式；再向下送達消費者（consumer）。右側另有「整合模式」方塊，列出領取憑證、拆分器、訊息轉譯器，以虛線連到訊息傳遞模式區域，表示在遇到特定狀況時協助處理。</desc>
+<defs>
+<marker id="ar-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="498" fill="#f5f5f5"/>
+<rect x="80" y="12" width="180" height="56" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="170" y="46" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">產生者（producer）</text>
+<path d="M170 68 V96" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#ar-a)"/>
+<rect x="12" y="100" width="316" height="204" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2" stroke-dasharray="6 4"/>
+<text x="28" y="130" font-size="12.5" font-weight="600" fill="#2d3142">訊息傳遞模式（messaging pattern）</text>
+<rect x="24" y="142" width="292" height="46" rx="6" fill="rgba(29,111,184,0.07)" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="171" font-size="12.5" fill="#1d6fb8" text-anchor="middle">點對點訊息傳遞</text>
+<rect x="24" y="194" width="292" height="46" rx="6" fill="rgba(29,111,184,0.07)" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="223" font-size="12.5" fill="#1d6fb8" text-anchor="middle">發布／訂閱</text>
+<rect x="24" y="246" width="292" height="46" rx="6" fill="rgba(29,111,184,0.07)" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="275" font-size="12.5" fill="#1d6fb8" text-anchor="middle">事件串流</text>
+<path d="M170 304 V332" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#ar-a)"/>
+<rect x="80" y="336" width="180" height="56" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="170" y="370" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">消費者（consumer）</text>
+<rect x="12" y="408" width="316" height="80" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="28" y="436" font-size="12.5" font-weight="600" fill="#2d3142">整合模式（integration pattern）</text>
+<text x="28" y="464" font-size="12.5" fill="#5a6580">領取憑證・拆分器・訊息轉譯器</text>
+<path d="M300 408 V396 H240 V308" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#ar-a)"/>
+</svg>
+</div><figcaption>圖：架構圖（architecture）。產生者（producer）經由訊息傳遞模式（messaging pattern）把訊息／事件送到消費者（consumer）；整合模式（integration pattern）以虛線表示，在遇到特定狀況時協助處理。〔譯者補充〕兩類模式的分工依原文描述整理，圖中的上下位置只是示意，不代表固定的系統結構。</figcaption>
+</figure>
+<p class="tn">證據來源：作者的個人判斷與經驗整理，原文用「我把我認為成功的……濃縮成」開頭；文中沒有統計數字、實驗或外部研究。模式的出處指向《Enterprise Integration Patterns》一書與作者自己的視覺圖解（visual）網站。</p>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>在打造事件驅動架構（event-driven architecture）時，我們要如何確保它在今天、明天，以及幾年之後都能成功？</p>
+<p class="orig">When building event-driven architectures, how do we make sure they are successful today, tomorrow and in a few years’ time?</p>
+<p class="src">前言</p>
+</blockquote>
+<p class="note">適合在架構評審開場，提醒大家把時間軸拉長時引用。</p>
+<blockquote>
+<p>當你開始打造事件驅動架構（event-driven architecture）時，你有兩個選擇：直接開始實作，或是先停下來，理解你系統的行為，並識別你的事件（event）。</p>
+<p class="orig">When you start building event-driven architectures you have two options, start to implement or stop and understand the behaviour of your system and identify your events.</p>
+<p class="src">〈識別與設計（Identify and design）〉</p>
+</blockquote>
+<blockquote>
+<p>請記住，事件風暴（event storming）不只是一場在一開始舉辦的工作坊（workshop）；日後要再回頭使用，持續運用它來幫助維持共同理解。</p>
+<p class="orig">Remember event storming is not just a workshop you run at the start, come back to it in the future, keep using it to help retain the shared understanding.</p>
+<p class="src">〈識別與設計（Identify and design）〉</p>
+</blockquote>
+<blockquote>
+<p>事件驅動架構（event-driven architecture）就只是一組模式的集合；依你的需求，你的架構內可能同時有訊息傳遞模式（messaging pattern）與整合模式（integration pattern）。</p>
+<p class="orig">Event-driven architecture is just a collection of patterns, you may have messaging patterns and also integration patterns inside your architecture depending on what you need.</p>
+<p class="src">〈模式的集合（Collection of patterns）〉</p>
+</blockquote>
+<blockquote>
+<p>考慮你的事件驅動架構（event-driven architecture）在 6 個月、12 個月，甚至 24 個月後會是什麼樣子，這一點很重要。人們要如何找到事件（event）？你要如何更動事件（event）？誰在產生（produce）什麼？</p>
+<p class="orig">It’s important to consider what your event-driven architecture will look like in 6, 12 or even 24 months. How will people find events? How will you change events? Who is producing what?</p>
+<p class="src">〈營運與維護（Operational and maintenance）〉</p>
+</blockquote>
+<p class="note">適合在討論文件、版本或事件標準時引用。</p>
+
+<h2>怎麼開始</h2>
+<ol>
+<li><strong>今天 10 分鐘：列出你系統裡的事件。</strong>挑一個你熟悉的流程，例如下單，寫下其中「已經發生的事」，每個事件（event）用過去式、明確的名稱。
+<p class="eg">可照抄的格式：<code>事件名稱（過去式）｜誰產生（produce）｜誰消費（consume）</code>，例如 <code>訂單已成立｜＿＿｜＿＿</code>。</p>
+<p class="fit">驗收標準：至少寫出 5 個事件（event），每個名稱都看得出發生了什麼，而且每一列的產生者與消費者都填得出來，或明確標成「不知道」。</p></li>
+<li><strong>這週：辦一場小型事件風暴（event storming）。</strong>找一到兩位領域專家（domain experts），把上一步的清單貼出來，一起討論系統如何運作，並協商事件（event）與領域（domain）的名稱。
+<p class="eg">可照勾的檢查表：□ 有領域專家（domain experts）參加 □ 列出事件（event） □ 列出命令（command） □ 列出聚合（aggregate） □ 每個事件名稱明確而清楚 □ 約定下一次回頭再辦的時間。</p>
+<p class="fit">驗收標準：檢查表六項都勾選，且參與的人對事件名稱沒有歧義。</p></li>
+<li><strong>接著：替未來寫一頁文件。</strong>針對清單上的事件（event），回答作者的三個問題，並寫下所有事件（event）都該包含哪些資訊。
+<p class="eg">可照抄的提問：人們要如何找到事件（event）？＿＿／你要如何更動事件（event）？＿＿／誰在產生（produce）什麼？＿＿／所有事件都該有的資訊：＿＿。</p>
+<p class="fit">驗收標準：四題都有具體答案；若某題答不出來，就把它列為下一步要決定的事項。</p></li>
+</ol>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 330" role="img" aria-labelledby="df-t df-d" data-diagram-type="data-flow" xmlns="http://www.w3.org/2000/svg">
+<title id="df-t">記錄誰產生、誰消費事件的資料流</title>
+<desc id="df-d">資料流圖（data flow），三條角色列由上而下為產生者（producer）、文件、消費者（consumer）。產生者發出事件，事件向下流入文件列，記錄成「事件名稱、誰產生、誰消費」；消費者日後從文件查找事件。由文件回到產生者的虛線表示日後回頭更新文件。</desc>
+<defs>
+<marker id="df-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="330" fill="#f5f5f5"/>
+<rect x="8" y="8" width="324" height="96" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.25)" stroke-width="1"/>
+<text x="22" y="34" font-size="12" fill="#5a6580">產生者（producer）</text>
+<rect x="110" y="40" width="150" height="52" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="185" y="72" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">發出事件</text>
+<rect x="8" y="116" width="324" height="100" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.25)" stroke-width="1"/>
+<text x="22" y="142" font-size="12" fill="#5a6580">文件</text>
+<rect x="96" y="142" width="180" height="66" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="186" y="170" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">事件名稱</text>
+<text x="186" y="192" font-size="12.5" fill="#2d3142" text-anchor="middle">誰產生・誰消費</text>
+<rect x="8" y="228" width="324" height="94" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.25)" stroke-width="1"/>
+<text x="22" y="254" font-size="12" fill="#5a6580">消費者（consumer）</text>
+<rect x="110" y="258" width="150" height="52" rx="6" fill="#ffffff" stroke="rgba(45,49,66,0.45)" stroke-width="1.2"/>
+<text x="185" y="290" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">查找事件</text>
+<path d="M185 92 V142" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#df-a)"/>
+<path d="M186 208 V254" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#df-a)"/>
+<path d="M276 175 H312 V66 H264" fill="none" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#df-a)"/>
+</svg>
+</div><figcaption>圖：資料流（data flow），依角色列出事件如何被記錄與查找。產生者（producer）發出的事件記進文件，消費者（consumer）日後從文件查找；虛線表示事件有變動時回頭更新文件。〔譯者補充〕角色分列是依原文「記錄誰在消費／產生什麼」整理的示意。</figcaption>
+</figure>
+
 </div>
 
 </section>

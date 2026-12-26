@@ -796,455 +796,145 @@ Max 15 lines. No adjectives.</code></pre></div>
 <section class="panel tk" id="panel-takeaways" role="tabpanel">
 <p class="note">以下為譯者整理，非原文內容。</p>
 <h2>這篇在說什麼</h2>
-<p class="lead">0xMovez（<a href="https://x.com/0xMovez">@0xMovez</a>）說，Google 的 Gemini 4 Neon 不該只當聊天機器人用，而要當成一個團隊的老闆：由 Neon 規劃、價格較低的 Hydrogen 動手做、另一個模型負責檢查，最後才交到你手上。文章用 8 個步驟，教你選好訂閱或 API、設定協調器（Orchestrator）、把團隊規則寫進資料夾、跑出第一個經過驗證的 swarm，並附上 9 個可以直接複製的提示詞（prompt）。他的結論是：現在寫提示詞（prompt），就像在配置人手。</p>
+<p class="lead">Movez（<a href="https://x.com/0xMovez">@0xMovez</a>）認為，Gemini 4 Neon 不是拿來聊天的模型，而是一個團隊的老闆：規劃、分派、檢查、簽核。文章用 8 個步驟，教你選入口、設定協調器（Orchestrator）、把團隊規則寫進資料夾、跑第一個經過驗證的 swarm（多個 AI 代理同時分工的群組），再延伸到混用各家模型、gemini-api 工具、用 ADK 把團隊寫成程式碼，以及動態影片，最後附 9 個可直接複製的提示詞（prompt）。</p>
 <h2>為什麼值得學</h2>
-<p>就算你不寫程式，這篇示範的是一個通用做法：把「誰負責什麼、什麼不能碰、怎樣算做完、誰來檢查」寫清楚，結果會差很多。作者引用 Google 的數字：同一個模型單獨跑只有 12.8%，放進團隊的代理工作環境（harness）後是 39.0%。你也會學到幾件反直覺的事：xhigh 不一定比較好、每個令牌（token）便宜不等於每個答案便宜，而且再強的模型也會出錯，所以需要有人檢查。</p>
-<h2>你可以帶走的重點</h2>
-<div class="pt"><h3>1. 同一個模型，換成團隊作法，成績差了約 3 倍</h3>
-<p>作者引用 Google 自己的數字：同一個模型單獨跑 SWE-sweep（一種程式能力測驗）只有 12.8%，放進它的團隊代理工作環境（harness）裡卻有 39.0%。權重（weights，模型本身）完全相同，差別只在「怎麼組織」。另一個例子是 Theo：不到 10 小時，他的 Neon swarm（多個 AI 代理同時分工的群組）就超越了另一個模型追了 7 天以上的成果。</p>
-<p class="eg">例如：同一位廚師，一個人包辦點餐、備料、炒菜、上菜，和有人備料、有人掌鍋、有人試味道，出菜的品質本來就不一樣。</p>
+<p>就算你不寫程式，也能借用這套分工：把「誰負責、不能碰什麼、怎樣算完成、誰來檢查」先寫清楚，再交給別人做。它也提醒兩件容易忽略的事：模型再強也會出錯，所以要有人核對；看起來便宜的方案，實際花費可能更高。</p>
+<h2>核心洞見</h2>
+<div class="pt"><h3>1. 差別在組織，不在模型本身</h3>
+<p>同一個模型，單獨用和放進團隊裡，成績可以差很多。過去用好一個模型，靠的是把提示詞（prompt）寫得更好；作者說，現在靠的是把組織圖寫得更好：誰規劃、誰動手、誰檢查，以及「完成」是什麼意思。</p></div>
+<div class="pt"><h3>2. 檢查的人，最好是「陌生人」</h3>
+<p>驗證器（verifier）要用不同的模型、全新的脈絡（context），才不會和工作者（worker）有同樣的盲點。它只審查、不編輯，而且要打開被引用的路徑、重跑宣稱通過的指令。同一個對話裡的自信總結，不算檢查。</p></div>
+<div class="pt"><h3>3. 貴的判斷力，只用在判斷上</h3>
+<p>Neon 適合規劃與審查，大量的動手工作交給價格約一半的 Hydrogen。思考等級（thinking level）從 <code>high</code> 開始，<code>xhigh</code> 留給卡住的時候。每個席位也該給最擅長的模型，不必什麼都用 Neon。</p></div>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>面向</th><th>傳統做法</th><th>作者做法與代價</th></tr></thead>
+<tbody>
+<tr><td>怎麼用 Neon</td><td>在聊天視窗問一次，或獨自開 <code>xhigh</code></td><td>當成團隊老闆來配置。代價是要先寫規則檔、設驗證器（verifier）</td></tr>
+<tr><td>怎麼驗收</td><td>相信同一段對話給的總結</td><td>由不同模型核對路徑、行號與測試。代價是多一輪審查</td></tr>
+<tr><td>怎麼算成本</td><td>比較每個令牌（token）的牌價</td><td>比較每個答案的總花費，並留意 swarm 會吃掉更多用量額度（quota）</td></tr>
+</tbody></table></div>
+<h2>可套用的方法論／框架</h2>
+<p>作者把團隊拆成固定席位，再用同一種任務簡報（brief）分派工作。</p>
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 176" role="img" aria-labelledby="s1-t s1-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s1-t">同一個模型：單獨用 12.8%，放進團隊 39.0%</title>
-<desc id="s1-d">兩條橫條圖。上方短條：同一個模型單獨使用，SWE-sweep 成績 12.8%。下方長條（藍色）：放進團隊代理工作環境（harness）後，成績 39.0%。權重相同，成績約 3 倍。</desc>
-<defs><marker id="s1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="176" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="170" y="22.4" font-size="12.5" text-anchor="middle" font-weight="600">同一個模型在 SWE-sweep 的成績</text>
-<text x="20" y="50.4" font-size="12.5" text-anchor="start">單獨使用</text>
-<rect x="20" y="54" width="98.5" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="126.462" y="71.4" font-size="12.5" text-anchor="start">12.8%</text>
-<text x="20" y="108.4" font-size="12.5" text-anchor="start">放進團隊代理工作環境（harness）</text>
-<rect x="20" y="112" width="300" height="26" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="312" y="129.4" font-size="12.5" text-anchor="end" font-weight="600">39.0%</text>
-<text x="170" y="166.4" font-size="12.5" text-anchor="middle">權重（weights）相同，成績約 3 倍</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>2. 團隊有四個角色：規劃、動手、檢查、工具</h3>
-<p>規劃者是 Neon（High 等級），負責讀儲存庫（repo）、寫任務簡報（brief），卡住時修復計畫並簽核。動手的是 Hydrogen 工作者（worker），每個只做一項範圍明確的工作，被點名之前不耗費令牌（token）。檢查的是驗證器（verifier）：它用<strong>不同的模型</strong>、全新的脈絡（context），核對路徑、行號與測試，這樣才不會和工作者（worker）有同樣的盲點。需要媒體功能時，再呼叫 gemini-api 這個工具。</p>
-<p class="eg">例如：像出版社，編輯規劃章節、作者分頭寫、校對員用另一雙眼睛挑錯，最後你只看一份定稿。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 292" role="img" aria-labelledby="s2-t s2-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s2-t">四個角色：規劃者、工作者（worker）、驗證器（verifier）、你</title>
-<desc id="s2-d">由上到下：你送出一個提示詞（prompt），規劃者 Neon 拆成任務簡報（brief），三位 Hydrogen 工作者（worker）各做一份，驗證器（verifier）用不同模型檢查，驗證過的結果交回給你。驗證器（verifier）可以退回工作者（虛線）。</desc>
-<defs><marker id="s2-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="292" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="60" y="8" width="220" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170" y="27.4" font-size="12.5" text-anchor="middle">你：送出一個提示詞（prompt）</text>
-<polyline points="170,38 170,52" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s2-a)"/>
-<rect x="40" y="52" width="260" height="46" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170" y="71.1" font-size="12.5" text-anchor="middle" font-weight="600">規劃者：Neon（High）</text>
-<text x="170" y="87.7" font-size="12.5" text-anchor="middle" font-weight="600">讀儲存庫、寫任務簡報（brief）</text>
-<polyline points="170,98 170,110" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="58,110 282,110" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="58,110 58,122" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s2-a)"/>
-<polyline points="170,110 170,122" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s2-a)"/>
-<polyline points="282,110 282,122" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s2-a)"/>
-<rect x="10" y="122" width="96" height="50" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="58" y="134.8" font-size="12.5" text-anchor="middle">Hydrogen</text>
-<text x="58" y="151.4" font-size="12.5" text-anchor="middle">工作者</text>
-<text x="58" y="168.0" font-size="12.5" text-anchor="middle">（worker）</text>
-<rect x="122" y="122" width="96" height="50" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170" y="134.8" font-size="12.5" text-anchor="middle">Hydrogen</text>
-<text x="170" y="151.4" font-size="12.5" text-anchor="middle">工作者</text>
-<text x="170" y="168.0" font-size="12.5" text-anchor="middle">（worker）</text>
-<rect x="234" y="122" width="96" height="50" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="282" y="134.8" font-size="12.5" text-anchor="middle">Hydrogen</text>
-<text x="282" y="151.4" font-size="12.5" text-anchor="middle">工作者</text>
-<text x="282" y="168.0" font-size="12.5" text-anchor="middle">（worker）</text>
-<polyline points="58,172 58,184" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="170,172 170,184" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="282,172 282,184" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="58,184 282,184" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="170,184 170,196" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s2-a)"/>
-<rect x="40" y="196" width="230" height="46" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="155" y="215.1" font-size="12.5" text-anchor="middle" font-weight="600">驗證器（verifier）：不同模型</text>
-<text x="155" y="231.7" font-size="12.5" text-anchor="middle" font-weight="600">檢查路徑、行號、測試</text>
-<polyline points="270,219 318,219 318,174" fill="none" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#s2-a)"/>
-<text x="294" y="211.4" font-size="12" text-anchor="middle" fill="#1d6fb8">退回</text>
-<polyline points="155,242 155,254" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s2-a)"/>
-<rect x="40" y="254" width="230" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="155" y="273.4" font-size="12.5" text-anchor="middle">你：驗證過的結果，只讀一次</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>3. 先選入口，因為入口決定你怎麼付錢</h3>
-<p>Neon 有幾個入口。Antigravity 應用程式、agy CLI 與 T3 Code 都用你的訂閱額度（quota），也就是 Google AI Pro 或 Ultra；Gemini API 與 ADK 則依令牌（token）計費。如果你用的是買不了 AI Pro 的 Workspace 帳號（作者舉 Richie 的遭遇為例），就改走付費的 API 金鑰。想先練習的人也有路：/swarm 在所有方案都能用，免費方案可以先用看得到的模型學這套流程，升級後再把協調器（Orchestrator）換成 Neon。</p>
-<p class="eg">例如：就像手機方案，有的吃到飽、有的按流量算，先選一種，之後想加別的也不必重來，因為它們都讀同一份規則檔。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 272" role="img" aria-labelledby="s3-t s3-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s3-t">入口決定怎麼付費：訂閱，或依令牌（token）計費</title>
-<desc id="s3-d">左欄是訂閱：Antigravity 應用程式、agy CLI、T3 Code，都從 AI Pro 或 Ultra 的用量額度（quota）扣。右欄是依令牌（token）計費：Gemini API 與 ADK。底部提醒：買不了 AI Pro 的 Workspace 帳號，改用付費的 API 金鑰。</desc>
-<defs><marker id="s3-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="272" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="10" width="155" height="52" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="87.5" y="23.8" font-size="12.5" text-anchor="middle" font-weight="600">訂閱</text>
-<text x="87.5" y="40.4" font-size="12.5" text-anchor="middle" font-weight="600">扣 AI Pro／Ultra</text>
-<text x="87.5" y="57.0" font-size="12.5" text-anchor="middle" font-weight="600">的額度（quota）</text>
-<rect x="175" y="10" width="155" height="52" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="252.5" y="32.1" font-size="12.5" text-anchor="middle" font-weight="600">依令牌（token）計費</text>
-<text x="252.5" y="48.7" font-size="12.5" text-anchor="middle" font-weight="600">用多少付多少</text>
-<rect x="10" y="78" width="155" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="87.5" y="99.4" font-size="12.5" text-anchor="middle">Antigravity 應用程式</text>
-<rect x="10" y="122" width="155" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="87.5" y="143.4" font-size="12.5" text-anchor="middle">agy CLI</text>
-<rect x="10" y="166" width="155" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="87.5" y="187.4" font-size="12.5" text-anchor="middle">T3 Code（透過 ACP）</text>
-<rect x="175" y="78" width="155" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="252.5" y="99.4" font-size="12.5" text-anchor="middle">Gemini API</text>
-<rect x="175" y="122" width="155" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="252.5" y="143.4" font-size="12.5" text-anchor="middle">ADK</text>
-<polyline points="87,62 87,70" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="252,62 252,70" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<rect x="10" y="220" width="320" height="42" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4 3"/>
-<text x="170" y="237.1" font-size="12.5" text-anchor="middle">買不了 AI Pro 的 Workspace 帳號</text>
-<text x="170" y="253.7" font-size="12.5" text-anchor="middle">→ 改用付費的 Gemini API 金鑰</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>4. 最重要的設定是選「Orchestrator」，不是寫提示詞（prompt）</h3>
-<p>在模型選單選 Orchestrator，同一個工作階段（session）就會有兩個模型：Neon 當規劃者，Hydrogen 當執行者。Hydrogen 遇到困難時，會把控制權交還給 Neon 修復計畫。思考等級（thinking level）有 low、medium、high（預設）、xhigh 四級，成本大約是 1 倍、2.5 倍、5 倍、8.6 倍。作者的建議：從 High 開始，xhigh 留給你卡住的那個晚上，因為從 high 升到 xhigh 每項任務多花約 72%，成績並不一定更好。</p>
-<p class="eg">例如：像請了資深顧問和實習生搭檔，大方向找顧問拍板，瑣碎的打字交給實習生，顧問的時薪就花在刀口上。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 246" role="img" aria-labelledby="s4-t s4-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s4-t">思考等級（thinking level）：成本倍數 1、2.5、5、8.6</title>
-<desc id="s4-d">四根直條，每項任務相對於 low 的成本：low 1 倍、medium 2.5 倍、high 5 倍（預設，藍色，建議從這裡開始）、xhigh 8.6 倍（卡住時才用）。</desc>
-<defs><marker id="s4-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="246" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<polyline points="14,176 326,176" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<rect x="24" y="160.9" width="56" height="15.1" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="52" y="154.3" font-size="12.5" text-anchor="middle">1 倍</text>
-<text x="52" y="196.4" font-size="12.5" text-anchor="middle">low</text>
-<rect x="102" y="138.2" width="56" height="37.8" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="130" y="131.6" font-size="12.5" text-anchor="middle">2.5 倍</text>
-<text x="130" y="196.4" font-size="12.5" text-anchor="middle">medium</text>
-<rect x="180" y="100.4" width="56" height="75.6" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="208" y="93.8" font-size="12.5" text-anchor="middle" font-weight="600">5 倍</text>
-<text x="208" y="196.4" font-size="12.5" text-anchor="middle" font-weight="600">high</text>
-<text x="208" y="213.4" font-size="12" text-anchor="middle" fill="#1d6fb8">預設</text>
-<rect x="258" y="46.0" width="56" height="130.0" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="286" y="39.4" font-size="12.5" text-anchor="middle">8.6 倍</text>
-<text x="286" y="196.4" font-size="12.5" text-anchor="middle">xhigh</text>
-<text x="286" y="213.4" font-size="12" text-anchor="middle" fill="#2d3142">卡住才用</text>
-<text x="170" y="238.4" font-size="12" text-anchor="middle">每項任務的相對成本（low = 1 倍）</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>5. 把團隊規則寫成檔案，不要每次重講</h3>
-<p>沒有寫下來的規則，swarm 每次都得重新認識你的儲存庫（repo）。作者建議把規則放在 <code>AGENTS.md</code>（共用規則）和 <code>.agents/</code> 資料夾（自訂子代理（subagent）、規則、技能）。AGENTS.md 要「為 swarm 而寫」：每份任務簡報（brief）都有三塊，工作者（worker）負責什麼、不可以碰什麼、什麼時候算完成；再加上一份驗證器（verifier）的說明檔。</p>
-<p class="eg">例如：像一本員工手冊，寫明每個人的負責範圍、禁區與驗收標準，新同事不必每次都重新問一遍。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 304" role="img" aria-labelledby="s5-t s5-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s5-t">把團隊寫成檔案：AGENTS.md 與 .agents/</title>
-<desc id="s5-d">一棵資料夾樹。儲存庫（repo）根目錄下有 AGENTS.md（共用規則）、GEMINI.md（只給 Gemini 的備註，選用）、.agents/ 資料夾（藍色）。.agents/ 裡有 agents/（自訂子代理（subagent））與 rules、skills、hooks.json、mcp_config.json。</desc>
-<defs><marker id="s5-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="304" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="8" width="320" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170" y="27.4" font-size="12.5" text-anchor="middle">你的儲存庫（repo）</text>
-<polyline points="24,38 24,173" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="24,73 40,73" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s5-a)"/>
-<polyline points="24,123 40,123" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s5-a)"/>
-<polyline points="24,173 40,173" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s5-a)"/>
-<rect x="40" y="56" width="290" height="34" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="185" y="69.1" font-size="12.5" text-anchor="middle" font-weight="600">AGENTS.md：共用規則</text>
-<text x="185" y="85.7" font-size="12.5" text-anchor="middle" font-weight="600">負責什麼、不能碰什麼、怎樣算完成</text>
-<rect x="40" y="106" width="290" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="185" y="119.1" font-size="12.5" text-anchor="middle">GEMINI.md：只給 Gemini 的備註</text>
-<text x="185" y="135.7" font-size="12.5" text-anchor="middle">（選用）</text>
-<rect x="40" y="156" width="290" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="185" y="177.4" font-size="12.5" text-anchor="middle" font-weight="600">.agents/</text>
-<polyline points="54,190 54,273" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="54,221 70,221" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s5-a)"/>
-<polyline points="54,273 70,273" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s5-a)"/>
-<rect x="70" y="204" width="260" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="200" y="217.1" font-size="12.5" text-anchor="middle">agents/：自訂子代理（subagent）</text>
-<text x="200" y="233.7" font-size="12.5" text-anchor="middle">planner、verifier 等，一檔一個</text>
-<rect x="70" y="256" width="260" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="200" y="269.1" font-size="12.5" text-anchor="middle">rules/、skills/</text>
-<text x="200" y="285.7" font-size="12.5" text-anchor="middle">hooks.json、mcp_config.json</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>6. 第一個 swarm 要唯讀，並且一定要有驗證器（verifier）</h3>
-<p>第一個 swarm 不要編輯任何東西，只做稽核。作者拿 Flavio Copes 的網站為例：五位成員被產生後，驗證器（verifier）在報告裡抓出 2 項錯誤的說法，連結稽核者 9 分 42 秒後貼出更正版，最後協調者交出一份依優先順序排好的 10 項總結。真的發現包括 233 MiB 沒用到的資源，和一支漏掉 3,646 張圖片中 3,021 張的檢查腳本。作者說，單一聊天會很有自信地報告前兩項，而且從不去檢查。</p>
-<p class="eg">例如：就像請三個人分頭盤點倉庫，再請會計逐筆對帳；沒有會計，你只會拿到一份看起來很完整但可能有錯的清單。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 292" role="img" aria-labelledby="s6-t s6-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s6-t">第一個 swarm：唯讀、有驗證器（verifier）、會退回重做</title>
-<desc id="s6-d">由上到下：你描述軌道與驗證器（verifier）；協調者拆成任務簡報（brief）；工作者（worker）各做一軌且只讀不改；驗證器（verifier）逐項核對路徑與行號（藍色），發現錯誤就退回更正（虛線）；最後只交一份依優先順序排好的總結。</desc>
-<defs><marker id="s6-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="292" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="50" y="8" width="240" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170" y="21.1" font-size="12.5" text-anchor="middle">你：用 /swarm 描述幾條軌道</text>
-<text x="170" y="37.7" font-size="12.5" text-anchor="middle">加上一個驗證器（verifier）</text>
-<polyline points="150,42 150,58" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s6-a)"/>
-<rect x="50" y="58" width="240" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170" y="71.1" font-size="12.5" text-anchor="middle">@coordinator 拆成任務簡報</text>
-<text x="170" y="87.7" font-size="12.5" text-anchor="middle">（負責／不可碰／完成）</text>
-<polyline points="150,92 150,108" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s6-a)"/>
-<rect x="50" y="108" width="240" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170" y="121.1" font-size="12.5" text-anchor="middle">工作者（worker）各做一軌</text>
-<text x="170" y="137.7" font-size="12.5" text-anchor="middle">全部唯讀，不改任何檔案</text>
-<polyline points="150,142 150,158" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s6-a)"/>
-<rect x="50" y="158" width="240" height="46" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170" y="177.1" font-size="12.5" text-anchor="middle" font-weight="600">驗證器（verifier）逐項核對</text>
-<text x="170" y="193.7" font-size="12.5" text-anchor="middle" font-weight="600">每個路徑與行號</text>
-<polyline points="290,181 322,181 322,125 290,125" fill="none" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#s6-a)"/>
-<text x="306" y="157.4" font-size="12" text-anchor="middle" fill="#1d6fb8">退回</text>
-<polyline points="150,204 150,224" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s6-a)"/>
-<rect x="50" y="224" width="240" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170" y="237.1" font-size="12.5" text-anchor="middle">全部通過後</text>
-<text x="170" y="253.7" font-size="12.5" text-anchor="middle">只交一份排好優先順序的總結</text>
-<text x="170" y="286.4" font-size="12" text-anchor="middle">例：2 項錯誤說法被攔下，約 9 分 42 秒後更正</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>7. 混用各家模型，每個席位給最擅長的</h3>
-<p>作者看到最好的配置，不是什麼都用 Neon。Theo 的選角：Neon 負責寫作與審查，另一個模型主導實作，第三個當遊玩測試員（playtester）。理由有數字：程式碼審查（code review）中，Neon 給了 21 項有效發現、5 項輕微、0 項錯誤；但架構問題上，72 項說法錯了 10 項。Theo 也說它的 3D 輸出偏弱。重點是：知道每個模型贏在哪裡，其餘的交給別人。</p>
-<p class="eg">例如：像組球隊，不會讓同一個人又當前鋒又守門，而是各司其職。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 232" role="img" aria-labelledby="s7-t s7-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s7-t">混用各家模型：每個席位給最擅長的</title>
-<desc id="s7-d">四列對應：規劃與審查給 Neon（High）；大量實作給 Hydrogen 或你已付費的 Claude；遊玩測試員用完全不同的實驗室；3D 與重度 shader 的工作，不要只靠 Neon。</desc>
-<defs><marker id="s7-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="232" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="10" width="150" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85" y="36.4" font-size="12.5" text-anchor="middle">規劃＋審查</text>
-<polyline points="160,32 176,32" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7-a)"/>
-<rect x="176" y="10" width="154" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="253" y="36.4" font-size="12.5" text-anchor="middle" font-weight="600">Neon（High）</text>
-<rect x="10" y="64" width="150" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85" y="90.4" font-size="12.5" text-anchor="middle">大量實作</text>
-<polyline points="160,86 176,86" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7-a)"/>
-<rect x="176" y="64" width="154" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="253" y="82.1" font-size="12.5" text-anchor="middle">Hydrogen</text>
-<text x="253" y="98.7" font-size="12.5" text-anchor="middle">或你已付費的 Claude</text>
-<rect x="10" y="118" width="150" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85" y="136.1" font-size="12.5" text-anchor="middle">遊玩測試員</text>
-<text x="85" y="152.7" font-size="12.5" text-anchor="middle">（playtester）</text>
-<polyline points="160,140 176,140" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7-a)"/>
-<rect x="176" y="118" width="154" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="253" y="144.4" font-size="12.5" text-anchor="middle">另一家實驗室的模型</text>
-<rect x="10" y="172" width="150" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85" y="190.1" font-size="12.5" text-anchor="middle">3D、重度 shader</text>
-<text x="85" y="206.7" font-size="12.5" text-anchor="middle">的工作</text>
-<polyline points="160,194 176,194" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s7-a)"/>
-<rect x="176" y="172" width="154" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4 3"/>
-<text x="253" y="198.4" font-size="12.5" text-anchor="middle">不要只靠 Neon</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>8. 讓任何 AI 代理，都能用上 Gemini 的工具</h3>
-<p>Google 開源的 gemini-api CLI，讓你的 Claude Code 或 Codex 可以從 shell（指令視窗）呼叫 Gemini 的深度研究、圖片、影片與語音。它在設計上是無狀態（stateless）的：你的 AI 代理握有計畫與脈絡（context），gemini-api 只負責發出呼叫並回傳檔案路徑或互動 ID。另外，11 月 23 日起，工具的結果可以直接是影片、音訊或文件，Neon 能自己看那段錄下來的錯誤，而不是讀別人的描述；規則是把媒體留在工具結果裡，不要當成新的使用者回合貼回去。</p>
-<p class="eg">例如：就像你坐在自己的辦公室，用一支電話，就能請影像、聲音、研究各領域的專家幫忙。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 214" role="img" aria-labelledby="s8-t s8-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s8-t">讓任何 AI 代理呼叫 Gemini 的工具</title>
-<desc id="s8-d">左邊：任何有 shell 的 AI 代理，例如 Claude Code 或 Codex，呼叫 gemini-api CLI（無狀態（stateless），藍色）。右邊四項能力：Deep Research 背景研究、Nano Banana 2.1 圖片、Omni 1.2 Flash 影片、3.8 Flash TTS 語音。</desc>
-<defs><marker id="s8-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="214" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="8" width="110" height="82" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="65" y="28.5" font-size="12.5" text-anchor="middle">任何有 shell</text>
-<text x="65" y="45.1" font-size="12.5" text-anchor="middle">的 AI 代理</text>
-<text x="65" y="61.7" font-size="12.5" text-anchor="middle">（Claude Code、</text>
-<text x="65" y="78.3" font-size="12.5" text-anchor="middle">Codex）</text>
-<polyline points="65,90 65,108" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s8-a)"/>
-<rect x="10" y="108" width="110" height="66" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="65" y="128.8" font-size="12.5" text-anchor="middle" font-weight="600">gemini-api CLI</text>
-<text x="65" y="145.4" font-size="12.5" text-anchor="middle" font-weight="600">無狀態</text>
-<text x="65" y="162.0" font-size="12.5" text-anchor="middle" font-weight="600">（stateless）</text>
-<polyline points="120,141 140,141" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="140,28 140,184" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="140,28 160,28" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s8-a)"/>
-<rect x="160" y="10" width="170" height="36" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="245" y="24.1" font-size="12.5" text-anchor="middle">Deep Research</text>
-<text x="245" y="40.7" font-size="12.5" text-anchor="middle">背景研究</text>
-<polyline points="140,80 160,80" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s8-a)"/>
-<rect x="160" y="62" width="170" height="36" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="245" y="76.1" font-size="12.5" text-anchor="middle">Nano Banana 2.1</text>
-<text x="245" y="92.7" font-size="12.5" text-anchor="middle">圖片</text>
-<polyline points="140,132 160,132" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s8-a)"/>
-<rect x="160" y="114" width="170" height="36" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="245" y="128.1" font-size="12.5" text-anchor="middle">Omni 1.2 Flash</text>
-<text x="245" y="144.7" font-size="12.5" text-anchor="middle">影片</text>
-<polyline points="140,184 160,184" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s8-a)"/>
-<rect x="160" y="166" width="170" height="36" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="245" y="180.1" font-size="12.5" text-anchor="middle">3.8 Flash TTS</text>
-<text x="245" y="196.7" font-size="12.5" text-anchor="middle">語音</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>9. 同一個團隊，可以寫成程式碼交給別人用</h3>
-<p>Antigravity 是你為自己執行團隊的地方。當團隊必須為其他人運行，例如 Slack 機器人、夜間排程或 API，就要用 ADK 2.0 重建同一張圖，再部署到 Cloud Run。角色不變：Neon 規劃與驗證，Hydrogen 工作者（worker）扇出（fan-out）去做，被退回的工作沿著有條件的連線（edge）送回去。工作者（worker）在 ADK 預設看不到先前的對話，這正好給它們一份乾淨的任務簡報（brief）。</p>
-<p class="eg">例如：就像把自己的工作習慣寫成公司流程，之後不是只有你，別人也能照著跑。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 292" role="img" aria-labelledby="s9-t s9-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s9-t">用 ADK 把團隊寫成程式：規劃、扇出（fan-out）、匯合、驗證、退回</title>
-<desc id="s9-d">由上到下：規劃者 planner（Neon，藍色）扇出（fan-out）到 worker_api、worker_ui、worker_tests 三位工作者（worker）；JoinNode 等三條分支都完成；驗證器（藍色）判斷通過或退回；通過就 respond 整理摘要，退回則虛線回到 planner。</desc>
-<defs><marker id="s9-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="292" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="60" y="8" width="200" height="30" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="160" y="27.4" font-size="12.5" text-anchor="middle" font-weight="600">規劃者 planner（Neon）</text>
-<polyline points="160,38 160,52" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="58,52 262,52" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="58,52 58,64" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s9-a)"/>
-<polyline points="160,52 160,64" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s9-a)"/>
-<polyline points="262,52 262,64" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s9-a)"/>
-<rect x="8" y="64" width="100" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="58" y="85.4" font-size="12.5" text-anchor="middle">worker_api</text>
-<rect x="110" y="64" width="100" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="160" y="85.4" font-size="12.5" text-anchor="middle">worker_ui</text>
-<rect x="212" y="64" width="100" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="262" y="85.4" font-size="12.5" text-anchor="middle">worker_tests</text>
-<polyline points="58,98 58,112" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="160,98 160,112" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="262,98 262,112" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="58,112 262,112" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="160,112 160,124" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s9-a)"/>
-<rect x="40" y="124" width="240" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="160" y="145.4" font-size="12.5" text-anchor="middle">JoinNode：等三條分支都完成</text>
-<polyline points="160,158 160,174" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s9-a)"/>
-<rect x="40" y="174" width="240" height="34" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="160" y="195.4" font-size="12.5" text-anchor="middle" font-weight="600">驗證器（verifier）：通過或退回？</text>
-<polyline points="280,191 320,191 320,23 260,23" fill="none" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#s9-a)"/>
-<text x="300" y="111.4" font-size="12" text-anchor="middle" fill="#1d6fb8">退回</text>
-<polyline points="160,208 160,240" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s9-a)"/>
-<text x="176" y="232.4" font-size="12" text-anchor="start">通過</text>
-<rect x="40" y="240" width="240" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="160" y="261.4" font-size="12.5" text-anchor="middle">respond：整理摘要給使用者</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>10. 動態設計也能交給團隊：影片就是程式碼</h3>
-<p>這週最多人分享的 Neon 展示是影片，而且好的作品都是程式碼：一個單一的 HTML 檔，用 Canvas、Three.js 或 WebGL 渲染成影格。因為影片是程式碼，就能像程式碼一樣被驗證：時長、剪接點是否落在節拍上、音訊有沒有爆音。作者也提醒：Neon 沒有被指定顏色時，會預設用自己的漸層，所以要把品牌顏色與節拍時間寫進任務簡報（brief），「品味」才會回來。</p>
-<p class="eg">例如：像拍短片前先寫好分鏡表，寫明每一秒做什麼，剪接時才不會每次都重來。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 304" role="img" aria-labelledby="s10-t s10-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s10-t">動態設計工作室：其實是一條程式碼管線</title>
-<desc id="s10-d">由上到下五步：任務簡報（brief）、Neon 把影片寫成程式碼、渲染成影格與 mp4、gemini-api 做旁白與音樂、驗證器（verifier）檢查時長與節拍。驗證器（verifier）退回時，只重寫沒達標的場景，虛線回到第二步。</desc>
-<defs><marker id="s10-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="304" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="44" y="8" width="230" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="159" y="27.1" font-size="12.5" text-anchor="middle">任務簡報（brief）</text>
-<text x="159" y="43.7" font-size="12.5" text-anchor="middle">時長、節拍、品牌顏色</text>
-<rect x="8" y="18.0" width="26" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="21" y="35.4" font-size="12.5" text-anchor="middle" font-weight="600">1</text>
-<polyline points="159,54 159,72" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s10-a)"/>
-<rect x="44" y="72" width="230" height="46" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="159" y="91.1" font-size="12.5" text-anchor="middle" font-weight="600">Neon 把影片寫成程式碼</text>
-<text x="159" y="107.7" font-size="12.5" text-anchor="middle" font-weight="600">一個 HTML 檔（Canvas／Three.js）</text>
-<rect x="8" y="82.0" width="26" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="21" y="99.4" font-size="12.5" text-anchor="middle" font-weight="600">2</text>
-<polyline points="159,118 159,136" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s10-a)"/>
-<rect x="44" y="136" width="230" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="159" y="156.4" font-size="12.5" text-anchor="middle">渲染成影格，合成 mp4</text>
-<rect x="8" y="139.0" width="26" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="21" y="156.4" font-size="12.5" text-anchor="middle" font-weight="600">3</text>
-<polyline points="159,168 159,186" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s10-a)"/>
-<rect x="44" y="186" width="230" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="159" y="206.4" font-size="12.5" text-anchor="middle">gemini-api 做旁白與音樂</text>
-<rect x="8" y="189.0" width="26" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="21" y="206.4" font-size="12.5" text-anchor="middle" font-weight="600">4</text>
-<polyline points="159,218 159,236" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s10-a)"/>
-<rect x="44" y="236" width="230" height="46" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="159" y="255.1" font-size="12.5" text-anchor="middle" font-weight="600">驗證器（verifier）檢查</text>
-<text x="159" y="271.7" font-size="12.5" text-anchor="middle" font-weight="600">20.0 秒 ±0.2 秒？剪接落在節拍上？</text>
-<rect x="8" y="246.0" width="26" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="21" y="263.4" font-size="12.5" text-anchor="middle" font-weight="600">5</text>
-<polyline points="274,259 320,259 320,95 274,95" fill="none" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#s10-a)"/>
-<text x="170" y="300.4" font-size="12" text-anchor="middle">退回時：只重寫沒達標的場景，不是整支影片</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>11. 令牌（token）便宜，不等於答案便宜</h3>
-<p>Neon 的牌價比 Opus 5.5 低，但它想得很多：在 SimpleBench 上，平均每題輸出 2,385 個令牌（token），Opus 5.5 只有 575 個。結果完整跑一次，Neon 花了 $7.99，Opus 5.5 是 $2.74。訂閱方案看起來像免費，但一個 swarm 會燒掉單一 AI 代理 4 到 5 倍的用量額度（quota），可能跑到一半就用完。作者的用法：Neon 用 High 跑規劃與審查，大量的工作放在 Hydrogen，xhigh 只留給卡住的時候。</p>
-<p class="eg">例如：就像計程車比較「每公里多少錢」沒有意義，要看「到目的地總共多少錢」。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 232" role="img" aria-labelledby="s11-t s11-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s11-t">令牌（token）便宜，不等於答案便宜</title>
-<desc id="s11-d">兩組橫條。每題輸出令牌（token）：Neon 2,385，Opus 5.5 只有 575。跑完一次 SimpleBench 的費用：Neon 7.99 美元，Opus 5.5 是 2.74 美元，雖然 Neon 的牌價比較低。</desc>
-<defs><marker id="s11-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="232" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="20" y="22.4" font-size="12.5" text-anchor="start" font-weight="600">每題輸出的令牌（token）數</text>
-<text x="20" y="46.4" font-size="12.5" text-anchor="start">Neon</text>
-<rect x="70" y="30" width="250" height="22" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="312" y="45.4" font-size="12.5" text-anchor="end" font-weight="600">2,385</text>
-<text x="20" y="74.4" font-size="12" text-anchor="start">Opus 5.5</text>
-<rect x="90" y="58" width="60.3" height="22" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="158.273" y="73.4" font-size="12.5" text-anchor="start">575</text>
-<text x="20" y="116.4" font-size="12.5" text-anchor="start" font-weight="600">跑完一次 SimpleBench 的費用</text>
-<text x="20" y="140.4" font-size="12.5" text-anchor="start">Neon</text>
-<rect x="70" y="124" width="250" height="22" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="312" y="139.4" font-size="12.5" text-anchor="end" font-weight="600">$7.99</text>
-<text x="20" y="168.4" font-size="12" text-anchor="start">Opus 5.5</text>
-<rect x="90" y="152" width="85.7" height="22" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="183.732" y="167.4" font-size="12.5" text-anchor="start">$2.74</text>
-<text x="170" y="206.4" font-size="12" text-anchor="middle">Neon 的牌價比較低，</text>
-<text x="170" y="223.4" font-size="12" text-anchor="middle">但它想得多，實際花得更多</text>
-</g>
-</svg></div></figure></div>
-<h2>怎麼開始</h2>
-<p>作者建議的「第一個晚上」，加起來約 105 分鐘，照順序做就好：</p>
+<svg class="dg" viewBox="0 0 340 318" width="100%" role="img" aria-labelledby="oc-t oc-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="oc-t">組織圖：Neon 團隊的席位與分工</title>
+<desc id="oc-d">組織圖。最上方是你，往下交給協調器（Orchestrator），由 Neon High 規劃、寫任務簡報（brief）並簽核。協調器分派給三個席位：Hydrogen 工作者（worker）各自做一項工作、驗證器（verifier）用不同模型檢查、gemini-api 工具提供研究與媒體。底部說明：被退回的工作交還規劃者修復。</desc>
+<rect x="0" y="0" width="340" height="318" fill="#f5f5f5"/>
+<rect x="110" y="14" width="120" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="42" font-size="13" text-anchor="middle" fill="#2d3142" font-weight="600">你</text>
+<line x1="170" y1="58" x2="170" y2="72" stroke="#4f5d75" stroke-width="1.4"/>
+<rect x="48" y="72" width="244" height="70" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="101" font-size="13" text-anchor="middle" fill="#1d6fb8" font-weight="600">協調器（Orchestrator）</text>
+<text x="170" y="123" font-size="12.5" text-anchor="middle" fill="#2d3142">Neon High：規劃、簽核</text>
+<line x1="170" y1="142" x2="170" y2="154" stroke="#4f5d75" stroke-width="1.4"/>
+<line x1="60" y1="154" x2="280" y2="154" stroke="#4f5d75" stroke-width="1.4"/>
+<line x1="60" y1="154" x2="60" y2="168" stroke="#4f5d75" stroke-width="1.4"/>
+<line x1="170" y1="154" x2="170" y2="168" stroke="#4f5d75" stroke-width="1.4"/>
+<line x1="280" y1="154" x2="280" y2="168" stroke="#4f5d75" stroke-width="1.4"/>
+<rect x="8" y="168" width="104" height="84" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="60" y="198" font-size="12.5" text-anchor="middle" fill="#2d3142" font-weight="600">工作者</text>
+<text x="60" y="216" font-size="12.5" text-anchor="middle" fill="#2d3142">（worker）</text>
+<text x="60" y="234" font-size="12.5" text-anchor="middle" fill="#2d3142">Hydrogen</text>
+<rect x="118" y="168" width="104" height="84" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="198" font-size="12.5" text-anchor="middle" fill="#2d3142" font-weight="600">驗證器</text>
+<text x="170" y="216" font-size="12.5" text-anchor="middle" fill="#2d3142">（verifier）</text>
+<text x="170" y="234" font-size="12.5" text-anchor="middle" fill="#2d3142">不同模型</text>
+<rect x="228" y="168" width="104" height="84" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="280" y="202" font-size="12.5" text-anchor="middle" fill="#2d3142" font-weight="600">gemini-api</text>
+<text x="280" y="224" font-size="12.5" text-anchor="middle" fill="#2d3142">研究與媒體</text>
+<text x="170" y="278" font-size="12.5" text-anchor="middle" fill="#2d3142">任務簡報（brief）：負責／不可碰／完成</text>
+<text x="170" y="300" font-size="12.5" text-anchor="middle" fill="#4f5d75">被退回的工作，交還規劃者修復</text>
+</svg></div><figcaption>組織圖：協調器（Orchestrator）由 Neon High 規劃與簽核，底下三個席位分別動手、檢查，以及在需要時提供研究與媒體工具。</figcaption></figure>
 <ol>
-<li><strong>15 分鐘：</strong>安裝 agy 或應用程式、登入，模型選 Orchestrator · Neon High。</li>
-<li><strong>10 分鐘：</strong>在你的主要儲存庫（repo）上，貼上提示詞（prompt） 1，讀它畫給你的地圖。</li>
-<li><strong>25 分鐘：</strong>寫 AGENTS.md（指令、負責範圍、「完成的定義」），再加上 .agents/agents/verifier.md。</li>
-<li><strong>30 分鐘：</strong>跑一次三條軌道的唯讀 /swarm 稽核，只讀最後的總結，再親手抽查其中兩項發現。</li>
-<li><strong>15 分鐘：</strong>安裝 gemini-api、把 AGENTS.md 區塊貼進去，請你平常用的 AI 代理做一份競爭對手的 Deep Research 報告。</li>
-<li><strong>10 分鐘：</strong>從稽核結果挑一項發現，跑你的第一個寫作 swarm，驗證器（verifier）用不同的模型。</li>
+<li><strong>選入口：</strong>Antigravity 應用程式、agy CLI 與 T3 Code 用訂閱的用量額度（quota）；Gemini API 與 ADK 依令牌（token）計費。它們都讀同一份 <code>AGENTS.md</code> 與 <code>.agents/</code>，之後要加也不必重做。</li>
+<li><strong>選協調器（Orchestrator）：</strong>在模型選單選 Orchestrator · Gemini 4 Neon High。同一個工作階段（session）裡，Neon 規劃，Hydrogen 執行；Hydrogen 卡住時，把控制權交還 Neon 修復計畫。</li>
+<li><strong>寫團隊規則：</strong>每份任務簡報（brief）寫三塊：負責什麼、不可以碰什麼、什麼時候算完成。規則寫成同樣的形狀，每份簡報都會繼承。</li>
+<li><strong>設驗證器（verifier）：</strong>只審查、不編輯；打開每個被引用的路徑，重跑宣稱通過的指令，標出沒有依據的數字。三項都成立才回覆「[accepted]」。</li>
+<li><strong>先唯讀，再動手：</strong>第一個 swarm 只做稽核。確認結果可信後，才把修改權交給它。</li>
 </ol>
+<p><strong>常見誤區：</strong>讓驗證器（verifier）和工作者（worker）用同一個模型；第一個 swarm 就開始改檔；做影片時沒把品牌顏色與節拍寫進任務簡報（brief），結果落到 Neon 預設的漸層。</p>
+<p class="note">適用邊界：這套做法適合能拆成幾條軌道、而且結果可以被核對的工作，例如稽核、加功能、做程式碼影片。若只是問一個短問題，組團隊反而多花用量額度（quota）。3D 與重度 shader 的工作，作者也提醒不要只靠 Neon 一個模型。</p>
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>前提：</strong>多數人把 Neon 當聊天機器人，或獨自用 <code>xhigh</code> 跑。<strong>推論：</strong>同一個模型的成績，取決於怎麼分工與檢查。<strong>結論：</strong>把規劃、執行、驗證分給不同席位，並用不同模型核對。</p>
+<ul>
+<li><strong>Google 公布的數字：</strong>同一個模型單獨跑 SWE-sweep 只有 12.8%，放進團隊的代理工作環境（harness）後是 39.0%。權重（weights）相同。</li>
+<li><strong>Theo 的實作案例（使用者經驗）：</strong>不到 10 小時，他的 Neon swarm 超越另一個模型追了 7 天以上的成果：二進位檔小了 5.95 倍，測試套件快了 48.6%。</li>
+<li><strong>Flavio Copes 的唯讀稽核（使用者經驗）：</strong>驗證器（verifier）在第 7 號報告裡抓出兩項錯誤說法，連結稽核者 9 分 42 秒後貼出更正版。作者說，單獨的聊天會很有自信地回報前兩項，而且不去檢查。</li>
+<li><strong>成本（作者引用的測試）：</strong>SimpleBench 上，Neon 平均每題輸出 2,385 個令牌（token），Opus 5.5 是 575 個；完整跑一次分別是 $7.99 與 $2.74，儘管 Neon 牌價較低。從 <code>high</code> 升到 <code>xhigh</code>，每項任務約多花 72%。</li>
+</ul>
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 312" role="img" aria-labelledby="s12-t s12-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="s12-t">第一個晚上：六個小步驟</title>
-<desc id="s12-d">由上到下六步，各附所需時間：15 分鐘安裝並登入選好 Orchestrator；10 分鐘跑地圖提示詞（prompt）；25 分鐘寫 AGENTS.md 與驗證器（verifier）；30 分鐘跑唯讀 swarm 並抽查；15 分鐘裝 gemini-api；10 分鐘跑第一個寫作 swarm。</desc>
-<defs><marker id="s12-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="312" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="8" y="8" width="66" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="41" y="31.4" font-size="12.5" text-anchor="middle" font-weight="600">15 分</text>
-<rect x="88" y="8" width="244" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="210" y="23.1" font-size="12.5" text-anchor="middle">安裝、登入</text>
-<text x="210" y="39.7" font-size="12.5" text-anchor="middle">選 Orchestrator · Neon High</text>
-<polyline points="74,27 88,27" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<polyline points="41,46 41,58" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<rect x="8" y="58" width="66" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="41" y="81.4" font-size="12.5" text-anchor="middle" font-weight="600">10 分</text>
-<rect x="88" y="58" width="244" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="210" y="73.1" font-size="12.5" text-anchor="middle">提示詞（prompt）1：</text>
-<text x="210" y="89.7" font-size="12.5" text-anchor="middle">讓它畫出儲存庫（repo）地圖</text>
-<polyline points="74,77 88,77" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<polyline points="41,96 41,108" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<rect x="8" y="108" width="66" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="41" y="131.4" font-size="12.5" text-anchor="middle" font-weight="600">25 分</text>
-<rect x="88" y="108" width="244" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="210" y="123.1" font-size="12.5" text-anchor="middle">寫 AGENTS.md</text>
-<text x="210" y="139.7" font-size="12.5" text-anchor="middle">加上 verifier.md</text>
-<polyline points="74,127 88,127" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<polyline points="41,146 41,158" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<rect x="8" y="158" width="66" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="41" y="181.4" font-size="12.5" text-anchor="middle" font-weight="600">30 分</text>
-<rect x="88" y="158" width="244" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="210" y="173.1" font-size="12.5" text-anchor="middle">跑一次唯讀 /swarm 稽核</text>
-<text x="210" y="189.7" font-size="12.5" text-anchor="middle">只讀總結，抽查兩項</text>
-<polyline points="74,177 88,177" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<polyline points="41,196 41,208" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<rect x="8" y="208" width="66" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="41" y="231.4" font-size="12.5" text-anchor="middle" font-weight="600">15 分</text>
-<rect x="88" y="208" width="244" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="210" y="223.1" font-size="12.5" text-anchor="middle">裝 gemini-api</text>
-<text x="210" y="239.7" font-size="12.5" text-anchor="middle">做一份 Deep Research 報告</text>
-<polyline points="74,227 88,227" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<polyline points="41,246 41,258" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-<rect x="8" y="258" width="66" height="38" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="41" y="281.4" font-size="12.5" text-anchor="middle" font-weight="600">10 分</text>
-<rect x="88" y="258" width="244" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="210" y="273.1" font-size="12.5" text-anchor="middle">挑一項發現，跑第一個</text>
-<text x="210" y="289.7" font-size="12.5" text-anchor="middle">寫作 swarm（驗證器用不同模型）</text>
-<polyline points="74,277 88,277" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#s12-a)"/>
-</g>
-</svg></div></figure>
-
+<svg class="dg" viewBox="0 0 340 392" width="100%" role="img" aria-labelledby="sq-t sq-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="sq-t">循序圖：唯讀稽核裡，驗證器如何攔下錯誤</title>
+<desc id="sq-d">循序圖，時間由上往下。四個角色：你、協調器、工作者（worker）、驗證器（verifier）。你請協調器做唯讀稽核；協調器把任務簡報貼給工作者；工作者回報發現；驗證器退回錯誤說法；工作者交更正報告；驗證器簽核；協調器把排序總結交給你。</desc>
+<defs>
+<marker id="sq-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
+<marker id="sq-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="392" fill="#f5f5f5"/>
+<rect x="8" y="8" width="64" height="48" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="40" y="38" font-size="13" text-anchor="middle" fill="#2d3142" font-weight="600">你</text>
+<rect x="92" y="8" width="72" height="48" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="128" y="38" font-size="13" text-anchor="middle" fill="#1d6fb8" font-weight="600">協調器</text>
+<rect x="176" y="8" width="76" height="48" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="214" y="38" font-size="12.5" text-anchor="middle" fill="#2d3142" font-weight="600">工作者</text>
+<rect x="264" y="8" width="68" height="48" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="298" y="38" font-size="12.5" text-anchor="middle" fill="#2d3142" font-weight="600">驗證器</text>
+<line x1="40" y1="56" x2="40" y2="376" stroke="#4f5d75" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+<line x1="128" y1="56" x2="128" y2="376" stroke="#4f5d75" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+<line x1="214" y1="56" x2="214" y2="376" stroke="#4f5d75" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+<line x1="298" y1="56" x2="298" y2="376" stroke="#4f5d75" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>
+<text x="84" y="78" font-size="12.5" text-anchor="middle" fill="#2d3142">唯讀稽核</text>
+<line x1="40" y1="86" x2="124" y2="86" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#sq-a)"/>
+<text x="171" y="116" font-size="12.5" text-anchor="middle" fill="#2d3142">貼任務簡報</text>
+<line x1="128" y1="124" x2="210" y2="124" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#sq-a)"/>
+<text x="256" y="154" font-size="12.5" text-anchor="middle" fill="#2d3142">回報發現</text>
+<line x1="214" y1="162" x2="294" y2="162" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#sq-a)"/>
+<text x="256" y="192" font-size="12.5" text-anchor="middle" fill="#2d3142">退回錯誤說法</text>
+<line x1="298" y1="200" x2="218" y2="200" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#sq-a)"/>
+<text x="256" y="230" font-size="12.5" text-anchor="middle" fill="#2d3142">交更正報告</text>
+<line x1="214" y1="238" x2="294" y2="238" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#sq-a)"/>
+<text x="256" y="268" font-size="12.5" text-anchor="middle" fill="#2d3142">簽核</text>
+<line x1="298" y1="276" x2="132" y2="276" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#sq-a)"/>
+<text x="84" y="306" font-size="12.5" text-anchor="middle" fill="#1d6fb8" font-weight="600">排序總結</text>
+<line x1="128" y1="314" x2="44" y2="314" stroke="#1d6fb8" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#sq-b)"/>
+<text x="170" y="360" font-size="12.5" text-anchor="middle" fill="#4f5d75">虛線：退回、簽核與交回結果</text>
+</svg></div><figcaption>循序圖：依 Flavio Copes 那次唯讀稽核整理。驗證器（verifier）退回錯誤說法後，工作者（worker）更正，協調器才交出排序總結。</figcaption></figure>
+<h2>原文金句</h2>
+<blockquote>
+<p>但 Neon 並不是被打造成聊天機器人。Google 把它打造成一個團隊的老闆：規劃工作、分派下去、檢查、簽核。</p>
+<p class="orig">But Neon wasn't built to be a chatbot. Google built it to be the boss of a team: plan the work, hand it out, check it, sign off</p>
+<p class="src">—— 文章開頭</p>
+</blockquote>
+<blockquote>
+<p>最重要的單一設定不是提示詞（prompt）。而是在模型選單裡選擇「Orchestrator」。</p>
+<p class="orig">The single most important setting is not a prompt. It is choosing "Orchestrator" in the model picker.</p>
+<p class="src">—— 02. 設定大腦：協調器與思考等級（Set the brain: Orchestrator and thinking levels）</p>
+</blockquote>
+<blockquote>
+<p>每個令牌（token）的價格，會騙你每個答案的價格。</p>
+<p class="orig">Per-token price lies about per-answer price.</p>
+<p class="src">—— 真正要花多少錢（What it really costs）</p>
+<p class="note">適合引用：有人只比較模型牌價，沒算實際跑完一次的花費時。</p>
+</blockquote>
+<blockquote>
+<p>讓 Neon 決定。讓 Hydrogen 動手打字。讓一個陌生人來檢查。</p>
+<p class="orig">Let Neon decide. Let Hydrogen type. Let a stranger check.</p>
+<p class="src">—— 結論：寫提示詞（prompting）現在就是配置人手（Conclusion: Prompting is now staffing）</p>
+</blockquote>
+<h2>怎麼開始</h2>
+<ol>
+<li><strong>今天 10 分鐘：</strong>在你的主要儲存庫（repo）貼上原文的提示詞（prompt）1，先不要讓它改任何東西。
+<div class="code"><p class="code-lab">可直接複製（原文 English）</p><pre>Read AGENTS.md and the repo. Don't edit anything yet.
+Give me: (1) a 10-line map of the codebase, (2) the 3 riskiest files and why, with paths and line numbers,
+(3) which commands prove the project works. Then propose how you would split &lt;goal&gt; into 2-4 worker tracks
+with owned paths, forbidden paths and a done condition for each.</pre></div>
+驗收：你拿到 10 行地圖，以及 3 個附路徑與行號的高風險檔案。</li>
+<li><strong>這週寫進流程：</strong>寫一份 <code>AGENTS.md</code>，至少包含指令、負責範圍、「完成的定義」，再加 <code>.agents/agents/verifier.md</code>。
+<p class="flow">檢查表：□ 指令　□ 每個路徑誰負責　□ 完成條件　□ 禁止事項　□ 驗證器（verifier）只審查、不編輯</p>
+驗收：五項都勾到，而且隨便一份任務都能寫出「負責／不可碰／完成」。</li>
+<li><strong>接著 30 分鐘：</strong>跑一次三條軌道的唯讀 swarm 稽核，只讀最後的總結，再親手抽查其中兩項發現。
+驗收：兩項抽查都能對上檔案與行號；對不上的，退回給驗證器（verifier）重查。</li>
+</ol>
 </section>
 <footer>原文：Movez〈Gemini 4 Neon: Build an AI Agent team with the best Google model in 8 Steps ( Full-course )〉。繁體中文翻譯，僅供個人閱讀。</footer>
 </main>
