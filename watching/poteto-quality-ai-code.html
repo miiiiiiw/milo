@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poteto 深度訪談：為什麼她禁止 AI 寫註解？寫出高品質 AI 程式碼的祕訣（Poteto's secret to quality AI Code）</title><meta name="date" content="2026-12-26"><meta name="category" content="build">
+<meta name="description" content="Poteto 談如何用確定性檢查、禁止 AI 寫註解、路徑脈絡與形式化驗證寫出高品質 AI 程式碼">
+<meta name="keywords" content="影片學習, AI 代理, 程式碼品質, 確定性檢查, 形式化驗證, Lauren Tan, Poteto, Syntax">
+<meta name="kicker" content="Lauren Tan">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}
+.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}
+.meta p{margin:2px 0}
+.meta a{word-break:break-all}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}
+h2 .en{font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border-radius:10px;display:block;background:#111}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:0}
+a{color:#1d6fb8}
+li{margin:6px 0}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}
+#r-tk:checked~#panel-takeaways{display:block}
+#r-tk:checked~#panel-translation{display:none}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}
+.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li,.tk ul li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}
+.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+.tc{font-variant-numeric:tabular-nums;font-weight:600;color:#1d6fb8;text-decoration:none;margin-right:.45em;white-space:nowrap}
+.tc:hover{text-decoration:underline}
+.seg{margin:14px 0}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（影片學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .tc{color:#7db4e6}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#5b6b82" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5b6b82" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#7a8ba3" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#e8f2fa" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#f7fafc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7fafc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f7f7f7" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#555" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#555" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#888" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#888" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#eee" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#eee" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root:not([data-theme="light"]) svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root:not([data-theme="light"]) svg [fill="#2e7d32" i]{fill:#7fcf86}:root:not([data-theme="light"]) svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root:not([data-theme="light"]) svg [fill="#fdecea" i]{fill:#2e1d1a}:root:not([data-theme="light"]) svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#fafafa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafafa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#e5e5e5" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#f2f2f2" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#111" i]{fill:#0f0e0a}:root:not([data-theme="light"]) svg [stroke="#111" i]{stroke:#0f0e0a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .tc{color:#7db4e6}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#5b6b82" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5b6b82" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#7a8ba3" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#e8f2fa" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#f7fafc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7fafc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f7f7f7" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#555" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#555" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#888" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#888" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#eee" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#eee" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root[data-theme="dark"] svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root[data-theme="dark"] svg [fill="#2e7d32" i]{fill:#7fcf86}:root[data-theme="dark"] svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root[data-theme="dark"] svg [fill="#fdecea" i]{fill:#2e1d1a}:root[data-theme="dark"] svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#fafafa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafafa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#e5e5e5" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#f2f2f2" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#111" i]{fill:#0f0e0a}:root[data-theme="dark"] svg [stroke="#111" i]{stroke:#0f0e0a}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body><main>
+<p class="eyebrow page-kicker">影片學習 · Lauren Tan</p><h1>Poteto 深度訪談：為什麼她禁止 AI 寫註解？寫出高品質 AI 程式碼的祕訣</h1>
+<p class="en-title">Poteto's secret to quality AI Code</p>
+<div class="meta">
+<p><strong>頻道／作者：</strong>Syntax／Lauren Tan（Poteto）（Bilibili 雙語字幕搬運：宝石Emerald）</p>
+<p><strong>原片：</strong><a href="https://www.bilibili.com/video/BV1MRU4zcEfa">https://www.bilibili.com/video/BV1MRU4zcEfa</a></p>
+<p><strong>原始影片：</strong><a href="https://www.youtube.com/watch?v=oUxt3qG3QvE">https://www.youtube.com/watch?v=oUxt3qG3QvE</a>（〈Poteto's secret to quality AI Code〉，Syntax Ep. 1064，YouTube，28:46）</p>
+<p><strong>日期：</strong>原片 2026-12-16；轉載 2026-12-18</p>
+<p><strong>片長：</strong>28 分 47 秒</p>
+<p><strong>逐字稿來源：</strong>語音辨識（faster-whisper large-v3-turbo 全片辨識，已對照畫面與原始 YouTube 字幕校對）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。轉載方自行燒錄之雙語字幕僅作參考，不列為原創畫面內嵌字幕；Bilibili 未回傳 AI 字幕。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<div class="tabs">
+<label for="r-tl" class="tl">逐字稿翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</div>
+<div id="panel-translation">
+<h2>開場精華 <span class="en">Intro</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=0">00:00</a><strong>Poteto：</strong>這種情況我見過太多次了，就算是最新的模型也一樣：AI 代理會說「更有原則的修法應該是另一種做法，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=7">00:07</a>但那樣改動長得多，而且使用者明確告訴我他們想要一個小幅度的合併請求（PR）。」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=13">00:13</a>於是它們就會走一大堆捷徑，而這正是你逐漸累積濫作（slop）的原因。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=17">00:17</a>更麻煩的是，註解跟 Markdown 其實特別陰險，因為它們會在你沒察覺的情況下，影響未來每一次 AI 代理的對話。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=24">00:24</a>然後不知不覺間，你就會開始納悶：「為什麼我的 AI 代理好像越來越笨？」</p>
+<h2>歡迎來到 Syntax：月交 3,000 個 PR，程式碼真的能好嗎？ <span class="en">Shipping 3,000 PRs a Month: Can Any of That Code Be Good?</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=35">00:35</a><strong>Scott：</strong>今天來到 Syntax 的來賓是 Poteto，也就是 Lauren Tan，目前負責 Grok Bot 的開發。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=40">00:40</a>Lauren，你一個月交付了 2,500 個合併請求（PR）。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=44">00:44</a>那些程式碼不可能有好的吧，對不對？</p>
+<figure><img decoding="async" width="960" height="540" src="img/poteto-quality-ai-code/4620b3985ff9.webp" alt="Syntax 主持人 Scott 與 CJ 開場訪談 Lauren Tan"><figcaption>00:42 Syntax 主持人 Scott Tolinski（左）與 CJ Reynolds（右）於 AI Engineer Code Summit 現場訪談 Lauren Tan（@poteto），開場直球提問月交上千個 PR 如何兼顧品質。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=47">00:47</a><strong>Poteto：</strong>嗯，其實是 3,000 個合併請求（pull request）。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=50">00:50</a><strong>Scott：</strong>喔！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=51">00:51</a><strong>Poteto：</strong>所以我得先更正你一下。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=53">00:53</a><strong>Scott：</strong>好。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=54">00:54</a><strong>Poteto：</strong>老實說，我覺得裡面很大一部分其實寫得相當不錯。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=57">00:57</a>就跟我今天在演講裡分享的一樣，關鍵在於「投資你的 AI 代理環境」。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=63">01:03</a>比方說，我有時候還是會親自讀程式碼，而且會思考整體架構，思考更高層次的設計，想想怎麼讓程式碼變好。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=74">01:14</a>每次只要我看到 AI 代理出現某種失敗模式，我就會去補一條靜態檢查規則（lint rule），或是把那些容易踩雷的自傷陷阱（foot guns）API 重構掉。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=82">01:22</a>一路這樣做下來，我把 AI 代理的工作環境打磨得非常嚴謹、強固，以至於我現在其實不太需要對每一個單獨的合併請求（PR）花太多心思去盯。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=93">01:33</a>這也是我能同時兼顧這麼高產出與高品質的主要原因。因為我真正追求的從來不是「交出一大堆合併請求（PR）」，我的目標是「交出一大堆高品質的合併請求（PR）」。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=107">01:47</a>所以重點真的是這兩件事的結合，也就是再次強調的：投資在你的 AI 代理環境與基礎設定上。我想讓大家看到，品質跟數量你是可以同時擁有的。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=117">01:57</a><strong>Scott：</strong>沒錯，完全同意。過去一年我們在節目上也一直在聊確定性檢查（deterministic check）之類的做法，真的能大幅提升系統的可靠性。</p>
+<h2>Cursor Cloud Agents 與 CI 檢查的成本 <span class="en">Cursor Cloud Agents and the Cost of CI Checks</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=127">02:07</a><strong>Scott：</strong>那你在運算資源上會不會撞牆？像是你自己的電腦跑這麼多驗證檢查跟靜態檢查工具（linter），會不會整個快撐不住？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=133">02:13</a><strong>Poteto：</strong>以前會。今年初的時候，我還非常依賴本機跑 AI 代理，那時候我的電腦風扇幾乎一直狂轉——而且那是一台 Apple Silicon 的 Mac，這點其實滿驚人的。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=147">02:27</a><strong>Scott：</strong>對啊，又不是 Intel Mac！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=150">02:30</a><strong>Poteto：</strong>我的筆電那時候簡直變成一台電暖器。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=155">02:35</a>不過從今年初大概三、四月開始，Cursor 推出了一個新產品叫 Cursor Cloud Agents，從那之後我幾乎所有的開發工作都全面改用 Cursor Cloud Agents，這代表我的本機電腦不再是瓶頸了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=169">02:49</a>因為每一個 AI 代理都有自己獨立的 Linux 虛擬機，有真正屬於它的獨立主機（box），可以在上面安裝套件、跑軟體，所以所有的確定性檢查（deterministic check）都在那裡執行。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=179">02:59</a>不過我覺得我們整個產業面臨一個滿有趣的問題，就是 CI 成本。當這麼多確定性檢查（deterministic check）都在跑，加上大量合併請求（pull request）湧進來，CI 會變得非常燒錢。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=194">03:14</a>所以我在自己的一個副業專案（side project）上試過一個實驗：我乾脆不在那個專案設 CI，而是讓 AI 代理在合併之前自己把所有檢查跑完，結果其實運作得還滿不錯的。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=207">03:27</a><strong>Scott：</strong>對，我感覺我也慢慢走到類似的做法了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=211">03:31</a><strong>CJ：</strong>我也一直在糾結這件事——如果我在本機就已經把所有的 CI 跟檢查都跑完了，然後發合併請求（PR）前又得再重跑一次，感覺就像在做重複功。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=220">03:40</a><strong>Poteto：</strong>沒錯，完全就是這樣。</p>
+<h2>程式碼即記憶：怎麼看 AI 代理的記憶系統？ <span class="en">Code Is Memory: Thoughts on Agent Memory Systems</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=222">03:42</a><strong>CJ：</strong>你在演講裡有提到「程式碼即記憶（Code Is Memory）」。我們之前也聊過各種記憶系統（memory system），我覺得 Scott 最近一直在玩某套記憶系統（memory system），對吧？</p>
+<figure><img loading="lazy" decoding="async" width="960" height="540" src="img/poteto-quality-ai-code/47aebdd4c616.webp" alt="Code Is Memory 章節卡畫面"><figcaption>03:44 訪談章節卡〈Code Is Memory: Thoughts on Agent Memory System〉，進入關於程式碼與 AI 代理記憶系統的討論。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=230">03:50</a><strong>Scott：</strong>對，我試過好幾套不同的，也自己動手改過幾個，甚至自己土炮過一套來實驗記憶系統（memory system）。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=236">03:56</a><strong>CJ：</strong>所以聽到你說「程式碼即記憶」，我想聽聽你對各種記憶系統（memory system）的整體看法。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=240">04:00</a><strong>Poteto：</strong>我覺得「記憶（memory）」這件事真的很難做好。就我目前觀察到的，我們做代理式編程（agentic coding）到現在也已經好幾年了，但記憶系統（memory system）始終沒有真正普及起來，我覺得還沒有人真的找到一個完美、或是稱得上非常好的解法。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=261">04:21</a>這不是說它不可能做到，但我確實認為我們目前看到的方案，大概都還沒打到真正的痛點。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=267">04:27</a>不過對我個人來說，我會說「程式碼庫就是記憶（memory）（codebase is memory）」，是因為至少在寫程式這件事上，程式碼庫幾乎可以做到自我治理。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=279">04:39</a>只要你善用具有確定性（deterministic）的工具——舉例來說，如果我有一個強大的型別系統（type system），而且我把型別（type）用得非常透徹，那這些型別（type）某種程度上就會替我強制執行「我的記憶（memory）」。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=293">04:53</a>如果沒有型別（type），我就得一直去糾正 AI 代理，跟它說「這東西不是這樣運作的」，其實就是我沒有在型別系統（type system）裡把業務上的不變量（invariant）建好模。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=303">05:03</a>所以從這個角度來看，這就是我說的意思：你的程式碼庫本身就是一種記憶（memory）形式。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=308">05:08</a>很多人可能會覺得焦慮，想說「天啊，我是不是該導入什麼 RAG 或是脈絡圖譜（context graph）？」我覺得我們這個產業很容易陷入流行術語跟炒作，記憶系統（memory system）有一陣子就是這樣。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=325">05:25</a>現在感覺比較回歸理性了，但我也很好奇未來是不是真的會有人做出一套真正好用的方案。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=331">05:31</a><strong>CJ：</strong>對，我很期待。就像你說的，你設的型別（type）越多、靜態檢查（lint）越多，AI 代理只要直接跑一個指令就知道自己寫得對不對，不用去擔心它有沒有回頭翻 <code>AGENTS.md</code> 或某個龐大的記憶（memory）檔案才寫對。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=345">05:45</a><strong>Scott：</strong>也不用搞什麼超龐大的架構決策紀錄（ADR）系統。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=347">05:47</a><strong>Poteto：</strong>而且這樣有效率得多！因為我覺得大家現在常討論的很多模式，本質上都是在「往問題上砸更多令牌（token）」。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=355">05:55</a>雖然我在 AI 實驗室（lab）工作、手上有非常充裕的令牌（token），但我還是常常在替沒有那麼多資源的人著想。這也是為什麼我一直鼓勵大家去思考：我們本來就是軟體工程師，我們還是懂怎麼寫程式、懂什麼是好的軟體、好的架構跟紮實的軟體工程基本功，你依然可以把這些知識拿來引導開發方向。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=380">06:20</a>所以我常說的一句話就是：「拿不準的時候，就選確定性（deterministic）（when in doubt, reach for determinism）。」</p>
+<h2>贊助商插播：Sentry <span class="en">Brought to you by Sentry!</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=388">06:28</a><strong>Scott：</strong>如果你想掌握應用程式裡發生的每一個錯誤，一定要去看看 Sentry，網址是 <code>sentry.io/syntax</code>。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=394">06:34</a>你絕對不會希望有一個在正式環境（production）跑的應用程式，出了大狀況卻毫無能見度、甚至連系統炸了都不知道。</p>
+<figure><img loading="lazy" decoding="async" width="960" height="540" src="img/poteto-quality-ai-code/f818c043fe9c.webp" alt="Sentry 贊助商介紹畫面"><figcaption>06:40 Syntax 節目中段贊助商 Sentry 介紹畫面，顯示錯誤監控與可觀測性頁面及專屬優惠碼 tastytreat。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=404">06:44</a>所以快去 <code>sentry.io/syntax</code> 看看吧。我們自己用這套工具非常久了，真的超讚。</p>
+<h2>怎麼阻止 AI 代理亂寫一堆沒人要的 Markdown？ <span class="en">How Do You Stop Agents Writing Unsolicited Markdown?</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=410">06:50</a><strong>CJ：</strong>好，太棒了。順著剛才那點繼續問，你有沒有什麼技巧可以阻止 AI 代理亂寫東西？我記得你有提到「沒人要求的 Markdown（unsolicited markdown）」，你是怎麼防止它脫韁、瘋狂寫一堆文件的？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=422">07:02</a><strong>Poteto：</strong>我覺得那塊老實說目前還是個無解的問題。有些沒人要求的文字你是擋得住的，像是程式碼註解這件事就很容易擋，因為它相對結構化——每種程式語言都有固定的註解語法，所以很容易辨識哪一段是註解、哪一段不是。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=440">07:20</a>但換成文件、規則（rules）、技能（skill）或是 <code>AGENTS.md</code> 這類東西就難多了，因為它們是非結構化的自然語言文字，你很難寫出一套確定性檢查（deterministic check）或靜態檢查（lint），去確保被加進去的內容到底好不好。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=455">07:35</a>所以我目前的做法是，主力先擋掉程式碼註解；至於規則（rules）跟 skill，我們有跑一些評測（evals），多少能幫忙檢查 AI 代理是不是過度指定、或是為了眼前的某個 bug 過度擬合，把它硬塞進 skill 裡，我們會試著防止這種情況。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=477">07:57</a>但在我看來，這塊目前還算是未解的難題。skill 現在還是非常基礎的原始元件，因為它本質上就是 Markdown——這讓它非常強大，但也相當受限，因為你很難輕易判斷對它做的一次修改究竟是不是好的改動。</p>
+<h2>禁止寫註解：哪些該留、哪些全砍？ <span class="en">Banning Code Comments: What Stays and What Goes</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=495">08:15</a><strong>Scott：</strong>承接這個話題，你之前談過不是「完全零註解」，而是程式碼裡只留極少數註解，絕大部分註解都直接禁止，這點我完全懂。但話說回來，你是怎麼界定的？只靠評測（evals）嗎？什麼才算「好註解」？畢竟在 AI 出現之前，本來就有一堆爛註解。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=514">08:34</a><strong>Poteto：</strong>我今天演講裡有一張投影片講的就是這個概念：基本上，「細微例外往往會養出濫作（slop）（nuance tends to lead to slop）」。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=523">08:43</a>我覺得程式碼註解對 AI 代理來說，是一個太容易拿來當作逃生口（escape hatch）的工具，讓它可以順手記錄某個權宜之計，或是替自己找藉口。</p>
+<figure><img loading="lazy" decoding="async" width="960" height="540" src="img/poteto-quality-ai-code/c281a7a77857.webp" alt="Poteto 說明禁止 AI 寫註解的原因"><figcaption>08:55 Lauren Tan（Poteto）說明即使是最新的模型，仍常為了滿足「小幅 PR」的要求而走捷徑並寫下合理化註解，長期會養出程式碼濫作。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=533">08:53</a>這種事我見過太多次了，就算是最新的模型也一樣：AI 代理會說「更有原則的修法應該是另一種做法，但那樣長得多，而且使用者明確告訴我他們想要一個小幅度的合併請求（PR）。」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=548">09:08</a>於是它就開始走一大堆捷徑，心想「好，我就先這樣改，反正問題解決了，我的工作完成了。」但你就是這樣一點一滴累積出濫作（slop）的。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=555">09:15</a>而且註解跟 Markdown 特別陰險的地方在於，它們會在你沒察覺的情況下，影響未來每一次 AI 代理的對話。裡面可能塞了一大堆過時的資訊、互相衝突的資訊，不知不覺間，你就會納悶：「為什麼我的 AI 代理越來越笨？」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=572">09:32</a>其實背後原因就是你那一堆 Markdown、規則（rules）跟 skill，都是替三代以前的舊模型寫的，現在反而把更聰明的大模型給搞糊塗了；再加上滿坑滿谷的註解，不斷往脈絡（context）裡塞進更多混亂。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=589">09:49</a>所以我們現在唯一允許保留的註解——我們基本上把所有模糊空間全拿掉，規定只有一種情況能寫註解：這條註解裡附了一個外部網址（URL）。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=598">09:58</a>因為我們假設那代表牽涉到上游相依套件（dependencies），例如 Node.js 本身的某個已知議題（issue）之類的，那是你無法掌控的外部因素，那種情況寫一條註解才站得住腳。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=611">10:11</a><strong>CJ：</strong>這很有道理。我自己也踩過這個坑——我現在在寫的專案裡，有一般文件、有註解，還有 CLI 的說明文件，結果我發現它們開始彼此漂移（drift）。只要同一件事在太多地方各寫一份，AI 代理就得同時更新好幾個地方，最後它根本不知道該相信哪一份才是真的。</p>
+<h2>用形式化驗證修正 AI 代理：TLA+ 與 Lean <span class="en">Correcting Agents with Formal Verification: TLA+ and Lean</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=631">10:31</a><strong>CJ：</strong>剛剛我們聊了靜態檢查（lint）跟型別系統（type system），那你還有沒有其他策略，用來確保 AI 代理走對方向，或在它偏離你定義的規範時把它拉回來？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=642">10:42</a><strong>Poteto：</strong>我們嘗試過的另一件事，是引入更偏向形式化驗證（formal verification）的做法。我們現在會用像是 TLA+ 或 Lean 這類形式化驗證（formal verification）語言，去替系統的不同部分建模，基本上就是斷言它們一定具備我們想要的性質。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=659">10:59</a>不過這件事其實也滿難做的，因為驗證用的規格（specification）是用另一種不同於原始碼的語言寫的，所以永遠存在一個風險：「你的規格（spec）本身真的寫對了嗎？」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=673">11:13</a>所以我覺得，對我來說，現在的瓶頸正逐漸轉移到「意圖（intent）」上——AI 代理究竟有多能準確理解你的意圖？因為現在的 AI 代理寫出好程式碼的能力已經非常強了，比一般人類工程師強得多。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=687">11:27</a>因此真正的優勢、遊戲的核心（the meta）已經不再是「怎麼寫（the how）」，而是你設定的目標、你腦中對產品的願景。你能不能把這個願景清楚地表達給 AI 代理？而 AI 代理又能不能把它轉化為真正可執行的程式？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=705">11:45</a>而且這還取決於：你腦中的願景一開始到底好不好？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=710">11:50</a>這也是形式化驗證（formal verification）的另一個風險：你可能會在東西還沒準備好定型之前，就過早把水泥灌死（pour concrete on something that isn't ready to be so rigid）。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=720">12:00</a>當你還在產品早期快速迭代、還在摸索自己到底想做什麼時，你其實不需要那麼多束縛；早期階段你要保持非常流動、寬鬆的彈性。等到後面開始有些核心元件是你高度依賴的，這時候再慢慢把驗證跟其他機制加進來。</p>
+<h2>把脈絡放進目錄結構與檔名裡 <span class="en">Putting Context in Directory Structure and File Names</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=738">12:18</a><strong>Scott：</strong>你演講裡有一點我特別喜歡，就是把脈絡（context）放進目錄結構裡。因為大家把所有東西都塞進 Markdown 時，最常碰到的就是文件過期不同步，或是這些決定被供奉在 Markdown 裡、每次都自動塞進脈絡（context），結果突然間 AI 代理就擅自替你做了一堆你根本沒打算讓它做的決定。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=764">12:44</a>所以你談到把額外的脈絡（context）放到其他地方，像是目錄結構、甚至檔案路徑本身。能不能多聊聊這個做法？我覺得這塊真的還很不夠受重視。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=773">12:53</a><strong>Poteto：</strong>好啊，我覺得這件事一開始幾乎算是誤打誤撞。我們打造 Grok Bot 的很多做法與程式碼結構，其實都是建立在之前做 Cursor 累積下來的教訓之上。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=786">13:06</a>我之前在 Cursor 工作時，花了很多時間讀程式碼，因為當時遇到幾個效能問題，我想追出根本原因。我抓了一大堆堆積快照（heap snapshot），發現系統裡有一堆長任務（long task）。</p>
+<figure><img loading="lazy" decoding="async" width="960" height="540" src="img/poteto-quality-ai-code/0eb7b5c14e08.webp" alt="Poteto 分享追查長任務與 Dune 框架靈感"><figcaption>13:20 Lauren Tan 分享過去在 Cursor 透過堆積快照與火焰圖追查長任務（long task），進而催生 Grok Bot 與 Dune 框架的架構隔離規則。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=800">13:20</a>接著我去火焰圖（flame graph）裡看那些任務，心裡就納悶：「等等，這不是某個 Git 相關的工作，本來應該跑在某個背景工作程序（worker process）裡的嗎？怎麼會跑到渲染執行緒（renderer thread）上去了？」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=811">13:31</a>我去問我的 AI 代理，它才跟我說：「喔，原來這段程式碼被不小心 import 進來了。」或是因為某個奇怪的相依關係把那段邏輯拖進來了，然後那段邏輯一旦被啟動，就會開一個計時器之類的東西，一直不停在背景做事。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=830">13:50</a>所以 Grok Bot 的靜態檢查規則（lint rule）靈感，以及我們設計那套叫做 Dune 的框架的方式，都是基於觀察這些現象來的。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=838">13:58</a>至於透過目錄結構來傳達脈絡（context）這件事滿有趣的，我覺得對做過編譯器的人來說可能比較直覺——而那正是我加入 Cursor 和 SpaceX SI 之前的工作，你會自然用編譯器工程師的思維去思考。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=857">14:17</a>舉一個比較具體的例子就是 React。以前我在 React 團隊時，我們常討論一件事：不知道大家還記不記得，React Server Components 最早的規格（spec）裡，原本沒有 <code>use client</code> 跟 <code>use server</code> 這些指令，而是用副檔名來區分，像是 <code>.client</code>、<code>.server</code>。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=879">14:39</a>我覺得這裡面帶給我們一些啟發：AI 代理其實真的會讀檔案路徑裡的脈絡（context）；而且它不只讓 AI 代理讀得到，還讓你能夠直接針對這個路徑寫一條靜態檢查規則（lint rule）。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=892">14:52</a>因為現在脈絡（context）是存在「檔案路徑」裡，而不是藏在檔案內容裡面——如果這樣說你懂的話，我把這份資訊拉高（lift）到了檔名層級。這代表我根本不需要爬進檔案裡面解析，只要看一眼檔名就知道：「好，這段程式碼只能在主執行緒（main thread）跑。」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=906">15:06</a>因此靜態檢查規則（lint rule）就會直接禁止我把這支檔案 import 進渲染執行緒（renderer thread），或是任何應該在渲染執行緒（renderer thread）執行的程式碼裡。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=914">15:14</a>同時 AI 代理自己也看得出這個區分，等於我們有了雙重保護：AI 代理因為讀得到檔案路徑而知道邊界在哪，背後又有靜態檢查規則（lint rule）幫我們真正保證這種越界不會發生。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=927">15:27</a><strong>Scott：</strong>這真的太有道理了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=929">15:29</a><strong>Poteto：</strong>我自己做的線上遊戲裡也用了這招，不知道大家有沒有看過，叫做 <code>Tibo.dog</code>，一款滿搞笑的遊戲。</p>
+<figure><img loading="lazy" decoding="async" width="960" height="540" src="img/poteto-quality-ai-code/801d3b616ac9.webp" alt="三人對談全景畫面"><figcaption>15:31 訪談全景畫面，Lauren Tan（左）向 Scott Tolinski（中）與 CJ Reynolds（右）說明如何在自製線上遊戲 Tibo.dog 中用 .hot 副檔名搭配 lint 規則禁止熱路徑記憶體配置。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=935">15:35</a>遊戲裡有一個主遊戲迴圈，跑在熱路徑（hot path）上——也就是每一個遊戲刻度（tick）都會執行的程式碼——我都幫它們加上 <code>.hot</code> 副檔名，然後寫了一套靜態檢查規則（lint rule），明確禁止這些檔案裡做任何記憶體配置。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=952">15:52</a>像你不能寫物件字面值（object literals）、不能用 <code>new</code> 關鍵字，任何會配置記憶體的語法一律禁止，因為它每個 tick 都會執行，是極度高頻的熱程式碼。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=962">16:02</a>這讓我寫出來的遊戲完全不會因為垃圾回收（garbage collection）而出現卡頓，因為我們在熱路徑（hot path）上完全不配置任何記憶體。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=970">16:10</a><strong>Scott：</strong>真的，考慮到 AI 代理總是傾向用最快的方式在局部把問題解決掉，只要你把這些系統護欄架好，這一切就完全說得通了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=981">16:21</a><strong>CJ：</strong>我聽到這個真的很開心！因為我職涯中花了超多力氣在推廣靜態檢查規則（lint rule）跟目錄結構規範，但對很多團隊來說這很難推動——雖然我們都有必須通過的靜態檢查（lint）關卡，但總會有人直接加 <code>eslint-disable</code> 忽略掉。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1000">16:40</a>所以聽到我過去一直在堅持的這些東西，其實可以無縫帶進 AI 時代，而且 AI 代理也能從中受益，真的讓人很振奮。這就跟全端專案裡很像，比方說 Svelte 框架裡有個 <code>server</code> 資料夾，代表前端程式碼不能從裡面 import，一引入就直接報錯。透過你設的這些規則，就能把程式碼庫切得清清楚楚，確保每個區塊都各司其職。</p>
+<h2>過去很難、現在靠 AI 代理變便宜的事是什麼？ <span class="en">What Used to Be Hard That Agents Make Cheap Now?</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1028">17:08</a><strong>CJ：</strong>順著這點往下問，你覺得軟體開發裡有哪些過去非常困難的事，現在因為有了 AI——不管是幫你實作這些規則，或是因為 AI 真的能乖乖遵守規則——而變得容易多了？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1043">17:23</a><strong>Poteto：</strong>我覺得有非常多事！最顯而易見、但卻會引發一連串巨大連鎖效應的一點就是：「寫程式碼現在變便宜了」。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1053">17:33</a>聽起來好像只是「喔，你可以寫得快一點，那又怎樣？」但往第二層、第三層去想其實是：「過去有哪些事，我們一直沒去做，就只是因為寫程式碼的成本太高了？」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1070">17:50</a>這也是我在演講裡有提到的，像是形式化驗證（formal verification），這並不是什麼新技術或新工具，學術界和實務界已經有人研究形式化驗證（formal verification）幾十年了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1084">18:04</a>但它一直沒能真正進入主流，是因為理解門檻太高、要寫出一份好的規格（specification）太難了——過去得靠人類自己下去寫，還得試著把真實程式碼抽象建模成對應的形式模型。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1102">18:22</a>所以我在演講裡也說過，我覺得我們正在進入「軟體測試與驗證的黃金時代」。過去很多我們一直想導入、超酷的測試跟 QA 工具，以前總是為了趕著上新功能而被排在後面，現在你終於可以真的去做它們了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1117">18:37</a>另外我還想補充一點，我最近也有在推文上聊到：我一直都是個程式語言狂熱份子，雖然不算頂尖專家，但我記得以前有個人（我忘了是誰）提出過一個概念叫「怪異稅（weirdness tax）」。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1137">18:57</a>意思是過去只要一門程式語言的語法太怪異，大家就不會去採用它，因為語法很難懂、很難寫、很難推理。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1147">19:07</a>但現在因為不是人類在手寫了，AI 代理讓這件事變得無比便宜，我感覺我們接下來會迎來一波新程式語言的大爆發，而且會非常有趣——像是 Anomaly 團隊正在開發的 Blood。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1164">19:24</a>我非常期待看到這個領域接下來會怎麼演變，說不定一年後我們寫的程式碼，用的就是某種客製化語言。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1173">19:33</a><strong>CJ：</strong>對啊，我們昨天也剛好聊到這個！順著你這點來說，我以前一直有關注前端程式語言 Elm，但我從來沒實際用過，就只是因為它的語法太怪了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1185">19:45</a>Effect 也是同樣的道理，大家都在聊 Effect，我去翻文件，掃過去還是覺得腦袋轉不過來；但現在我可以直接叫 AI 代理寫。像 Effect 這種工具天生就是為了保證程式碼正確性、按固定範式處理錯誤而設計的，所以 AI 等於是被迫寫出更好的程式碼，我完全舉雙手贊成。</p>
+<figure><img loading="lazy" decoding="async" width="960" height="540" src="img/poteto-quality-ai-code/9b499b35bc63.webp" alt="CJ 與 Scott 討論 Effect 與程式語言"><figcaption>20:00 CJ Reynolds（右）談 Effect 這類強調正確性與錯誤處理的工具，在 AI 代理時代不再受限於人類的語法門檻，反而能倒逼 AI 寫出更好的程式碼。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1205">20:05</a><strong>Scott：</strong>沒錯，對我來說就是 Effect 讓我徹底改觀。我本來還在懷疑「AI 優先（AI-first）的程式語言」到底是不是真的存在，現在我覺得語法根本不重要了——只要給對範例、程式碼庫或文件，AI 代理完全能輕鬆上手任何語法。</p>
+<h2>AI 優先的程式語言能帶來什麼？ <span class="en">What Would an AI-First Programming Language Bring?</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1219">20:19</a><strong>Scott：</strong>那你覺得一門「AI 優先的程式語言」能帶來哪些我們現在還沒有的東西？我想這也是很多觀眾會好奇的問題。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1226">20:26</a><strong>Poteto：</strong>我覺得這件事有好幾種不同的流派。第一種流派，是像 Victor Taelin 跟 HOC 團隊做的 Bend 或 Bend 2 這類語言。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1238">20:38</a>他們的願景是，你可以定義一套「法則（laws）」，讓你的程式碼永遠都必須滿足這些條件。跟 Lean 或 TLA+ 這些獨立的驗證語言不同的是，你的原始碼語言跟證明語言是同一套，因此完全不會有規格與實作漂移的風險。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1259">20:59</a>而且理論上，只要你把這些法則建構得夠正確——再次強調是理論上——你的 AI 代理幾乎可以直接自動補完、把剩下的程式碼寫完，也就是「畫出貓頭鷹剩下的部分（draw the rest of the owl）」。只要規格（specification）對了，理論上它真的能把你要的整個東西完整做出來。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1280">21:20</a>這是第一種流派，屬於非常高階的語言。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1284">21:24</a>另外還有一種流派，有些人甚至提出一些超瘋狂的想法：「我們幹嘛還需要程式語言？為什麼不直接讓 AI 代理輸出可執行的二進位檔就好？」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1295">21:35</a>我覺得至少在現階段，這個想法還有點太遙遠了。用原始碼語言來表達程式碼，還是有很多無可取代的優勢。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1305">21:45</a>因為每個你想解決的問題都有它獨特的限制與規則，你可以透過型別系統（type system）、不變量（invariant）之類的機制把它們清楚表達出來。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1317">21:57</a>所以，我不知道這樣算不算一個好答案，但我覺得這條路有很多種切入方式，接下來看它怎麼發展一定會非常精彩。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1328">22:08</a>另一門我很感興趣的語言是 OxCaml，也就是 Jane Street 自己維護的 OCaml 版本。他們也開始研究在 OxCaml 裡導入形式化驗證（formal verification），概念跟 Bend 有點像。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1341">22:21</a>他們的想法是：「如果我們把證明直接塞進型別（type）裡呢？」你可以直接表達某些性質，比如說「這個函式永遠是全函數（total function）」——也就是函數式編程意義上的「每個輸入都一定有輸出」。所以我覺得現在真的是程式語言宅最棒的時代。</p>
+<h2>React 本質上是語言，以及自己寫相依套件的時代 <span class="en">React as a Language and Writing Your Own Dependencies</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1355">22:35</a><strong>Poteto：</strong>這可能有點扯遠了，但以前我在 React 團隊的時候，我們常常說：「React 其實是一門偽裝成 UI 函式庫的程式語言。」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1371">22:51</a>我覺得這兩者之間有很多相似處：很多時候，你想表達的是關於系統的某種規則，而且它必須在所有時間點都成立。平常我們都是在現有的程式語言或框架的框框裡硬去表達它。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1387">23:07</a>但換個角度看，你也可以做到非常量身訂做，替你打造的每一套軟體定義一門專屬的客製化語言，讓你隨時都能精準描述你的意圖。當然這有代價，因為你得多維護一門語言；但再說一次，既然 AI 代理把寫程式碼的成本壓得這麼低，這筆投資報酬率（ROI）的算盤接下來會完全不一樣。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1411">23:31</a>我覺得會有越來越多公司、越來越多團隊開始自己打造專屬軟體，而外部相依套件（dependencies）的重要性可能會開始下降——因為你大可以直接自己寫一套完全貼合自身需求的東西，而且 AI 代理會幫你持續更新維護，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1425">23:45</a><strong>Scott：</strong>對，我們最近真的聽到越來越多人這樣說，而且這領域變化之快真的很好笑——大概四個月前，大家還會覺得這根本是癡人說夢；結果你看現在 Effect 4 出來了、主打零依賴，加上最近供應鏈攻擊（supply chain attack）四處爆發，既然寫程式碼這麼便宜，那何樂而不為呢？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1448">24:08</a><strong>CJ：</strong>尤其是如果還能搭配形式化驗證（formal verification）來把關，這樣一來，我們自己重造輪子的時候，就不用擔心 bug 或資安漏洞偷偷溜進去。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1459">24:19</a><strong>Poteto：</strong>而且現在還有一件很有趣的事：我知道外面有幾家新創（我一時想不起名字），他們也在借鏡程式語言跟編譯器社群的經驗，研究「能不能讓你照常用 C 之類的語言寫應用程式，然後自動編譯成 Lean 的證明」，這樣一來也能解決漂移的問題。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1485">24:45</a>還有我忘了是 Anthropic 還是 OpenAI，他們最近也做了一個專案，是在比原始碼更底層的地方做形式化驗證（formal verification）——我記不太清楚，不是直接對機器指令，但層級遠低於原始碼，然後用 Rocq（另一種形式化驗證（formal verification）語言）來生成證明。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1508">25:08</a>所以他們的形式化驗證（formal verification）比較偏向在位元組碼（bytecode）或機器碼的層級進行，而不是原始碼層級。這也是一個非常有趣的切入點，因為形式化驗證（formal verification）最大的痛點向來就是成本太高——每寫一行真正的程式碼，你得寫上多出好幾倍的驗證程式碼，才能完成形式化證明。</p>
+<h2>如果沒有無限令牌預算，工作流程會怎麼變？ <span class="en">What Would Change Without Infinite Token Spend?</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1527">25:27</a><strong>Scott：</strong>我知道很多人看完一定會說：「好啦，你在 AI 實驗室（lab）上班，有無限的令牌（token）預算。」剛才你有稍微提到一點，那如果你沒有無限令牌（token）、也沒有無限算力，你的開發流程會有什麼改變？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1541">25:41</a><strong>Poteto：</strong>這裡面有個滿有趣的地方：我承認我現在確實處在令牌充裕（token abundance）的狀態，這點無庸置疑。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1550">25:50</a>但其實在上一份工作跟現在這份工作之間，我有一個月待業在家的空檔，那段時間我是靠自己付錢，只用普通的每月 200 美元訂閱方案寫程式——雖然 200 美元也不算便宜，但額度還是非常有限。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1564">26:04</a>那時候我得想辦法很有創意地省著用令牌（token），而那段經歷其實一直留在我的工作習慣裡。這也是為什麼我總是強調「把事情往確定性（deterministic）搬」，而且我盡量不講「砸更多令牌（token）就好」，因為那根本是偷懶的答案（cop-out answer）。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1583">26:23</a>所以我覺得，如果我明天離職、又變回獨立開發者，唯一真正會改變的事情，大概就只是我同時並行跑的事情會變少。我不覺得我的核心工作流程會有太大改變，我只是會少開幾個並行的任務——也許同時只跑一兩個專案，但用的還是完全一樣的流程。</p>
+<h2>好物推薦與尾聲 <span class="en">Sick Picks + Shameless Plugs</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1605">26:45</a><strong>Scott：</strong>太讚了。我們 Syntax 節目尾聲有個固定單元叫「好物推薦（Sick Picks）」，就是任何你最近生活中很喜歡的東西。</p>
+<figure><img loading="lazy" decoding="async" width="960" height="540" src="img/poteto-quality-ai-code/1a13acb7c5b9.webp" alt="Sick Picks 單元章節卡"><figcaption>26:52 訪談進入 Syntax 節目尾聲固定單元〈Sick Picks + Shameless Plugs〉（好物推薦與宣傳）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1616">26:56</a>之前像 Dr. Sarah Bird 推薦過日本陶器，也有人推薦過 Podcast、電影、廚房小物、音樂，總之就是生活中任何能帶給你快樂的東西。你最近生活中最期待、最讓你開心的事物是什麼？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1632">27:12</a><strong>Poteto：</strong>這可能有點太看時事，我也不知道這集什麼時候會上線，但我現在超級期待《GTA 6》！所以我跟先生很慶幸家裡有一台 PS5 Pro，到時候我們一定會整個埋進《GTA 6》裡。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1651">27:31</a>除此之外，我還想推薦……嗯，我要推薦什麼好呢？其實就是 Crocs 洞洞鞋！我腳上就穿著一雙，不知道鏡頭拍不拍得到。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1661">27:41</a><strong>Scott：</strong>喔對！我也超愛 Crocs！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1664">27:44</a><strong>Poteto：</strong>我上台演講前還發推說，我要用 Crocs 洞洞鞋輾壓（Crocs-mog）Alexandr Wang。我真的很喜歡這種鞋，超好玩，你還可以自己客製化鞋釦。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1674">27:54</a><strong>Scott：</strong>小朋友超愛的！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1675">27:55</a><strong>Poteto：</strong>對，小朋友超愛！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1677">27:57</a><strong>Scott：</strong>穿這個去見姪子姪女立刻變人氣王。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1679">27:59</a><strong>Poteto：</strong>我還有幾雙類似款的 Nike——其實就是 Nike 出的洞洞鞋，超好穿，又軟又Ｑ又輕，而且可以自己裝飾、展現個人風格。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1692">28:12</a><strong>Scott：</strong>我們之前就在想說要做 Syntax 專屬的鞋釦小吊飾。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1695">28:15</a><strong>Poteto：</strong>喔天啊，拜託一定要做！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1696">28:16</a><strong>Scott：</strong>好，我們一定做！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1697">28:17</a><strong>Poteto：</strong>記得寄幾個給我！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1699">28:19</a><strong>Scott：</strong>沒問題，絕對寄給你！太讚了，今天真的非常謝謝你抽空受訪。大家記得去 X（Twitter）追蹤 Lauren，帳號是 <code>@poteto</code>，我們也會把她所有的連結放在節目資訊裡。你今天的演講真的太精彩了，超期待你接下來的作品！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1710">28:30</a><strong>Poteto：</strong>謝謝你們，今天聊得超開心，謝謝邀請我！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1713">28:33</a><strong>Scott：</strong>太棒了，謝謝！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1714">28:34</a><strong>CJ：</strong>掰掰！</p>
+</div>
+<div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
+<h2>這支影片在說什麼</h2>
+<p class="lead">Grok Bot 工程負責人 Lauren Tan（@poteto）接受 Syntax 節目深度訪談，揭開她「一個月交付 3,000 個合併請求（PR）卻不淪為低品質程式碼」的核心祕訣。她的答案不是花更多錢砸更多令牌（token），而是把心力投資在「AI 代理的工作環境」——用型別系統（type system）、靜態檢查規則（lint rule）、檔名與目錄結構、以及形式化驗證（formal verification）等確定性（deterministic）護欄，逼出高品質的 AI 程式碼。</p>
+
+<h2>為什麼值得學</h2>
+<ul>
+  <li><strong>打破「量多必爛」的迷思：</strong>多數人用 AI 寫程式越寫越亂，不是模型不夠聰明，而是沒有替 AI 架好自動把關的環境。</li>
+  <li><strong>不靠無限預算也做得到：</strong>她強調「砸更多令牌（token）」是偷懶的答案；就算只用每月 200 美元的個人訂閱，把規範轉成確定性檢查一樣能大幅省下額度並維持品質（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1541">25:41</a>）。</li>
+  <li><strong>重新看懂工程師的價值：</strong>當寫程式變便宜，工程師的瓶頸不再是「怎麼寫」，而是「把意圖與願景講清楚」，並把過去做不起的驗證與測試真正落地（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=673">11:13</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1043">17:23</a>）。</li>
+</ul>
+
+<h2>你可以帶走的重點</h2>
+
+<div class="pt">
+  <h3>1. 投資「AI 代理環境」，而不是逐份人工盯稿</h3>
+  <p>很多人用 AI 協作時，習慣每一份產出都靠人眼慢慢改錯；Poteto 的做法完全相反：每當她看到 AI 代理犯了一種錯，就立刻補一條靜態檢查規則（lint rule），或重構掉容易誤用的 API（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=74">01:14</a>）。久而久之，環境本身嚴謹到幾乎不需逐筆盯著每個合併請求（PR），並搭配雲端虛擬機（如 Cursor Cloud Agents）讓每個 AI 代理在獨立主機上跑完所有確定性檢查（deterministic check）（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=155">02:35</a>）。</p>
+  <p class="eg">生活化比喻：與其每次都站在廚房旁邊提醒學徒「火太大會燒焦」，不如直接把爐具裝上溫控開關——學徒怎麼操作都不會烤焦。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 195" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
+<title id="t-lt1">投資 AI 代理環境的正向循環</title>
+<desc id="d-lt1">四步循環：觀察 AI 失敗模式、新增 lint 規則或重構 API、雲端虛擬機自動執行確定性檢查、高產出同時維持高品質，再以虛線回到觀察新失敗模式。</desc>
+<rect x="4" y="4" width="332" height="187" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="14" y="20" width="142" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <text x="85" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">1. 觀察失敗模式</text>
+  <text x="85" y="60" text-anchor="middle" font-size="11" fill="#5b6b82">偶爾抽讀程式碼找根因</text>
+
+  <rect x="184" y="20" width="142" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="255" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">2. 強化確定性護欄</text>
+  <text x="255" y="60" text-anchor="middle" font-size="11" fill="#2d3142">補 lint 規則／重構 API</text>
+
+  <rect x="184" y="112" width="142" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <text x="255" y="134" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">3. 雲端自動把關</text>
+  <text x="255" y="152" text-anchor="middle" font-size="11" fill="#5b6b82">獨立環境跑完所有檢查</text>
+
+  <rect x="14" y="112" width="142" height="52" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="85" y="134" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">4. 高產出＋高品質</text>
+  <text x="85" y="152" text-anchor="middle" font-size="11" fill="#2d3142">不必逐份人工盯 PR</text>
+
+  <line x1="156" y1="46" x2="180" y2="46" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah1)"/>
+  <line x1="255" y1="72" x2="255" y2="108" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah1)"/>
+  <line x1="184" y1="138" x2="160" y2="138" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah1)"/>
+  <line x1="85" y1="112" x2="85" y2="76" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah1)"/>
+  <text x="170" y="184" text-anchor="middle" font-size="11" fill="#7a8ba3">虛線代表持續回饋：遇到新問題就回頭加固環境</text>
+
+</svg></div><figcaption>圖 1：每次修的不是單一 PR，而是整個 AI 代理的工作環境。</figcaption></figure>
+
+
+<div class="pt">
+  <h3>2. 「程式碼即記憶」：拿不準時，就選確定性</h3>
+  <p>面對市面上各種複雜的 AI 記憶系統（memory system）與 RAG，Poteto 認為目前都還沒成熟到普及。在軟體開發裡，最可靠的記憶（memory）其實就是程式碼庫本身——用強大的型別系統（type system）和靜態檢查（lint）把業務上的不變量（invariant）寫死，AI 代理只要跑一個指令就知道對不對，完全不用祈禱它有沒有回頭翻 <code>AGENTS.md</code>（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=267">04:27</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=331">05:31</a>）。</p>
+</div>
+
+<div class="pt">
+  <h3>3. 為什麼她果斷禁止 AI 寫註解？因為「例外會養出濫作」</h3>
+  <p>Poteto 指出，註解對 AI 代理來說是最容易濫用的逃生口（escape hatch）：為了迎合「小幅改動」的要求，AI 常走捷徑並寫一段註解替自己找藉口（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=514">08:34</a>）。更陰險的是，過時的註解和為舊模型寫的 Markdown 規則（rules）會默默污染未來的對話脈絡（context），讓原本變聰明的新模型反而「越用越笨」（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=555">09:15</a>）。</p>
+  <p>因此她的團隊拿掉所有模糊地帶，只允許一種註解：<strong>必須附上外部網址（URL）</strong>，代表這是上游相依套件（dependencies）無法掌控的外部議題（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=589">09:49</a>）。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 205" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
+<title id="t-lt2">禁止 AI 寫註解的前後對照</title>
+<desc id="d-lt2">左側紅框顯示允許自由寫註解與堆疊 Markdown 規則會讓 AI 走捷徑、污染後續脈絡而越用越笨；右側綠框顯示只允許附外部 URL 的註解並改用型別與 lint 強制把關。</desc>
+<rect x="4" y="4" width="332" height="197" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="12" y="16" width="150" height="172" rx="6" fill="#fdecea" stroke="#c0392b"/>
+  <text x="87" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="#c0392b">避免：放任註解與文件</text>
+  <rect x="22" y="50" width="130" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
+  <text x="87" y="70" text-anchor="middle" font-size="12" fill="#2d3142">走捷徑並寫藉口註解</text>
+  <rect x="22" y="96" width="130" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
+  <text x="87" y="116" text-anchor="middle" font-size="12" fill="#2d3142">舊規則污染未來脈絡</text>
+  <rect x="22" y="142" width="130" height="32" rx="6" fill="#fff" stroke="#c0392b"/>
+  <text x="87" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#c0392b">AI 代理越用越笨</text>
+  <line x1="87" y1="82" x2="87" y2="92" stroke="#c0392b" stroke-width="1.5"/>
+  <line x1="87" y1="128" x2="87" y2="138" stroke="#c0392b" stroke-width="1.5"/>
+
+  <rect x="178" y="16" width="150" height="172" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="253" y="38" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">建議：一刀切護欄</text>
+  <rect x="188" y="50" width="130" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
+  <text x="253" y="70" text-anchor="middle" font-size="12" fill="#2d3142">無外部 URL 一律禁寫</text>
+  <rect x="188" y="96" width="130" height="32" rx="6" fill="#fff" stroke="#c5d0dc"/>
+  <text x="253" y="116" text-anchor="middle" font-size="12" fill="#2d3142">規則改寫進型別與 lint</text>
+  <rect x="188" y="142" width="130" height="32" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="253" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">脈絡乾淨、品質穩定</text>
+  <line x1="253" y1="82" x2="253" y2="92" stroke="#2e7d32" stroke-width="1.5"/>
+  <line x1="253" y1="128" x2="253" y2="138" stroke="#2e7d32" stroke-width="1.5"/>
+
+</svg></div><figcaption>圖 2：拿掉「好註解／壞註解」的模糊空間，直接阻斷濫作累積。</figcaption></figure>
+
+
+<div class="pt">
+  <h3>4. 把「脈絡」拉高到目錄與檔名，做到雙重保護</h3>
+  <p>與其把架構規定寫在容易過期的說明文件裡，不如直接編進檔案路徑與副檔名。例如在她的線上遊戲 <code>Tibo.dog</code> 中，每秒反覆執行的熱路徑（hot path）檔案全部命名為 <code>.hot</code>，並由靜態檢查規則（lint rule）禁止這些檔案配置任何記憶體，徹底消除垃圾回收（garbage collection）造成的卡頓（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=935">15:35</a>）。</p>
+  <p>這套做法帶來雙重好處：AI 代理光看檔名就能理解邊界，同時檢查工具不需要解析檔案內容就能直接攔截越界行為（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=892">14:52</a>）。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 185" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
+<title id="t-lt3">檔名與目錄結構的雙重保護機制</title>
+<desc id="d-lt3">左側把邊界資訊放進檔名與目錄（如 .client、.server、.hot），分成上下兩條路：上方讓 AI 代理看路徑就懂邊界，下方讓 lint 工具直接攔截違規引入或記憶體配置，最後匯合到架構不越界。</desc>
+<rect x="4" y="4" width="332" height="177" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="12" y="58" width="96" height="68" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="60" y="82" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">檔名即脈絡</text>
+  <text x="60" y="100" text-anchor="middle" font-size="11" fill="#2d3142">.client / .server</text>
+  <text x="60" y="116" text-anchor="middle" font-size="11" fill="#2d3142">.hot / server/</text>
+
+  <rect x="136" y="20" width="106" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <text x="189" y="42" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">AI 代理讀路徑</text>
+  <text x="189" y="60" text-anchor="middle" font-size="11" fill="#5b6b82">一眼明白職責邊界</text>
+
+  <rect x="136" y="110" width="106" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <text x="189" y="132" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">lint 規則執法</text>
+  <text x="189" y="150" text-anchor="middle" font-size="11" fill="#5b6b82">自動攔截越界引用</text>
+
+  <rect x="266" y="58" width="62" height="68" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="297" y="86" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">雙重</text>
+  <text x="297" y="106" text-anchor="middle" font-size="12" font-weight="600" fill="#2e7d32">保護</text>
+
+  <polyline points="108,82 122,82 122,47 132,47" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
+  <polyline points="108,102 122,102 122,137 132,137" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
+  <polyline points="242,47 254,47 254,82 262,82" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
+  <polyline points="242,137 254,137 254,102 262,102" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
+
+</svg></div><figcaption>圖 3：把規則從文件搬到檔名，同時給 AI 提示、給工具執法。</figcaption></figure>
+
+
+<div class="pt">
+  <h3>5. 寫程式變便宜後的二階效應：驗證黃金時代與新語言爆發</h3>
+  <p>因為 AI 讓寫程式碼的成本大幅下降，過去「太貴、太難寫」的事開始進入主流：例如用 TLA+、Lean、Rocq 做形式化驗證（formal verification），或是採用過去因語法門檻（「怪異稅」）沒人想學但極度嚴謹的工具與語言（如 Effect、Bend、OxCaml、Blood），甚至自己寫零依賴元件來避開供應鏈攻擊（supply chain attack）（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1070">17:50</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1391">23:11</a>）。</p>
+  <p>不過她也提醒：形式化驗證（formal verification）切忌在產品早期就硬上，否則會像「過早把水泥灌死」，反而鎖死初期最重要的探索彈性（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=710">11:50</a>）。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 160" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
+<title id="t-lt4">不同產品階段的工程護欄節奏</title>
+<desc id="d-lt4">三階段時間軸：早期探索期保持寬鬆、專注釐清意圖；成長定型期加入型別與 lint 規則；核心穩定高可靠期再導入 TLA+ 或 Lean 形式化驗證。</desc>
+<rect x="4" y="4" width="332" height="152" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="12" y="24" width="94" height="84" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <text x="59" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">早期探索</text>
+  <text x="59" y="70" text-anchor="middle" font-size="11" fill="#5b6b82">保持寬鬆彈性</text>
+  <text x="59" y="88" text-anchor="middle" font-size="11" fill="#5b6b82">釐清產品意圖</text>
+
+  <rect x="123" y="24" width="94" height="84" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="170" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#1d6fb8">核心定型</text>
+  <text x="170" y="70" text-anchor="middle" font-size="11" fill="#2d3142">型別＋lint 規則</text>
+  <text x="170" y="88" text-anchor="middle" font-size="11" fill="#2d3142">檔名劃清邊界</text>
+
+  <rect x="234" y="24" width="94" height="84" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <text x="281" y="48" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">高度依賴</text>
+  <text x="281" y="70" text-anchor="middle" font-size="11" fill="#5b6b82">TLA+ / Lean</text>
+  <text x="281" y="88" text-anchor="middle" font-size="11" fill="#5b6b82">形式化驗證</text>
+
+  <line x1="106" y1="66" x2="119" y2="66" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
+  <line x1="217" y1="66" x2="230" y2="66" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
+  <text x="170" y="136" text-anchor="middle" font-size="11" fill="#7a8ba3">從左到右隨系統穩定度逐步加固，避免過早僵化</text>
+
+</svg></div><figcaption>圖 4：護欄要跟著產品成熟度分階段加上，不要一開始就灌死水泥。</figcaption></figure>
+
+
+<h2>怎麼開始</h2>
+<ol>
+  <li><strong>今天先清一次「會讓 AI 變笨的舊文件」：</strong>檢查專案裡的 <code>AGENTS.md</code>、skill 與 Markdown 規則（rules），把為舊模型寫的過時指令刪掉，避免互相打架。</li>
+  <li><strong>把下一個 AI 失誤轉成一條規則：</strong>下次看到 AI 寫出你不想要的寫法時，不要只在對話裡唸它一次——試著加一條靜態檢查規則（lint rule）或更嚴格的型別（type），讓它以後自己跑指令就會被擋下。</li>
+  <li><strong>立下一條簡單的註解規範：</strong>在專案裡試著禁止無意義的解釋型註解，只保留附帶外部連結（URL）的註解，觀察 AI 是否因此少走捷徑。</li>
+</ol>
+
+</div>
+<footer>繁體中文翻譯，僅供個人閱讀。原片：Syntax／Lauren Tan（Poteto）（Bilibili 雙語字幕搬運：宝石Emerald）〈Poteto's secret to quality AI Code〉。</footer>
+</main></body></html>

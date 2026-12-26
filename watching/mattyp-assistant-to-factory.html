@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 Grok Bot 與 Grok Build 從個人助手進化成軟體工廠（From Assistant to Software Factory with @bot &amp; @build）</title><meta name="date" content="2026-12-26"><meta name="category" content="build">
+<meta name="description" content="matt palmer 解析 Grok Bot 與 Grok Build 如何互補，示範從個人助手、專職機器人到 AI 團隊的三階段軟體工廠進化">
+<meta name="keywords" content="影片學習, AI 代理, Grok Bot, Grok Build, 軟體工廠, 工作流程自動化, matt palmer">
+<meta name="kicker" content="matt palmer">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}
+.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}
+.meta p{margin:2px 0}
+.meta a{word-break:break-all}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}
+h2 .en{font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border-radius:10px;display:block;background:#111}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:0}
+a{color:#1d6fb8}
+li{margin:6px 0}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}
+#r-tk:checked~#panel-takeaways{display:block}
+#r-tk:checked~#panel-translation{display:none}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}
+.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li,.tk ul li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}
+.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+.tc{font-variant-numeric:tabular-nums;font-weight:600;color:#1d6fb8;text-decoration:none;margin-right:.45em;white-space:nowrap}
+.tc:hover{text-decoration:underline}
+.seg{margin:14px 0}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（影片學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .tc{color:#7db4e6}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#5b6b82" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5b6b82" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#7a8ba3" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#e8f2fa" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#f7fafc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7fafc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f7f7f7" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#555" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#555" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#888" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#888" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#eee" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#eee" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root:not([data-theme="light"]) svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root:not([data-theme="light"]) svg [fill="#2e7d32" i]{fill:#7fcf86}:root:not([data-theme="light"]) svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root:not([data-theme="light"]) svg [fill="#fdecea" i]{fill:#2e1d1a}:root:not([data-theme="light"]) svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#fafafa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafafa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#e5e5e5" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#f2f2f2" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#111" i]{fill:#0f0e0a}:root:not([data-theme="light"]) svg [stroke="#111" i]{stroke:#0f0e0a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .tc{color:#7db4e6}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#5b6b82" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5b6b82" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#7a8ba3" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#e8f2fa" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#f7fafc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7fafc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f7f7f7" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#555" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#555" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#888" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#888" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#eee" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#eee" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root[data-theme="dark"] svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root[data-theme="dark"] svg [fill="#2e7d32" i]{fill:#7fcf86}:root[data-theme="dark"] svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root[data-theme="dark"] svg [fill="#fdecea" i]{fill:#2e1d1a}:root[data-theme="dark"] svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#fafafa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafafa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#e5e5e5" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#f2f2f2" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#111" i]{fill:#0f0e0a}:root[data-theme="dark"] svg [stroke="#111" i]{stroke:#0f0e0a}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body><main>
+<p class="eyebrow page-kicker">影片學習 · matt palmer</p><h1>用 Grok Bot 與 Grok Build 從個人助手進化成軟體工廠</h1>
+<p class="en-title">From Assistant to Software Factory with @bot &amp; @build</p>
+<div class="meta">
+<p><strong>頻道／作者：</strong>matt palmer（@mattyp）</p>
+<p><strong>原片：</strong><a href="https://x.com/mattyp/status/2135752309174948193">https://x.com/mattyp/status/2135752309174948193</a></p>
+<p><strong>日期：</strong>2026-12-23</p>
+<p><strong>片長：</strong>17 分 58 秒</p>
+<p><strong>逐字稿來源：</strong>語音辨識（faster-whisper large-v3-turbo，已對照畫面與貼文校對）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。原片為英文講解與實機示範，逐句譯為台灣用語繁體中文；X 無平台字幕，畫面亦無燒錄字幕，以全片語音辨識（faster-whisper large-v3-turbo，float32、beam_size=5，涵蓋 00:00–17:58 全長）為底稿，並對照畫面投影片、操作介面與貼文章節校對專有名詞。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<div class="tabs">
+<label for="r-tl" class="tl">逐字稿翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</div>
+<div id="panel-translation">
+<h2>開場 <span class="en">Intro</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">00:00</a>我今天想花一點時間聊聊 Grok Bot 和 Grok Build，具體來說，就是我什麼時候用 Grok Bot、什麼時候用 Grok Build，我們在 SpaceX SI 怎麼使用這些工具，以及我們怎麼看待這些不同的工具——因為它們本來就是不同的工具，而且彼此可以互補。它們可以用在不同的情境裡，也可以搭配在一起使用。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">00:20</a>整支影片中，我會從工程開發的角度來談 Grok Bot 和 Grok Build，以及我們如何把它們用在工程工作上。但請記得，Grok Bot 主要是為知識工作（knowledge work）打造的，它能協助處理各式各樣的日常工作。</p>
+<h2>什麼是 Grok Bot？ <span class="en">What is Grok Bot?</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">00:31</a>那麼，什麼是 Grok Bot？如果你有在用 X，大概已經在網路上看到很多關於 Grok Bot 的討論，但很多人其實不知道 Grok Bot 是什麼，也不知道它有什麼不同。Grok Bot 是一位「主動式 AI 隊友（proactive AI teammate）」。「主動（proactive）」這個詞在這裡很重要，因為大多數聊天工具都不具備主動性——它們不會主動建議行動，沒辦法靠時間觸發器（time-based trigger）執行，也沒辦法像 Grok Bot 一樣靠事件驅動觸發器（event-based trigger）自動啟動。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">00:55</a>舉個好懂的例子：我可以這樣設定——當我在 Gmail 收到一張收據時，就從 Notion 和 Slack 補齊這張收據的相關資料，然後送到 QuickBooks。這就是一個結合事件驅動觸發器（event-based trigger）與 AI 隊友的工作流程（workflow），某種程度上就像你的會計一樣。它是一位能主動採取行動的 AI 隊友，不論是遇到某個事件，還是每天、每週定時執行都可以。它甚至可能主動跟你說：「嘿，我注意到你信箱裡有一張機票，而且你也預約了 Uber，但班機時間改了。要我幫你改約 Uber 嗎？」甚至直接幫你重新預約 Uber。這些事它不需要你開口問就能主動處理。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">01:34</a>再來，Grok Bot 也會「在你工作的地方出現（meets you where you are）」。它不只是待在一個聊天視窗裡，你還可以把 Grok Bot 帶進你的會議。我知道現在會議裡的機器人實在太多了，但 Grok Bot 有點不一樣，因為你可以直接在會議裡跟它對話，讓它從其他資料來源拉取資訊。舉例來說，假設我正在開會，我可以問：「嘿，我們第三季的活躍用戶表現如何？」Grok Bot 就能運用我授權給它的工具，在會議中即時查詢資料。你甚至可以在 Slack 裡和 Grok Bot 互動，就像跟真人隊友溝通一樣。我們很快還會推出更多相關功能，但這正是 Grok Bot 最大的差別之一：它會把工作帶到你面前。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">02:15</a>最後，Grok Bot 能做到真人隊友能做的事。在底層運作上，這是因為它擁有存取一台真正電腦的權限，所以能夠登入網站；它也內建密碼管理工具，讓你可以安全地把憑證（credentials）交給它去登入這些網站。它還支援任何 API 或 MCP 伺服器（MCP server），所以你不只可以設定任何自訂工具，也能使用所有能搭配 Grok Build 的工具和連接器（connector），以及專為 Grok Bot 設計的整合工具。</p>
+<figure><img decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/a694a27b81a4.webp" alt="What is Grok Bot 投影片"><figcaption>02:20 投影片《What is Grok Bot?》列出三大特性：主動式 AI 隊友、在你工作的地方出現（Slack／會議），以及能像隊友一樣操作各種工具。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">02:40</a>所以我們的目標，就是透過主動性、在你需要的地方隨時待命，以及賦予它一般聊天機器人或 AI 助手所沒有的功能與工具權限，打造出真正的 AI 隊友。當然，Grok Bot 是在雲端執行的，所以你在手機上可以用，在筆電上也可以用，而且它隨時都在背景持續運作。這就是 Grok Bot 與眾不同的地方。</p>
+<h2>搭配使用 Grok Bot 與 Grok Build <span class="en">Using Bot and Build Together</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">03:06</a>那我們要怎麼把 Grok Bot 和 Grok Build 搭配起來用？我喜歡把 Grok Bot 想像成黏著劑，或者是一個編排器（orchestrator），把一堆零散的事情串在一起。我們生活和工作中隨時都在發生各式各樣的事件（events），可能在 Slack、Microsoft Teams、網路上、X 上或 GitHub 上。這些事情無時無刻不在發生，無論是從認知負荷（cognitive load）還是從把工作做完的角度來看，都很容易讓人吃不消。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">03:37</a>Grok Bot 可以站在這些事件與我們每天使用的工具之間——不管是各種開發者工具，還是像 Grok Build 這樣用來寫程式的工具——幫忙把事做完、回應事件並採取行動。這背後是怎麼運作的？我等一下就會講到。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/346e5942b79a.webp" alt="Use Build and Bot together 架構投影片"><figcaption>03:35 投影片《Use Build &amp; Bot together》：Grok Bot 作為中樞，接收來自 Slack、網頁與 GitHub 的事件，分派給各式開發工具或 Grok Build，最後回傳回覆與合併請求（PR）。</figcaption></figure>
+<h2>Grok Bot 與 Grok Build 的差異 <span class="en">Grok Bot vs. Grok Build</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">03:54</a>為什麼我們要把 Grok Bot 和 Grok Build 分開來用，又為什麼要把它們搭配起來用？首先，Grok Bot 是一個輕量級工作環境（lightweight harness），它的設計目標是比 Grok Build 回應得快上許多——你實際使用時應該會很有感——而且它針對知識工作與快速任務做過最佳化。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">04:09</a>相比之下，Grok Build（也就是以前的 Cursor）是一個程式開發工作環境（coding harness），是專為軟體工程、專為複雜工作設計的工作環境（harness）。很多人也注意到了，你確實可以用程式開發工作環境（harness）來做軟體工程以外的事；不過，它終究是一個重量級工作環境（heavyweight harness），而且它也帶來額外的好處：在 Grok Build 裡你可以使用任何模型，在許多方面，程式開發模型搭配 Grok Build 的表現也會更好。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/1288001238bc.webp" alt="Grok Build 中的 prod-fix SKILL.md"><figcaption>04:20 Grok Build 編輯器中名為 prod-fix 的技能定義檔（store/.cursor/skills/prod-fix/SKILL.md），明確列出從讀錯誤報告、寫失敗測試重現、做最小修改、跑測試到開合併請求（PR）的五個步驟。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">04:36</a>這些是值得記在心裡的重點，而這就是我看待 Grok Bot 與 Grok Build 的方式：Grok Bot 是輕量級工作環境（harness），Grok Build 是程式開發工作環境（harness）。我們可以把它們當作互補工具一起使用。Grok Bot 是輕量級工作環境（harness），並不代表你絕對不該用它來看程式碼或看日誌（log）；這其實有辦法做到，我們今天這支影片就會講到。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/7873fdb05f15.webp" alt="Why 投影片"><figcaption>04:50 投影片《Why?》總結兩者定位：Grok Bot 是輕量級工作環境（lightweight harness）、Grok Build 是程式開發工作環境（coding harness），兩者互補搭配。</figcaption></figure>
+<h2>使用 Grok Bot 的三個層次 <span class="en">Three Levels</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">04:55</a>那麼，我們可以怎麼思考 Grok Bot 的用法？我喜歡把它分成這三個層次來看。如果你從來沒用過 Grok Bot，可能會想：「我該怎麼開始？」那第一層就是為你準備的——把 Grok Bot 當作個人助手（an assistant）。這是一個槓桿率極高、而且相當簡單的入門方式，也是最快、我推薦給每個人的起步方法。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/c1024dc69b5b.webp" alt="Three Levels 三層進化投影片"><figcaption>05:15 投影片呈現三個層次：第一層「個人助手（An assistant）」、第二層「有專屬職務的機器人（A Bot with a job）」、第三層「機器人團隊（A team of Bots）」。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">05:13</a>把你的 Google Calendar 接上去，接上 Slack、Teams，如果想的話也接上電子郵件，然後直接開始提問：「嘿，我這週的行程長怎樣？」「嘿，我週二需要跟 Eric 開會，去信箱跟 Slack 看一下相關脈絡（context），找一個大家都有空的時間，確認不會跟我目前正在約的其他會議撞期。」碰一聲，Grok Bot 就能搞定。它能安排會議、重新調整你的行事曆。我現在甚至連行事曆都不太打開了，Grok Bot 就是這麼好用，直接幫我把這些事處理掉。我們真的不需要把這件事想得太複雜，Grok Bot 本身就是一位非常出色的助手。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">05:45</a>不過，我們在 SpaceX SI 看到 Grok Bot 的演進方向，是從個人助手進一步變成「有專屬職務的隊友（a teammate with a job）」，最後甚至成為「一整個團隊（an entire team）」。所以在這支影片裡，我會介紹第一層、第二層和第三層分別長什麼樣子，並分享我們實際使用 Grok Bot 的例子。</p>
+<h2>第一層：個人助手 <span class="en">Level 1: An Assistant</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">06:06</a>那我們該怎麼看待「把 Grok Bot 當助手」這件事？我先給你一點預覽：我負責產品發布（launches），也做一點行銷，同時也會寫點程式。你可能知道，每次要發布新產品時，同時會有一大堆事情在進行——有各種會議、Slack 討論串、Slack 群組、放在 Notion 和 Google Sheets 裡的規劃文件、可能還有同步到社群排程工具的貼文文案，甚至還會有配合這次發布開著的合併請求（PR）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">06:34</a>而且事情不見得總是照計畫走。也許正在看影片的你會說：「Matt，其實我的人生每次都照計畫走耶。」那真令人羨慕。假設今天發布日改期了，你要做什麼？我得親自跳進去，花上一個小時重排發布會議、發訊息通知大家、更新時程表，甚至可能還得啟動雲端 AI 代理（cloud agent）去更新那些合併請求（PR）——而這些東西之後還可能再改一次。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/de3da3906848.webp" alt="第一層助手示範對話框"><figcaption>06:20 第一層示範：在 Grok Bot（Devbot）對話框一次交辦四件事——重排發布會議、在 Slack 開群組並在 #launch 發文、更新 Notion 時程表、讓 Grok Build 代理盯住合併請求（PR）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">06:58</a>Grok Bot 厲害的地方在於，它可以幫你把這些事通通包辦。這就是我說「把 Grok Bot 當助手」的意思：它可以幫你重新安排行事曆邀請，可以同時發訊息到公開頻道和相關小群組的私訊，也能更新 Notion，讓所有地方的資訊保持同步，完全不必自己在十幾個視窗和工具之間切來切去。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/5b11406ee081.webp" alt="Google Calendar 發布會議改期畫面"><figcaption>07:05 Grok Bot 已自動在 Google Calendar 將「Arc launch review」改期至週三 12 月 9 日下午 2:00–3:00，並同步通知五位與會者（Matt Palmer、Eric Zakariasson、Lauren Tan、Lee Robinson、James Wang）。</figcaption></figure>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/5bae05ae2cea.webp" alt="Notion Arc launch 時程表"><figcaption>07:20 Grok Bot 同步更新 Notion 的「Arc launch」發布時程表，將各里程碑（Launch review、Final QA pass、Docs and changelog 等）日期與負責人維持一致。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">07:21</a>從這個角度來看，它大幅降低了認知負荷（cognitive load），幫你分擔那些非常燒腦、耗神、容易造成精神疲勞進而導致出錯的任務——我自己手動處理的時候就常常出錯。不只如此，Grok Bot 還能存成一個例行任務（routine）——這就是主動性的關鍵——每天自動檢查合併請求（PR）的審查留言、每天檢查 Slack 上關於發布進度的更新，接著透過我們原生的 Grok Build 整合，自動啟動雲端 AI 代理（cloud agent）去修補這些問題。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/39a03b22fbb5.webp" alt="Grok Bot 啟動雲端代理與例行任務畫面"><figcaption>08:05 Grok Bot 啟動三個雲端 AI 代理（cloud agent）盯住 Arc 的三個合併請求（PR），並在右側建立「Launch PR comments」例行任務（routine），一有新留言就通知對應代理並在 #launch 回報。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">07:53</a>透過這種方式，Grok Bot 就展現了主動性：你定義好任務，它替你採取行動，並且能夠持續追蹤，利用這些事件驅動觸發器（event-based trigger）確保整件事有始有終。這點很重要，關於這些觸發器（trigger），我待會還會再多聊一點。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">08:09</a>這就是把 Grok Bot 當個人助手的用法：我們把任務委派給它，讓它自己去處理。工作日的日常裡有太多這類不好應付、處理起來很麻煩的一次性任務。而這也預告了我們如何開始把 Grok Bot 當作編排器（orchestrator），去調度像 Grok Build 這樣的工具。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">08:28</a>當然，我站出來講這件事一定有私心，我很愛 Grok Build；但你完全可以把 Grok Bot 搭配任何程式開發工具使用。我也看到很多開發者正是這麼做的：他們把自己最喜歡的雲端程式開發工具接進來，用 Grok Bot 去觸發它們，因為 Grok Bot 支援 MCP 伺服器（MCP server） 等各種標準，只要接得上，什麼工具都能觸發。</p>
+<h2>第二層：有專屬職務的機器人 <span class="en">Level 2: A Bot With a Job</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">08:48</a>接下來我們聊聊「有專屬職務的機器人（a bot with a job）」。具體來說，我還是會以工程開發為例，但這套想法同樣可以抽象放大到任何知識工作上。我前面舉過一個例子：信箱收到收據後補齊細節、再送到 QuickBooks，那就是一份具體的職務或工作流程（workflow）。另一個常見的工作流程（workflow），就是修補正式環境（production）裡的錯誤（bug）。這正是我們在 SpaceX 每天使用 Grok Bot 的方式——我自己建了一些用來維護文件的工作流程（workflow），Lauren 也為 Grok Bot 本身建了非常厲害的工作流程（workflow）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">09:20</a>如果你以前用過程式開發 AI 代理（coding agent）修過錯誤，你可能已經替它們寫過一些技能（skill），讓它們有可重複執行的工作流程（workflow），知道怎麼解決這類問題最妥當。畫面上就是一個示範技能（skill），描述我們如何修補正式環境（prod）的錯誤：先讀錯誤報告，記下錯誤訊息、端點（endpoint）和有變動的功能開關（feature flag），接著寫測試重現錯誤、做出最小幅度的修改、跑測試，然後開一個合併請求（PR）。這是一個非常標準的工作流程（workflow）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">09:49</a>問題在於，如果我發現自己老是在開新的對話視窗、老是在手動跑這套工作流程（workflow）、不斷重複一樣的動作，這時候我想做的就是「把自己移出迴圈（remove myself from that loop）」。我們可以用 Grok Bot 來做到這件事——舉例來說，我們可以建立一個「Prod triage」正式環境問題分流（triage）機器人，並且真的把它分享給整個團隊。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">10:06</a>這點很重要，我倒回來強調一下：我是把這個機器人做成「團隊機器人（team bot）」。如果你用的是 Teams 或 Enterprise 方案，這點特別值得留意。當然，如果你是個人作業，就留作個人機器人也完全沒問題；但如果你在團隊裡工作，就可以建立一個團隊機器人，讓每個人都能使用。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">10:21</a>那麼，什麼是團隊機器人？它並不是大家擠在同一個聊天室裡同時跟同一個機器人說話。你可以把它想像成一個內部工具：你是為這個機器人建立各自獨立的執行實例，但它們共享同一份脈絡（context）與記憶（memory）。除非你開放權限，否則其他人不能編輯這個機器人——只有你能編輯它，但所有人都能用這位帶著你專業知識的 AI 隊友。說真的，這是職場上第一個「多人協作 AI 體驗（multiplayer AI experience）」，非常驚人。它讓你把自己的工作流程（workflow）建好之後分享給所有人，還能直接帶進你們日常工作的地方，像是 Slack 或 Teams。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">10:55</a>所以我建立了這個 Prod triage 機器人，並賦予它所有需要的工具權限。我可以定義自訂的 MCP 伺服器（MCP server） 或自訂 API，也可以直接連上我們現成提供的各種工具，不論是 Datadog、Statsig，或是你常用的開發者工具。我們為這些工具做好的外掛（plugin），在 Grok Build 和 Grok Bot 裡都能通用。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/04aee75aa7c5.webp" alt="Prod triage 共享連接器設定畫面"><figcaption>11:05 Prod triage 機器人的共享連接器（Shared connectors）設定畫面，已勾選 Feedback、Datadog、Statsig，另可連接 Atlassian、Buildkite、Linear、Sentry 或自訂連接器。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">11:19</a>當我建好（build）這個機器人（bot）之後——這支影片裡真的用了好多頭韻（alliteration）——建好之後，我就能把它分享給團隊。這代表只要一鍵整合，就能把這個機器人裝進 Slack。我們可以把 Prod triage 機器人裝到指定的頻道裡；接下來只要任何人回報出問題了，這個機器人就能開始著手調查，去翻 Datadog、翻 Statsig，找出到底是哪裡出錯。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/197895b8c67d.webp" alt="Prod triage 發布給團隊畫面"><figcaption>11:20 團隊機器人發布畫面：「Prod triage is ready for your team」，一鍵發布後全團隊都能在各自權限下使用這位 AI 隊友。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">11:49</a>查清楚之後，它就會跟 Matt 說：「嘿，我查了一輪，找到問題所在了。要我啟動一個雲端 AI 代理（cloud agent）去修這個問題嗎？」這時候我只要回一句：「好，去修吧。」透過這種方式，我們就把自己從修補錯誤的迴圈（loop）中移了出來，同時也讓團隊裡的每一個人都能回報應用程式的問題並推動修復——因為任何人都可以進來說「這裡有個錯誤」，而我的 Prod triage 機器人就能當我們的「第一道防線（first line of defense）」。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/c2f56e8e684e.webp" alt="Slack 頻道 Prod triage 調查結果"><figcaption>11:50 Slack 的 #support 頻道實機示範：Matt 標記 @Prod triage 回報結帳輸入折扣碼失敗；機器人一分鐘內查完 Datadog 與 Statsig，定位出 POST /checkout/confirm 發生 1,284 次 TypeError，正好在 checkout_v2 功能開關從 10% 推到 50% 兩分鐘後爆發，並詢問是否啟動 prod-fix 雲端代理。</figcaption></figure>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/6606f5ccd929.webp" alt="Slack 核准並啟動雲端 AI 代理畫面"><figcaption>12:05 Matt 回覆執行 prod-fix 並點選核准操作（Review an action）後，Prod triage 立即在 spacex/store 啟動雲端 AI 代理（cloud agent）進行修復，並在背景持續追蹤、完成後回貼合併請求（PR）。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">12:16</a>我前面也提過這一點：我們可以把輕量級工作環境（harness）的 Grok Bot，跟重量級程式開發工作環境（harness）的 Grok Build 搭配起來，彼此補強、相輔相成，一起解決這些問題。因為 Grok Bot 可以非常快速地翻完所有日誌（log），它的執行速度比雲端環境裡的 Grok Build 代理快得多，啟動也更迅速；而且我們還保護了 Grok Build 代理，不讓它被龐雜的脈絡（context）淹沒。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">12:46</a>很多時候，一旦我們汙染了程式開發 AI 代理（coding agent）的脈絡（context），得到的結果就會大打折扣。所以與其把一大堆原始日誌（log）資料直接塞給 Grok Build，不如讓 Grok Bot 先去翻日誌（log）、篩選出真正相關的資訊，再去啟動我們的雲端 AI 代理（cloud agent）。這帶來好幾項好處。一個不錯的類比，是把它想像成「技術支援工程師（support engineer）」對上「資深或首席軟體工程師（senior or principal software engineer）」：我們希望有專人把排查問題當成主要工作，整理出一份高度精煉的脈絡（context），再交棒給技術更深厚、經驗更豐富的工程師去做深入修復。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">13:23</a>我還要補充一個在 Slack 這類工具裡使用 Grok Bot 的額外優勢：我們可以把這個機器人的用途、技能（skill）、記憶（memory）與意圖精準限縮在特定範圍內，委派成一個專屬的 Slack AI 代理（Slack agent）。這樣做有一個額外好處，就是非常清楚地做到關注點分離（separation of concerns）——比起在 Slack 裡只放一個萬用的 <code>@build</code>（我們在 Slack 裡確實有這個功能），我們可以擁有這些各司其職、彼此協作的獨立機器人。我待會在這支影片裡會講得更詳細。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">13:53</a>那接下來會發生什麼事？Grok Bot 啟動了我們的雲端 AI 代理（cloud agent），雲端 AI 代理（cloud agent）自己開起開發環境、完成修補、跑完驗證，然後打開合併請求（PR）。這就是一套完整的開發工作流程（workflow）。透過把 Grok Bot 和 Grok Build 搭配在一起，我們就開始建立起一個個能「把自己移出流程」的迴圈（loop）。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">14:11</a>如果你平常有在關注網路上的討論，應該聽過「軟體工廠（software factory）」這個詞。大家都說不太清楚那到底是什麼，但我想告訴你，它其實可以很單純：就是把自己移出迴圈（loop），讓 AI 代理替你多做一點事，你再來審查那些程式碼。這就是用 Grok Bot 和 Grok Build 打造軟體工廠（software factory）的起點。端到端來看，我們完成了問題分流（triage）、開啟合併請求（PR）、修好錯誤——而這整段流程裡的大半工作，其實都是由 Grok Bot 和 Grok Build 聯手搞定的。</p>
+<h2>第三層：機器人團隊與軟體工廠 <span class="en">Level 3: A Team of Bots</span></h2>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">14:42</a>現在我想聊聊，打造「機器人團隊（a team of bots）」代表什麼意思。在剛剛分享的例子裡，還是由我手動把客戶回饋貼進 Slack 的。那下一步，當然就是連這一步也把自己移出迴圈（loop）。假設我們的客戶支援團隊說：「其實我們想把回饋提報的流程也自動化。」因為 Grok Bot 支援事件驅動觸發器（event-based trigger），也支援回呼（webhook），基本上只要有任何事件發生，我們就能自動喚起一段 Grok Bot 對話。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">15:08</a>所以我們可以在這裡設定一個回呼（webhook）：每當商店的回饋小工具（feedback widget）送出一批資料時就觸發。這麼一來，我先前手動貼文的那一步，就可以正式把我從迴圈（loop）裡移除了。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/511909cab510.webp" alt="Removing yourself from the loop 架構圖"><figcaption>15:20 投影片《Removing yourself from the loop》：原本需要人類手動貼到 Slack 的步驟，改由 Feedback Bot 接手，串成「回饋小工具 → Feedback Bot 自動分類標記 → Prod triage 調查錯誤 → Grok Build 開修補 PR」的自動化產線。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">15:23</a>畫面上可以看到，從我們假想的回饋小工具進來了幾則新留言，這個 Grok Bot 會把它們整理貼到 <code>#feedback-review</code> 頻道裡，分成錯誤（Bug）、功能請求（Requests），甚至還有好評（Praise）。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/dc4e4850a739.webp" alt="Feedback Bot 回呼設定與分類結果畫面"><figcaption>15:35 Feedback Bot 的例行任務（routine）與回呼（webhook）設定畫面：收到商店回饋批次後，自動分類為 Bug、Requests 與 Praise，並將結帳錯誤標記給 Prod triage。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">15:37</a>而這套做法真正的亮點在於：這個機器人是由客戶支援團隊負責維護的，但它一發現錯誤就能直接呼叫我們的 Prod triage 機器人。現在我們有一個協助客訴支援的機器人，而且它能非常輕鬆地銜接到我的工程機器人上。於是我們就建立起這樣一條工作流程（workflow）：使用者提交回饋、回饋流進 Slack、接著從一個機器人交棒給另一個機器人，運作方式跟人類同事之間的協作一模一樣。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">16:02</a>這樣做很棒的地方在於，不僅做到關注點分離（separation of concerns），這些機器人各自擁有獨立的身分，實際上也由不同團隊各自擁有與維護，但公司裡任何人都可以使用它們、享受它們帶來的好處。於是這次交棒會在我們的 Prod triage 機器人上觸發一模一樣的工作流程（workflow），進而啟動雲端 AI 代理（cloud agent）去把那個錯誤修好。</p>
+<figure><img loading="lazy" decoding="async" width="1600" height="900" src="img/mattyp-assistant-to-factory/e2b6fd2d9fa3.webp" alt="Slack 跨機器人交棒示範畫面"><figcaption>16:05 Slack 的 #feedback-review 頻道實機示範：Feedback Bot 張貼分類後的顧客回饋並標記 @Prod triage；Prod triage 自動擬好調查與修復計畫，並因雲端代理需以真人身分執行，標記 @Matt Palmer 核准啟動。</figcaption></figure>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">16:24</a>這正是我口中的「軟體工廠（software factory）」，也是我說的自動化軟體開發——我們試圖消除團隊協作中大量令人混亂又重複繁瑣的例行雜務。這就是你可以用來理解 Grok Bot 與 Grok Build 在開發工作流程（workflow）中各自角色的思考方式。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">16:43</a>總結來看，第一，我們可以把 Grok Bot 當成手握工具箱裡每樣工具的個人助手；第二，可以把它當成負責某項明確職務的專職機器人；但真正令我們在 SpaceX SI 嚮往、我也認為你應該追求的境界，是讓它成為更大團隊的一員，實現「從回饋進來到修補出去（feedback in, fixes out）」，建立起一條回饋迴圈（feedback loop）——由你提供脈絡（context）與資訊，Grok Bot 則結合自身工具與 Grok Build 這類專業軟體工具，產出最終成果。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">17:15</a>這個最終成果可以是像我這支影片示範的軟體，但同樣也可以是任何其他領域的工作產出，無論是會計、客戶支援、業務銷售，隨便你舉。你只需要想清楚那條迴圈（loop）長什麼樣子、輸入是什麼、要完成的「待辦任務（jobs to be done）」是什麼，以及怎麼把它們串連起來。</p>
+<p class="seg"><a class="tc" href="https://x.com/mattyp/status/2135752309174948193">17:32</a>透過這條路，我們可以先從打造這些個人助手起步，再一步步進化成我們「聘僱」的一整支 AI 團隊——我們其實不把這當成「建立新機器人」，而是「聘僱一支 AI 團隊」。這些正是我們在 SpaceX SI 和客戶之間實際看到的工作流程（workflow）。從頭到尾，這就是 Grok Bot 的進化之路。我是 SpaceX SI 的 Matt，我們下次見，掰掰。</p>
+</div>
+<div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
+<h2>這支影片在說什麼</h2>
+<p class="lead">這支影片由 SpaceX SI 的 matt palmer 主講，釐清 <strong>Grok Bot</strong> 與 <strong>Grok Build</strong>（前身為 Cursor）各自擅長什麼，並用實際操作畫面示範如何從「個人助手」一路進化到「跨部門協作的 AI 團隊」，把「軟體工廠（software factory）」變成一般團隊也能動手搭建的具體工作法。</p>
+
+<h2>為什麼值得學</h2>
+<p>多數人用 AI 還停留在「想到才開聊天視窗問問題」，結果事情一多，光是在行事曆、Slack、文件與專案工具之間切換貼來貼去就精疲力竭。這支影片給出一張非常務實的三階段路線圖：不用一開始就搞複雜架構，從最簡單的個人行程與訊息同步起步，等你發現自己不斷重複某套流程時，再把那份工作交給專職機器人，最後把不同團隊的機器人串成自動化產線——不只工程團隊，會計、客服與業務都能套用同一套思路。</p>
+
+<h2>你可以帶走的重點</h2>
+
+<div class="pt">
+<h3>1. Grok Bot 不是一般聊天工具，而是會主動出擊的 AI 隊友</h3>
+<p>一般聊天式 AI 只有你開口問才會動；Grok Bot 則具備三項關鍵差異：<strong>主動性</strong>（可設時間觸發器（time-based trigger）與事件驅動觸發器（event-based trigger），定時或遇事件自動開工）、<strong>就地協作</strong>（直接待在 Slack、Teams 或線上會議裡，不用跳出原本工作畫面），以及<strong>真正動手做事</strong>（雲端配有專屬電腦、密碼管理與 MCP 伺服器（MCP server）／API 連接能力，能安全登入系統操作）<a class="tc" href="https://x.com/mattyp/status/2135752309174948193">00:31</a>。</p>
+<p class="eg">生活化例子：就像請了一位全職祕書，看到你信箱裡的班機改時間，不用你提醒，就主動問你要不要順便把預約好的 Uber 也改期；或是 Gmail 一收到收據，就自動補齊 Notion 與 Slack 資料再送進記帳系統 QuickBooks。</p>
+</div>
+
+<div class="pt">
+<h3>2. 輕量級與重量級分工：讓 Grok Bot 當總機，Grok Build 做深度工程</h3>
+<p>講者把 Grok Bot 定位為<strong>輕量級工作環境（lightweight harness）</strong>（啟動快、適合知識工作與快速查資料），把 Grok Build 定位為<strong>重量級工作環境（heavyweight harness）</strong>（專攻複雜軟體開發的程式開發工作環境（coding harness））。兩者不是二選一，而是互補搭檔：Grok Bot 當編排器（orchestrator）接住四面八方的雜訊，需要寫程式或大改動時再交棒給 Grok Build<a class="tc" href="https://x.com/mattyp/status/2135752309174948193">03:54</a>。</p>
+<p class="eg">白話比喻：就像急診室的檢傷護理師先快速問診分流，再把重點病歷交給專科醫師動手術，既省時間也不會讓專科醫師被雜事淹沒。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 205" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
+<title id="t-lt1">Grok Bot 與 Grok Build 互補分工架構</title>
+<desc id="d-lt1">外部事件經由 Grok Bot 輕量級工作環境快速篩選與編排，再分派給 Grok Build 或其他開發工具產出回覆與合併請求。</desc>
+<rect x="4" y="4" width="332" height="197" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="10" y="52" width="70" height="72" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="45" y="76" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">外部事件</text>
+  <text x="45" y="95" text-anchor="middle" font-size="10.5" fill="#5b6b82">Slack / 信箱</text>
+  <text x="45" y="110" text-anchor="middle" font-size="10.5" fill="#5b6b82">GitHub / 會議</text>
+
+  <line x1="80" y1="88" x2="104" y2="88" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah1)"/>
+
+  <rect x="106" y="42" width="92" height="92" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="152" y="66" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">Grok Bot</text>
+  <text x="152" y="85" text-anchor="middle" font-size="10.5" fill="#2d3142">輕量級工作環境</text>
+  <text x="152" y="101" text-anchor="middle" font-size="10" fill="#5b6b82">快速查日誌／分流</text>
+  <text x="152" y="116" text-anchor="middle" font-size="10" fill="#5b6b82">跨工具編排器</text>
+
+  <path d="M 198 68 L 214 68 L 214 48 L 230 48" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah1)"/>
+  <path d="M 198 108 L 214 108 L 214 128 L 230 128" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah1)"/>
+
+  <rect x="232" y="22" width="98" height="54" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="281" y="45" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2d3142">Grok Build</text>
+  <text x="281" y="63" text-anchor="middle" font-size="10" fill="#5b6b82">深度修補／開 PR</text>
+
+  <rect x="232" y="100" width="98" height="54" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="281" y="123" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2d3142">日常應用工具</text>
+  <text x="281" y="141" text-anchor="middle" font-size="10" fill="#5b6b82">行事曆／Notion</text>
+
+  <text x="170" y="186" text-anchor="middle" font-size="10.5" fill="#7a8ba3">兩者互補：快的負責接球與整理，重的負責動手精修</text>
+
+</svg></div><figcaption>圖 1：Grok Bot 負責接收事件與快速編排，Grok Build 專注複雜的程式修復與產出</figcaption></figure>
+
+
+<div class="pt">
+<h3>3. 保護 AI 的「脈絡」：先篩選再交棒，修補品質差很多</h3>
+<p>講者點出一個常被忽略的實戰關鍵：如果把一大堆雜亂的原始日誌（log）直接丟給程式開發 AI 代理（coding agent），會造成「脈絡（context）汙染」，讓修復品質變差。改由 Grok Bot 先快速查完 Datadog 與 Statsig，濃縮成幾句精準的錯誤摘要（哪支端點（endpoint）、幾點出錯、哪個功能開關（feature flag）剛改過），再交給 Grok Build 的雲端 AI 代理（cloud agent）處理，速度更快、結果也更穩<a class="tc" href="https://x.com/mattyp/status/2135752309174948193">12:20</a>。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 210" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
+<title id="t-lt2">脈絡保護對照：直接灌入日誌與先分流再交棒</title>
+<desc id="d-lt2">上半部紅色區塊顯示將大量原始日誌直接送給程式開發 AI 代理會汙染脈絡並降低準確度；下半部綠色區塊顯示先由 Grok Bot 精煉摘要再交棒，速度與品質都更好。</desc>
+<rect x="4" y="4" width="332" height="202" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="10" y="14" width="320" height="78" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="22" y="34" font-size="11.5" font-weight="700" fill="#c0392b">避免：原始日誌直接塞給程式代理</text>
+  <rect x="22" y="44" width="84" height="36" rx="6" fill="#fff" stroke="#c0392b" stroke-width="1"/>
+  <text x="64" y="66" text-anchor="middle" font-size="11" fill="#2d3142">海量原始日誌</text>
+  <line x1="106" y1="62" x2="128" y2="62" stroke="#c0392b" stroke-width="1.4"/>
+  <rect x="130" y="44" width="88" height="36" rx="6" fill="#fff" stroke="#c0392b" stroke-width="1"/>
+  <text x="174" y="66" text-anchor="middle" font-size="11" fill="#2d3142">Grok Build</text>
+  <line x1="218" y1="62" x2="236" y2="62" stroke="#c0392b" stroke-width="1.4"/>
+  <text x="242" y="59" font-size="10.5" font-weight="600" fill="#c0392b">脈絡被汙染</text>
+  <text x="242" y="75" font-size="10" fill="#5b6b82">慢且容易修偏</text>
+
+  <rect x="10" y="108" width="320" height="86" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="22" y="128" font-size="11.5" font-weight="700" fill="#2e7d32">建議：Grok Bot 先查錯精煉，再交棒修復</text>
+  <rect x="22" y="140" width="84" height="40" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1"/>
+  <text x="64" y="157" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2d3142">Grok Bot</text>
+  <text x="64" y="172" text-anchor="middle" font-size="9.5" fill="#5b6b82">快查監控日誌</text>
+  <line x1="106" y1="160" x2="124" y2="160" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah2)"/>
+  <rect x="126" y="140" width="86" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="169" y="157" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d6fb8">精煉脈絡摘要</text>
+  <text x="169" y="172" text-anchor="middle" font-size="9.5" fill="#2d3142">端點＋錯誤＋開關</text>
+  <line x1="212" y1="160" x2="230" y2="160" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah2)"/>
+  <rect x="232" y="140" width="86" height="40" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1"/>
+  <text x="275" y="157" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2d3142">Grok Build</text>
+  <text x="275" y="172" text-anchor="middle" font-size="9.5" fill="#2e7d32">精準修補開 PR</text>
+
+</svg></div><figcaption>圖 2：先用 Grok Bot 過濾日誌再交棒，避免汙染程式開發 AI 代理的脈絡（context）</figcaption></figure>
+
+
+<div class="pt">
+<h3>4. 從個人助手到團隊共用：把你的專業知識做成「多人協作 AI 工具」</h3>
+<p>第一層（個人助手）能幫你一口氣改行事曆、發 Slack、更新 Notion、建立每日盯進度的例行任務（routine），大幅降低切換視窗的認知負荷（cognitive load）<a class="tc" href="https://x.com/mattyp/status/2135752309174948193">06:06</a>。到了第二層（有專屬職務的機器人），你可以把反覆執行的標準流程寫成技能（skill），做成<strong>團隊機器人（team bot）</strong>發布到 Slack：只有你能維護設定，但每位同事都能各自呼叫它、共享你整理的脈絡（context）與記憶（memory），同時清楚做到關注點分離（separation of concerns）<a class="tc" href="https://x.com/mattyp/status/2135752309174948193">10:06</a>。</p>
+<p class="eg">例子：不用每次出錯都找資深工程師，客服或任何同事只要在 #support 頻道標記 @Prod triage，機器人就會自動查完原因，最後只需工程師按一下「核准（Allow once）」就自動開出修補用的合併請求（PR）。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 235" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
+<title id="t-lt3">使用 Grok Bot 的三個進化層次</title>
+<desc id="d-lt3">三張由上到下遞進的卡片：第一層個人助手處理跨工具雜務、第二層專職機器人接手重複工作並分享給團隊、第三層機器人團隊跨部門串接成自動回饋迴圈。</desc>
+<rect x="4" y="4" width="332" height="227" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="14" y="12" width="312" height="56" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="24" y="24" width="54" height="24" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="51" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">第 1 層</text>
+  <text x="90" y="36" font-size="12.5" font-weight="700" fill="#2d3142">個人助手（An assistant）</text>
+  <text x="90" y="54" font-size="10.5" fill="#5b6b82">串接行事曆與 Slack，代勞改期與盯進度</text>
+
+  <line x1="170" y1="68" x2="170" y2="86" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
+
+  <rect x="14" y="88" width="312" height="56" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="24" y="100" width="54" height="24" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="51" y="116" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">第 2 層</text>
+  <text x="90" y="112" font-size="12.5" font-weight="700" fill="#2d3142">專職機器人（A Bot with a job）</text>
+  <text x="90" y="130" font-size="10.5" fill="#5b6b82">接手重複流程，一鍵發布讓全團隊共用</text>
+
+  <line x1="170" y1="144" x2="170" y2="162" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah3)"/>
+
+  <rect x="14" y="164" width="312" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <rect x="24" y="177" width="54" height="24" rx="6" fill="#1d6fb8"/>
+  <text x="51" y="193" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">第 3 層</text>
+  <text x="90" y="189" font-size="12.5" font-weight="700" fill="#1d6fb8">機器人團隊（A team of Bots）</text>
+  <text x="90" y="207" font-size="10.5" fill="#2d3142">不同部門各維護自己的機器人，透過事件互相交棒</text>
+
+</svg></div><figcaption>圖 3：從個人助手起步，逐步進化到專職機器人與跨團隊 AI 協作</figcaption></figure>
+
+
+<div class="pt">
+<h3>5. 什麼是「軟體工廠」？其實就是把自己移出重複迴圈</h3>
+<p>網路上把「軟體工廠（software factory）」講得很玄，但講者給出最白話的定義：<strong>把自己移出重複的迴圈（loop）</strong>，讓不同機器人像真人同事一樣互相交棒，人只在最後把關核准與審查成果<a class="tc" href="https://x.com/mattyp/status/2135752309174948193">14:11</a>。到了第三層，客服團隊維護的 Feedback Bot 透過回呼（webhook）自動接收顧客回饋並分類，遇到錯誤就直接在 Slack 標記工程團隊的 Prod triage，再串接 Grok Build 開修補合併請求（PR）——真正做到「從回饋進來到修補出去」<a class="tc" href="https://x.com/mattyp/status/2135752309174948193">14:42</a>。</p>
+<p class="eg">跨領域延伸：這套思維不限於寫程式。只要想清楚某件事的「輸入是什麼、要完成哪些待辦任務、怎麼串連」，會計、客訴、業務流程都能「聘僱」一支專屬的 AI 團隊。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 205" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
+<title id="t-lt4">軟體工廠自動化回饋迴圈</title>
+<desc id="d-lt4">顧客回饋透過 Webhook 進入 Feedback Bot 自動分類，標記 Prod triage 調查並由真人核准，交給 Grok Build 開啟修補 PR，最後以虛線回圈回到產品體驗。</desc>
+<rect x="4" y="4" width="332" height="197" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+
+  <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+  <rect x="8" y="34" width="66" height="62" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="41" y="59" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3142">顧客回饋</text>
+  <text x="41" y="77" text-anchor="middle" font-size="9.5" fill="#5b6b82">Webhook 批次</text>
+
+  <line x1="74" y1="65" x2="88" y2="65" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
+
+  <rect x="90" y="34" width="72" height="62" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="126" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2d3142">Feedback Bot</text>
+  <text x="126" y="72" text-anchor="middle" font-size="9.5" fill="#5b6b82">客服維護</text>
+  <text x="126" y="86" text-anchor="middle" font-size="9.5" fill="#5b6b82">分類並標記錯誤</text>
+
+  <line x1="162" y1="65" x2="176" y2="65" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
+
+  <rect x="178" y="34" width="72" height="62" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="214" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">Prod triage</text>
+  <text x="214" y="72" text-anchor="middle" font-size="9.5" fill="#2d3142">工程維護</text>
+  <text x="214" y="86" text-anchor="middle" font-size="9.5" fill="#5b6b82">查錯＋請人核准</text>
+
+  <line x1="250" y1="65" x2="264" y2="65" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah4)"/>
+
+  <rect x="266" y="34" width="66" height="62" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="299" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2e7d32">Grok Build</text>
+  <text x="299" y="75" text-anchor="middle" font-size="9.5" fill="#2d3142">修補並開 PR</text>
+
+  <path d="M 299 96 L 299 144 L 41 144 L 41 100" fill="none" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ah4)"/>
+  <rect x="108" y="132" width="124" height="22" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="170" y="147" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d6fb8">人類審查上線，持續回饋</text>
+
+  <text x="170" y="184" text-anchor="middle" font-size="10.5" fill="#7a8ba3">從回饋進來到修補出去（Feedback in, fixes out）</text>
+
+</svg></div><figcaption>圖 4：第三層跨團隊協作——把原本要人手動轉貼的環節自動化，形成持續改進的回饋迴圈</figcaption></figure>
+
+
+<h2>怎麼開始</h2>
+<ol>
+<li><strong>今天先從第 1 層起步</strong>：挑一個你每天必開的工具組合（例如 Google Calendar＋Slack＋Email），接上 AI 助手，先交辦一件最容易讓你分心的雜事，像「幫我喬一場下週不撞期的會議」。</li>
+<li><strong>把重複的提醒存成例行任務（routine）</strong>：觀察未來三天裡，有哪些你得「每天主動去看一眼」的進度（例如專案討論串、審核留言或收件匣帳單），改設定成定時或事件觸發的自動檢查。</li>
+<li><strong>挑一個反覆做的流程寫成步驟清單</strong>：如果你發現自己每週都在做同一套四五步的處理流程（例如整理客訴、核對收據、排查錯誤），先把步驟寫成清楚的文字規範，那就是升級到第 2 層「專職機器人」的最佳起點。</li>
+</ol>
+
+</div>
+<footer>繁體中文翻譯，僅供個人閱讀。原片：matt palmer（@mattyp）〈From Assistant to Software Factory with @bot & @build〉。</footer>
+</main></body></html>

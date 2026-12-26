@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從個人助理到團隊協作：Grok Bot 開發團隊的 AI 代理實戰工作流（Why AI Agents Are Turning Into Bots — Lauren Tan &amp; Matt Palmer）</title><meta name="date" content="2026-12-26"><meta name="category" content="build">
+<meta name="description" content="Lauren Tan、Matt Palmer 分享 Grok Bot 團隊工作流與評測">
+<meta name="keywords" content="影片學習, AI 代理, Grok Bot, pstack, 團隊協作, Lauren Tan, Matt Palmer, Latent Space">
+<meta name="kicker" content="Latent Space">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}
+.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}
+.meta p{margin:2px 0}
+.meta a{word-break:break-all}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}
+h2 .en{font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}
+figure{margin:22px 0}
+figure img{width:100%;height:auto;border-radius:10px;display:block;background:#111}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:0}
+a{color:#1d6fb8}
+li{margin:6px 0}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}
+#r-tk:checked~#panel-takeaways{display:block}
+#r-tk:checked~#panel-translation{display:none}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}
+.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li,.tk ul li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}
+.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+.tc{font-variant-numeric:tabular-nums;font-weight:600;color:#1d6fb8;text-decoration:none;margin-right:.45em;white-space:nowrap}
+.tc:hover{text-decoration:underline}
+.seg{margin:14px 0}
+code{font-family:'SFMono-Regular',Menlo,Consolas,monospace;background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.92em}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（影片學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .tc{color:#7db4e6}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#5b6b82" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5b6b82" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#7a8ba3" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#e8f2fa" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#f7fafc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7fafc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f7f7f7" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#555" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#555" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#888" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#888" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#eee" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#eee" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root:not([data-theme="light"]) svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root:not([data-theme="light"]) svg [fill="#2e7d32" i]{fill:#7fcf86}:root:not([data-theme="light"]) svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root:not([data-theme="light"]) svg [fill="#fdecea" i]{fill:#2e1d1a}:root:not([data-theme="light"]) svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#fafafa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafafa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#e5e5e5" i]{fill:#2f2c23}:root:not([data-theme="light"]) svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root:not([data-theme="light"]) svg [fill="#f2f2f2" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#111" i]{fill:#0f0e0a}:root:not([data-theme="light"]) svg [stroke="#111" i]{stroke:#0f0e0a}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .tc{color:#7db4e6}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#5b6b82" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5b6b82" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#7a8ba3" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#7a8ba3" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#c5d0dc" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#c5d0dc" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#e8f2fa" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fa" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#f7fafc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7fafc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f7f7f7" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f7f7f7" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#555" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#555" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#888" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#888" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#eee" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#eee" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#e8f5e9" i]{fill:#1c2a1e}:root[data-theme="dark"] svg [stroke="#e8f5e9" i]{stroke:#1c2a1e}:root[data-theme="dark"] svg [fill="#2e7d32" i]{fill:#7fcf86}:root[data-theme="dark"] svg [stroke="#2e7d32" i]{stroke:#7fcf86}:root[data-theme="dark"] svg [fill="#fdecea" i]{fill:#2e1d1a}:root[data-theme="dark"] svg [stroke="#fdecea" i]{stroke:#2e1d1a}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#fafafa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafafa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1d9bf0" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d9bf0" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#e5e5e5" i]{fill:#2f2c23}:root[data-theme="dark"] svg [stroke="#e5e5e5" i]{stroke:#2f2c23}:root[data-theme="dark"] svg [fill="#f2f2f2" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f2f2f2" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#111" i]{fill:#0f0e0a}:root[data-theme="dark"] svg [stroke="#111" i]{stroke:#0f0e0a}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body><main>
+<p class="eyebrow page-kicker">影片學習 · Latent Space</p><h1>從個人助理到團隊協作：Grok Bot 開發團隊的 AI 代理實戰工作流</h1>
+<p class="en-title">Why AI Agents Are Turning Into Bots — Lauren Tan &amp; Matt Palmer</p>
+<div class="meta">
+<p><strong>頻道／作者：</strong>Latent Space（來賓：Lauren Tan、Matt Palmer；Bilibili 轉載：ChHsich）</p>
+<p><strong>原片：</strong><a href="https://www.bilibili.com/video/BV1mfUQzeEYv">https://www.bilibili.com/video/BV1mfUQzeEYv</a></p>
+<p><strong>原始影片：</strong><a href="https://www.youtube.com/watch?v=wyM8cSv85hk">https://www.youtube.com/watch?v=wyM8cSv85hk</a>（Latent Space YouTube 原片）</p>
+<p><strong>日期：</strong>原片 2026-12-04；轉載 2026-12-23</p>
+<p><strong>片長：</strong>62 分 38 秒</p>
+<p><strong>逐字稿來源：</strong>全片語音辨識（faster-whisper large-v3-turbo，已對照 Latent Space 官方字幕與畫面交叉校對；畫面雙語字幕為轉載方自動燒錄，僅作參考）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。部分專有名詞對照影片投影片、YouTube 原片說明欄與官方文件核對。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<div class="tabs">
+<label for="r-tl" class="tl">逐字稿翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</div>
+<div id="panel-translation">
+<h2>開場精華 <span class="en">Cold open</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=0">00:00</a><strong>Lauren：</strong>我們上個月交付了 11,000 個合併請求（pull request），但這不代表我們推出了 11,000 個新功能。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=5">00:05</a><strong>Matt：</strong>如果讓我一個禮拜沒有這個東西，我真的會直接完蛋，懂嗎？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=8">00:08</a><strong>Lauren：</strong>像今天我在 AI Engineer（AIE）現場，我的機器人（bot）就在幫我參加會議。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=12">00:12</a><strong>swyx：</strong>我連讓兩個機器人彼此對話、講出有條理的內容都很吃力，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=15">00:15</a><strong>Lauren：</strong>「欸，去跟 Ian 的機器人聊一下，把這件事搞定，然後帶一個合併請求（PR）回來給我們。」</p>
+<h2>主持人導言與 Grok Bot 走向 1.0 <span class="en">Host intro and Grok Bot's road to 1.0</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=20">00:20</a><strong>swyx：</strong>各位聽眾大家好，今天我們終於要做一集 Grok Bot 專題了。這集也是我們持續進行中的 AIE Code 現場報導的一部分，我們在那裡錄了好幾集探討寫程式現況的節目。我們從 Cursor 還只有五個人的時候就一路近距離關注 Cursor 和 Grok Bot 的故事，大家如果還記得，我們最早期的 podcast 之一就是跟他們錄的。今年我們也跟 Cursor 錄了一集談他們的「第三時代（third era）」，也就是他們所說轉向雲端 AI 代理（cloud agents）的轉型，因為他們在今年年初開了一場非常戲劇化的全員大會（all-hands），基本上直接宣告整合開發環境（IDE）正在走向消亡。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=50">00:50</a><strong>swyx：</strong>當時你可能也看到不少人擔心大家會退訂 Cursor、轉去用 Claude Code。但很明顯，他們這波轉型成功得驚人。他們在八月推出了 Grok Bot，同時也推進 SpaceX 收購案，這筆 600 億美元的收購案最後也在八月正式完成。</p>
+<figure><img decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/d24a09ae8d38.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>01:02 swyx 導言時間軸圖卡「GROK BOT: From beta to 1.0」：列出 3 月 6 日 Cursor 第三時代（Latent Space 展示雲端 AI 代理）與 8 月 11 日 Grok Bot 進入測試版（永遠在線、擁有自己電腦的 AI 代理）</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=68">01:08</a><strong>swyx：</strong>他們在九月宣布每週活躍用戶達到 40 萬人，十月每週付費用戶就突破 80 萬人。他們接著以驚人的推進速度（velocity）不斷推出一個又一個功能，而且因為顯而易見的原因，在 X 上獲得了龐大的分發（distribution）聲量。與此同時，今天這兩位來賓 Lauren 和 Matt 也真正起飛了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=90">01:30</a><strong>swyx：</strong>Matt 因為他做的更新日誌（changelog）影片而聲名大噪。我第一次認識 Matt 是他在 Replit 做開發者關係（DevRel）的時候，他當時還在我經營的開發者關係顧問網站 <code>dx.tips</code> 上寫過一篇文章，談如何拍出開發者喜愛的影片；後來他親自證明了自己有多擅長拍出大家愛看的開發者影片。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/7ea0d3bc5af4.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>01:40 swyx 導言圖卡「DX TIPS / DEVREL: Make videos devs love」：列出 Sarah Chieng 與 Matt Palmer 合著的 <code>dx.tips/video</code> 文章與 Replit、Cerebras 案例</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=109">01:49</a><strong>swyx：</strong>他最熱門的幾支貼文影片觀看數高達 4,000 萬次，而且 Elon 顯然成了他的「固定留言者（reply guy）」，這對職涯來說實在太加分了。當然還有 Lauren，她現在已經是歷來最受歡迎的 AIE 講者——史上第一，而且這才只是 AIE 結束後大概一個月而已。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=127">02:07</a><strong>swyx：</strong>所以這個團隊顯然實力強到不行（enormously cracked），我們錄這集正好碰上 Grok Bot 1.0 發布。如果你還沒看過發布公告，基本上 Grok Bot 這次把多項重要更新打包在一起：多人協作隊友（multiplayer teammates）、主動式隊友（proactive teammates），以及更強的能力、更多電腦操作（computer use）、更多外部連結與更完整的生產級能力，足以擔起 1.0 正式版的名號。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=152">02:32</a><strong>swyx：</strong>我在整體 AI 代理領域一直觀察到一個趨勢，就是從「AI 代理（agents）」轉向「機器人（bots）」。表面上看起來兩者好像差不多，好像 bot 只是 agent 一個更酷、更短、更有人味的說法；但我覺得內涵其實在悄悄改變，特別是現在大家都在探索個人 AI 代理的領域，出現了 Muse、Instincts、Dots、Claude Duet 和其他類似功能。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=179">02:59</a><strong>swyx：</strong>bot 所代表的似乎更像是一位「數位同事（digital co-worker）」，對吧？這點我們在 Anthropic IPO 那集 podcast 裡也聊過。它會持續學習、會參加你的會議、會主動出擊，更接近大家原本試著取各種名字的下一代 AI 代理，像是主動式 AI 代理（proactive agents）、環境式 AI 代理（ambient agents）或持續學習型 AI 代理（continual learning agents）。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/b6e03a4d5ac2.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>03:07 swyx 導言圖卡「Introducing Grok Bot 1.0」（2026-11-11）：主打多人協作隊友、加入會議與後續追蹤（<code>grok.com/news/grok-bot-1-0</code>）</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=203">03:23</a><strong>swyx：</strong>現在大家似乎都在把這些概念統整進「機器人（bots）」這個詞裡。在 2026 年底，我看到 AI 代理演進的另一個唯一方向，是「引擎（engines）」這個概念，這我們在 podcast 裡也談過，我非常確定 2027 年我們會做更多報導。同在這波浪潮裡的，還有 Cognition 收購了最早期的簡訊機器人之一 poke.com，並將它改造成 Devin Bots，現在已經成為 Cognition 史上成長最快的產品之一。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=231">03:51</a><strong>swyx：</strong>所以這個領域真的非常熱鬧，是目前 AI 工程裡最重要的一塊，我們很興奮能深入聊聊。今天我們會涵蓋許多實作細節、實際使用案例、團隊內部的意見分歧、起源故事，以及給工程師的建議。本集由 Atlassian 旗下的 Jira 贊助播出：管理你的 AI 代理大軍（agent swarm），同時把每筆紀錄留存清楚——每一個工作階段（session）、每一個決策、每一個合併請求（PR）都在同一個地方一目了然，讓團隊與 AI 代理共享脈絡（context）。更多資訊請見 <code>jira.dev</code>，感謝 Atlassian 贊助本集。那麼，正式進入訪談！</p>
+<h2>歡迎 Lauren Tan 與 Matt Palmer <span class="en">Meet Lauren Tan and Matt Palmer</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=268">04:28</a><strong>Vibhu：</strong>好，我們現在在 AIE 現場，請到兩位超級明星、也是我們節目的老朋友：來自 SpaceX SI 的 Lauren Tan 和 Matt Palmer。歡迎你們！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=275">04:35</a><strong>Lauren：</strong>謝謝邀請我們來。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/a5263c0247cc.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>04:35 AI Engineer Code Summit 錄影棚現場全景：左起主持人 Vibhu Sapra 與 swyx，右起 SpaceX SI 來賓 Lauren Tan 與 Matt Palmer（右下名牌顯示 Matt Palmer @mattyp）</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=277">04:37</a><strong>Vibhu：</strong>先恭喜你們一路以來的巨大成功。我從你們還在加入 SpaceX SI 之前就一直關注你們了。你們基本上推出了最頂尖的消費級寫程式 AI 代理與個人 AI 代理，感覺怎麼樣？這段旅程是什麼體驗？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=294">04:54</a><strong>Matt：</strong>感覺怎麼樣，Lauren？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=296">04:56</a><strong>Lauren：</strong>絕對是非常超現實的體驗。一開始我們剛做 Grok Bot 的時候，公司內部就非常興奮，也明顯感受到產品市場契合度（product-market fit）。所以看到公司外部的大家也這麼喜歡 Grok Bot，我們真的超級開心。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=313">05:13</a><strong>Lauren：</strong>從這個角度來看真的很超現實——好幾個月前我們還沒有 Grok Bot，現在有了，而且正以非常高強度的速度在交付。但我們真的很感謝每一位有興趣來試用 Grok Bot 的人，也謝謝所有使用 Grok Bot 的用戶。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=332">05:32</a><strong>Matt：</strong>百分之百同意。我覺得做軟體時很容易忘記一件事，那就是我們的目標其實是「幫助人」。這也是待在 X 上這麼有趣的原因之一，因為你可以直接聽到用戶告訴你，你真的幫上了忙——不管是好的回饋，他們告訴你這產品有多好用；或是東西壞掉時，他們告訴你他們有多依賴這個產品。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=352">05:52</a><strong>Matt：</strong>那種感覺就像「哇，這是真的，它正在影響真實世界裡的人」，能處在這樣的位置非常幸運，很少有產品能做到這樣。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=360">06:00</a><strong>Vibhu：</strong>好，我有一個我覺得最能幫到大家的問題：你們兩位基本上是使用它最久的人、用個人助理用最久的人。大家剛開始用時，可能有些人剛上手、只輕度使用，而你們的推進速度簡直像沒有明天一樣。過去六個月裡，你們的使用方式有什麼改變？大家該怎麼把野心放更大？你們兩位自己是如何成為重度用戶（power users）的？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=386">06:26</a><strong>Lauren：</strong>對我來說，我用 Grok Bot 的訣竅就是接上非常多連結器（connectors）。我把 Grok Bot 接到所有東西上——從行事曆、Google Sheets、我的銀行帳戶、X Money、X，到你能想到的任何東西。這讓我的 Grok Bot 在抓取脈絡（context）這件事上變得無比強大，省下我原本得自己複製貼上給 AI 代理的所有麻煩。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=415">06:55</a><strong>Lauren：</strong>而且它也能主動幫我把資訊抓回來。所以我有一些機器人會自己去 X 上看看有哪些我該注意的事。因此連結器（connectors）絕對是我使用 Grok Bot 非常重要的一環。</p>
+<h2>Slack 裡的多人協作團隊機器人 <span class="en">Team Bots in Slack</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=432">07:12</a><strong>Lauren：</strong>另外相關的一點是，我最近用得越來越多的其實是 Slack 整合，你可以把自己的機器人加進 Slack 裡。所以我現在發現自己很常在 Slack 上直接跟我的機器人對話。這也解鎖了一種全新的多人協作能力，例如我和 Matt，或是其他同事，可以在同一個 Slack 討論串裡一起協作，直接跟機器人說：「欸，我們想做這個功能，Matt 有個好點子，我也有個好點子，我們一起來做。」</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/d1a04983f615.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>07:30 團隊機器人（Team Bot）在 Slack <code>#headphone-launch</code> 頻道進行多人協作的示意畫面：Research Bot、Copy Bot 與成員 Kenny 在同一討論串中分工接力</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=461">07:41</a><strong>Lauren：</strong>我覺得昨天也同步推出了 Cursor Projects 多人協作（multiplayer），讓你在 Cursor 裡也能有同樣的體驗，而且當然也可以透過 Grok Bot 來控制 Cursor Projects。所以我覺得這個世界——Grok Bot 和它的夥伴們——正變得越來越強調多人協作，我認為這就是這類助理的下一個大趨勢：把它們放進更貼近真實工作的脈絡（context）裡。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=484">08:04</a><strong>Lauren：</strong>它們不再只是藏在某個桌面介面（desktop UI）背後，而是像一位真正活在 Slack、Teams 或你平常任何工作軟體裡的同事。所以我對這個方向非常興奮。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=497">08:17</a><strong>Matt：</strong>對，而且因為每個人使用個人助理的經驗程度都不一樣，我喜歡跟大家說，你可以把它想成「分級（levels）」。假如你以前從沒用過個人助理、想立刻看到價值，那就下載 Grok Bot，先接上大概三個東西——也許是 X、Gmail，或是工作常用的 Notion、Slack 之類的，然後就直接問它問題。問那些你平常得切到 Gmail 分頁、用裡面的搜尋卻怎麼也找不到的問題，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=523">08:43</a><strong>Matt：</strong>像今天早上我就問它：「欸，我去年買了一雙 Nike 球鞋，我忘了尺碼、忘了在哪裡買的，連型號都忘了，你可以幫我找出來嗎？」那封信就在 Gmail 裡，我自己在 Gmail 裡搜同樣的關鍵字什麼都沒找到，只跑出一百萬封無關的信。所以第一級（level one）就像 Lauren 說的，把東西都接上去，然後直接問它問題。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=544">09:04</a><strong>Matt：</strong>我剛加入 Cursor、後來進到 SpaceX SI 的時候，我們當時有早期原型版的 Grok Bot，我就拿它來做新人報到（onboarding）。我還跟內部一些同事說過，我的目標是盡量不用傳任何 Slack 訊息去打擾 Lee——Lee Robinson 當時是我的主管，順便向 Lee 致敬一下。我就想：原本得去問同事的問題，到底有多少可以直接問 Grok Bot？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=567">09:27</a><strong>Matt：</strong>結果只要你把所有知識庫（knowledge bases）都接到 Grok Bot，你會發現絕大多數東西在 Slack 裡就找得到，根本不用去打擾別人、拖慢大家的進度。這就是第一級。接著第二級（level two），是你開始回頭檢視自己每天做的日常工作，問自己：「如果我要請一個人來做這件事，我能不能改成請一個機器人來做？」這時候它就像你的 AI 隊友了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=586">09:46</a><strong>Matt：</strong>再往上的第三級（level three），則是你擁有一整組機器人團隊在分工合作。比如這個機器人負責去 X 上蒐集用戶回饋，拿到回饋後交給另一個機器人，由它去啟動我在 Cursor 多人協作專案裡設定好的雲端 AI 代理（cloud agents）。你可以用分級來理解，但如果你想馬上感受到價值，下載並接上你的工具就對了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=605">10:05</a><strong>swyx：</strong>我很欣賞你幫大家畫出這條路徑，這種「採用層級（levels of adoption）」的概念非常好用。Lauren，你是出了名會狂燒大量令牌（tokens）和開一大堆機器人的人。如果還有「第四級（level four）」，你覺得第四級會是什麼？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=621">10:21</a><strong>Lauren：</strong>第四級嗎？對，我覺得第四級大概就是大家開始在談的「工廠（factory）」概念。我本身不見得喜歡這個詞，不過拿來當簡稱溝通確實滿好用的。對我來說，核心概念其實是把權限與能力賦予你的 AI 代理和機器人到一定程度，讓很多你過去必須親手做的事，現在都能交給 AI 代理完整端到端（end-to-end）跑完。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=648">10:48</a><strong>Lauren：</strong>所以我猜最終的終點也許是：對寫程式的 AI 代理來說，它們可以一路從發想、寫程式、部署、監控到修 bug，全部自動完成；至於機器人（bots）這邊——比較偏向個人助理的概念——我覺得未來你真的會把它們當成一位同事，你可能會傳訊息給它、打電話給它、跟它聊天，它會記得關於你的大小事。我們正在把這些能力建進 Grok Bot 裡，讓它成為一位非常能幹的同事與隊友，這點讓我非常興奮。</p>
+<h2>Grok Bot 更新日誌與主動式體驗 <span class="en">The Grok Bot changelogs</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=690">11:30</a><strong>Vibhu：</strong>沒錯，能看到這個未來願景和演進方向真的很棒。今天你們一口氣發布了好多東西：多人協作 AI 代理、Slack 與團隊功能、會議參與、主動性（proactivity）、共享學習（shared learning）、電腦操作安全（computer use safety），重點滿滿。這裡面哪一項最讓你們興奮？像「會議參與」就很有趣，幾年前這可是整個新創類別，到現在都還有公司專門圍繞這個做產品，而你們就像是「喔對了，它順便也能幫你開會」，而且不只是錄音筆記，還能拉取脈絡（context）、研究整理。今天發布的東西裡，你們最興奮哪一項？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=728">12:08</a><strong>Lauren：</strong>對我來說，還是回到「主動性（proactivity）」這一塊。當你把機器人接到各式各樣的工具上之後，它們就不再因為缺乏資訊而受限。就像人類需要充分的脈絡（context）與資訊才能做出好決策一樣，當你的機器人有了這些工具——例如現在它能加入會議——它就能抓取那些資訊、變得更主動，真的幫你把重要訊息撈出來。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=754">12:34</a><strong>Lauren：</strong>比方說，如果我的機器人知道我最近在做效能優化，而它正代替我參加一場客戶端相關的會議，它就會幫我豎起耳朵聽：「喔，有人提到一個可以改善產品效能的點子。」即使我本人沒辦法開這場會——像今天我在 AIE，我的機器人就正在幫我開會——我回頭就能把這些資訊串回我手上的其他工作。所以 Grok Bot 確實讓我變得更有效率。</p>
+<h2>機器人加入視訊會議 <span class="en">A bot joins the call</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=786">13:06</a><strong>Matt：</strong>我也是，談到會議功能——Lauren 最愛主動性，而我最愛的就是會議功能。因為你心裡一定會想：「Matt，市面上已經有一百萬個會議機器人了，我為什麼還要讓 Grok Bot 加入我的會議？我現在每次開會，等候室裡都已經塞了八個機器人了！」通常真的很煩人。這裡先送大家一個小彩蛋（Easter egg）：大部分人不知道可以這樣玩——如果你把機器人的頭像設成會動的 GIF（不管你唸 GIF 還是 JIF，我不想得罪任何人——聊天室大概又要開戰了），當它加入會議時，就會顯示那個會動的頭像。這個彩蛋我覺得超酷。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=825">13:45</a><strong>Matt：</strong>我記得 Lauren 第一次展示這個功能時，我根本不知道有這招，她放了一個超帥的武士刀（Katana）動漫動圖進我們的會議室，我當下就想：「好吧，這真的太帥了。」</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/77d570a49a42.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>13:57 「A bot joins the call」視訊會議畫面：名為 <code>Spin (Team Bot) - transcribing</code> 的團隊機器人請求加入 Launch kickoff 會議，與會者包括 Lauren Tan、Eric Zakariasson 與 James Wang</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=839">13:59</a><strong>Matt：</strong>第二點、也是更實用的地方在於，你得到的其實是專屬於你的會議助理——因為它不只待在會議裡，它還同時在聊天室裡。你可以直接說：「欸，Lauren 上週在 X 上說了什麼？」它就會立刻在會議中把資料拉出來。就像我們現在正在錄 podcast，如果你是《Joe Rogan Experience》（JRE），這就像隨時有個專屬的製作人 Jamie 坐在旁邊：「Jamie，把那個畫面調出來！」說不定我以後就把我的會議機器人取名叫 Jamie。這就是我最喜歡的功能。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=864">14:24</a><strong>Vibhu：</strong>我覺得這超酷的。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=866">14:26</a><strong>Lauren：</strong>對，我都忘了這功能真的很讚。你可以直接說：「嘿，Lauren 的會議機器人，去辦一下這件事」，它就會在聊天室裡回覆。你把這些外掛（plugins）全部接上去，現在機器人就算在會議聊天室裡也能調用所有工具。</p>
+<h2>單月 11,000 個合併請求與回退率 <span class="en">11,000 pull requests and the revert rate</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=878">14:38</a><strong>swyx：</strong>你們交付的速度真的太快了。你們自己是怎麼跟上團隊到底推出了哪些新功能的？你們該不會也跟我們一樣看官方部落格才知道吧？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=884">14:44</a><strong>Lauren：</strong>我覺得我們公司有一種非常健康、而且非常徹底的「內部實測（dogfooding）」文化，我們每個人都是每個新功能的早期重度用戶。所以我自己常常是更新了內部版本之後，才驚呼：「喔，這個新功能是什麼？」然後就跑去試用，接著找到他們協作的 Slack 頻道去給回饋，或是直接問我的機器人：「欸，這是誰做的、是什麼功能？」它就會解釋給我聽。現在有這麼多人在貢獻 Grok Bot，推進速度只會越來越快。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=925">15:25</a><strong>Lauren：</strong>不過我們對產品開發也盡量維持非常有紀律的做法。我在演講裡說我們上個月交付了 11,000 個合併請求（pull requests），這並不代表我們推出了 11,000 個新功能。事實上，那些合併請求（PR）裡大概只有不到 20% 是新功能，其餘全都用在打磨細節、修 bug、讓應用程式更穩定、更快、效能更好。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/4706c1cc298d.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>15:37 Lauren Tan 在 AI Engineer Code Summit 演講〈All Code Is Slop (Except Mine)〉的投影片：Grok Bot 團隊 6 至 10 月合併 PR 數從 809 躍升至 10,926（累計 23,370）</figcaption></figure>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/b240e07beee3.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>15:50 同一場演講的提交回退率（revert rate）統計圖：隨 PR 量暴增，每月被回退的提交比例反而從 6 月的 0.98% 降至 10 月的 0.47%</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=951">15:51</a><strong>Lauren：</strong>所以我覺得，團隊擁有好品味與判斷力這件事其實從來沒有消失過。在這樣的團隊裡工作真的非常開心。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=962">16:02</a><strong>swyx：</strong>趁我們提到你的演講，我想順便稱讚一下你鋪陳論點的框架設計。我超愛演講這門藝術與風格，不只是內容本身——內容當然很重要——但你一開場先說「你們的程式碼都是濫作（slop），除了我的」，然後在結尾來個大反轉，真的太神了，我不知道你是怎麼想出來的。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=980">16:20</a><strong>Lauren：</strong>其實是 Grok Bot 幫我想的標題！我當時在腦力激盪：「這場演講到底要取什麼標題？」因為你一直寄信催我「你的演講標題是什麼？」，我就想說我也不知道啊，於是把 Grok Bot 指向我所有的 X 貼文，叫它幫我生一個最棒的演講標題，結果它就想出了這個。</p>
+<h2>讓技能先複述你的任務：pstack 與意圖對齊 <span class="en">Making a skill restate the task</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=997">16:37</a><strong>swyx：</strong>我原本還以為你會多講一點 pstack 的東西，不過我也很喜歡你拉高層次來談，畢竟不是每個人都會去用同一套工具。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1005">16:45</a><strong>Lauren：</strong>對，關於 pstack——我確實在 X 上很常聊 pstack，但我其實覺得從長期來看，這套技能（skill）外掛（plugin）只會越縮越小、越縮越小。說不定以後我還會直接刪掉這些技能（skills），因為模型本身會越來越強。我覺得我們真正花大量時間投入的地方，其實是親自閱讀一部分程式碼、思考我們的系統架構，那才是我們能跑得這麼快的原因。所以雖然我當然很喜歡 pstack，但你並不是非用不可，而且模型只會越來越聰明。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1036">17:16</a><strong>Lauren：</strong>不過如果你有用，裡面確實有幾個很酷的技能（skills）。像我現在最喜歡的技能（skill）之一，是我最近新加的 <code>in-your-own-words</code>。這是一個非常非常短的技能（skill），大概只有一句話，它叫 AI 代理把你剛才說的話，用 AI 代理自己的話重述一遍給你聽。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/ac686618d88f.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>17:30 <code>in-your-own-words</code> 技能檔（<code>SKILL.md</code>）畫面「Ask the agent to say it back」：全文僅 7 行、315 Bytes，指示 AI 代理用自己的話複述使用者的目標與想解決的問題</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1056">17:36</a><strong>Lauren：</strong>因為我覺得現在的 AI 代理已經強到預設就能產出很棒的程式碼，真正的瓶頸已經變成「意圖（intent）」——AI 代理真的聽懂你說的話了嗎？它正在做的真的是對的東西嗎？所以我很常用這個技能（skill）來確認：「你真的聽懂我剛剛說什麼了嗎？」而且有時候我自己也缺乏專業詞彙，像我最近在做一款遊戲、想幫它配點音樂，但我完全沒有音樂背景，我就很常靠這個技能（skill）請它先給幾段短音檔、用它自己的話複述需求，讓我確認它正在做我真正想要的東西。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1096">18:16</a><strong>Vibhu：</strong>我覺得這是你能給寫程式 AI 代理使用者最被低估、卻排名第一的訣竅。現在模型動輒自己跑上好幾個小時甚至好幾天，你真的得先跟它聊清楚：它到底懂不懂你要什麼？最棒的情況是，它能幫你把模糊的想法具象化，甚至點出你沒想到的盲點：「這裡有幾件事我們應該先想清楚，你可能還沒考慮到。」等你磨出一個極佳的提示詞（prompt）、雙方完全對齊後，再讓它出發去跑。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1125">18:45</a><strong>Matt：</strong>沒錯，這點剛好也連到一個我常常被問到的大問題：「我還要學寫程式嗎？我還要學這項新技能嗎？這些東西是不是已經被 AI 代理徹底淘汰了？」大部分時候我的回答是：你要學的東西現在可以學得快得多，而且就像 Lauren 剛剛描述的——你必須「會說那個領域的語言（speak the language）」，不管是音樂、程式碼還是影片都一樣。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1149">19:09</a><strong>Matt：</strong>像我拍很多影片，如果我不知道什麼叫「緩動曲線（easing curve）」，卻想叫 AI 代理幫我做動畫，那我在描述想要的動畫時肯定會吃足苦頭。我該怎麼講？「我要它大概這樣動、一開始快然後變慢」？還是直接說「指數緩動（exponential easing）」？而你學會這些術語的方式，其實就是透過不斷跟 AI 代理對話——就跟你學寫程式的方法一樣。所以如果你善用像 Lauren 做的這類技能（skills）與外掛（plugins），你就能開始自我檢視、保持好奇心。說到底，我覺得工程的精神就是細心盡責、保持好奇、不斷提問。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1177">19:37</a><strong>swyx：</strong>順便大推一下 Matt 的直播——喔不對，那些甚至不是直播。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1182">19:42</a><strong>Matt：</strong>那些不是直播啦！但我都在 24 小時內剪完上片，這就是我的招牌。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1186">19:46</a><strong>swyx：</strong>沒錯，而且顯然全都是 Grok 剪的，你還會在背景藏一堆小彩蛋，我就先跟觀眾預告真的有彩蛋，大家記得去找。那你自己有喜歡的技能（skills）嗎？在團隊內部，Lauren 是唯一的技能網紅（internal skill influencer），還是她只是眾多各有自己工具堆疊（stack）的工程師裡最知名的一位？有沒有所謂的「M stack」？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1209">20:09</a><strong>Matt：</strong>首先我要先說，我是 Lauren 的超級粉絲，我每天都在用 pstack——沒有人逼我這樣說喔！如果不是真的，我才不會說。但我觀察到 pstack 裡有很多概念其實跟我腦子裡原本的想法不謀而合，而且那裡早就寫成現成的技能（skill）了，所以我不需要重造輪子、自己重寫，直接用 pstack 就好。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1234">20:34</a><strong>Matt：</strong>舉幾個好例子，裡面有一些「原則型技能（skills）」（你等下要是聽我記錯名字要糾正我，因為我都靠自動補全），比如 <code>attack-the-premise</code>（挑戰前提），專門用來檢查：「這個模型現在是在硬湊補丁（patchworking），還是有真正思考問題背後的根本問題？」這讓我能讓 AI 代理表現得更務實，所以我寫程式時超常用。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1257">20:57</a><strong>Matt：</strong>至於拍影片方面，我有自己專屬的技能（skills）。我之前在 Vercel Ship 發表過一場演講（向 Vercel Ship 團隊致敬！），講我如何逆向工程 Slack 的使用者介面，基本上把整個介面轉成 React，好讓我可以拿來拍 Slack 的教學影片。我的做法是先給一個 Cursor 雲端 AI 代理（cloud agent） 一台開發機（dev box）並把 Slack 跑起來，接著引導出一個專門擷取介面的技能（skill）。先手把手帶一個 AI 代理做成功一次，然後運用 Lauren 很強調的大觀念：「既然 AI 代理能做完一次，我該怎麼把它再抽象提升一層，讓 AI 代理以後面對任何介面都能照跑一遍？」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1293">21:33</a><strong>Matt：</strong>就這樣，我累積了一套自己的技能（skills）庫。不過就像 Lauren 說的，每換一代新模型，你就得狠下心拆掉或刪掉一些，因為常常會不知不覺累積太多過時的技能（skills），最後只是把一堆雜七雜八的東西硬塞進脈絡（context）裡——向 pstack 致敬，「保護你的脈絡（context）（protect the context）」！她笑了，因為我真的有認真讀她的技能（skills）。你必須非常清楚自己塞進技能（skill）裡的每一行字，確保那不是濫作（slop），才能換來好輸出。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1322">22:02</a><strong>swyx：</strong>其實很少人知道，你能裝的技能（skills）數量是有實際上限的。因為一旦裝太多技能（skills），它們會瓜分脈絡（context），甚至精確到描述欄位（description）的層級，最後你的描述文字就會被隨機截斷，我不知道大家知不知道這件事。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1342">22:22</a><strong>Matt：</strong>想想技能（skill）是怎麼運作的就懂了：名稱與描述就寫在 Markdown 檔的前置中繼資料（frontmatter）裡。如果你的技能（skills）名稱跟描述寫得亂七八糟，就會徹底誤導你的 AI 代理。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1352">22:32</a><strong>swyx：</strong>而且這還會產生一種「遠距鬼魅效應（spooky action）」，它們並不是彼此隔離的——另一個技能（skill）的存在可能會影響你這個技能（skill）的表現，特別是當它開始讓脈絡視窗（context window）溢位時。所以我覺得實務上大概一百個技能（skills）就是絕對上限了，不知道 Lauren 同不同意？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1373">22:53</a><strong>Lauren：</strong>我完全同意。這也是為什麼 pstack 裡所有的技能（skills），在前置中繼資料（frontmatter）裡都加上了 <code>disable-model-invocation: true</code> 這個欄位。現在絕大多數——如果不是全部的話——工作環境（harnesses）都會遵守這個設定，它基本上是在告訴工作環境（harness）：「不要把這份描述自動注入到 AI 代理的預設脈絡視窗（context window）裡。」</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/e3a014a54039.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>23:07 「Make skills opt-in」特寫畫面：反白標示 <code>disable-model-invocation: true</code> 設定，防止技能描述被自動注入預設脈絡視窗（context window）造成污染</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1395">23:15</a><strong>Lauren：</strong>這樣就變成「主動選用（opt-in）」的模式，因為我非常在意「脈絡（context）污染（context pollution）」的問題——一堆不該套用到每次對話的隨機技能（skills）硬塞進來。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1406">23:26</a><strong>swyx：</strong>所以 Lauren 用技能（skills）的方式，其實很像「巨集展開（macro expansion）」——只有當我明確呼叫它時，才把它拉進來；相對地，技能（skills）最初的設計理念其實是偏「常駐環境式（ephemeral ambient）」，永遠開著等模型自己觸發，但很多時候你根本不想要那樣。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1424">23:44</a><strong>Lauren：</strong>對，通常你不會想要那樣。另外一件事是我會盡量把技能（skill）的正文保持精簡，把詳細內容拆進 assets 與 references 檔案裡。因為我覺得很多第一代（V1）的技能（skills）正文動輒寫到一萬字，看到都會覺得「這到底在搞什麼鬼？」</p>
+<h2>用 SkillOpt 優化技能，以及該怎麼寫技能 <span class="en">Optimizing skills with SkillOpt</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1440">24:00</a><strong>Vibhu：</strong>你們自己寫技能（skills）時，會多深入去細讀內容、走完創作流程？像我自己常做的做法是：「這件事我已經做過五六次了，你去看看之前的工作階段（sessions）和脈絡（context），跟我一起聊聊把它寫成技能（skill）。」——喔對，Matt 讀技能（skills）讀得比 Lauren 還勤！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1460">24:20</a><strong>Vibhu：</strong>而在光譜的另一端，微軟研究院（Microsoft Research）發表了像 SkillOpt 這樣的論文，直接用梯度下降的概念來優化寫出技能（skill）的最佳方式；還有一種極端是「我從沒做過這件事，但我就要直接先寫成一個技能（skill）起手」，對某些人來說也管用。當然也有反覆測試、逐行閱讀的做法，像 Matt 就是會認真讀技能（skill）的人。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/39301e07c1bb.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>24:22 微軟研究院與上海交大等團隊的 arXiv 論文《SkillOpt: Executive Strategy for Self-Evolving Agent Skills》，主張將技能視為凍結代理的外部狀態，透過可控制的文字空間優化器迭代改進</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1483">24:43</a><strong>Matt：</strong>我很開心獲得了這個名聲——「這傢夥居然在讀技能（skills）！」「他真的有在讀耶！」沒有啦，Lauren 也有讀，而且 Lauren 讀得比我多，她博覽群書。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1497">24:57</a><strong>Lauren：</strong>其實你點出很多好觀點。對我來說，我喜歡把 pstack 裡的許多技能（skills）看作「存好的提示詞（saved prompts）」，單純幫我省下每次重打字——或是省下重打一萬字的工夫。不過我剛開始寫的時候，內容確實比較偏重「怎麼做（the how）」，因為當時 AI 代理和模型還沒那麼強，你得給很細的步驟指示：「第一步先做這個、接著跑這個指令、然後怎樣怎樣。」但隨著模型能力越來越強，技能（skill）裡需要寫的東西就能大幅縮水。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1541">25:41</a><strong>Lauren：</strong>不過還有一個區別：對人類來說很好讀的技能（skill），並不一定能轉換成 AI 代理更好的表現。所以從這個角度來看，如果你是真正的技能（skills）重度用戶、想用很客觀的方式來運用它們，你確實可以一路鑽進評測（evals）、消融實驗（ablation studies）的兔子洞——那是一整套術語與方法論——去真正驗證這個技能（skill）到底對你的 AI 代理設定有沒有幫助。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1575">26:15</a><strong>Lauren：</strong>如果是那種每天都會用到的核心技能（skill），也許值得這麼做；但如果只是像 Matt 用來剪片偏好的一段簡單存檔提示詞（saved prompt），只要你對結果滿意，其實不需要大費周章做評測（eval）。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1589">26:29</a><strong>Matt：</strong>我應該給你看看我現在剪片在做些什麼，那才叫真的全套……</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1592">26:32</a><strong>Lauren：</strong>不過話說回來，我自己對 pstack 確實是有做評測（eval）的。</p>
+<h2>盲測對比與技能評測流程 <span class="en">Blind comparisons and skill evals</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1595">26:35</a><strong>Matt：</strong>我剛想補充的是，我平常的做法是先開始寫技能（skill）（可能由 AI 代理起草），然後我會接著問：「好，我們要怎麼驗證這個技能（skill）算成功？我要達到某種成果，同時我也想要高效率——要怎麼壓低令牌（tokens）消耗？」接著我就把它丟給 pstack，叫它：「拿去，幫你自己把這份技能（skill）改得更有效率。」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1615">26:55</a><strong>Lauren：</strong>對，pstack 裡有一套「評測（eval）操作手冊（eval playbook）」，它會跟你一起建立一份評分規準（rubric），然後採用「以大型語言模型當評審（judge）（LLMs as a judge）」來實際跑幾輪評測（evals）。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/4822b3dda173.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>27:05 「The pstack evaluation playbook」盲測評測手冊畫面（Lauren Tan / Cursor Plugins）：分四步執行——1. 訂定僅供評審看的 3–6 項評分規準（rubric）、2. 建立隔離乾淨的環境、3. 撰寫自然不洩題的提示詞（prompt）、4. 透過 arena 技能的 Phase B 平行派出多個不同模型候選者</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1625">27:05</a><strong>Lauren：</strong>而且它還會用「不同模型家族」的評審（judge）來交叉比對（cross-compare），不跟原本生成答案的母模型同一家族。因為我實際發現，模型往往會偏袒自己家族產出的回覆；所以當你搭配一個偏對抗性的異家族模型來當評審（judge），就能得到比較不偏頗的結果。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1648">27:28</a><strong>swyx：</strong>讓技能（skills）去呼叫其他模型，我覺得這件事其實滿被低估的，就像現在很受歡迎的「顧問團（council）技能（skill）」也是這個概念。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1657">27:37</a><strong>Lauren：</strong>對，這塊真的有很多超酷的玩法。老實說，我現在也在摸索一些想法：如果出現「下一代技能（skills）」，裡面打包交付更多東西、更有主見（opinionated），它會長什麼樣子？我現在還不確定。舉個例子，我現在有些技能（skills）會附上程式碼，其中一部分只是範例程式碼讓你複製貼上或改寫，但另一部分也許該直接是可執行的程式碼；還有一部分也許該保留呼叫紀錄（logs of invocation）——每次你呼叫某個技能（skill），它就存下自己的日誌。這會不會很有趣？我覺得在改善記憶（memory）這塊還有很多事可以做，因為我們有些人實際上正在把技能（skills）當成記憶（memory）在用，而我不確定現有的技能（skill）設計適不適合這樣用。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1702">28:22</a><strong>swyx：</strong>我同意，我覺得技能（skills）目前是一個非常實用、但仍非常基礎的構成元件（primitive），很期待看到你和其他人接下來會做出什麼演進。你們有試過這種情況嗎？你寫了一段程式遇到一個 bug，就跟技能（skill）說：「欸，把這個我剛踩到的真實 bug 記下來，以後別再犯。」結果最後你得到的只是一份「bug 清單」，而那其實是一份很糟的技能（skill）。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1733">28:53</a><strong>Lauren：</strong>百分之百！我覺得那就是……</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1735">28:55</a><strong>Matt：</strong>過度擬合（overfitting）！我管那叫過度擬合。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1737">28:57</a><strong>swyx：</strong>對，但那些就是模型會犯的 bug，我真的不想它再犯第二次，希望下一個專案呼叫這個技能（skill）時它就別再踩坑啊。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1747">29:07</a><strong>Lauren：</strong>我覺得你點出了我設計 pstack 時非常核心的思考。就像 Matt 剛提到的，pstack 裡有一批「原則型技能（skills）（principle skills）」，我不知道該怎麼形容最貼切，但它做的事其實是把教訓淬鍊成「如何當個好工程師」的核心不變原則。例如 <code>attack-the-premise</code>（挑戰前提），它談的是：當你為了解決一個問題撞牆撞到頭破血流時，你該開始質疑「前提」——你正在解決的這個問題本身的真實情境，而不是理所當然假設你原本的前提都是對的，應該退回去挑戰那些假設。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1785">29:45</a><strong>Lauren：</strong>這就屬於更高層次的抽象，而不是像那種過度擬合的做法——把每一次發生的具體意外一條一條列進去。你可以從具體案例出發，但我會試著把它提煉成更高層次的原則。我覺得隨著時間推移，pstack 最終大概會消融到只剩下這些原則型技能（skills），單純教 AI 代理怎麼思考；甚至到了某個時間點，我連這些都能直接刪掉，因為 AI 代理預設就會自己這麼做了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1812">30:12</a><strong>Lauren：</strong>所以我甚至覺得，pstack 或許會成為一個「正在消失的外掛（the disappearing plugin）」——一兩年後，就不再有 pstack 了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1820">30:20</a><strong>swyx：</strong>直接用 Grok Bot 就好。我覺得這正是 AI 工程師——或叫工作環境（harness）工程師，不管我們怎麼稱呼這份工作——最奇妙的地方：你做的其實是「還沒被訓練進模型裡的那些事」。因為如果已經訓練進模型裡了，你只需要一個極薄的外層，像直接用 Pi 就好。所有的系統提示詞（system prompt）跟技能（skills），說穿了都是在幫模型還沒學會的事打補丁，然後隨著模型變強，你再一件件把它們拿掉。</p>
+<h2>工作環境依然掌握什麼 <span class="en">What the harness owns</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1850">30:50</a><strong>Vibhu：</strong>我同意，但某種程度上也存在「替特定場景量身打造模型與產品」的空間。舉例來說，你們在 Grok Bot 裡推出了多人協作隊友（multiplayer teammates），這看起來就不只是系統提示詞（system prompt）、也不只是技能（skills）而已。等一下讓你們來解釋，但我覺得很有意思的是：它不只是加入會議，還會從組織裡其他同事的使用中學習——我建的機器人，會因為我同事在 Slack 裡用它而持續學習。這背後有專門的產品設計，就算一年後模型變得非常強，它在這種多人場景裡該怎麼表現，還是需要某種引導，跟單人使用截然不同，對吧？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1894">31:34</a><strong>Lauren：</strong>對，我們有一位同事 Jediah 在 AIE 就專門針對工作環境（harness）做了一場演講，你點到了一個非常關鍵的地方。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/9b132db31252.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>31:40 同事 Jediah Katz 在 AIE 演講重點圖卡「What the harness still owns」：列出即便模型持續進步，工作環境（harness）依然掌握的三大支柱——基礎設施（Infrastructure）、信任與權限（Trust and permissions）、執行效率（Execution efficiency）</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1902">31:42</a><strong>Lauren：</strong>我覺得現在的工作環境（harness）確實還在某種程度上「撐著」模型走，所以也許六個月到一年後，工作環境（harness）會越縮越小；但我也認為，永遠會有還沒被吸收進模型權重裡的新體驗、新產品和新點子，那些地方你依然會需要客製化的工作環境（harness）。所以這真的是非常有趣的領域。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1927">32:07</a><strong>Lauren：</strong>而且這也是個絕佳例子：像多人協作互動、以及 Grok Bot 開始處理的各種千奇百怪的知識工作任務，這些在過去的訓練資料裡到底出現過多少？我並不確定。不過如果你相信通用人工智慧（general intelligence）和《苦澀的教訓》（The Bitter Lesson），那麼終有一天，模型會學會並泛化這些知識，足以自行適應這些創新。</p>
+<h2>兩個機器人如何協作交出一個合併請求 <span class="en">Two bots and one pull request</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1954">32:34</a><strong>swyx：</strong>大多數時候它們確實會。不過作為使用者，我有時候還是覺得資訊量太大、很混亂——看到別人用一千個 AI 代理做費馬最後定理形式化證明，而我這邊連讓兩個機器人彼此對話、講出有條理的內容都很吃力，對吧？喔對，先向 Lance 致敬一下，那篇文章寫得真棒。你們現在到底在用幾個機器人？四五個？還是十個、二十個？</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/d3b3c5dde09d.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>32:42 Anthropic 文章《The Fermat formalization》（Barry Zhang、Lance Martin 等人，2026-11-09）：以 1,000 個 AI 代理跑早期版 Claude Fable 5.2 重現費馬最後定理的形式化證明，swyx 拿來對比日常讓兩個機器人順暢對話的難度</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1978">32:58</a><strong>Lauren：</strong>你是說我自己的機器人嗎？我大概有十到十五個。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1982">33:02</a><strong>swyx：</strong>而且它們全部都會互相對話、全部都會自主協調？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1986">33:06</a><strong>Lauren：</strong>會喔，它們真的會。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1989">33:09</a><strong>swyx：</strong>我想先幫大家定個基準——Lauren 這個程度大概就是天花板了，一般人可能大概用到天花板的 50% 就很強了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1996">33:16</a><strong>Lauren：</strong>其實這真的很難，因為 AI 代理——或者說至少目前的模型——還不太理解「身分（identity）」這個概念。所以在多人協作的脈絡（context）裡，最容易絆倒它們的一件事就是：「現在到底是誰在講話？」而且它們似乎也不太懂「社交線索（social cues）」。比如說，如果在我們的專案聊天室裡有位大人物發言，也許我們該多聽聽產品負責人的意見，而不是只聽正在胡說八道的 Lauren，對吧？但它抓不到人類自然能讀懂的這些社交線索。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2030">33:50</a><strong>Lauren：</strong>所以在這些地方，目前還是得靠工作環境（harness）介入，幫它理解這對 AI 代理來說到底意味著什麼。不過也許過一段時間，隨著模型越來越聰明，它們會泛化這份知識、自然理解人類是如何協作的，到時候我們就不再需要那層工作環境（harness）了。但就現階段而言，「身分」確實是滿棘手的一塊。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2055">34:15</a><strong>Lauren：</strong>不過我們確實已經有一些成功案例了——因為每一個 Grok Bot 都可以被加進 Slack，所以我們的機器人之間也開始彼此協作。比方說，我的機器人會去跟 Ian 的機器人對話，我會直接下指令：「欸，去跟 Ian 的機器人聊一下，把這件事搞定，然後帶一個合併請求（PR）回來給我們。」我們就是這樣協作的。目前跑起來還算可以，當然還有很大進步空間，但我認為這預告了未來的樣貌：機器人 AI 代理會成為真正的同事，你幾乎會把它當成一個虛擬的人。我們還沒完全走到那一步，但我很確定半年或一年後，我會開始更常把我的機器人擬人化，像叫「那邊那位 Poteto」一樣，把它當成一個人來看待。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2106">35:06</a><strong>Vibhu：</strong>這個混合狀態很有趣。我覺得現在還是有很多人採用「單一機器人」模式——這一個就是我的行政助理（EA）、我的專屬夥伴，健康的事找它、工作的事也找它；然後某天你說「欸我想做個健康小工具」，結果你就讓你的健身教練機器人直接幫你寫程式碼了，因為反正它做得到、而且真的跑得通。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2125">35:25</a><strong>swyx：</strong>那反而是最接近通用人工智慧（AGI）的版本，對吧？跨領域整合，對你的整個人生都有完整視角。這件事現在完全還在開放討論中：你該養一群各自專精的專家機器人，還是只養一個統包你整個人生的機器人？就算你能開更多個，你真的想要更多個嗎？你這輩子大概也不會想管理一百個或一千個「自己的員工」，所以你真的需要那麼多個嗎？大家最後會摸索出最適合自己的方式。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2149">35:49</a><strong>Vibhu：</strong>那我來問一個好玩的問題：你們兩位是內部實測（dogfood）Grok Bot 最重度的人，同時外面也有幾百萬人在用。有沒有什麼有趣的實際案例，是別人拿 Grok Bot 做出來、讓你們自己也大吃一驚，而且很適合讓聽眾參考、覺得「喔，原來我可以把野心放更大」的？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2167">36:07</a><strong>Lauren：</strong>對我來說，因為我是工程師，所以我用 Grok Bot 的方式自然很偏工程導向。但最讓我驚訝的是——我們一開始做 Grok Bot 的時候，它對非工程師來說真的有種「iPhone 時刻（iPhone moment）」的感覺。我們工程師平常重度使用 Cursor，早就見識過代理式寫程式（agentic coding）和我平常狂燒令牌（token）（token maxing）的威力；但我們在市場推廣（GTM）或會計部門的同事過去並沒有過那種體驗。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2205">36:45</a><strong>Lauren：</strong>當我們看到他們眼睛發亮的樣子——其實這點很有趣，完全沒有輕視任何人的意思，但「把自己日常做的工作自動化」這件事本身其實非常困難，把每天的日常流程轉譯成自動化工作流本身就是一種技能。我覺得 Grok Bot 給了大家最自然的產品形態（form factor），你只要跟 AI 代理聊天就好。對很多人來說，這也是他們第一次用 AI 代理來處理非寫程式的工作。所以這是我最有成就感的地方：我們真的在把人工智慧——或者說超級智慧（SI）——帶給普羅大眾，真正幫到他們的工作與生活，讓大家親眼看到這東西真的能讓工作和生活變得更好。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2253">37:33</a><strong>Matt：</strong>我很喜歡這一點。我平常跟很多人聊，我自己特別喜歡非常務實、立刻能派上用場的案例。像我出去跟朋友聊——順便向我們節目和 AIE 的好朋友 Matthew Berman 致敬——他就跟我說：「對啊，它會看我的信箱跟我太太的信箱，自動幫我們調整行事曆。我們再也不用為了小孩超瘋狂的學校行程、或學區寄來那些超難讀的信件煩心了。」我就心想，沒錯，那些就是成年人成家之後最瑣碎、最耗費心力的日常雜務。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2292">38:12</a><strong>Matt：</strong>它能幫你減輕這些負擔；又比如我有一次班機延誤，但我原本約了機場接送——我知道大家都很討厭拿「訂機票、搭飛機」當舉例啦，隨便啦，別說我不接地氣——但機器人直接提醒我：「欸 Matt，你忘了改約來接機的車喔！」如果沒改，我落地時肯定會超煩。我真的很愛這類功能。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2311">38:31</a><strong>Matt：</strong>看到真實世界裡的一般人把 Grok Bot 用得這麼好，真的太棒了；同時工程師也用得很好！你去 X 上看，會發現越來越多工程師把它當成個人助理、甚至「總編排器（orchestrator）」在用：「我把各種技能（skills）排在這些雲端 AI 代理（cloud agents）裡，然後由 Grok Bot 幫我觸發、編排、從各處抓取脈絡（context），再分派給那些比較重量級的工作環境（harnesses）。」我們常說 Grok Bot 是偏輕量級的工作環境（harness）。所以這種兩極並存的畫面非常有趣：一邊是有人拿它打理家庭與小生意——我最愛講的故事是我家附近咖啡店的老闆，他是超重度 Grok 用戶，現在直接用 Grok Bot 幫他經營咖啡店；另一邊是許多我非常敬重的頂尖工程師也在用它。在 X 上看到真正受人敬重的工程師愛用這產品，正是對 Lauren 和團隊實力的最佳證明——代表這是一款高品質的軟體，因為工程師沒時間跟你耗，不好用他們早就自己寫一個了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2382">39:42</a><strong>Lauren：</strong>順著這個話題，我也想特別點名致敬 Claire Vo！她分享了一個超酷的機器人模板叫 Tradbot，不知道你們聽過沒有？它基本上幫她打理整個家庭：幫她整理關於小孩的家庭週報、追蹤小孩在學校的狀況、誰該去托兒所接小孩之類的。我覺得「讓 AI 代理幫你處理生活與工作」這個概念，對全世界絕大多數人來說都還是非常新鮮的事。我們在 AIE 圈子裡站在最前線、天天玩最新東西，跑得太前面了，但後面還有非常長的長尾族群還沒跟上 AI 代理最新的能耐。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2430">40:30</a><strong>Lauren：</strong>作為這個產業的一分子，我覺得我們真的有責任把大家一起帶上來。很多人對人工智慧其實有不少誤解，當他們親眼看到它能真正改善自己的生活與工作，他們就會用更正面的眼光看待這項技術，因為它真的幫上了忙。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2449">40:49</a><strong>swyx：</strong>超可愛的，我們畫面直接放一下 Tradbot。對了，我差點忘了提，Grok Bot 有一個市集（marketplace），你可以一鍵匯入機器人。Tradbot 的介紹寫得很有趣：「我不是工作信箱分流（triage）工具，也不是理財 App」，它專管學校表單、帳單、活動回覆（RSVP），讓這些瑣事不會漏接，大家真的該去試試看。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/d1e8580a28e9.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>41:02 Grok Bot Marketplace 上的 <code>Tradbot</code>（By Claire Vo）：自動監看個人信箱與行事曆，防漏學校表單、帳單與活動回覆，會先草擬回信並抓出接送時間衝突，未經本人同意絕不寄出</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2468">41:08</a><strong>Matt：</strong>我補充一點，因為這跟我們做產品的思維非常契合。我覺得很多人談 AI 時，老是把焦點放在「我們要自動化取代某個職業或某個工作」；但實際上，AI 可以幫你做掉那些「根本沒人想做的無聊瑣事」，讓你把生活與體驗提升一個檔次，把時間留給你在乎的人、留給有創意又好玩的事。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2494">41:34</a><strong>Matt：</strong>沒有人想自己一張張存收據、再逐筆分類給會計師吧！大公司像 SpaceX 可能有整個會計團隊幫你做，但對小企業主來說，你請不起專人，現在就能讓一個機器人幫你處理，直接提升生活品質，讓你專注在真正的工作上。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2515">41:55</a><strong>swyx：</strong>喔，我還得檢查我僱的人類有沒有做錯事，人類總會犯錯，結果我最後得在每個員工旁邊再配一個 AI 代理！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2522">42:02</a><strong>Matt：</strong>所以如果你能打造出一款讓人愉悅的產品，幫大家讓生活輕鬆一點、多陪陪家人，那真的非常有意義。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2532">42:12</a><strong>swyx：</strong>我們也應該順便大推一下 Dr. Eggbot，它目前是機器人市集第一名！</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/b7419ff22222.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>42:17 Grok Bot Marketplace 精選畫面：由 Lauren Tan 打造的 <code>dr eggbot</code> 位居市集第一名（右側緊鄰 Lenny 的精選機器人 <code>Overheard</code>，下方標註 <code>dr eggbot and tinkabot</code>）</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2538">42:18</a><strong>Matt：</strong>我超常用 Dr. Eggbot，第一名！還有 Tinkabot，也是個超棒的機器人。Tinkabot 可以把任何 API 包裝成一個工具——其實是包裝成 MCP 或外掛（plugin），對吧？沒錯！所以每次我想做個客製化外掛（plugin），我就直接跟 Tinkabot 說：「欸 Tinkabot，去看看 Typefully，幫我做個小外掛（plugin）讓我的機器人能用。」順帶一提，這兩個都是 Lauren 做的機器人！我根本是托兒，整天跟著 Lauren 跑、到處跟大家講我怎麼用她做的東西。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2562">42:42</a><strong>swyx：</strong>不只如此，市集裡還有好多厲害的人做了精選機器人——向 Lenny 致敬，他的 <code>Overheard</code> 是精選機器人；還有 Eric 的機器人。很有趣的是，這波機器人似乎比當年 OpenAI 的客製化 GPT（Custom GPTs）和早期外掛（Plugins）成功得多。回想一下，我們大概已經花了三四年試著做個人 AI 代理，而現在終於真正成真了。我很好奇，這當中到底有多少是產品設計的功勞，又有多少只是「等模型終於夠強了」？這顯然很難切分。</p>
+<h2>擁有自己電腦的機器人與內部設計爭論 <span class="en">A bot with its own computer</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2600">43:20</a><strong>Lauren：</strong>我覺得兩者都有。點子太超前時代絕對是可能發生的——當技術還沒到位，或是大眾的心態與使用習慣還完全不同時就是如此。我們做 Grok Bot 的時機點非常好，而且我們原本在累積的東西剛好非常互補：因為 Cursor 已經深耕雲端 AI 代理（cloud agents）很長一段時間，我們在底層基礎設施上投入了大量心血。所以當我們打造 Grok Bot 時，很多東西都是直接站在既有的基礎上往上建——比如讓每一個機器人都擁有自己的電腦、自己的虛擬機（virtual machine），而不是只能寄生在你的電腦裡。因為一旦機器人擁有了自己的電腦，它就真的開始像一位同事、一個擁有自己工作環境的人。我也要向走在我們前面、嘗試過各種點子的前輩們致敬，時機點真的很重要。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2662">44:22</a><strong>Vibhu：</strong>現在這個領域超級火熱，我來問個比較辛辣的問題：市面上還有不少其他玩家，像是 Instinct、Muse、Dots、Claude Duet，每家都有自己的版本。有沒有哪一家你想點名致敬，或是想評論一下其他產品的？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2685">44:45</a><strong>Matt：</strong>我只會就事論事、講真話：你剛列出的那些東西，其實跟 Grok Bot 並不是同一種產品。看看 Grok Bot 是什麼：Grok Bot 擁有一台真正的電腦，它是一個能存取虛擬機（VM）的 AI 代理，擁有終端機、瀏覽器，以及你在 Linux 虛擬機（VM）上能擁有的一切；你要它安裝任何相容 Linux 的軟體，它都能直接裝起來。而且它也是 Cursor 生態系的一部分，任何 Cursor 外掛（plugin）同時就是 Grok Bot 外掛（plugin）——這點知道的人還不夠多——而且全平台都有 App。我之所以這樣說，是因為那些產品做的事並不完全相同；而 Grok Bot 能加入會議、在會議裡外都主動出擊、直接整合進 Slack。所以當你想到「一個跑在雲端、主動且永遠在線的 AI 隊友」，我覺得 Grok Bot 就是我們今天最接近這個理想的產品。而且我們每週都在狂發新功能，我每個禮拜拍影片前都在想：「天啊，這麼多新功能，我待會對鏡頭要怎麼全部背起來？」在我心目中，這就是它與眾不同的地方。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2753">45:53</a><strong>swyx：</strong>講得非常有底氣！不過我們聊了很多 Grok Bot，我想先聽一個幕後故事，再把格局拉開一點：你們團隊內部平常會有什麼意見分歧？帶我們看看你們設計與產品決策的幕後吧。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2770">46:10</a><strong>Lauren：</strong>分歧可多了！我們團隊裡有很多對產品與使用者體驗極度有熱情的人，很大一部分原因是我們每天都在深度內部實測（dogfood）自己的工具，基本上整天的工作都靠 Grok Bot 進行。所以每個人對自己的工作偏好都形成了「立場鮮明、但樂於修正（strong opinions, weakly held）」的看法。我們確實經常針對「某個功能該怎麼運作」進行非常具建設性、很健康的辯論。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2802">46:42</a><strong>Lauren：</strong>像我們早期非常常爭論的一件事，就是這個持續存在的拉扯：「我們該在 Grok Bot 裡做一個量身訂做的專屬介面（bespoke UI），還是應該做得更偏代理式（agentic）？」我們覺得目前算是抓到了不錯的平衡。就算你今天拿 Grok Bot 應用程式裡的介面元素數量，去跟我們剛發布時比較，你會發現其實沒有差太多——依然維持同一套簡潔風格，我們並沒有把畫面塞滿一堆按鈕、彈窗（modals）和到處跳出來的對話框。這是一個不斷演進的產品願景，我們整天都在互相討論產品該往哪裡走。很多時候我們確實會有健康的意見分歧，但出發點都是想做出最好的體驗。而且我們也常提醒自己這股張力：你是可以為某件事硬做一套專屬介面，但也可以選擇順應模型的能力、讓模型直接幫你搞定。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2874">47:54</a><strong>Matt：</strong>我也要說，我最喜歡這個團隊的一點，就是每個人都非常聽得進意見。只要你在 Slack 裡講出真正有道理的話，大家都會聽——非常追求真相（truth-seeking）、唯才是舉（meritocratic），而且每個人都認真聽用戶的聲音。我們全部都在 X 上，都在親自回覆留言，然後一起想辦法做出對用戶最好的東西。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2895">48:15</a><strong>swyx：</strong>我一直在發展一套「AI 代理實驗室（agent lab）」的論點：實質上，Grok Bot 和 Cursor 團隊就是架在「模型實驗室（model lab）」（也就是負責訓練模型的人）之上的「AI 代理實驗室」。我曾想過一種解決團隊意見分歧的做法：也許每個人都該有自己的一個 Grok Bot 分支（fork），有分歧就各自跑「用我的分支、用你的分支」，開不同分支來實測看看哪個有效。當然這也許會太混亂就是了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2924">48:44</a><strong>Lauren：</strong>我們其實已經有很類似的做法了——我們大量使用功能開關（feature flags）。所以我常常不先告訴任何人，自己跑去做一個新東西、藏在功能開關（feature flag）後面，然後跟大家說：「欸，來試試這個實驗功能，我把你們全部加進測試名單了，跟我說你們覺得怎樣。」他們就會直接告訴我「超愛」或「超討厭」。這也是我們內部實測文化的一部分：沒有拿到「內部產品市場契合度（internal product-market fit）」的功能，我們根本不會放出去。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2948">49:08</a><strong>Lauren：</strong>這也是為什麼雖然我們有 11,000 個合併請求（pull requests）這種驚人數字，但並不代表我們推出了 11,000 個功能；事實上，我們整天都在把功能「下架（unshipping）」。這又回到最初的核心：擁有真正的產品願景——我認為就現階段而言，這依然是 AI 代理無法取代的。我們團隊裡有很好的分工，各自負責 Grok Bot 的不同面向，包括產品體驗、設計——我們有超多優秀的設計師、產品經理（PM）和工程師。每個人都有很高的彈性與自主權，我會說 Grok Bot 的開發非常「由下而上（bottoms-up）」。就像我剛說的，我們有成堆的功能開關（feature flags）在測試各種點子，而最終勝出的是產品市場契合度，不是誰喊了一句「我要這個功能」就算數，靠的是真正的內部產品市場契合度。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3004">50:04</a><strong>Vibhu：</strong>把視角從你們目前正在做的事情再拉遠一點：整體回顧 2026 年，你們怎麼看這一年？在 AI 領域裡，這真是瘋狂的一年，除了你們兩位各自的職涯都起飛之外，你們對整個產業版圖有什麼感想？這題完全開放，想到什麼都可以聊。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3026">50:26</a><strong>Matt：</strong>我有很多想法！我天生就是個樂觀主義者，總是喜歡看到人好的一面，這就是我的世界觀。我大半的職涯都建立在「做出好玩的事、再分享給大家」上，而現在我能做到這件事的產量大概是一年前的一百倍，而且還在持續加速。當我想到未來自己能做到哪些事、以及第一件事就是「不用再做哪些事」——理想情況下，我這輩子都不用再打開電子郵件、不用自己在行事曆上喬會議時間、不用報帳、不用記帳、不用處理任何「成年人的瑣事（adult stuff）」，理想上 AI 都能幫我包辦大部分。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3066">51:06</a><strong>Matt：</strong>那我就能把時間拿去拍影片、去爬山、跟同事做有趣的作品——這對我來說簡直太令人興奮了！看到像 Grok Bot 這樣我從沒想過自己會需要的產品出現，現在卻變成：「哇，如果讓我一個禮拜沒有這東西，我真的會完蛋。」人類適應新工具的速度實在太快了，拿到手沒多久就覺得沒有它活不下去，寫程式 AI 代理也是同樣的例子——以前大家都靠自己寫，現在完全回不去了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3098">51:38</a><strong>Matt：</strong>好，我不多廢話，就講一個 Shawn 剛才提到的影片例子：以前我從來沒有足夠的時間或資源，就算花錢請剪輯師，要把腦中的畫面實現出來也得花非常久；但現在只要我想得到，就能把它變進影片裡，這真的太瘋狂了！對一個熱愛創作的藝術家或創作者來說，能運用這些工具簡直太過癮了，所以我非常樂觀、也非常期待接下來會發生什麼。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3125">52:05</a><strong>Matt：</strong>不過我也要說，現在要抓住人類的注意力變得越來越難了，因為所有人的「基準品質（baseline quality）」都在急速拉高。雖然市面上確實多了一些濫作（slop），但你的內容創作實力依然不可或缺，因為你還是得從大家產出的海量化內容中脫穎而出。一個滿反直覺的觀察是：我表現最好的一些影片，反而是「製作精緻度最低（lowest fidelity）」的那種——就只是我走在路上自拍講話，然後加上剪輯，觀眾總是留言說：「喔，這看起來不會過度包裝。」所以即使工具變了、內容變多了、大家的注意力時間依然很短，真實感反而更值錢。Lauren，你呢？你現在有什麼感受、期待些什麼？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3171">52:51</a><strong>Lauren：</strong>我內心其實有很多感受。2026 年對我個人來說當然非常精彩——今年年初的時候，我其實處在嚴重職業倦怠（burnt out）的狀態，但現在我整個人充滿電、對自己正在做的工作興奮不已，這種感覺太棒了。不過另一方面，就像我前面提到的，我也難免有些擔憂：我們身在 AI 工程這個圈子裡，在思考和使用 AI 代理或聊天機器人這件事上，真的跑得比絕大多數人前面太多了。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3206">53:26</a><strong>Lauren：</strong>所以我覺得自己在打造 Grok Bot 和其他產品時，肩上扛著一份責任——要有同理心，不能忘記圈外的一般人。這也是我想繼續做的事。連我自己對外分享的內容，我都盡量試著「祛魅（demystify）」，因為大家很容易陷入一種極端，覺得 AI 要改變一切、是能解決所有問題的神奇魔法。我比較喜歡在其中注入一點務實精神，並且思考該如何帶著大家一起走這段路，讓大家不會對這項技術感到恐懼，反而能看見它非常正向的一面——它真的能幫助我們人類、幫助整個文明，把時間花在我們真正享受的事物上。這又回到我自己的故事：從原本的職業倦怠，到現在每天玩得更開心、覺得自己正做出職涯最好的作品，我也希望每個人都能感受到這一點。這就是我今年和明年的個人目標：繼續把這個訊息傳遞出去。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3280">54:40</a><strong>swyx：</strong>如果大家要聽取你的觀點，那他們自己也得親自去試、去建立自己的判斷；而如果不親自狂燒令牌（token）（token maxing）實際操練，其實很難建立出這些見解——如果你自己沒燒過那麼多令牌（tokens），也不會有今天這些體悟。那麼，現在有沒有什麼跡象會讓你覺得「大家走太偏了、這明顯搞錯方向了」？比如有些人會在「大型語言模型擬人化（LLM personification）」那裡畫界線——把它當成真人、在意模型福祉與感受、深陷機器意識的討論，這是一種；另一種則是：「好，你這禮拜燒了一千億個令牌（tokens），那你到底交付了什麼？」結果答不出來。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3326">55:26</a><strong>Lauren：</strong>關於第一點「機器意識」，老實說我不敢斬釘截鐵下定論，誰知道未來會怎麼演進呢？所以我選擇把意見先保留到以後。但關於第二點「令牌（token）消耗量」，我完全同意！人們很容易陷入我稱為「生產力劇場（productivity theater）」的狀態：整天在那裡忙著打造自己的「AI 工廠設定」——「超酷的喔，我按這個就會觸發那個！」結果一問：「好，那你的令牌（tokens）到底花去哪了？」回答卻是：「我蓋好了這座工廠，蓋得超漂亮！」但工廠裡什麼產品都沒生出來！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3373">56:13</a><strong>Vibhu：</strong>那就是「生產力陷阱（productivity trap）」嘛！我裝了 Notion、Heptabase 還有一堆工具，結果整天都在管理我的生產力系統——兄弟，直接用 Apple Notes 就好了啦！花了一整個禮拜建了一套完美系統，結果什麼正事都沒做成。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3385">56:25</a><strong>Lauren：</strong>沒錯，這也跟 Grok Bot 的核心理念緊密相關：它在某種程度上很簡單、非常以對話為核心（chat-forward），或許正好落在那條鐘形曲線（bell curve）的中間。你的目標到底是什麼？你原本想做的事完成了嗎？如果你的目標是交付產品，你卻沒有交付任何東西、把全部時間都花在調整設定上，那其實就是在浪費錢——因為令牌（tokens）就是錢。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3407">56:47</a><strong>swyx：</strong>我覺得那也是一種鐘形曲線必經的過程：你先全力衝過頭（full send），繞一圈回來才悟出「不不不，其實 Apple Notes 就夠用了」。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3416">56:56</a><strong>Matt：</strong>我第一個舉手承認，我在這些東西上都浪費過時間跟錢——我現在也還在浪費！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3422">57:02</a><strong>swyx：</strong>但正因為你浪費過，你才有判斷的依據，知道裡面到底哪一塊其實沒有白費。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3431">57:11</a><strong>Lauren：</strong>對，那大概就叫「學習」吧！我們管這叫學習、叫經驗教訓（lessons learned）。就算當下你最後沒把那套東西留在工作流裡，搞不好兩個月後，你會因為那次經驗而迸出新靈感。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3447">57:27</a><strong>swyx：</strong>我們做這行有個風險，就是容易變成一台「炒作機器（hype machine）」，有時會覺得這樣有點不負責任。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3454">57:34</a><strong>Matt：</strong>也可以換個角度看：就算在 AI 出現之前，我也寫過一大堆最後被我刪掉重寫的東西，但那並不是浪費時間，我從中學到了正確的做法。AI 時代也是一樣，我用 AI 做出很多最後沒在用、又砍掉重做或改寫的東西，生產力工具也一樣。所以從這個角度來看，關鍵分水嶺在於「你有沒有學到東西」——如果你從中汲取教訓，並根據系統的輸入調整自己的行為、換取更好的輸出，那就是一段有價值的學習體驗。</p>
+<h2>在 Dune 框架上重寫 Cursor 與《苦澀的教訓》 <span class="en">Rebuilding Cursor on Dune</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3486">58:06</a><strong>Lauren：</strong>對，這跟做程式碼重寫（code rewrites）完全一樣。常常有人說：「喔，我們從 PHP 重寫成 Rust！」然後大家就大讚：「因為用了 Rust，所以速度快了這麼多！」但實際上，那從來不只是 1 比 1 的搬移，你是把第一次建構時累積的所有經驗教訓，全用在了第二次重寫的架構設計上。所以並不是第一個版本毫無價值、也不是第二個版本樣樣都贏；如果你一開始就直接手寫 Rust，相信我，結果一定慘得多。</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/a4ab79959513.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>58:07 Lauren Tan（<code>@poteto</code>）12 月 1 日 X 貼文「Cursor's rewrite reused Dune」：分享 <code>@paulr_co</code> 如何在 Projects 裡用一群 AI 代理從頭重寫 Cursor（現更名為 Grok Build <code>@build</code>），直接沿用 Grok Bot 的客戶端框架 Dune，僅約 6 週即達成完整功能對等，速度提升 3–10 倍且更省記憶體</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3519">58:39</a><strong>swyx：</strong>而且現在玩這個也變有趣了，大家動不動就說：「欸，這個用 Rust 寫吧，反正看起來比較酷、跑比較快！」不過我也在想「會不會有什麼東西取代 GitHub？」</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3532">58:52</a><strong>Lauren：</strong>我覺得現在「選哪種程式語言」確實沒以前那麼重要了——當然把東西從提示詞（prompts）轉成可執行程式確實會燒掉不少令牌（tokens），但我確實常思考這點，因為現在重寫不再像過去一樣動輒花上好幾個月。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3548">59:08</a><strong>swyx：</strong>這就讓我忍不住想追問一題——我原本打算在這裡收尾的，但非問不可：如果讓你們帶著目前累積的所有經驗，從頭重寫一次 Grok Bot，你們會做什麼不一樣的決定？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3557">59:17</a><strong>Lauren：</strong>我們會怎麼重寫它嗎？老實說，這不是在打太極：我們其實每天都在持續重寫它，我們一直在不斷重新發明 Grok Bot。就我們思考和演進產品的方式而言，我們每天都在想：「怎麼打造最好的體驗？怎麼真正服膺《苦澀的教訓》（The Bitter Lesson）或保持 AGI 思維（AGI-pilled），不去蓋那些六個月後就會過時的東西？」</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/198d2ac9c9f3.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>59:47 Rich Sutton 經典文章《The Bitter Lesson》（2019-03-13）畫面：反白標示核心論點「善用算力的通用方法，最終總是以巨大優勢勝出」</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3587">59:47</a><strong>Lauren：</strong>所以從這個視角來看，你本來就必須持續不斷地自我革新，否則你造出來的只會是「六個月前需要的工具」，而不是「領先六個月的工具」——那樣就對不起我們的使用者與客戶了。所以我認為這正是這份工作的本質：不斷重新發明、不斷預想整個局勢會怎麼變。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3608">1:00:08</a><strong>Vibhu：</strong>某種程度上你確實非這麼做不可，好的工作環境（harness）工程本來就是針對「模型今天還做不到的限制」所做的設計；當我們眼睜睜看著模型越變越強，你就得不斷拆掉過時的護欄（guardrails），或者至少調整方向。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3625">1:00:25</a><strong>swyx：</strong>太棒了。喔抱歉，你先說。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3628">1:00:28</a><strong>Matt：</strong>我本來以為你要收尾了，但我想補一句比較偏向非技術面的感想：我每天都在問自己一個問題——我們要怎麼談論這類產品，才能讓大家真正產生共鳴，甚至讓從沒用過 AI 的人也能聽懂？因為產品開發裡有越來越大一塊，其實是「分發（distribution）與說故事」。我們正在說一個什麼樣的故事？某種程度上，這甚至可能比技術更重要，因為故事會反過來形塑產品的樣貌——既然現在任何想法都能化為現實，那你更應該先把故事說對。</p>
+<h2>使用者回饋如何直達工程團隊 <span class="en">How feedback reaches the team</span></h2>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3658">1:00:58</a><strong>swyx：</strong>在我們收尾之前，這是我們節目的慣例結尾問題——這是你們第一次上 Latent Space，除了「去試用 Grok Bot」之外，聽眾還能怎麼幫上你們的忙？有沒有什麼話想對觀眾說？</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3672">1:01:12</a><strong>Lauren：</strong>使用 Grok Bot 本身就是很棒的支持，而且我們非常喜歡聽使用者的回饋。其實我不知道有多少人知道這件事：你可以直接叫你的機器人「把回饋傳給我們」！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3681">1:01:21</a><strong>swyx：</strong>喔，我還真不知道！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3682">1:01:22</a><strong>Lauren：</strong>對，你可以直接跟它講，它就會把訊息直接送進我們工程師的 Slack 頻道！</p>
+<figure><img loading="lazy" decoding="async" width="1062" height="720" src="img/poteto-pstack-workflow/d39ae218f62a.webp" alt="Latent Space 訪談 Lauren Tan 與 Matt Palmer 影片畫面"><figcaption>1:01:27 Elon Musk（<code>@elonmusk</code>）2026-11-09 X 貼文：與 Grok <code>@Bot</code> 工程團隊進行圓桌檢討，隔夜落實修補並邀請所有用戶在留言區直接回報剩餘問題</figcaption></figure>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3694">1:01:34</a><strong>Lauren：</strong>接著我們那邊還會有其他機器人自動把這些回饋接起來，直接著手處理！所以請大家源源不絕地把回饋丟過來，你們的每一則意見我們都有聽到。支持我們最好的方式，就是實際去用 Grok Bot、在 X 上標記 <code>@bot</code>，給我們最坦誠的回饋——直接告訴我們哪裡還不夠好，我們一定會拚命把它改好。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3718">1:01:58</a><strong>Matt：</strong>坦誠相告、親自去用就對了！我們想聽你們的聲音，我們也真的都在聽。我在 X 上，Lauren 也在 X 上——我待在 X 上的時間搞不好還有點太多了——只要你回覆我的貼文，我都會親自看。</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3729">1:02:09</a><strong>swyx：</strong>真的非常感謝兩位！恭喜你們今年取得了如此驚人的成就。你們也都是極為出色的說書人，看到 Cursor 以及現在 SpaceX SI 展現出如此驚人的人才密度與板凳深度，真的讓人佩服。跟這麼厲害的同事共事一定非常過癮，希望正在收聽的聽眾也能去應徵、試著加入你們的團隊！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3750">1:02:30</a><strong>Lauren：</strong>沒錯，歡迎加入！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3752">1:02:32</a><strong>swyx：</strong>同時再次恭喜 Grok Bot 1.0 今天正式發布！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3754">1:02:34</a><strong>Matt：</strong>1.0！耶！大家快去試試看！</p>
+<p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3756">1:02:36</a><strong>Lauren：</strong>謝謝大家，掰掰！</p>
+</div>
+<div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
+
+<h2>這支影片在說什麼</h2>
+<p class="lead">這場由 Latent Space 主持的深度對談，邀請 SpaceX SI 旗下 Grok Bot 團隊的工程師 Lauren Tan（<code>@poteto</code>）與開發者關係負責人 Matt Palmer（<code>@mattyp</code>），揭開這個「單月合併 11,000 個合併請求（PR）」的團隊每天究竟怎麼和 AI 代理協作。</p>
+<p>兩人不只談怎麼讓機器人接通工具、進 Slack 和視訊會議當團隊同事，更拆解了如何治理技能（skill）、用異家族模型盲測評測（eval），以及為什麼在模型飛快變強的時代，真正拉開差距的反而是「意圖對齊」與「敢於把舊工具刪掉」的紀律。</p>
+
+<h2>為什麼值得學</h2>
+<p>多數人用 AI 還停留在「打開單一聊天視窗、複製貼上、等它回答」，但 Grok Bot 團隊已經把 AI 代理當成<strong>擁有獨立電腦、活在團隊聊天室裡的數位同事</strong>。即使你不是工程師，這支影片也能幫你跨越三個最常見的卡關點：</p>
+<ul>
+  <li><strong>不再被工具與外掛（plugins）淹沒</strong>：看懂為什麼塞滿幾十個外掛與上萬字提示詞（prompt），反而會污染脈絡（context）並拖垮 AI 表現。</li>
+  <li><strong>分清「真的交付」與「生產力劇場」</strong>：避免花一整週調校華麗的自動化設定，卻答不出今天到底完成了什麼具體成果。</li>
+  <li><strong>拿回可複製的團隊與個人方法論</strong>：從今天就能用的「意圖對齊提示詞」，到四步技能（skill）盲測與淘汰飛輪，直接照著落地。</li>
+</ul>
+
+<h2>你可以帶走的重點</h2>
+
+<div class="pt">
+<h3>1. 導入 AI 助理走「四級階梯」，先從接通工具找回搜尋價值開始（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=497">08:17</a>）</h3>
+<p>Matt 提醒，完全不需要第一天就想蓋一座全自動「AI 工廠」。第一級（L1）最務實：把平常搜半天找不到的工具——例如 Gmail、Slack、行事曆或 Notion——透過連結器（connectors）接給機器人，直接用自然語言問它問題。等習慣後，再依序進到第二級「把每天固定瑣事交給 AI 隊友」、第三級「多機器人分工接力」，最後才是第四級的端到端工廠。</p>
+<p class="eg">生活化例子：Matt 忘了去年在哪買過一雙 Nike 球鞋與尺碼，自己在 Gmail 搜出一堆無關信件，問接通 Gmail 的機器人卻秒找出來（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=523">08:43</a>）；剛入職時他接通公司知識庫，幾乎不用發 Slack 打擾主管就完成報到（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=544">09:04</a>）。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 250" width="100%" role="img" aria-labelledby="t-tk1 d-tk1">
+<title id="t-tk1">AI 助理導入四級階梯</title>
+<desc id="d-tk1">由下而上四個層級：L1 接通工具搜尋（強調起點）、L2 日常 AI 隊友、L3 機器人團隊分工、L4 端到端工廠（強調終點），右側箭頭標示循序深化</desc>
+<rect x="4" y="4" width="332" height="242" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs><marker id="ah-tk1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<rect x="18" y="16" width="268" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="30" y="34" font-size="13" font-weight="700" fill="#1d6fb8">L4 端到端工廠（Factory）</text>
+<text x="30" y="51" font-size="12" fill="#2d3142">發想、執行、監控與修正全自動閉環</text>
+<rect x="18" y="74" width="268" height="44" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="30" y="92" font-size="13" font-weight="700" fill="#2d3142">L3 機器人團隊（Team of Bots）</text>
+<text x="30" y="109" font-size="12" fill="#5b6b82">多機器人接力：抓回饋 → 交派執行</text>
+<rect x="18" y="132" width="268" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="30" y="150" font-size="13" font-weight="700" fill="#2d3142">L2 日常 AI 隊友（AI Teammate）</text>
+<text x="30" y="167" font-size="12" fill="#5b6b82">盤點每天重複瑣事，逐項委派代辦</text>
+<rect x="18" y="190" width="268" height="44" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="30" y="208" font-size="13" font-weight="700" fill="#1d6fb8">L1 接通工具直接問（起點）</text>
+<text x="30" y="225" font-size="12" fill="#5b6b82">接 Gmail、Slack、行事曆，省去翻找</text>
+<line x1="306" y1="212" x2="306" y2="38" stroke="#1d6fb8" stroke-width="1.8" marker-end="url(#ah-tk1)"/>
+<text x="319" y="125" font-size="12" fill="#5b6b82" writing-mode="tb" text-anchor="middle">循序深化</text>
+</svg></div><figcaption>Matt 與 Lauren 提出的 AI 助理導入四級路徑：先從 L1 接通日常資料源拿回搜尋價值，再逐步升級委託範圍。</figcaption></figure>
+
+<div class="pt">
+<h3>2. 真正的瓶頸已不是「AI 做不出來」，而是「AI 沒聽懂你的意圖」（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1036">17:16</a>）</h3>
+<p>現在的 AI 代理動輒能自己連續跑上好幾個小時，預設產出品質也很高；因此最貴的錯誤不再是執行失誤，而是「從一開始就理解錯方向」。Lauren 在自己的工具組 pstack 裡最愛用的一個技能（skill）叫 <code>in-your-own-words</code>，全文只有 7 行（315 Bytes）——就是要求 AI 代理在動工前，先用它自己的話把你的目標與需求重述一遍。</p>
+<p class="eg">生活化例子：Lauren 幫自製遊戲配樂時沒有音樂背景，說不出專業術語，就靠這個技能（skill）請 AI 先複述需求並給幾段短音檔對齊方向（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1056">17:36</a>）；Matt 拍片做動畫時也強調，透過對話學會像「緩動曲線（easing curve）」這種領域語言，才能精準下達意圖（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1149">19:09</a>）。</p>
+</div>
+
+<div class="pt">
+<h3>3. 保護你的脈絡（context）：技能（skill）不是裝越多越好（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1293">21:33</a>）</h3>
+<p>「脈絡視窗（context window）」就像 AI 當下的工作桌面，空間有限。如果你一口氣塞進上百個外掛（plugins）或技能（skills），它們的描述文字會互相瓜分版面、甚至被隨機截斷，產生 swyx 形容的「遠距鬼魅效應（spooky action）」——另一個無關技能的存在，悄悄害你現在的任務表現變差（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1352">22:32</a>）。因此 Lauren 把 pstack 所有技能（skills）都設成主動選用（opt-in），只有明確呼叫時才載入，像「巨集展開（macro expansion）」一樣乾淨（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1373">22:53</a>）。</p>
+</div>
+
+<div class="pt">
+<h3>4. 把踩坑教訓淬鍊成「原則」，而不是堆疊「bug 清單」（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1702">28:22</a>）</h3>
+<p>許多人遇到 AI 犯錯，就會立刻在提示詞（prompt）裡補一句「以後不要再犯這個錯」，久而久之長出一份落落長的「bug 清單」。Matt 直言這叫過度擬合（overfitting）——只修得了上一次的具體意外，換個場景就失效，還會讓脈絡（context）越來越肥。Lauren 的解方是提煉「原則型技能（principle skills）」，例如 <code>attack-the-premise</code>（挑戰前提），教 AI 在撞牆時退一步質疑原本的假設，而不是硬湊補丁（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1747">29:07</a>）。</p>
+</div>
+
+<div class="pt">
+<h3>5. 單月 11,000 個合併請求（PR）的真相：八成在打磨，而且天天在「下架」（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=925">15:25</a>）</h3>
+<p>聽到單月合併 11,000 個合併請求（PR），一般人會以為團隊瘋狂堆疊新功能。Lauren 揭曉真相：其中<strong>不到 20% 是新功能</strong>，超過八成都花在修 bug、提升穩定度與效能，讓提交回退率（revert rate）反而從 6 月的 0.98% 砍半降到 10 月的 0.47%（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=950">15:50</a>）。同時團隊天天把沒通過內部檢驗的功能「下架（unshipping）」，讓 Grok Bot 介面從首發到 1.0 幾乎沒有變複雜（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2802">46:42</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2948">49:08</a>）。</p>
+</div>
+
+<div class="pt">
+<h3>6. 避開「生產力劇場」：唯一檢驗標準是有沒有真的交付成果（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3351">55:51</a>）</h3>
+<p>Lauren 與 Vibhu 點出 AI 時代最常見的陷阱「生產力劇場（productivity theater）」：花整週研究最酷的自動化流程、炫耀燒了幾百億令牌（tokens），最後被問「你交付了什麼」卻答不出來，就像蓋了一座超漂亮卻零產出的工廠。Vibhu 笑稱，如果只為了管理系統而忙，不如直接用 Apple Notes 把正事做完（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3373">56:13</a>）。唯一有價值的「浪費」，是你真的從中抽出教訓並改進下一次的交付（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3454">57:34</a>）。</p>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+
+<h3>框架一：團隊 AI 代理協作架構（從單人視窗 → 團隊頻道 → 機器人互協）</h3>
+<p><strong>適用情境：</strong>多人專案協作、需要即時調取歷史脈絡（context）的會議、或團隊常互相打斷問「這個資料在哪裡」的知識工作環境（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=432">07:12</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=839">13:59</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2055">34:15</a>）。</p>
+<ol>
+  <li><strong>接通共享資料源，把機器人拉進真實工作場域</strong>：不要把 AI 藏在個人桌面視窗裡；把它加進 Slack 專案頻道與視訊會議聊天室，像《Joe Rogan Experience》旁隨時能調資料的製作人 Jamie 一樣，開會當下就能拉出過往討論與外部資訊（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=484">08:04</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=839">13:59</a>）。</li>
+  <li><strong>用「明確交付物」委派跨機器人協作</strong>：當團隊成員各有專職機器人時，委派方式不是泛泛地說「去溝通一下」，而是指定具體產出——例如 Lauren 對自己的機器人下指令：「去跟 Ian 的機器人聊一下，把這件事搞定，然後帶一個合併請求（PR）回來給我們」（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2055">34:15</a>）。</li>
+  <li><strong>替 AI 補上「身分（identity）」與「社交線索（social cues）」護欄</strong>：Lauren 坦言，現階段模型還抓不太準聊天室裡「誰是專案負責人、誰只是在閒聊」，因此必須由工作環境（harness）或明確規則定義誰的意見具拍板權，重要決策仍須人類核准（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1996">33:16</a>）。</li>
+</ol>
+<p><strong>常見誤區：</strong>把個人隱私資料與團隊頻道權限混在一起；或高估模型讀懂辦公室潛規則的能力，放任機器人在群組裡自行定案。</p>
+<p class="note">〔譯者補充〕若你的團隊尚未使用 Grok Bot，也能用現有工具套用同一架構：在 Slack／Teams 建一個「專案脈絡頻道」，把專案文件與規格集中於共享知識庫，並替團隊 AI 助理明訂「草擬提案由 AI 跑、對外發布與規格拍板必經指定負責人確認」的人類把關（human-in-the-loop）規則。</p>
+
+<h3>框架二：技能（Skill）四步治理與淘汰飛輪（pstack 實戰法）</h3>
+<p><strong>適用情境：</strong>你或團隊開始累積大量提示詞（prompt）模板、自訂指令或外掛（plugins），發現 AI 表現時好時壞、不確定哪份規則真有效，或模型升級後舊規則開始拖後腿時（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1373">22:53</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1615">26:55</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1785">29:45</a>）。</p>
+<ol>
+  <li><strong>精簡正文＋拆檔分層</strong>：正文只留核心指示，範例與參考資料拆進 <code>assets/</code> 與 <code>references/</code>，杜絕動輒上萬字的第一代巨型技能檔（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1424">23:44</a>）。</li>
+  <li><strong>預設改為主動選用（Opt-in）</strong>：在前置中繼資料（frontmatter）加上 <code>disable-model-invocation: true</code>，不讓描述自動塞進預設脈絡視窗（context window），並把總量控制在實務上限（約百個）以內，防堵脈絡污染（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1373">22:53</a>）。</li>
+  <li><strong>核心技能跑「四步盲測評測（pstack Eval Playbook）」</strong>：對每天會用的核心技能（skill），依序執行：(1) 寫 3–6 項僅供評審看的評分規準（rubric）；(2) 建隔離乾淨的測試環境；(3) 撰寫自然、不洩題的測試提示詞（prompt）；(4) 用<strong>不同模型家族</strong>當評審（judge）交叉盲測——Lauren 實測發現模型會偏袒自家家族產出，換異家族對抗評審才客觀（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1615">26:55</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1625">27:05</a>）。</li>
+  <li><strong>提煉成原則，並在模型升級時狠心刪除</strong>：只保留「教 AI 怎麼思考」的高階原則（如 <code>attack-the-premise</code>）；每換一代新模型就回頭盤點，把模型已內化的補丁直接刪掉，接受它成為「正在消失的外掛（the disappearing plugin）」（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1785">29:45</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1812">30:12</a>）。</li>
+</ol>
+<p><strong>常見誤區：</strong>把每次偶發錯誤直接追加進技能（skill）造成過度擬合（overfitting）；或者反過來過度工程化——Lauren 提醒，如果只是個人剪片用的簡單存檔提示詞（saved prompt），只要結果滿意就不必大費周章跑全套評測（eval）（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1575">26:15</a>）。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 272" width="100%" role="img" aria-labelledby="t-tk2 d-tk2">
+<title id="t-tk2">技能四步治理與淘汰飛輪</title>
+<desc id="d-tk2">四個直角連線步驟：1 精簡拆檔、2 主動選用防脈絡污染（強調）、3 異家族模型盲測評測（強調）、4 提煉原則與模型升級淘汰，右側虛線箭頭迴圈至步驟 1</desc>
+<rect x="4" y="4" width="332" height="264" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs>
+  <marker id="ah-tk2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker>
+  <marker id="ah-tk2g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker>
+</defs>
+
+<rect x="18" y="16" width="256" height="46" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="30" y="34" font-size="13" font-weight="700" fill="#2d3142">1. 精簡正文＋拆檔分層</text>
+<text x="30" y="52" font-size="12" fill="#5b6b82">細節拆進 assets / references，拒寫萬字檔</text>
+
+<line x1="146" y1="62" x2="146" y2="78" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah-tk2)"/>
+
+<rect x="18" y="80" width="256" height="46" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="30" y="98" font-size="13" font-weight="700" fill="#1d6fb8">2. 主動選用（Opt-in）防污染</text>
+<text x="30" y="116" font-size="12" fill="#2d3142">設 disable-model-invocation，呼叫才載入</text>
+
+<line x1="146" y1="126" x2="146" y2="142" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah-tk2)"/>
+
+<rect x="18" y="144" width="256" height="46" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="30" y="162" font-size="13" font-weight="700" fill="#1d6fb8">3. 核心技能跑異家族盲測評測</text>
+<text x="30" y="180" font-size="12" fill="#2d3142">3–6 項規準＋隔離環境＋異家族評審</text>
+
+<line x1="146" y1="190" x2="146" y2="206" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah-tk2)"/>
+
+<rect x="18" y="208" width="256" height="46" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="30" y="226" font-size="13" font-weight="700" fill="#2d3142">4. 提煉原則，模型升級即刪除</text>
+<text x="30" y="244" font-size="12" fill="#5b6b82">拒堆 bug 清單；已被內化的舊補丁直接下架</text>
+
+<path d="M274 231 L304 231 L304 39 L276 39" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ah-tk2g)"/>
+<text x="319" y="135" font-size="12" fill="#5b6b82" writing-mode="tb" text-anchor="middle">換代重檢</text>
+</svg></div><figcaption>依 Lauren 的 pstack 實戰整理之技能治理飛輪：用 Opt-in 與異家族評審把關品質，每換一代模型就透過虛線迴圈重新刪減。</figcaption></figure>
+
+<h3>框架三：高頻交付的「內部實測＋功能開關（Feature Flags）」品質把關法</h3>
+<p><strong>適用情境：</strong>導入 AI 後團隊產出暴增，想同時維持高交付速度與高產品品質，避免介面膨脹或把半成品推給外部用戶（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=884">14:44</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2924">48:44</a>）。</p>
+<ol>
+  <li><strong>先藏功能開關（feature flags），由下而上實測</strong>：工程師想到新點子不用層層開會審批，先做好藏在功能開關後面，直接邀內部同事試用並聽最坦白的「超愛／超討厭」（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2924">48:44</a>）。</li>
+  <li><strong>沒拿到「內部產品市場契合度」絕不外放</strong>：只放行團隊自己天天愛用、離不開的功能；沒過關的就常態性「下架（unshipping）」（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2948">49:08</a>）。</li>
+  <li><strong>80/20 品質紀律＋拒絕濫造專屬介面</strong>：把八成以上產能押在修 bug、效能與穩定度，新功能壓在 20% 以內；面對新需求先問「能不能順應模型對話解決」，不要動不動塞滿按鈕與彈窗（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=925">15:25</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2802">46:42</a>）。</li>
+</ol>
+<p><strong>常見誤區：</strong>拿「合併數量」或「AI 產出字數／令牌（tokens）數」當績效指標，只會製造大量沒人維護的雜訊。</p>
+<p class="note">〔譯者補充〕這套「80% 打磨＋20% 新增＋定期下架」的節奏對非工程團隊同樣管用：當行銷、營運或人資團隊開始用 AI 批次產出報表、SOP 與自動化通知時，每月下架一次沒人打開的報表，比每週新增三個新儀表板更有價值。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>整場一小時訪談其實圍繞三條環環相扣的核心論證。以下逐條拆成「前提／問題 → 推論 → 結論」，並掛上片中實際數據與案例（明確標明是團隊<strong>親身經驗</strong>還是<strong>外部研究／案例</strong>）：</p>
+
+<div class="pt">
+<h3>論證一：為什麼 AI 代理正從「單人聊天視窗」走向「團隊機器人（Bots）」？</h3>
+<p><strong>前提／問題：</strong>藏在個人桌面介面背後的 AI 代理缺乏真實工作脈絡（context），人得不斷手動複製貼上，也沒辦法讓多位同事一起在同一條脈絡上協作（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=386">06:26</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=484">08:04</a>）。</p>
+<p><strong>推論：</strong>一旦每個機器人都擁有自己的獨立電腦（Linux 虛擬機 VM）、接通日常工具連結器（connectors），並直接進駐 Slack 頻道與視訊會議，它就能主動（proactive）撈取重要訊號、代替出席會議，甚至跟同事的機器人協調交付（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=728">12:08</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2055">34:15</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2600">43:20</a>）。</p>
+<p><strong>結論：</strong>AI 助理的下一代主流形態，不是更華麗的單人視窗，而是「永遠在線、擁有自己電腦的數位同事」。</p>
+<ul>
+  <li><strong>〔親身經驗〕</strong>Grok Bot 2026 年 8 月推出測試版，9 月每週活躍用戶達 40 萬，10 月每週付費用戶突破 80 萬（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=68">01:08</a>）。</li>
+  <li><strong>〔親身經驗〕</strong>Lauren 接通日曆、Google Sheets、銀行與 X，並運作 10–15 個可互相協作的機器人，AIE 現場錄影時由機器人代班開會（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=386">06:26</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=754">12:34</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1978">32:58</a>）。</li>
+  <li><strong>〔外部案例〕</strong>Cognition 收購 poke.com 改造成 Devin Bots，成為該公司史上成長最快的產品之一（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=220">03:40</a>）；Claire Vo 打造的家庭機器人 Tradbot 上架市集，專管學校表單、帳單與接送時間衝突，且未經同意不寄信（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2449">40:49</a>）。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>論證二：為什麼 pstack 終將「消失」，但現在仍該投入工作環境（harness）？</h3>
+<p><strong>前提／問題：</strong>模型今天在意圖對齊、挑戰錯誤前提與多人社交線索上仍有盲區，但每半年能力就大幅躍進，寫死步驟的外掛（plugins）很快就會過時（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1056">17:36</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1497">24:57</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1996">33:16</a>）。</p>
+<p><strong>推論：</strong>所有系統提示詞（system prompt）與技能（skills）說穿了都是「幫模型還沒學會的事打補丁」。服膺《苦澀的教訓》（The Bitter Lesson），模型遲早會吸收這些步驟；但即便模型再強，<strong>基礎設施（獨立電腦）、信任與權限、執行效率</strong>這三大支柱依然必須由工作環境（harness）掌握（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1820">30:20</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1900">31:40</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3575">59:35</a>）。</p>
+<p><strong>結論：</strong>當下只做「薄而精簡、主動選用（opt-in）」的原則型技能，隨時準備在模型升級後刪除；把長期投資押在工作環境（harness）的基礎設施、權限安全與多人協作效率上。</p>
+<ul>
+  <li><strong>〔親身經驗〕</strong>Lauren 的 <code>in-your-own-words</code> 僅 7 行（315 Bytes）就有效解決意圖落差；pstack 全數採 <code>disable-model-invocation: true</code> 避免污染脈絡（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1050">17:30</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1387">23:07</a>）。</li>
+  <li><strong>〔親身經驗〕</strong>同事 Jediah Katz 於 AIE 演講歸納工作環境（harness）長期掌握的三大支柱（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1900">31:40</a>）；Cursor 團隊沿用 Grok Bot 的客戶端框架 Dune，靠 AI 代理僅約 6 週完成重寫，速度提升 3–10 倍且更省記憶體（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3487">58:07</a>）。</li>
+  <li><strong>〔外部研究〕</strong>Rich Sutton 經典文章《The Bitter Lesson》（2019）指出，善用算力的通用方法最終總以巨大優勢勝過人工規則（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3587">59:47</a>）；微軟研究院等團隊的《SkillOpt》論文亦探索以自動化優化器迭代技能（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1462">24:22</a>）。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>論證三：為什麼「不堆外掛、重打磨與下架」，反而撐出單月 11,000 個合併請求（PR）的高品質？</h3>
+<p><strong>前提／問題：</strong>AI 讓生成程式碼與自動化流程的成本大幅下降，團隊很容易陷入「狂燒令牌（tokens）、猛加功能、堆砌介面」的生產力劇場（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3351">55:51</a>）。</p>
+<p><strong>推論：</strong>透過深度內部實測（dogfooding）＋功能開關（feature flags）把關「內部產品市場契合度」，把超過八成產能用在打磨與修 bug，並常態下架無效功能，才能讓高產出轉化為高可靠度（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=925">15:25</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2924">48:44</a>）。</p>
+<p><strong>結論：</strong>AI 時代真正稀缺的不是產出速度，而是產品品味、意圖判斷力，以及敢於刪減的紀律。</p>
+<ul>
+  <li><strong>〔親身經驗〕</strong>Grok Bot 團隊 6 至 10 月合併 PR 數從 809 暴增至 10,926（累計 23,370），同期間提交回退率（revert rate）反而從 0.98% 砍半降至 0.47%，新功能佔比不到 20%（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=937">15:37</a>、<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=950">15:50</a>）。</li>
+  <li><strong>〔親身經驗〕</strong>產品介面元素從首發到 1.0 幾乎沒增加，避免為了每個需求硬造專屬介面（bespoke UI）與彈窗（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=2802">46:42</a>）。</li>
+</ul>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 286" width="100%" role="img" aria-labelledby="t-tk3 d-tk3">
+<title id="t-tk3">核心論證與證據鏈：模型變強時代的兩條分岔路</title>
+<desc id="d-tk3">頂部為共同前提：模型能力每半年躍進、產出成本趨近於零。向下分出兩條路：左側紅色路徑為厚補丁與生產力劇場，導致脈絡污染與零交付；右側藍色與綠色路徑為薄原則技能加厚工作環境與內部實測，並掛載三組片中具體證據</desc>
+<rect x="4" y="4" width="332" height="278" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs>
+  <marker id="ah-tk3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker>
+  <marker id="ah-tk3r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c0392b"/></marker>
+  <marker id="ah-tk3g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2e7d32"/></marker>
+</defs>
+
+<rect x="20" y="14" width="300" height="42" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="32" font-size="12.5" font-weight="700" fill="#1d6fb8" text-anchor="middle">前提：模型飛快變強，生成成本趨近於零</text>
+<text x="170" y="48" font-size="11.5" fill="#5b6b82" text-anchor="middle">瓶頸從「寫不出來」轉向「意圖與品質判斷」</text>
+
+<path d="M170 56 L170 68 L88 68 L88 80" fill="none" stroke="#c0392b" stroke-width="1.5" marker-end="url(#ah-tk3r)"/>
+<path d="M170 56 L170 68 L252 68 L252 80" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah-tk3b)"/>
+
+<rect x="14" y="82" width="148" height="68" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+<text x="88" y="100" font-size="12.5" font-weight="700" fill="#c0392b" text-anchor="middle">錯誤路徑：厚補丁</text>
+<text x="24" y="118" font-size="11.5" fill="#2d3142">• 狂塞外掛與 bug 清單</text>
+<text x="24" y="135" font-size="11.5" fill="#2d3142">• 沉迷調校、硬塞介面</text>
+
+<rect x="178" y="82" width="148" height="68" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="252" y="100" font-size="12.5" font-weight="700" fill="#1d6fb8" text-anchor="middle">勝出路徑：薄技厚底</text>
+<text x="188" y="118" font-size="11.5" fill="#2d3142">• 薄而選用的原則技能</text>
+<text x="188" y="135" font-size="11.5" fill="#2d3142">• 獨立電腦＋權限＋實測</text>
+
+<line x1="88" y1="150" x2="88" y2="168" stroke="#c0392b" stroke-width="1.4" marker-end="url(#ah-tk3r)"/>
+<line x1="252" y1="150" x2="252" y2="168" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#ah-tk3g)"/>
+
+<rect x="14" y="170" width="148" height="98" rx="6" fill="#fff" stroke="#c0392b" stroke-width="1.2"/>
+<text x="88" y="188" font-size="12" font-weight="700" fill="#c0392b" text-anchor="middle">結果：生產力劇場</text>
+<text x="24" y="207" font-size="11.5" fill="#5b6b82">• 脈絡污染、互相干擾</text>
+<text x="24" y="225" font-size="11.5" fill="#5b6b82">• 換代就過時的舊規則</text>
+<text x="24" y="243" font-size="11.5" fill="#5b6b82">• 燒光令牌卻零交付</text>
+
+<rect x="178" y="170" width="148" height="98" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+<text x="252" y="188" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle">片中證據節點</text>
+<text x="188" y="207" font-size="11.5" fill="#2d3142">• 10,926 PR 回退 0.47%</text>
+<text x="188" y="225" font-size="11.5" fill="#2d3142">• 7 行技能對齊意圖</text>
+<text x="188" y="243" font-size="11.5" fill="#2d3142">• 6 週重寫提速 3–10 倍</text>
+<text x="188" y="260" font-size="11.5" fill="#5b6b82">• 週付費用戶破 80 萬</text>
+</svg></div><figcaption>全片核心論證與證據鏈：服膺《苦澀的教訓》，把規則做薄、把工作環境與品質把關做厚，才能把高產量轉成真交付。</figcaption></figure>
+
+<h2>原文金句</h2>
+
+<blockquote style="margin:16px 0;padding:10px 14px;border-left:3px solid #1d9bf0;background:#f7fafc;border-radius:0 6px 6px 0">
+  <p style="margin:0 0 6px">「我在演講裡說我們上個月交付了 11,000 個合併請求（pull requests），這並不代表我們推出了 11,000 個新功能。事實上，那些合併請求（PR）裡大概只有不到 20% 是新功能，其餘全都用在打磨細節、修 bug，讓應用程式更穩定、更快、效能更好。」</p>
+  <p class="eg" style="margin:0 0 4px">“I said that we shipped 11,000 pull requests last month. That does not mean we have 11,000 new features. In fact, only maybe like less than 20% of those PRs go to new features. The rest of it goes to polishing, fixing bugs, making the application more reliable, faster, more performant.”</p>
+  <p class="note" style="margin:0">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=925">15:25</a>）</p>
+</blockquote>
+
+<blockquote style="margin:16px 0;padding:10px 14px;border-left:3px solid #1d9bf0;background:#f7fafc;border-radius:0 6px 6px 0">
+  <p style="margin:0 0 6px">「真正的瓶頸已經變成意圖——AI 代理真的聽懂你說的話了嗎？它正在做的真的是對的東西嗎？」</p>
+  <p class="eg" style="margin:0 0 4px">“The bottleneck has really become intent. Does the agent actually understand what you said? And is it building the right thing?”</p>
+  <p class="note" style="margin:0">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1061">17:41</a>）</p>
+</blockquote>
+
+<blockquote style="margin:16px 0;padding:10px 14px;border-left:3px solid #1d9bf0;background:#f7fafc;border-radius:0 6px 6px 0">
+  <p style="margin:0 0 6px">「所以我甚至覺得，pstack 或許會成為『正在消失的外掛』——一兩年後，就不再有 pstack 了。」</p>
+  <p class="eg" style="margin:0 0 4px">“So I actually think like maybe pstack will be the disappearing plugin. And in two years or one year, there'll be no more pstack.”</p>
+  <p class="note" style="margin:0">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=1812">30:12</a>）</p>
+</blockquote>
+
+<blockquote style="margin:16px 0;padding:10px 14px;border-left:3px solid #1d9bf0;background:#f7fafc;border-radius:0 6px 6px 0">
+  <p style="margin:0 0 6px">「人們很容易陷入我稱為『生產力劇場』的狀態……結果一問：你的令牌（tokens）到底花去哪了？回答卻是：『我蓋好了這座工廠，蓋得超漂亮！』但工廠裡什麼產品都沒生出來！」</p>
+  <p class="eg" style="margin:0 0 4px">“I think that people can get into what I call productivity theater... Well, okay, where are the tokens actually going? 'Well, I built the factory. It's so nice.' I built the factory, but the factory produces nothing.”</p>
+  <p class="note" style="margin:0">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3351">55:51</a>）</p>
+</blockquote>
+
+<blockquote style="margin:16px 0;padding:10px 14px;border-left:3px solid #1d9bf0;background:#f7fafc;border-radius:0 6px 6px 0">
+  <p style="margin:0 0 6px">「你本來就必須持續不斷地自我革新，否則你造出來的只會是六個月前需要的工具，而不是領先六個月的工具。」</p>
+  <p class="eg" style="margin:0 0 4px">“You kind of have to always be reinventing it constantly, or you're going to be building the tool for six months ago rather than six months ahead.”</p>
+  <p class="note" style="margin:0">— Lauren Tan（<a class="tc" href="https://www.bilibili.com/video/BV1mfUQzeEYv?t=3575">59:35</a>）</p>
+</blockquote>
+
+<h2>怎麼開始</h2>
+<p>不需要等公司導入整套系統，照下面三階段梯度動作，從今天 10 分鐘就能立刻見效：</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 218" width="100%" role="img" aria-labelledby="t-tk4 d-tk4">
+<title id="t-tk4">三階段落地行動路徑</title>
+<desc id="d-tk4">三個由上而下的落地階段：今天 10 分鐘意圖對齊（強調）、本週 30 分鐘接通資料源代辦、每月 15 分鐘四題檢查表大掃除，右側虛線箭頭標示每月持續減法循環</desc>
+<rect x="4" y="4" width="332" height="210" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<defs>
+  <marker id="ah-tk4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker>
+  <marker id="ah-tk4g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b6b82"/></marker>
+</defs>
+
+<rect x="16" y="16" width="262" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="28" y="35" font-size="13" font-weight="700" fill="#1d6fb8">Step 1｜今天 10 分鐘：先對齊意圖</text>
+<text x="28" y="53" font-size="12" fill="#2d3142">貼複述提示詞 → 驗收：抓出 ≥1 盲點</text>
+
+<line x1="147" y1="64" x2="147" y2="82" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah-tk4)"/>
+
+<rect x="16" y="84" width="262" height="48" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="28" y="103" font-size="13" font-weight="700" fill="#2d3142">Step 2｜本週 30 分鐘：接通 2–3 工具</text>
+<text x="28" y="121" font-size="12" fill="#5b6b82">考真實跨工具瑣事 → 驗收：1 分鐘出草稿</text>
+
+<line x1="147" y1="132" x2="147" y2="150" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah-tk4)"/>
+
+<rect x="16" y="152" width="262" height="48" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="28" y="171" font-size="13" font-weight="700" fill="#2d3142">Step 3｜每月 15 分鐘：四題減法掃除</text>
+<text x="28" y="189" font-size="12" fill="#5b6b82">刪舊規則 → 驗收：精簡 ≥20% 並看交付</text>
+
+<path d="M278 176 L305 176 L305 108 L280 108" fill="none" stroke="#5b6b82" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#ah-tk4g)"/>
+<text x="319" y="142" font-size="12" fill="#5b6b82" writing-mode="tb" text-anchor="middle">月循環</text>
+</svg></div><figcaption>〔譯者整理節奏〕三階段落地總覽：從單次對話的意圖對齊起步，擴展到跨工具代辦，並建立每月刪減舊規則的固定習慣。</figcaption></figure>
+
+<div class="pt">
+<h3>第一步（今天 10 分鐘｜最小動作）：動工前強制 AI 複述你的意圖</h3>
+<p><strong>具體動作：</strong>今天下一個超過 15 分鐘的任務（寫報告、整理提案、改程式碼或規劃行程都適用），先別讓 AI 直接開工，把下面這段話貼在你的需求最後送出。</p>
+<p><strong>可直接複製的起步提示詞</strong>（改寫自 Lauren 的 <code>in-your-own-words</code> 7 行技能，〔譯者補充〕）：</p>
+<p style="background:#f0f2f5;padding:10px 12px;border-radius:6px;margin:8px 0"><code>在你開始動手之前，請先用你自己的話，用三點以內複述：(1) 我真正想達成的目標是什麼；(2) 有哪些關鍵限制或邊界條件；(3) 你認為我還沒講清楚、可能讓你做錯方向的 1–2 個假設。等我確認後再開始執行。</code></p>
+<p><strong>驗收標準：</strong>AI 在回覆中至少點出 1 個你原本沒講明的假設或細節，你在它動工前就完成修正，沒有等到成品出來才推倒重做。</p>
+</div>
+
+<div class="pt">
+<h3>第二步（這週 30 分鐘｜放進流程）：接通 2–3 個常用工具，解掉 1 件真實瑣事</h3>
+<p><strong>具體動作：</strong>替你最常用的 AI 助理接上 2–3 個平常最耗時間翻找的資料源（如 Gmail、Google 日曆、Slack 或 Notion），拿一件「過去一週真的讓你煩惱的跨工具瑣事」考它——例如找出去年某筆訂單與保固信、或比對信箱裡的活動通知與行事曆接送衝突並草擬回覆。</p>
+<p><strong>起步檢查表（照勾）：</strong></p>
+<ul>
+  <li>☐ 已接通至少 2 個真實常用工具（信箱／行事曆／工作聊天室擇二）</li>
+  <li>☐ 已設定安全邊界：只允許「搜尋整理＋先草擬回覆」，未經本人確認絕不自動寄出</li>
+  <li>☐ 已拿 1 件真實生活或工作瑣事跑完一次完整測試，而非假想題目</li>
+</ul>
+<p><strong>驗收標準：</strong>AI 在 1 分鐘內跨工具找出正確資訊並產出可直接微調的草稿，替你省下至少 10 分鐘人工翻找，且沒有誤發任何對外訊息。</p>
+</div>
+
+<div class="pt">
+<h3>第三步（每月 15 分鐘｜持續減法）：用四題二元檢查表清理提示詞與技能庫</h3>
+<p><strong>具體動作：</strong>在行事曆設一個每月 15 分鐘的固定提醒，打開你存的所有自訂指令、技能（skills）或外掛（plugins），逐條照下方四題「是／否」檢查表決定保留、改成原則，或直接下架。</p>
+<p><strong>可直接照勾的二元檢查表</strong>（依片中 <code>disable-model-invocation</code>、過度擬合與《苦澀的教訓》整理，〔譯者補充〕）：</p>
+<ul>
+  <li>☐ <strong>過去 30 天內有被實際呼叫過嗎？</strong> → 選「否」：立刻刪除。</li>
+  <li>☐ <strong>這條規則只是為了防某一次偶發踩坑寫的「單一 bug 補丁」嗎？</strong> → 選「是」：改寫成一句高階思考原則，刪掉瑣碎步驟。</li>
+  <li>☐ <strong>拿掉這條規則後，最新一代模型自己就能做到 80% 以上嗎？</strong> → 選「是」：直接下架淘汰。</li>
+  <li>☐ <strong>這條規則真的需要每次對話都自動載入嗎？</strong> → 選「否」：改為呼叫時才載入的主動選用（opt-in）模式。</li>
+</ul>
+<p><strong>驗收標準：</strong>本次大掃除至少精簡或刪除 20% 過時規則，且你能明確說出本週靠 AI 實際交付了哪 1 件具體成果（而非只完成了一套新設定）。</p>
+</div>
+
+</div>
+<footer>繁體中文翻譯，僅供個人閱讀。原片：Latent Space（來賓：Lauren Tan、Matt Palmer；Bilibili 轉載：ChHsich）〈Why AI Agents Are Turning Into Bots — Lauren Tan & Matt Palmer〉。</footer>
+</main></body></html>
