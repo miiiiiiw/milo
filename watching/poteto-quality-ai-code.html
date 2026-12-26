@@ -377,35 +377,64 @@ figcaption{font-size:12px;line-height:18px}
   <li><strong>常見誤區：</strong>只把踩坑紀錄塞進 <code>AGENTS.md</code> 或規則（rules）文字檔，卻不改成會報錯的靜態檢查；或容許團隊隨手加上 <code>eslint-disable</code> 繞過關卡（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=981">16:21</a>）。</li>
 </ul>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 330" width="100%" role="img" aria-labelledby="t-pq1 d-pq1">
-<title id="t-pq1">失敗模式轉為確定性護欄的四步閉環</title>
-<desc id="d-pq1">從發現 AI 失敗模式出發，依序透過補 lint 與重構 API、雲端獨立虛擬機自動驗證、註解一刀切規則，最終形成自動攔截的確定性護欄並持續回饋升級。</desc>
-<rect width="340" height="330" fill="#fafafa"/>
-<rect x="24" y="16" width="248" height="58" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
-<text x="148" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#c0392b">1. 捕捉重複失敗模式</text>
-<text x="148" y="60" text-anchor="middle" font-size="12" fill="#5b6b82">不只修單筆 PR，改查系統根因</text>
-<line x1="148" y1="74" x2="148" y2="94" stroke="#5b6b82" stroke-width="1.5"/>
-<polygon points="148,96 143,88 153,88" fill="#5b6b82"/>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 332" width="100%" role="img" aria-labelledby="t-pq1 d-pq1" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-pq1">失敗模式轉確定性護欄（狀態機圖）</title>
+  <desc id="d-pq1">從初始起點進入捕捉失敗模式，經環境升級（靜態檢查與重構 API）、雲端隔離驗證、註解一刀切，到達零濫作高品質交付；若關卡擋下則沿虛線回饋重試，禁止 eslint-disable 繞過。</desc>
+  <defs>
+    <marker id="pq1-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#5b6b82"/>
+    </marker>
+    <marker id="pq1-red" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#c0392b"/>
+    </marker>
+    <marker id="pq1-grn" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#2e7d32"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="332" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">失敗轉確定性護欄（狀態機）</text>
 
-<rect x="24" y="96" width="248" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-<text x="148" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">2. 升級確定性環境</text>
-<text x="148" y="140" text-anchor="middle" font-size="12" fill="#2d3142">補 lint 規則、重構踩雷 API</text>
-<line x1="148" y1="154" x2="148" y2="174" stroke="#5b6b82" stroke-width="1.5"/>
-<polygon points="148,176 143,168 153,168" fill="#5b6b82"/>
+  <!-- Initial state dot -->
+  <circle cx="24" cy="64" r="6" fill="#2d3142"/>
+  <line x1="30" y1="64" x2="54" y2="64" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#pq1-arr)"/>
 
-<rect x="24" y="176" width="248" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.5"/>
-<text x="148" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">3. 獨立雲端主機全套驗證</text>
-<text x="148" y="220" text-anchor="middle" font-size="12" fill="#5b6b82">各自跑完型別與 lint 檢查</text>
-<line x1="148" y1="234" x2="148" y2="254" stroke="#5b6b82" stroke-width="1.5"/>
-<polygon points="148,256 143,248 153,248" fill="#5b6b82"/>
+  <!-- State 1: Capture failure -->
+  <rect x="58" y="38" width="210" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="163" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">狀態 1｜捕捉可重複失敗模式</text>
+  <text x="163" y="77" text-anchor="middle" font-size="10.5" fill="#555">不逐行修單一 PR，抓背後共通錯因</text>
 
-<rect x="24" y="256" width="248" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
-<text x="148" y="280" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">4. 註解一刀切封死逃生口</text>
-<text x="148" y="300" text-anchor="middle" font-size="12" fill="#2d3142">僅限附外部上游 URL 的註解</text>
+  <!-- Transition 1->2 -->
+  <line x1="163" y1="90" x2="163" y2="114" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#pq1-arr)"/>
+  <text x="171" y="106" font-size="10" fill="#5b6b82">[補 Lint 規則／重構陷阱 API]</text>
 
-<polyline points="272,285 314,285 314,45 276,45" fill="none" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3"/>
-<polygon points="272,45 280,41 280,49" fill="#1d6fb8"/>
-<text x="326" y="165" text-anchor="middle" font-size="11" fill="#1d6fb8" transform="rotate(90 326 165)">新失敗再回補護欄</text>
+  <!-- State 2: Upgrade harness (focal) -->
+  <rect x="58" y="118" width="210" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="163" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">狀態 2｜環境升級＋註解一刀切</text>
+  <text x="163" y="157" text-anchor="middle" font-size="10.5" fill="#2d3142">確定性規則把關；註解僅允附外部 URL</text>
+
+  <!-- Transition 2->3 -->
+  <line x1="163" y1="170" x2="163" y2="194" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#pq1-arr)"/>
+  <text x="171" y="186" font-size="10" fill="#5b6b82">[進獨立雲端 VM 自動全檢]</text>
+
+  <!-- State 3: Isolated verification -->
+  <rect x="58" y="198" width="210" height="48" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="163" y="218" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">狀態 3｜隔離環境自動驗證</text>
+  <text x="163" y="236" text-anchor="middle" font-size="10.5" fill="#555">雲端代理自動跑檢，不拖累本機</text>
+
+  <!-- Transition 3->Terminal (Pass) -->
+  <line x1="163" y1="246" x2="163" y2="270" stroke="#2e7d32" stroke-width="1.4" marker-end="url(#pq1-grn)"/>
+  <text x="171" y="262" font-size="10" font-weight="600" fill="#2e7d32">[全數通過]</text>
+
+  <!-- Terminal double-bordered state -->
+  <rect x="58" y="274" width="210" height="42" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+  <rect x="62" y="278" width="202" height="34" rx="4" fill="none" stroke="#2e7d32" stroke-width="0.9"/>
+  <text x="163" y="299" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">終態｜零濫作高品質 PR 交付</text>
+
+  <!-- Dashed reject loop on right -->
+  <path d="M268,222 L322,222 L322,64 L272,64" fill="none" stroke="#c0392b" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#pq1-red)"/>
+  <text x="316" y="130" text-anchor="end" font-size="10" font-weight="600" fill="#c0392b">未過重修</text>
+  <text x="316" y="145" text-anchor="end" font-size="9.5" fill="#c0392b">禁繞過</text>
+  <text x="316" y="159" text-anchor="end" font-size="9.5" fill="#c0392b">disable</text>
 </svg></div><figcaption>圖 1：把人工救火轉成確定性護欄的四步閉環，越跑越不需人工逐筆盯稿。</figcaption></figure>
 
 <h3>框架二：把脈絡「拉高（lift）」到檔案路徑與副檔名（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=838">13:58</a>–<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=962">16:02</a>）</h3>
@@ -415,31 +444,40 @@ figcaption{font-size:12px;line-height:18px}
   <li><strong>雙重保護機制：</strong>第一層讓 AI 代理一眼看路徑就理解執行邊界；第二層讓靜態檢查規則（lint rule）不需深度解析內文，直接封鎖越界 import 或禁止特定語法（如在 <code>.hot</code> 檔禁用 <code>new</code> 與物件字面值）。</li>
 </ul>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 246" width="100%" role="img" aria-labelledby="t-pq2 d-pq2">
-<title id="t-pq2">把脈絡拉高到檔案路徑的雙重防護</title>
-<desc id="d-pq2">將邊界資訊寫入副檔名或目錄結構後，同時觸發 AI 代理主動理解邊界與靜態檢查工具強制攔截越界兩層防護。</desc>
-<rect width="340" height="246" fill="#fafafa"/>
-<rect x="20" y="16" width="300" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-<text x="170" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">把邊界資訊拉高到檔名／目錄</text>
-<text x="170" y="60" text-anchor="middle" font-size="12" fill="#2d3142">例：.client、.server、.hot</text>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 288" width="100%" role="img" aria-labelledby="t-pq2 d-pq2" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-pq2">脈絡拉高到檔案路徑（巢狀邊界圖）</title>
+  <desc id="d-pq2">三層巢狀邊界：外層專案目錄、中層以 .client/.server/.hot 編碼執行邊界、內層同時啟動 AI 秒懂邊界與 Lint 靜態封鎖兩道保護。</desc>
+  <rect x="0" y="0" width="340" height="288" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">把脈絡拉高到檔案路徑（巢狀邊界）</text>
 
-<polyline points="170,74 170,92 88,92 88,108" fill="none" stroke="#5b6b82" stroke-width="1.5"/>
-<polygon points="88,110 83,102 93,102" fill="#5b6b82"/>
-<polyline points="170,74 170,92 252,92 252,108" fill="none" stroke="#5b6b82" stroke-width="1.5"/>
-<polygon points="252,110 247,102 257,102" fill="#5b6b82"/>
+  <!-- Outer containment: Repo -->
+  <rect x="12" y="38" width="316" height="214" rx="6" fill="#fafafa" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="22" y="30" width="154" height="18" rx="4" fill="#fff"/>
+  <text x="26" y="43" font-size="10.5" font-weight="700" fill="#5b6b82">外層｜專案目錄取代散落文件</text>
 
-<rect x="16" y="110" width="144" height="66" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.5"/>
-<text x="88" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">第一層：AI 語意感知</text>
-<text x="88" y="156" text-anchor="middle" font-size="12" fill="#5b6b82">讀路徑就懂邊界在哪</text>
+  <!-- Middle containment: Path / Extension boundary -->
+  <rect x="24" y="64" width="292" height="174" rx="6" fill="#f3f8fc" stroke="#5b6b82" stroke-width="1.3"/>
+  <rect x="34" y="56" width="206" height="18" rx="4" fill="#fafafa"/>
+  <text x="38" y="69" font-size="10.5" font-weight="700" fill="#2d3142">中層｜路徑與副檔名編碼執行邊界</text>
+  <text x="38" y="90" font-size="10.5" fill="#555">例：.client / .server / server/ / 遊戲熱路徑 .hot</text>
 
-<rect x="180" y="110" width="144" height="66" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
-<text x="252" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">第二層：Lint 強制攔截</text>
-<text x="252" y="156" text-anchor="middle" font-size="12" fill="#2d3142">越界 import 直接報錯</text>
+  <!-- Inner focal containment: Dual shield -->
+  <rect x="36" y="106" width="268" height="118" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <rect x="46" y="98" width="166" height="18" rx="4" fill="#f3f8fc"/>
+  <text x="50" y="111" font-size="10.5" font-weight="700" fill="#1d6fb8">內層｜雙重保護（免解析內文）</text>
 
-<polyline points="88,176 88,192 170,192 170,200" fill="none" stroke="#5b6b82" stroke-width="1.5"/>
-<polyline points="252,176 252,192 170,192" fill="none" stroke="#5b6b82" stroke-width="1.5"/>
-<rect x="34" y="200" width="272" height="32" rx="6" fill="#f5f5f5" stroke="#c5d0dc" stroke-width="1.2"/>
-<text x="170" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">結果：不靠過期文件也能守住架構邊界</text>
+  <!-- Two side-by-side shields inside inner layer -->
+  <rect x="48" y="126" width="116" height="84" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="106" y="147" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">第一層｜AI 視角</text>
+  <text x="106" y="167" text-anchor="middle" font-size="10.5" fill="#2d3142">一眼看路徑就懂</text>
+  <text x="106" y="185" text-anchor="middle" font-size="10.5" fill="#555">不誤跨執行環境</text>
+
+  <rect x="176" y="126" width="116" height="84" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="234" y="147" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">第二層｜Lint 閘</text>
+  <text x="234" y="167" text-anchor="middle" font-size="10.5" fill="#2d3142">直接封鎖越界引入</text>
+  <text x="234" y="185" text-anchor="middle" font-size="10.5" fill="#555">.hot 禁 new／字面值</text>
+
+  <text x="170" y="274" text-anchor="middle" font-size="10.5" fill="#777">邊界寫進路徑結構，AI 看得懂、靜態檢查也擋得住</text>
 </svg></div><figcaption>圖 2：用檔名與目錄取代散落文件，讓 AI 看得懂、機器也擋得住。</figcaption></figure>
 
 <h3>框架三：依成熟度分階段導入形式化驗證（Formal Verification）（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=642">10:42</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=710">11:50</a>、<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1238">20:38</a>）</h3>
@@ -473,25 +511,54 @@ figcaption{font-size:12px;line-height:18px}
 <p><strong>結論與證據：</strong>產業端已出現 Effect 4 主打零依賴（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1425">23:45</a>）、Anomaly 開發 Blood（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1147">19:07</a>）、Victor Taelin 打造 Bend（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1226">20:26</a>）、Jane Street 推動 OxCaml（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1328">22:08</a>）；個人端 Poteto 在轉職空檔一個月僅用每月 200 美元個人方案實測，確認核心工作流完全不變，差別只在同時並行執行的任務數量較少（<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1550">25:50</a>–<a class="tc" href="https://www.bilibili.com/video/BV1MRU4zcEfa?t=1583">26:23</a>）。</p>
 </div>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 282" width="100%" role="img" aria-labelledby="t-pq3 d-pq3">
-<title id="t-pq3">三條核心論證與證據鏈骨架</title>
-<desc id="d-pq3">展示禁止多數註解、檔名承載脈絡、以及確定性省令牌三條論證的因果骨架與對應實證來源。</desc>
-<rect width="340" height="282" fill="#fafafa"/>
-<rect x="20" y="14" width="300" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-<text x="170" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">核心主張：品質靠確定性環境</text>
-<text x="170" y="50" text-anchor="middle" font-size="11" fill="#5b6b82">不靠砸更多 token 或人工逐筆盯稿</text>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 318" width="100%" role="img" aria-labelledby="t-pq3 d-pq3" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-pq3">三條核心論證與證據鏈（魚骨因果圖）</title>
+  <desc id="d-pq3">魚骨因果圖：右側結果為「高品質與高產量兼得」，主脊柱匯聚三組論證與實證支骨——禁多數註解堵逃生口、檔名編碼邊界消卡頓、寫碼變便宜與確定性前移。</desc>
+  <defs>
+    <marker id="pq3-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1,1 L7,4 L1,7 Z" fill="#1d6fb8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="318" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">三條核心論證與證據（魚骨因果）</text>
 
-<rect x="16" y="72" width="308" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
-<text x="30" y="94" font-size="12" font-weight="700" fill="#2d3142">鏈 1：砍模糊註解 → 斷絕捷徑與脈絡污染</text>
-<text x="30" y="114" font-size="11" fill="#5b6b82">證據〔親身〕：小 PR 捷徑觀察；僅留外部 URL 註解</text>
+  <!-- Main horizontal spine into Effect Head -->
+  <line x1="12" y1="164" x2="236" y2="164" stroke="#1d6fb8" stroke-width="2" marker-end="url(#pq3-arr)"/>
 
-<rect x="16" y="142" width="308" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
-<text x="30" y="164" font-size="12" font-weight="700" fill="#2d3142">鏈 2：脈絡入路徑 → 雙層攔截跨界災難</text>
-<text x="30" y="184" font-size="11" fill="#5b6b82">證據〔親身〕：Cursor 火焰圖抓錯；Tibo.dog .hot</text>
+  <!-- Effect Head (right) -->
+  <rect x="242" y="122" width="88" height="84" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="286" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">結果</text>
+  <text x="286" y="166" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">高品質＋</text>
+  <text x="286" y="184" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">高產量兼得</text>
 
-<rect x="16" y="212" width="308" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
-<text x="30" y="234" font-size="12" font-weight="700" fill="#2e7d32">鏈 3：怪異稅歸零 → 嚴謹工具普及且省預算</text>
-<text x="30" y="254" font-size="11" fill="#2d3142">證據〔實測／產業〕：$200 方案實測；Bend／OxCaml</text>
+  <!-- Upper Bone 1 (rib at x=112, labels strictly left of rib) -->
+  <rect x="14" y="36" width="106" height="24" rx="6" fill="#f7fafc" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="67" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">① 禁多數註解</text>
+  <line x1="112" y1="60" x2="112" y2="164" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="22" y1="94" x2="112" y2="94" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="105" y="88" text-anchor="end" font-size="10" fill="#555">堵捷徑逃生口</text>
+  <line x1="22" y1="132" x2="112" y2="132" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="105" y="126" text-anchor="end" font-size="10" fill="#555">僅允外部 URL</text>
+
+  <!-- Upper Bone 2 (rib at x=226, labels strictly between x=122 and x=220) -->
+  <rect x="128" y="36" width="110" height="24" rx="6" fill="#f7fafc" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="183" y="52" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">② 檔名編碼邊界</text>
+  <line x1="226" y1="60" x2="226" y2="164" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="126" y1="94" x2="226" y2="94" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="219" y="88" text-anchor="end" font-size="10" fill="#555">火焰圖抓跨執行緒</text>
+  <line x1="126" y1="132" x2="226" y2="132" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="219" y="126" text-anchor="end" font-size="10" fill="#555">.hot 消 GC 卡頓</text>
+
+  <!-- Lower Bone 3 (rib at x=144, left labels <=137, right label >=151) -->
+  <rect x="28" y="274" width="204" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="130" y="291" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">③ 寫碼變便宜＋確定性前移</text>
+  <line x1="144" y1="274" x2="144" y2="164" stroke="#2e7d32" stroke-width="1.3"/>
+  <line x1="14" y1="204" x2="144" y2="204" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="137" y="198" text-anchor="end" font-size="10" fill="#555">Effect 4／Blood／OxCaml</text>
+  <line x1="14" y1="244" x2="144" y2="244" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="137" y="238" text-anchor="end" font-size="10" fill="#555">$200 方案核心流不變</text>
+  <line x1="144" y1="224" x2="236" y2="224" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="150" y="218" font-size="10" fill="#2e7d32">省過砸 token 重試</text>
 </svg></div><figcaption>圖 3：三條核心論證的推導骨架與片中實證來源總覽。</figcaption></figure>
 
 <h2>原文金句</h2>
@@ -533,25 +600,35 @@ figcaption{font-size:12px;line-height:18px}
 
 <h2>怎麼開始</h2>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" width="100%" role="img" aria-labelledby="t-pq4 d-pq4">
-<title id="t-pq4">三階段打造確定性 AI 工作環境</title>
-<desc id="d-pq4">依序為今天 15 分鐘清過期註解與規則、本週 30 分鐘把重複踩雷轉為確定性檢查或檔名約定、本月建立探索區與定型區分級驗證。</desc>
-<rect width="340" height="248" fill="#fafafa"/>
-<rect x="20" y="16" width="300" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-<text x="170" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">第一步（今天 15 分鐘）清脈絡毒藥</text>
-<text x="170" y="60" text-anchor="middle" font-size="12" fill="#2d3142">盤點並刪除敷衍註解與過期規則檔</text>
-<line x1="170" y1="74" x2="170" y2="94" stroke="#5b6b82" stroke-width="1.5"/>
-<polygon points="170,96 165,88 175,88" fill="#5b6b82"/>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 278" width="100%" role="img" aria-labelledby="t-pq4 d-pq4" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-pq4">三階段打造確定性 AI 工作環境（步驟圖）〔譯者補充〕</title>
+  <desc id="d-pq4">譯者補充的三步驟落地順序：01 做註解與過期規則體檢、02 把重複錯誤轉為確定性規則、03 劃分探索區與定型核心區。</desc>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">三步驟打造確定性環境〔譯者補充〕</text>
 
-<rect x="20" y="96" width="300" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.5"/>
-<text x="170" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">第二步（這週 30 分鐘）補確定性護欄</text>
-<text x="170" y="140" text-anchor="middle" font-size="12" fill="#5b6b82">把重複踩雷改寫成 lint 或檔名規則</text>
-<line x1="170" y1="154" x2="170" y2="174" stroke="#5b6b82" stroke-width="1.5"/>
-<polygon points="170,176 165,168 175,168" fill="#5b6b82"/>
+  <!-- Vertical rail connecting step badges -->
+  <line x1="34" y1="68" x2="34" y2="232" stroke="#c5d0dc" stroke-width="2"/>
 
-<rect x="20" y="176" width="300" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
-<text x="170" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">第三步（本月）分區分級把關</text>
-<text x="170" y="220" text-anchor="middle" font-size="12" fill="#2d3142">探索區保彈性、核心定型區加嚴驗證</text>
+  <!-- Step 01 -->
+  <circle cx="34" cy="70" r="15" fill="#1d6fb8"/>
+  <text x="34" y="75" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">01</text>
+  <rect x="60" y="38" width="268" height="64" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="74" y="60" font-size="12" font-weight="700" fill="#1d6fb8">做一次「註解與過期規則」體檢</text>
+  <text x="74" y="81" font-size="10.5" fill="#2d3142">今天 15 分｜掃出敷衍註解與失效規範並清掉</text>
+
+  <!-- Step 02 -->
+  <circle cx="34" cy="150" r="15" fill="#5b6b82"/>
+  <text x="34" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">02</text>
+  <rect x="60" y="118" width="268" height="64" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="74" y="140" font-size="12" font-weight="700" fill="#2d3142">將重複犯的錯改成確定性規則</text>
+  <text x="74" y="161" font-size="10.5" fill="#555">這週 30 分｜寫成自動報錯關卡，不再口頭叮嚀</text>
+
+  <!-- Step 03 -->
+  <circle cx="34" cy="230" r="15" fill="#2e7d32"/>
+  <text x="34" y="235" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">03</text>
+  <rect x="60" y="198" width="268" height="64" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="74" y="220" font-size="12" font-weight="700" fill="#2e7d32">劃出「探索區」與「定型核心區」</text>
+  <text x="74" y="241" font-size="10.5" fill="#2d3142">本月｜0→1 探索期保彈性，定型核心套嚴護欄</text>
 </svg></div><figcaption>圖 4：由小到大落地確定性工作環境的三階段路徑〔譯者補充〕。</figcaption></figure>
 
 <div class="pt">
