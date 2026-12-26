@@ -242,219 +242,252 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p>這場 45 分鐘的史丹佛 CS146S 講座，由 Lee Robinson（@leerob）拆解像 <strong>@Bot</strong> 這類「全天候主動式 AI 代理（always-on agent）」背後的完整工程藍圖。有別於關掉視窗就停擺的傳統聊天機器人，全天候 AI 代理跑在伺服器上、擁有自己的雲端電腦與純文字記憶（memory），能在背景持續工作數小時甚至數週，只在真正需要你時才透過簡訊般的介面回報。</p>
+<p class="lead">Lee Robinson（@leerob）在史丹佛大學 CS146S 講座中，完整拆解「全天候主動式 AI 代理（always-on agent）」背後的工程藍圖（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">00:00</a>）。不同於關掉視窗就停擺的聊天機器人，這類 AI 代理跑在伺服器上、配有可休眠喚醒的雲端電腦與純文字記憶（memory），能在背景持續執行數小時甚至數週，只在真正需要你時才像同事一樣傳訊息回報。</p>
 
 <h2>為什麼值得學</h2>
-<p>無論你會不會寫程式，這場講座都清楚描繪了未來一年 AI 工具的共同長相：操作介面會越來越像「傳訊息給一位靠譜的同事」，背後卻仰賴一套截然不同的基礎設施——包括休眠喚醒、持久工作流程（durable workflows）、子代理（subagents）分工與提示詞快取（prompt caching）。看懂這張地圖，不只幫你挑對工具、寫出更好用的 AI 工作流程（workflow），也能看懂這波新創與產品競爭真正決戰的地方。</p>
+<ul>
+  <li><strong>看懂次世代 AI 產品的共同底層架構：</strong>介面越來越像傳簡訊給同事，背後卻仰賴「瘦客戶端、厚伺服器」、休眠喚醒與持久工作流程（durable workflow）支撐（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">10:48</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">14:08</a>）。</li>
+  <li><strong>掌握長駐代理不變慢、不爆帳單的關鍵：</strong>提示詞快取（prompt caching）與分層純文字記憶（memory）的細節，直接決定系統能不能撐過數小時以上的長任務（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">27:39</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">32:51</a>）。</li>
+  <li><strong>抓準寫程式變便宜後的長期複利：</strong>當實作成本大幅下降，系統架構設計與對大型語言模型（LLM）底層運作的直覺會隨時間不斷複利（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">43:20</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">44:35</a>）。</li>
+</ul>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 協作模式從「每步按核准」進化成「隨時引導」</h3>
-<p>短短四年，人類和 AI 協作經歷了四個世代：從最早把程式碼複製貼進 ChatGPT，到終端機裡每跑一行指令就得人工按確認，再到並行多開代理，如今正式進入「全天候 AI 代理」時代（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">02:35</a>）。你不再像監工一樣盯著每個步驟，而是像跟同事發訊息一樣中途「引導（steering）」方向——先請它查 Slack，兩秒後補一句「改約星期四」，它聽得懂；重複的安全檢查則交由獨立模型的「自動審查（auto-review）」把關，實測往往比疲勞的人類更細心（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">04:20</a>）。</p>
+<div class="pt">
+<h3>1. 「全天候」不是電腦永遠開機，而是「沒事就休眠、有事秒喚醒」（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">10:48</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">14:08</a>）</h3>
+<p>多數人以為全天候 AI 代理代表替每個人 24 小時養一台不關機的雲端電腦，但那既燒錢、全球也沒有那麼多機器。真正可規模化的設計是把狀態（state）——對話、記憶（memory）、例行任務（routine）、技能（skill）——全存在伺服器資料庫；沒事時虛擬機拍快照休眠，有訊息、Slack 通知或定時觸發（trigger）進來才秒醒接續執行。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>人類當監工，終端機每跑一行指令就手動按一次核准 → <strong>講者做法與代價：</strong>改採「隨時引導（steering）＋獨立模型自動審查（auto-review）」；前期須建好安全檢查層，換來像跟同事發訊息般中途改方向而不卡關（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">04:20</a>）。</li>
+  <li><strong>傳統做法：</strong>所有重活、截圖與工具說明都塞進單一主對話視窗 → <strong>講者做法與代價：</strong>採「一主多副」子代理（subagent）分工並按需載入工具說明；代價是多一層任務派發與狀態追蹤，但換來近似無限脈絡（context）的順暢體驗（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">23:30</a>）。</li>
+  <li><strong>傳統做法：</strong>替現有模型的短板疊滿複雜介面與外掛補丁 → <strong>講者做法與代價：</strong>奉行「刪掉產品（Delete the product）」，預設今天的模型永遠是最差的一代；代價是每半年可能得推倒重寫介面，但能避免被舊柺杖綁死（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">37:44</a>）。</li>
+</ul>
+</div>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 210" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">AI 協作四階段演進</title>
-<desc id="d-lt1">從 2022 年複製貼上、2024 年終端機核准、2025 年並行雲端應用，演進到現在的全天候主動式 AI 代理</desc>
-<rect x="4" y="4" width="332" height="202" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>2. 單一對外出口 <code>SendToUser</code> 與「先試最便宜」的同事分寸（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">18:07</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">21:25</a>）</h3>
+<p>把 AI 代理對使用者講話的所有動作收斂成唯一工具 <code>SendToUser</code>，就能讓模型的內心思考保持私密，沒事時甚至選擇安靜不打擾。辦事時則嚴格由輕到重升級工具——能靠記憶答就不查 API、能用 API 就不開瀏覽器；萬一某個連接器故障，必須老實停下來向人請示，絕不偷偷繞去開瀏覽器硬幹。</p>
+<p class="eg">生活化比喻：一位靠譜的資深助理不會每翻一頁資料就敲你的門，也不會在系統權限故障時自己亂繞後門，而是先把能查的查完、真的卡關才帶著重點來問你。</p>
+</div>
 
-  <defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-  <rect x="16" y="130" width="70" height="58" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="51" y="149" text-anchor="middle" font-size="10" fill="#7a8ba3">2022–23</text>
-  <text x="51" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">複製貼上</text>
-  <text x="51" y="180" text-anchor="middle" font-size="10" fill="#5b6b82">手動問答</text>
+<div class="pt">
+<h3>3. 寫碼變便宜後，「系統架構會產生複利效應（Architecture compounds）」（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">43:20</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">44:35</a>）</h3>
+<p>雖然 AI 代理寫程式越來越快，Lee 坦言自己至今仍會看過寫出去的每一段程式碼。因為實作成本趨近於零後，退一步思考整體系統架構、並懂得大型語言模型（LLM）底層基本原理，就像網路時代懂資料庫原理一樣，會決定你往後數年的每一項產品判斷。</p>
+</div>
 
-  <rect x="96" y="102" width="70" height="86" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="131" y="121" text-anchor="middle" font-size="10" fill="#7a8ba3">2024–25</text>
-  <text x="131" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">終端代理</text>
-  <text x="131" y="154" text-anchor="middle" font-size="10" fill="#5b6b82">每步按核准</text>
-  <text x="131" y="168" text-anchor="middle" font-size="10" fill="#5b6b82">關機即停</text>
+<h2>可套用的方法論／框架</h2>
 
-  <rect x="176" y="70" width="70" height="118" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="211" y="89" text-anchor="middle" font-size="10" fill="#7a8ba3">2025–26</text>
-  <text x="211" y="106" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">並行應用</text>
-  <text x="211" y="122" text-anchor="middle" font-size="10" fill="#5b6b82">雲端多開</text>
-  <text x="211" y="136" text-anchor="middle" font-size="10" fill="#5b6b82">人仍是瓶頸</text>
+<h3>框架一：由輕到重「六階工具升級」與「一主多副」子代理分工（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">21:25</a>–<a class="tc" href="https://x.com/leerob/status/2108650243365736855">23:44</a>）</h3>
+<ul>
+  <li><strong>適用情境：</strong>設計同時接有多種 API、搜尋、瀏覽器與桌面權限的通用型 AI 代理，避免浪費脈絡與亂打擾使用者。</li>
+  <li><strong>六階升級順序：</strong>（1）既有對話與記憶（memory） → （2）外掛／API／MCP 伺服器 → （3）網頁搜尋 → （4）已登入瀏覽器（優先讀取無障礙樹 accessibility tree，無結構才點擊像素） → （5）整台 Linux 桌面 → （6）開口問使用者（遇登入、驗證碼或付款必停手交棒真人）。</li>
+  <li><strong>一主多副分工：</strong>主代理（Main agent）只負責快速回話與維護待辦清單；重活外包給通用、電腦操作、影片、雲端寫程式四類子代理（subagent），各帶乾淨的工作記憶且可單獨重試（retry），只回傳精簡報告。</li>
+  <li><strong>常見誤區：</strong>把大量瀏覽器截圖直接塞回主對話視窗，幾輪就把脈絡（context）撐爆。</li>
+</ul>
 
-  <rect x="256" y="28" width="72" height="160" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.8"/>
-  <text x="292" y="48" text-anchor="middle" font-size="10" font-weight="700" fill="#1d6fb8">現在</text>
-  <text x="292" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">全天候代理</text>
-  <text x="292" y="88" text-anchor="middle" font-size="10" fill="#2d3142">專屬電腦</text>
-  <text x="292" y="104" text-anchor="middle" font-size="10" fill="#2d3142">長期記憶</text>
-  <text x="292" y="120" text-anchor="middle" font-size="10" fill="#2d3142">中途引導</text>
-  <text x="292" y="136" text-anchor="middle" font-size="10" fill="#2d3142">自動審查</text>
-  <text x="292" y="156" text-anchor="middle" font-size="10" font-weight="700" fill="#1d6fb8">離線照跑</text>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 278" width="100%" role="img" aria-labelledby="t-lr1 d-lr1">
+<title id="t-lr1">由輕到重六階工具升級與子代理分工</title>
+<desc id="d-lr1">主代理接收請求後，簡單查詢走記憶與 API，複雜重活交由各類專職子代理按網頁、瀏覽器、桌面順序升級，遇登入或故障才回報人類。</desc>
+<rect width="340" height="278" fill="#fafafa"/>
+<rect x="20" y="14" width="300" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">主代理（保持暢通＋SendToUser）</text>
+<text x="170" y="52" text-anchor="middle" font-size="12" fill="#2d3142">1. 既有記憶 → 2. 外掛／API／MCP</text>
+<line x1="170" y1="62" x2="170" y2="80" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="170,82 165,74 175,74" fill="#5b6b82"/>
 
-  <line x1="20" y1="22" x2="244" y2="22" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah1)"/>
-  <text x="128" y="16" text-anchor="middle" font-size="11" fill="#1d6fb8">AI 自主承擔的工作量持續上升</text>
+<rect x="20" y="82" width="300" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.5"/>
+<text x="170" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">外包專職子代理（各自乾淨脈絡）</text>
+<text x="170" y="126" text-anchor="middle" font-size="12" fill="#5b6b82">通用｜電腦操作｜影片｜雲端寫程式</text>
+<line x1="170" y1="140" x2="170" y2="158" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="170,160 165,152 175,152" fill="#5b6b82"/>
 
-</svg></div><figcaption>圖 1：人類與 AI 協作的四階段演進——介面越來越像傳訊息，背後自主完成的工作量大幅攀升。</figcaption></figure>
+<rect x="20" y="160" width="300" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="170" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">重型工具依序升級（只回精簡報告）</text>
+<text x="170" y="198" text-anchor="middle" font-size="12" fill="#2d3142">3. 搜尋 → 4. 瀏覽器 → 5. Linux 桌面</text>
+<line x1="170" y1="208" x2="170" y2="226" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="170,228 165,220 175,220" fill="#5b6b82"/>
 
+<rect x="20" y="228" width="300" height="36" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+<text x="170" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">6. 遇登入／付款／故障 → 停手問真人</text>
+</svg></div><figcaption>圖 1：由最便宜可靠的工具逐階升級，並透過子代理隔離高耗能任務，守住主對話脈絡。</figcaption></figure>
 
-<h3>2. 「全天候」不是電腦永遠開機，而是沒事就睡、有事秒醒</h3>
-<p>很多人以為全天候 AI 代理就是替每個人養一台 24 小時不關機的電腦，其實完全相反——那樣既燒錢又沒有那麼多機器（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">10:48</a>）。真正聰明的架構是「瘦客戶端、厚伺服器」：所有重要狀態（state）（對話、記憶（memory）、例行任務（routines）、Skills）都存在伺服器資料庫裡；沒事的時候，程序停止、Firecracker 虛擬機拍完快照就休眠。一旦有訊息、Slack 通知或早上八點排程觸發（trigger）進來，系統瞬間喚醒並透過持久工作流程（durable workflow）（如 Temporal）從中斷點無縫接續，就算伺服器當機也不會重做已完成的工作（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">16:15</a>）。</p>
+<h3>框架二：脈絡工程（Context Engineering）與提示詞快取（Prompt Caching）鐵則（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">25:15</a>–<a class="tc" href="https://x.com/leerob/status/2108650243365736855">32:51</a>）</h3>
+<ul>
+  <li><strong>適用情境：</strong>任何需要多輪長對話或背景持續執行數小時以上的 AI 代理系統。</li>
+  <li><strong>前綴鎖死原則：</strong>工具名稱清單、系統提示詞（system prompt）與核心記憶（memory）快照放最前且保持一字不差；新訊息只從尾端追加，變動的時間戳永遠放最後。</li>
+  <li><strong>減重三招：</strong>對話中途絕不增刪工具；工具詳細說明改採按需搜尋載入；超長指令輸出直接存成檔案不塞進對話。</li>
+  <li><strong>溫熱背景壓縮＋分層純文字記憶：</strong>趁使用者離開約 10 分鐘、快取還「溫熱」時在背景完成對話壓縮（compaction）；記憶分三層——核心個人檔案常駐、近期工作日誌排前、短期便條自然淡出，其餘全放純文字檔讓模型用 Linux 指令查詢。</li>
+</ul>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 235" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">全天候架構：持久化狀態與按需喚醒</title>
-<desc id="d-lt2">觸發事件喚醒伺服器上的代理程序，狀態永久保存在伺服器，專屬虛擬機只在工具需要時才從快照喚醒，閒置即休眠</desc>
-<rect x="4" y="4" width="332" height="227" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 250" width="100%" role="img" aria-labelledby="t-lr2 d-lr2">
+<title id="t-lr2">提示詞快取結構與脈絡不失效鐵則</title>
+<desc id="d-lr2">展示固定不變的前綴區塊、只從尾端追加的對話與時間戳、以及使用者離開十分鐘時的溫熱背景壓縮迴圈。</desc>
+<rect width="340" height="250" fill="#fafafa"/>
+<rect x="24" y="16" width="248" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="148" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">固定前綴（鎖死吃滿快取）</text>
+<text x="148" y="60" text-anchor="middle" font-size="12" fill="#2d3142">工具清單＋系統提示詞＋核心記憶</text>
+<line x1="148" y1="74" x2="148" y2="94" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="148,96 143,88 153,88" fill="#5b6b82"/>
 
-  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-  <rect x="16" y="14" width="308" height="42" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="170" y="31" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">喚醒觸發（Triggers）</text>
-  <text x="170" y="47" text-anchor="middle" font-size="11" fill="#5b6b82">你的訊息 · Slack · Email · 排程例行任務 · 會議</text>
+<rect x="24" y="96" width="248" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.5"/>
+<text x="148" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">中段：對話只從尾端追加</text>
+<text x="148" y="140" text-anchor="middle" font-size="12" fill="#5b6b82">中途不增刪工具，超長輸出存檔</text>
+<line x1="148" y1="154" x2="148" y2="174" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="148,176 143,168 153,168" fill="#5b6b82"/>
 
-  <line x1="170" y1="56" x2="170" y2="78" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah2)"/>
+<rect x="24" y="176" width="248" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="148" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">尾端：變動時間戳＋新訊息</text>
+<text x="148" y="220" text-anchor="middle" font-size="12" fill="#2d3142">離開約 10 分鐘趁快取溫熱壓縮</text>
 
-  <rect x="16" y="80" width="176" height="66" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
-  <text x="104" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">伺服器：代理迴圈</text>
-  <text x="104" y="117" text-anchor="middle" font-size="11" fill="#2d3142">載入狀態 → 執行一步</text>
-  <text x="104" y="133" text-anchor="middle" font-size="11" fill="#5b6b82">閒置數分鐘自動停機</text>
+<polyline points="272,205 314,205 314,45 276,45" fill="none" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3"/>
+<polygon points="272,45 280,41 280,49" fill="#1d6fb8"/>
+<text x="326" y="125" text-anchor="middle" font-size="11" fill="#1d6fb8" transform="rotate(90 326 125)">壓縮摘要重啟前綴</text>
+</svg></div><figcaption>圖 2：固定前綴放最前、變動資訊放最後，並把握 10 分鐘溫熱視窗完成背景壓縮。</figcaption></figure>
 
-  <line x1="192" y1="113" x2="214" y2="113" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah2)"/>
+<h3>框架三：產品與模型共同進化的雙迴圈（Inner Loop × Outer Loop）（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">36:17</a>–<a class="tc" href="https://x.com/leerob/status/2108650243365736855">37:44</a>）</h3>
+<ul>
+  <li><strong>每日內迴圈（Inner Loop）：</strong>把線上抓到的每一個出錯案例轉成評估題（eval），當天修補工作環境（harness）並直接伺服器端發布。</li>
+  <li><strong>數月外迴圈（Outer Loop）：</strong>把累積的評估集（evals）拿去訓練下一代模型；新模型上線後解鎖新用法（如多代理群組聊天），再把新情境回饋成下一輪題庫，並果斷「刪掉產品」清掉過時柺杖。</li>
+</ul>
+<p class="note">〔譯者補充〕就算不自己寫底層系統，日常用任何 AI 工具也能直接套用同一套脈絡原則：把穩定不變的「個人背景與風格規範」固定放在專案開頭，臨時資料按需附上，長對話告一段落就主動要求整理成精簡摘要再開新串。</p>
+<p class="note"><strong>適用邊界／反例〔譯者補充〕：</strong>這套「伺服器持久化＋Firecracker 沙盒＋Temporal 持久工作流程＋內外雙迴圈」架構，成立前提是產品需要支撐跨小時至數週的長駐任務，且具備足夠流量來回收快取與評估集（evals）投資。反例：若只是單次短問答、一次性內部腳本或早期點子驗證，一開始就搬進全套持久工作流程與多子代理編排反而會陷入過度工程；應照講者結尾建議從最陽春的迴圈起步，遇到真實瓶頸再逐層加裝。</p>
 
-  <rect x="216" y="80" width="108" height="66" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="270" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">雲端虛擬機</text>
-  <text x="270" y="117" text-anchor="middle" font-size="11" fill="#5b6b82">需要才還原快照</text>
-  <text x="270" y="133" text-anchor="middle" font-size="11" fill="#7a8ba3">用完立刻休眠</text>
+<h2>邏輯鏈與證據鏈</h2>
 
-  <line x1="104" y1="146" x2="104" y2="170" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#ah2)"/>
+<div class="pt">
+<h3>論證一：為什麼全天候代理必須採「瘦客戶端、厚伺服器＋休眠喚醒」？〔工程架構／親身經驗〕</h3>
+<p><strong>前提／問題：</strong>替每位使用者 24 小時養一台永遠開機的雲端電腦太燒錢、全球也沒有那麼多機器；若邏輯綁在 App 端，每次小修還得走 App Store 審核（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">10:48</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">14:08</a>）。</p>
+<p><strong>推論：</strong>把所有狀態存入伺服器資料庫，讓運算層變成隨時可拍快照休眠、隨時可從中斷點接續的無狀態沙盒，才能在低成本下做到真正全天候待命（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">12:24</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">16:15</a>）。</p>
+<p><strong>結論與證據：</strong>系統以 Firecracker 虛擬機提供獨立 Linux 桌面與快照休眠，搭配 Temporal 類持久工作流程（durable workflow）確保伺服器當機或子代理掛掉時單獨重試（retry）不重做已完成工作，且更新工作環境（harness）能直接從伺服器端秒推上線（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">12:24</a>–<a class="tc" href="https://x.com/leerob/status/2108650243365736855">17:09</a>）。</p>
+</div>
 
-  <rect x="16" y="172" width="308" height="48" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1.2"/>
-  <text x="170" y="193" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">持久化狀態（永遠留在伺服器）</text>
-  <text x="170" y="210" text-anchor="middle" font-size="11" fill="#c5d0dc">對話紀錄 · 記憶檔案 · 例行任務 · Skills</text>
+<div class="pt">
+<h3>論證二：為什麼要把每一次「快取未命中（cache miss）」當嚴重 Bug 修？〔親身經驗〕</h3>
+<p><strong>前提／問題：</strong>長駐代理每回合都必須重送完整對話紀錄，在 200K 令牌（token）級脈絡視窗下，只要前綴稍微變動就會導致整段快取失效、每次都得重付未快取費用（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">27:39</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">28:31</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">31:17</a>）。</p>
+<p><strong>推論：</strong>唯有鎖死前綴順序、不在中途增刪工具、把超長輸出存成檔案，並在快取尚未過期前完成背景壓縮（compaction），才能讓代理穩定跑上數小時甚至數天（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">06:36</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">29:52</a>、<a class="tc" href="https://x.com/leerob/status/2108650243365736855">31:55</a>）。</p>
+<p><strong>結論與證據：</strong>團隊在實戰中遇過大量快取未命中（cache miss）拖垮速度與成本，透過前綴固定排序、工具說明按需載入與離開約 10 分鐘的溫熱壓縮，才成功解決長任務成本與脈絡爆炸問題（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">30:19</a>–<a class="tc" href="https://x.com/leerob/status/2108650243365736855">32:26</a>）。</p>
+</div>
 
-</svg></div><figcaption>圖 2：所有狀態存在伺服器上，虛擬機隨時可休眠或重建，才能在低成本下做到真正全天候待命。</figcaption></figure>
+<div class="pt">
+<h3>論證三：為什麼要內化「刪掉產品」並把代理能力視為下一代產品標配？〔產業觀察／親身經驗〕</h3>
+<p><strong>前提／問題：</strong>模型迭代極快，今天看到的模型永遠是未來最差的一代（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">37:51</a>）。</p>
+<p><strong>推論：</strong>替舊模型硬搭的複雜介面與規則補丁很快會過時；把資源押在評估集（evals）與極簡介面，才能在新模型推出時立刻放大能力（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">37:35</a>–<a class="tc" href="https://x.com/leerob/status/2108650243365736855">38:26</a>）。</p>
+<p><strong>結論與證據：</strong>Lee 直言這場演講講的架構若提前六個月來講幾乎全都過時（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">38:25</a>）；並引用 OpenRouter 創辦人 Alex 的類比指出，就像 2005 年起每個產品都必須有網頁版，未來每個新產品都將內建代理化能力，相關基礎設施（沙盒、記憶、安全、評估集）正湧入大量創投資金（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">42:07</a>–<a class="tc" href="https://x.com/leerob/status/2108650243365736855">43:14</a>）。</p>
+</div>
 
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 282" width="100%" role="img" aria-labelledby="t-lr3 d-lr3">
+<title id="t-lr3">三條核心論證與工程證據鏈</title>
+<desc id="d-lr3">總覽休眠喚醒架構、快取未命中當 Bug 修、以及刪掉產品與代理普及三條論證與對應實證。</desc>
+<rect width="340" height="282" fill="#fafafa"/>
+<rect x="20" y="14" width="300" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">核心主張：長駐代理拼的是底層工程</text>
+<text x="170" y="50" text-anchor="middle" font-size="11" fill="#5b6b82">介面極簡化，實力藏在休眠、快取與 Evals</text>
 
-<h3>3. 好用的工作環境，靠「統一對外出口、先用最便宜、分工給幫手」</h3>
-<p>這套工作環境（harness）有三個非常務實的設計哲學：第一，把所有對使用者說話的動作收斂成唯一一個工具 <code>SendToUser</code>，讓模型的內心思考保持私密，沒事時甚至可以選擇安靜不打擾（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">18:07</a>）。第二，執行任務時嚴格遵守「先試最便宜、最可靠的選項」——能從記憶（memory）答就不查 API，能用 API 就不開瀏覽器，真的卡關或連接器故障才開口問你，絕不偷偷繞路硬幹（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">21:25</a>）。第三，採用「一主多副」架構：主代理專門快速回你話，重活全部派給各有專長的子代理（subagents）（通用、電腦操作、看影片、寫程式），只收回精簡報告，避免主對話被海量截圖塞爆（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">23:30</a>）。</p>
+<rect x="16" y="72" width="308" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="30" y="94" font-size="12" font-weight="700" fill="#2d3142">鏈 1：狀態入庫＋沙盒休眠 → 可規模化待命</text>
+<text x="30" y="114" font-size="11" fill="#5b6b82">證據〔架構〕：Firecracker 快照＋Temporal 續跑</text>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 250" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">由輕到重的六階工具升級階梯</title>
-<desc id="d-lt3">AI 代理依序嘗試已知資訊、App API 連接器、網頁搜尋、已登入瀏覽器、完整桌面，最後才詢問使用者</desc>
-<rect x="4" y="4" width="332" height="242" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<rect x="16" y="142" width="308" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="30" y="164" font-size="12" font-weight="700" fill="#2d3142">鏈 2：鎖死前綴＋溫熱壓縮 → 撐住長任務成本</text>
+<text x="30" y="184" font-size="11" fill="#5b6b82">證據〔親身〕：修復快取未命中＋200K 視窗壓縮</text>
 
-  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-  <rect x="18" y="14" width="175" height="30" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
-  <text x="105" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">1. 已知資訊（對話與記憶）</text>
+<rect x="16" y="212" width="308" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+<text x="30" y="234" font-size="12" font-weight="700" fill="#2e7d32">鏈 3：模型半年一換代 → 刪掉舊產品押 Evals</text>
+<text x="30" y="254" font-size="11" fill="#2d3142">證據〔產業〕：6 個月過時實況；OpenRouter 類比</text>
+</svg></div><figcaption>圖 3：三條工程論證的推導骨架與講座實戰證據。</figcaption></figure>
 
-  <rect x="38" y="52" width="190" height="30" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="133" y="71" text-anchor="middle" font-size="12" fill="#2d3142">2. App 的 API（連接器 / MCP）</text>
+<h2>原文金句</h2>
 
-  <rect x="58" y="90" width="190" height="30" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="153" y="109" text-anchor="middle" font-size="12" fill="#2d3142">3. 網頁搜尋（公開即時資訊）</text>
+<blockquote>
+<p>「搭配正確的壓縮與對話濃縮機制，現在的模型已經能相當有把握地連續執行數小時甚至數天。」</p>
+<p class="eg">“Now models can pretty confidently run for hours or days with the right compression and compaction.”</p>
+<p class="note">— Lee Robinson（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">06:36</a>）</p>
+</blockquote>
+<p class="note">適合引用：說明長任務代理為何從概念走向實用時。</p>
 
-  <rect x="78" y="128" width="200" height="30" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="178" y="147" text-anchor="middle" font-size="12" fill="#2d3142">4. 內建已登入瀏覽器（讀結構）</text>
+<blockquote>
+<p>「把工作交辦給擁有全新工作記憶的子代理幫手非常有用，因為這實際上等於賦予了系統近乎無限的脈絡。」</p>
+<p class="eg">“It's nice if it can hand off to these helpers that have a fresh set of working memory, and that effectively can give it an unlimited context.”</p>
+<p class="note">— Lee Robinson（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">06:55</a>）</p>
+</blockquote>
+<p class="note">適合引用：解釋為何要拆分子代理而非硬塞單一對話時。</p>
 
-  <rect x="98" y="166" width="200" height="30" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="198" y="185" text-anchor="middle" font-size="12" fill="#2d3142">5. 完整 Linux 桌面（點擊像素）</text>
+<blockquote>
+<p>「這裡的核心原則，是永遠先嘗試成本最低或最可靠的選項，再一步步往上升級。」</p>
+<p class="eg">“The principle here really is to try the cheapest option or the most reliable option first and kind of work your way up.”</p>
+<p class="note">— Lee Robinson（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">21:20</a>）</p>
+</blockquote>
+<p class="note">適合引用：設計 AI 代理工具呼叫優先順序與成本控管時。</p>
 
-  <rect x="118" y="204" width="204" height="32" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
-  <text x="220" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">6. 開口問你（登入、付款、卡關）</text>
-
-  <line x1="18" y1="62" x2="18" y2="226" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah3)"/>
-  <text x="28" y="218" font-size="10" fill="#5b6b82">越慢越貴</text>
-
-</svg></div><figcaption>圖 3：從最快最省的工具開始嘗試，走不通才往上一階，就像懂分寸的同事一樣不會動不動就打擾你。</figcaption></figure>
-
-
-<h3>4. 脈絡工程的鐵則：把每一次「快取未命中」當 Bug 修</h3>
-<p>長駐型 AI 代理每講一句話，都要把先前的對話紀錄重送給模型，因此提示詞快取（prompt caching）直接決定了速度與帳單（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">27:39</a>）。Lee 分享了極具實戰價值的三招：第一，提示詞（prompt）前半段（工具定義、系統提示詞（system prompt）與記憶（memory）快照）在下次摘要前必須一字不差，對話只從尾端追加，變動的時間戳放最後；第二，不要在對話中途增刪工具，工具說明按需載入，超長輸出直接存成檔案；第三，趁使用者離開約十分鐘、快取還「溫熱」的時候就在背景完成對話壓縮（compaction），既吃得到快取折扣，又能讓使用者回來時從清爽的摘要重新出發（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">31:55</a>）。至於記憶（memory）則仿照人腦分層：核心個人檔案常駐、近期日誌排前、短期便條自然淡出，其餘全放純文字檔讓模型自己查（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">32:51</a>）。</p>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 225" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">提示詞快取三層結構</title>
-<desc id="d-lt4">頂部工具定義與系統提示詞保持不變以命中快取，中段僅從尾端追加對話紀錄，底部只放最新訊息與時間</desc>
-<rect x="4" y="4" width="332" height="217" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-  <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-  <rect x="18" y="16" width="210" height="72" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
-  <text x="123" y="36" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">固定開頭（直到下次摘要）</text>
-  <text x="123" y="54" text-anchor="middle" font-size="11" fill="#2d3142">工具定義 · 系統提示詞</text>
-  <text x="123" y="70" text-anchor="middle" font-size="11" fill="#5b6b82">記憶與例行任務快照</text>
-
-  <rect x="18" y="96" width="210" height="52" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="123" y="117" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">對話歷史（只往尾端追加）</text>
-  <text x="123" y="135" text-anchor="middle" font-size="11" fill="#5b6b82">不修改舊訊息，延續快取</text>
-
-  <rect x="18" y="156" width="210" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
-  <text x="123" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">最新訊息（唯一變動處）</text>
-  <text x="123" y="195" text-anchor="middle" font-size="11" fill="#2d3142">目前時間 · 變更註記 · 新提問</text>
-
-  <line x1="234" y1="52" x2="252" y2="52" stroke="#2e7d32" stroke-width="1.4"/>
-  <text x="256" y="49" font-size="11" font-weight="700" fill="#2e7d32">命中快取</text>
-  <text x="256" y="64" font-size="10" fill="#5b6b82">便宜且快速</text>
-
-  <line x1="234" y1="122" x2="252" y2="122" stroke="#5b6b82" stroke-width="1.2"/>
-  <text x="256" y="126" font-size="11" fill="#5b6b82">累積重用</text>
-
-  <line x1="234" y1="182" x2="252" y2="182" stroke="#1d6fb8" stroke-width="1.4"/>
-  <text x="256" y="186" font-size="11" font-weight="700" fill="#1d6fb8">每輪新算</text>
-
-</svg></div><figcaption>圖 4：把穩定的內容放最前、變動的內容放最後，並為每段做雜湊監控，才能避免快取失效。</figcaption></figure>
-
-
-<h3>5. 產品與模型共同進化，並且隨時準備「刪掉產品」</h3>
-<p>這場講座最發人深省的觀點在尾聲：頂尖 AI 產品團隊同時運轉兩個迴圈（loop）——每天的「內迴圈（inner loop）」把每一個出錯案例變成評估（eval）題、當天修好工作環境（harness）上線；每幾個月的「外迴圈（outer loop）」拿累積的評估集（evals）去訓練下一代模型，換上新模型後又會湧現像「多代理群組聊天」這類全新用法，再回頭變成新的訓練題（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">36:17</a>）。也因為今天的模型永遠是你用過最差的一代，Lee 提出「刪掉產品（Delete the product）」原則：在模型周圍建越少柺杖越好，一旦模型變強不再需要，就果斷砍掉重來（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">37:35</a>）。</p>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">產品與模型共同進化的雙層飛輪</title>
-<desc id="d-lt5">每日內迴圈將失敗案例轉為評估並修復工作環境，每數月外迴圈以評估集訓練下一代模型，換上新模型後再帶出新用法</desc>
-<rect x="4" y="4" width="332" height="240" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-  <defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-  <text x="16" y="19" font-size="11" font-weight="700" fill="#2d3142">內迴圈（每天）：爬升評估集分數</text>
-  <rect x="16" y="27" width="92" height="44" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
-  <text x="62" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b">代理出錯</text>
-  <text x="62" y="62" text-anchor="middle" font-size="10" fill="#5b6b82">轉成評估題</text>
-
-  <line x1="108" y1="49" x2="124" y2="49" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah5)"/>
-
-  <rect x="126" y="27" width="96" height="44" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="174" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">修工作環境</text>
-  <text x="174" y="62" text-anchor="middle" font-size="10" fill="#5b6b82">提示詞或推論</text>
-
-  <line x1="222" y1="49" x2="238" y2="49" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah5)"/>
-
-  <rect x="240" y="27" width="84" height="44" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
-  <text x="282" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">驗證上線</text>
-  <text x="282" y="62" text-anchor="middle" font-size="10" fill="#5b6b82">當日修復</text>
-
-  <path d="M 282 71 L 282 88 L 80 88 L 80 73" fill="none" stroke="#7a8ba3" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah5)"/>
-
-  <line x1="48" y1="71" x2="48" y2="147" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#ah5)"/>
-  <text x="58" y="113" font-size="11" font-weight="700" fill="#1d6fb8">評估集指導訓練</text>
-
-  <text x="130" y="140" font-size="11" font-weight="700" fill="#1d6fb8">外迴圈（每數月）：模型換代</text>
-  <rect x="16" y="150" width="96" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-  <text x="64" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">訓練新模型</text>
-  <text x="64" y="187" text-anchor="middle" font-size="10" fill="#2d3142">依工作環境與評估</text>
-
-  <line x1="112" y1="174" x2="128" y2="174" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah5)"/>
-
-  <rect x="130" y="150" width="90" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
-  <text x="175" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">換進產品</text>
-  <text x="175" y="187" text-anchor="middle" font-size="10" fill="#5b6b82">刪除舊柺杖</text>
-
-  <line x1="220" y1="174" x2="236" y2="174" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#ah5)"/>
-
-  <rect x="238" y="150" width="86" height="48" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
-  <text x="281" y="171" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">湧現新用法</text>
-  <text x="281" y="187" text-anchor="middle" font-size="10" fill="#5b6b82">如多代理群聊</text>
-
-  <path d="M 281 198 L 281 222 L 64 222 L 64 200" fill="none" stroke="#1d6fb8" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah5)"/>
-  <text x="172" y="238" text-anchor="middle" font-size="10" fill="#5b6b82">新行為再進入下一輪評估與訓練</text>
-
-</svg></div><figcaption>圖 5：每一次 AI 代理出錯都轉成評估題——今天用來修好產品，明天用來訓練下一代模型。</figcaption></figure>
-
+<blockquote>
+<p>「我們有一項核心原則叫做『刪掉產品』……你必須內化並預設：今天看到的模型，永遠是未來最差的一代。」</p>
+<p class="eg">“One of the principles that we had... is to delete the product... You kind of have to internalize and assume that the models today are the worst they'll ever be.”</p>
+<p class="note">— Lee Robinson（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">37:44</a>）</p>
+</blockquote>
+<p class="note">適合引用：提醒團隊別替舊模型短板疊太多重型 UI 時。</p>
 
 <h2>怎麼開始</h2>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 248" width="100%" role="img" aria-labelledby="t-lr4 d-lr4">
+<title id="t-lr4">三階段上手全天候 AI 代理思維</title>
+<desc id="d-lr4">今天 15 分鐘建純文字個人檔與技能檔，這週 30 分鐘設第一個主動例行任務，本月工程師可親手拼出迷你持久化代理。</desc>
+<rect width="340" height="248" fill="#fafafa"/>
+<rect x="20" y="16" width="300" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="170" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">第一步（今天 15 分鐘）純文字記憶</text>
+<text x="170" y="60" text-anchor="middle" font-size="12" fill="#2d3142">寫 15 行 profile.md 與 1 份技能檔</text>
+<line x1="170" y1="74" x2="170" y2="94" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="170,96 165,88 175,88" fill="#5b6b82"/>
+
+<rect x="20" y="96" width="300" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.5"/>
+<text x="170" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">第二步（這週 30 分鐘）首個例行任務</text>
+<text x="170" y="140" text-anchor="middle" font-size="12" fill="#5b6b82">設定時觸發＋沒異常就安靜規則</text>
+<line x1="170" y1="154" x2="170" y2="174" stroke="#5b6b82" stroke-width="1.5"/>
+<polygon points="170,176 165,168 175,168" fill="#5b6b82"/>
+
+<rect x="20" y="176" width="300" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+<text x="170" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">第三步（本月）手拼迷你版代理</text>
+<text x="170" y="220" text-anchor="middle" font-size="12" fill="#2d3142">加持久化、沙盒與前綴快取檢查</text>
+</svg></div><figcaption>圖 4：從純文字檔到迷你持久化代理的三階段落地路徑〔譯者補充〕。</figcaption></figure>
+
+<div class="pt">
+<h3>第一步（今天 15 分鐘｜最小動作）：寫一份 15 行以內的純文字 <code>profile.md</code></h3>
+<p><strong>具體動作：</strong>打開記事本，把你對 AI 的固定偏好寫成一份短小精悍的 <code>profile.md</code>，再把你每週重複做 1 次的固定任務寫成 1 份 <code>SKILL.md</code>，下次開新對話直接貼在最開頭當固定前綴。</p>
+<p><strong>可直接複製的 <code>profile.md</code> 起步範本〔譯者補充〕：</strong></p>
+<blockquote>
+<p><code># 個人偏好（固定前綴）</code><br>
+- 語言與語氣：繁體中文、台灣用語、精簡直接、不寫客套話。<br>
+- 輸出格式：先給結論，再列行動清單與依據。<br>
+- 邊界規則：工具查詢失敗時直接告知原因並請示，不要自行猜測補完；對外發送訊息前一律先給草稿確認。</p>
+</blockquote>
+<p><strong>驗收標準：</strong>連續 3 次新對話直接帶入這份檔案，不需再重複叮嚀語氣或格式，且 AI 回覆品質明顯更穩。</p>
+</div>
+
+<div class="pt">
+<h3>第二步（這週 30 分鐘｜放進流程）：建立 1 個「懂安靜」的定時例行任務（Routine）</h3>
+<p><strong>具體動作：</strong>選一件低風險、每天或每週想追蹤的事項（例如早晨行事曆衝突檢查、重要信件摘要），用現成支援排程的 AI 工具設成定時觸發（trigger），並明確寫入「沒異常就安靜，有異常才回報」的條件。</p>
+<p><strong>可直接照勾的二元檢查表〔譯者補充〕：</strong></p>
 <ul>
-  <li><strong>把重複流程寫成純文字檔</strong>：不必等寫出複雜系統，今天就挑一件你每週重複做的工作，用純文字寫下你的偏好（就像 <code>profile.md</code>）與操作步驟（就像 <code>SKILL.md</code>），直接餵給你正在用的 AI 工具，馬上就能體會「知識存成檔案」的威力。</li>
-  <li><strong>先用現成工具建立一個定時例行任務</strong>：挑一件低風險、每天想看的資訊（例如早晨摘要或待辦盤點），設定成定時觸發（trigger）的例行任務（routine），感受從「主動去問 AI」切換成「AI 做好再來回報」的差別。</li>
-  <li><strong>如果你會寫程式，親手拼一個迷你版</strong>：照 Lee 在結尾的建議（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">43:55</a>），從最陽春的迴圈出發，替它加上伺服器持久化、一台沙盒虛擬機和純文字記憶（memory），並多了解一點大型語言模型（LLM）的基本運作原理——這份系統架構直覺會隨時間不斷複利。</li>
+  <li>☐ <strong>觸發時間與讀取範圍（哪幾個頻道／信箱）是否已明確限定？</strong> → 選「否」：先縮窄範圍避免雜訊。</li>
+  <li>☐ <strong>是否寫明「無需處理時保持安靜」的條件（呼應 <code>SendToUser</code> 哲學）？</strong> → 選「否」：加上靜默條件。</li>
+  <li>☐ <strong>是否遵守「先查既有資料與 API、不輕易開瀏覽器」的順序？</strong> → 選「否」：補上工具優先序。</li>
+  <li>☐ <strong>是否只讀不寫、不自動對外發送任何訊息？</strong> → 選「否」：初期一律限縮為唯讀＋草擬。</li>
 </ul>
+<p><strong>驗收標準：</strong>連續一週定時自動執行，沒有無意義的垃圾通知，且至少替你提早抓到 1 件原本會漏看的待辦或衝突。</p>
+</div>
+
+<div class="pt">
+<h3>第三步（本月｜工程師進階）：照講座建議親手拼一個迷你全天候代理（<a class="tc" href="https://x.com/leerob/status/2108650243365736855">43:55</a>）</h3>
+<p><strong>具體動作：</strong>從最陽春的「模型＋工具迴圈」出發，替它補上三塊關鍵積木：伺服器端狀態持久化、隔離沙盒執行環境，以及純文字檔案記憶（memory），並實測一次提示詞前綴是否穩定命中快取。</p>
+<p><strong>可直接照勾的架構驗收表〔譯者補充〕：</strong></p>
+<ul>
+  <li>☐ 進程重啟或中斷後，對話狀態與記憶檔可從資料庫／磁碟無縫接續，不重做已完成步驟。</li>
+  <li>☐ 工具定義與系統提示詞置於前綴且對話中途不更動，變動時間戳放尾端，快取命中率可觀測。</li>
+  <li>☐ 至少將 1 個高輸出任務（如讀長檔或跑測試）拆成獨立子呼叫，只回傳精簡摘要給主對話。</li>
+</ul>
+<p><strong>驗收標準：</strong>迷你代理能獨立跑完一個跨多步驟的真實任務並在重啟後接續完成，且你能在日誌中清楚驗證快取命中與脈絡用量。</p>
+</div>
 
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Lee Robinson（@leerob，Stanford CS146S 講座）〈How do always-on, proactive agents like @Bot work?〉。</footer>
