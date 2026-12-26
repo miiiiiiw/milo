@@ -549,170 +549,229 @@ verdict: { claude: comments, seats: 2 }</code></pre>
 <p class="note">以下為譯者整理，非原文內容。</p>
 
 <h2>這篇在說什麼</h2>
-<p class="lead">寫程式的人開了一份「請大家看看、同意後就合併」的申請（合併請求，PR）之後，常常還有一堆零碎雜事：自動測試失敗、審查意見要改、跟別人的修改撞在一起。這篇是 Claude Code 團隊的實用指南，教你怎麼讓 AI 代理接手這些雜事，而「能不能合併」這個決定仍然留在人和團隊規則手上。</p>
-<p>文中的工具是 Anthropic 剛推出的 Claude Ship（由 Code Review、PR Steward、Claude Approvals 三個 AI 代理組成），以及你自己就能執行的三個指令：<code>/code-review</code>、<code>/ship</code>、<code>/steward</code>。</p>
+<p class="lead">開了合併請求（PR）之後，通常還有一堆後續雜事：持續整合（CI）失敗、審查意見要處理、合併造成衝突。每一件都很小，卻會把人從專注的工作中拉走。Addy Osmani 根據他在 Claude Code 團隊的經驗，說明怎麼讓 AI 代理接手這些雜事，而「能不能合併」的標準仍由人來定。</p>
+<p>文中的工具是 Claude Ship，由三個 AI 代理組成：Code Review、PR Steward（測試版，beta）、Claude Approvals（測試版，beta）；另外有三個不必等管理員、自己就能執行的指令：<code>/code-review</code>、<code>/ship</code>、<code>/steward</code>。</p>
 
 <h2>為什麼值得學</h2>
-<p>就算你不寫程式，這篇也示範了一套把工作交給 AI 的穩健順序：先自己小規模試用、把反覆出現的經驗寫成規則、讓 AI 在「只觀察、不動手」的模式下跑一陣子，比對它的判斷和人的判斷，最後才逐步放手。同時清楚劃出「AI 負責雜事、人負責決定與責任」的界線。</p>
+<p>就算你不寫程式，這篇也示範了一套把例行工作交給 AI 的穩健做法：先在自己的工作上試用，把反覆出現的經驗寫成檔案裡的規則，讓 AI 在只記錄、不真的核准的觀察模式（observe mode）下跑一陣子，比對它和人的判斷，最後才逐步放手。它也把責任講得很清楚：呼叫 AI 代理的人要為變更負責，就像那是自己打出來的一樣。</p>
 
-<h2>你可以帶走的重點</h2>
-
-<div class="pt">
-<h3>1. 把合併前的工作拆成三段：找問題、處理問題、做決定</h3>
-<p>Code Review 負責找問題，PR Steward 負責處理（修測試、解衝突、回應意見），Claude Approvals 依團隊寫好的政策判斷能不能核准。前兩段可以交給 AI，最後一段的標準由你和團隊設定。</p>
-</div>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 250" role="img" aria-labelledby="t1-title t1-desc" xmlns="http://www.w3.org/2000/svg">
-<title id="t1-title">合併請求之後的三段工作</title>
-<desc id="t1-desc">三個方塊由上而下：找問題由 Code Review 負責；處理問題由 PR Steward 負責；做決定由 Claude Approvals 依照團隊寫的政策檔執行，標準由人設定。</desc>
-<defs><marker id="t1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
-<rect x="0" y="0" width="340" height="250" fill="#f5f8fb"/>
-<rect x="30" y="14" width="280" height="56" rx="8" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.4"/>
-<text x="46" y="38" font-size="14" font-weight="700" fill="#1d6fb8">① 找問題</text>
-<text x="46" y="58" font-size="12" fill="#2d3142">Code Review：多角度審查、驗證發現</text>
-<line x1="170" y1="70" x2="170" y2="90" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#t1-a)"/>
-<rect x="30" y="92" width="280" height="56" rx="8" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.4"/>
-<text x="46" y="116" font-size="14" font-weight="700" fill="#1d6fb8">② 處理問題</text>
-<text x="46" y="136" font-size="12" fill="#2d3142">PR Steward：修測試、解衝突、回意見</text>
-<line x1="170" y1="148" x2="170" y2="168" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#t1-a)"/>
-<rect x="30" y="170" width="280" height="66" rx="8" fill="#1d6fb8"/>
-<text x="46" y="194" font-size="14" font-weight="700" fill="#ffffff">③ 做決定</text>
-<text x="46" y="213" font-size="12" fill="#ffffff">Claude Approvals 照團隊政策檔判斷</text>
-<text x="46" y="229" font-size="12" fill="#ffffff">標準由人設定，責任也在人</text>
-</svg></div>
-<figcaption>前兩段可以交給 AI 代理，第三段的規則由人寫。</figcaption>
-</figure>
+<h2>核心洞見</h2>
 
 <div class="pt">
-<h3>2. 三個指令，看時機用</h3>
-<p>推送之前用 <code>/code-review</code> 自己先抓錯；準備開合併請求時用 <code>/ship</code>，它會提交、開合併請求、審查，並持續關注最多七天；合併請求已經開了、只缺人帶到終點時，用 <code>/steward</code>。這三個都在你自己的工作階段（session）裡、用你的身分和用量執行，不需要管理員。</p>
-<p class="eg">例：寫完功能先跑 <code>/code-review</code> 看看，滿意了再 <code>/ship</code>；同事丟來一個卡在紅燈的舊合併請求，就用 <code>/steward</code>。</p>
+<h3>1. 合併前的工作分三段，只有前兩段能交給 AI</h3>
+<p>開了合併請求（PR）之後，要做的是找出問題、處理問題，最後決定這個變更能不能合併。前兩段今天就能部分自動化；最後一段是一個決定，由你在分支保護（branch protection）設定，以及團隊若採用的政策檔裡決定。作者也提醒，你仍然是這個流程的架構師。</p>
+<ul>
+<li><strong>傳統做法</strong>：作者自己盯著紅燈、審查意見和衝突，一件件處理，不斷被拉離下一個任務。</li>
+<li><strong>作者做法與代價</strong>：AI 代理接手找問題和處理問題，作者回來時合併請求（PR）已經更新過；代價是人仍要定義合併標準，而且 AI 可能漏掉錯誤和安全問題，原有的測試、掃描工具和審查者都要保留。</li>
+</ul>
 </div>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 210" role="img" aria-labelledby="t2-title t2-desc" xmlns="http://www.w3.org/2000/svg">
-<title id="t2-title">三個指令的使用時機</title>
-<desc id="t2-desc">一條時間軸分三段：推送之前用 /code-review 找錯；準備開合併請求時用 /ship，開啟、審查並持續關注；合併請求已開時用 /steward 帶到合併。三者都在你的工作階段中執行。</desc>
-<defs><marker id="t2-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
-<rect x="0" y="0" width="340" height="210" fill="#f5f8fb"/>
-<line x1="20" y1="30" x2="322" y2="30" stroke="#1d6fb8" stroke-width="2" marker-end="url(#t2-a)"/>
-<circle cx="62" cy="30" r="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="2"/>
-<circle cx="170" cy="30" r="6" fill="#1d6fb8"/>
-<circle cx="278" cy="30" r="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="2"/>
-<rect x="12" y="50" width="100" height="112" rx="8" fill="#ffffff" stroke="#c9d3de"/>
-<text x="62" y="72" font-size="12" fill="#5a6580" text-anchor="middle">推送之前</text>
-<text x="62" y="94" font-size="13" font-weight="700" fill="#1d6fb8" text-anchor="middle">/code-review</text>
-<text x="62" y="118" font-size="12" fill="#2d3142" text-anchor="middle">自己先抓錯</text>
-<rect x="120" y="50" width="100" height="112" rx="8" fill="#1d6fb8"/>
-<text x="170" y="72" font-size="12" fill="#ffffff" text-anchor="middle">準備開 PR</text>
-<text x="170" y="94" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">/ship</text>
-<text x="170" y="118" font-size="12" fill="#ffffff" text-anchor="middle">開、審、修</text>
-<text x="170" y="136" font-size="12" fill="#ffffff" text-anchor="middle">再盯最多 7 天</text>
-<rect x="228" y="50" width="100" height="112" rx="8" fill="#ffffff" stroke="#c9d3de"/>
-<text x="278" y="72" font-size="12" fill="#5a6580" text-anchor="middle">PR 已經開了</text>
-<text x="278" y="94" font-size="13" font-weight="700" fill="#1d6fb8" text-anchor="middle">/steward</text>
-<text x="278" y="118" font-size="12" fill="#2d3142" text-anchor="middle">帶到合併為止</text>
-<text x="170" y="190" font-size="12" fill="#5a6580" text-anchor="middle">都在你的工作階段裡執行：電腦別睡、視窗別關</text>
-</svg></div>
-<figcaption>依「做到哪一步」選指令；團隊層級的自動化才需要管理員開 Claude Ship。</figcaption>
-</figure>
 
 <div class="pt">
-<h3>3. 讓 AI 代你值班之前，先想清楚誰能在你電腦上執行指令</h3>
-<p>持續關注（watch）會把別人推進基底分支（base branch）的變更合併進來，再跑測試。等於任何能改那個分支的人，都能間接在你的電腦上執行指令。所以只在你信任所有協作者的儲存庫上使用；AI 雖然被禁止直接合併或強制推送，但不是所有漏洞都擋得住。</p>
+<h3>2. 讓 AI 代你值班，等於把「誰能在你電腦上執行指令」的範圍放大</h3>
+<p>持續關注（watch）必要時會把基底分支（base branch）合併進你的分支，然後執行測試之類的指令。換句話說，任何能把變更送進基底分支的人，都能在持續關注期間於你的電腦上執行指令。Claude 被禁止直接合併或強制推送（force push），但這擋不住所有攻擊途徑：測試腳本也是用你的憑證（credentials）執行的，而持續關注期間的提交與推送不受儲存庫的 git hooks 影響。</p>
 </div>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 200" role="img" aria-labelledby="t3-title t3-desc" xmlns="http://www.w3.org/2000/svg">
-<title id="t3-title">持續關注的信任鏈</title>
-<desc id="t3-desc">能把變更送進基底分支的人，經由持續關注合併進你的分支，接著測試指令在你的電腦上、用你的憑證執行。因此只在信任每位協作者的儲存庫上使用。</desc>
-<defs><marker id="t3-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
-<rect x="0" y="0" width="340" height="200" fill="#f5f8fb"/>
-<rect x="10" y="20" width="96" height="70" rx="8" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.4"/>
-<text x="58" y="48" font-size="12" fill="#2d3142" text-anchor="middle">能改基底</text>
-<text x="58" y="66" font-size="12" fill="#2d3142" text-anchor="middle">分支的人</text>
-<line x1="106" y1="55" x2="126" y2="55" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#t3-a)"/>
-<rect x="128" y="20" width="90" height="70" rx="8" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.4"/>
-<text x="173" y="48" font-size="12" fill="#2d3142" text-anchor="middle">持續關注</text>
-<text x="173" y="66" font-size="12" fill="#2d3142" text-anchor="middle">合併進來</text>
-<line x1="218" y1="55" x2="238" y2="55" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#t3-a)"/>
-<rect x="240" y="20" width="90" height="70" rx="8" fill="#1d6fb8"/>
-<text x="285" y="48" font-size="12" fill="#ffffff" text-anchor="middle">在你電腦上</text>
-<text x="285" y="66" font-size="12" fill="#ffffff" text-anchor="middle">跑測試指令</text>
-<rect x="10" y="112" width="320" height="72" rx="8" fill="#ffffff" stroke="#c9d3de"/>
-<text x="24" y="136" font-size="12.5" font-weight="700" fill="#1d6fb8">所以：只在信任每位協作者的儲存庫使用</text>
-<text x="24" y="156" font-size="12" fill="#2d3142">AI 不會自己合併、不會強制推送，</text>
-<text x="24" y="174" font-size="12" fill="#2d3142">但測試腳本仍用你的憑證執行。</text>
-</svg></div>
-<figcaption>方便的代價是信任：誰能改上游，誰就能動到你的電腦。</figcaption>
-</figure>
 
 <div class="pt">
-<h3>4. 同一件事重複兩次，就寫成檔案裡的規則</h3>
-<p>團隊的原則是：一個模式至少在 2 個合併請求上出現，才考慮寫成規則，而且新增規則的合併請求要由人核准，也要記得刪掉過時的規則。依照「誰要讀」決定放哪裡：程式慣例放 <code>CLAUDE.md</code>，審查規則放 <code>REVIEW.md</code>，啟動與測試步驟寫成 verify 技能（skill），照顧合併請求的習慣寫成 steward 技能。</p>
-<p class="eg">例：同事第二次提醒「新的查詢要檢查租戶（tenant）」，就把這句寫進規則檔，以後 AI 審查會自己檢查。</p>
+<h3>3. AI 修不好的時候，停下來交回給人，本身就是正確的處理</h3>
+<p>持續關注期間，Claude 被要求做小的修改，把大的往上交給你，例如要求重新設計、或它無法解決的安全問題。同一個問題它最多推送 3 次，然後回報嘗試過的解法，再交給程式碼的作者。作者把這對應到團隊在驗證上的主張：同一個檢查跑了三輪仍然失敗，做法大概就是錯的。正在進行設計辯論的合併請求（PR）也不適合交給 <code>/steward</code>，因為那是該由你來解決的辯論。</p>
 </div>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 236" role="img" aria-labelledby="t4-title t4-desc" xmlns="http://www.w3.org/2000/svg">
-<title id="t4-title">重複的事該寫進哪個檔案</title>
-<desc id="t4-desc">四列對照：程式慣例寫進 CLAUDE.md；審查規則寫進 REVIEW.md；啟動和操作應用程式的步驟寫進 verify 技能；照顧合併請求的習慣寫進 steward 技能。</desc>
-<rect x="0" y="0" width="340" height="236" fill="#f5f8fb"/>
-<text x="16" y="24" font-size="12" font-weight="700" fill="#5a6580">一直重複的事</text>
-<text x="196" y="24" font-size="12" font-weight="700" fill="#5a6580">寫進</text>
-<g font-size="12">
-<rect x="10" y="36" width="320" height="42" rx="6" fill="#ffffff" stroke="#c9d3de"/>
-<text x="20" y="62" fill="#2d3142">程式碼該遵守的慣例</text>
-<text x="196" y="62" fill="#1d6fb8" font-weight="700">CLAUDE.md</text>
-<rect x="10" y="84" width="320" height="42" rx="6" fill="#ffffff" stroke="#c9d3de"/>
-<text x="20" y="110" fill="#2d3142">合併請求怎麼審查</text>
-<text x="196" y="110" fill="#1d6fb8" font-weight="700">REVIEW.md</text>
-<rect x="10" y="132" width="320" height="42" rx="6" fill="#ffffff" stroke="#c9d3de"/>
-<text x="20" y="158" fill="#2d3142">怎麼啟動、操作應用程式</text>
-<text x="196" y="158" fill="#1d6fb8" font-weight="700">verify 技能</text>
-<rect x="10" y="180" width="320" height="42" rx="6" fill="#ffffff" stroke="#c9d3de"/>
-<text x="20" y="206" fill="#2d3142">合併請求該怎麼照顧</text>
-<text x="196" y="206" fill="#1d6fb8" font-weight="700">steward 技能</text>
-</g>
-</svg></div>
-<figcaption>注意：本機的 <code>/code-review</code> 不讀 <code>REVIEW.md</code>。</figcaption>
-</figure>
 
 <div class="pt">
-<h3>5. 先「只觀察」，比對過再放手</h3>
-<p>核准政策先用觀察模式（observe mode）：AI 只記錄「本來會怎麼判」，不真的核准。一兩週後拿已合併的合併請求比對：AI 說會核准、人卻要求修改的那一類最要緊，先修好規則再放寬。確認後才依序鎖緊：一定要人看的路徑先寫死、移除觀察模式、重跑一次清掉舊結果、請管理員把檢查設為必要。</p>
-<p class="eg">還要記得：Claude 的核准在 GitHub 上算真的核准；觀察模式下，有點名 Code Review 的政策照樣會計費。</p>
+<h3>4. 觀察不等於放手的準備完成，要真的回頭比對才算數</h3>
+<p>觀察模式（observe mode）只記錄 AI 本來會怎麼判，不會真的核准。作者提醒，只有在你真的去監看時，觀察模式才有價值：上線一兩週後，要回頭看已合併的合併請求（PR），比較這些決定和審查者實際的做法。另外，Claude 的核准在 GitHub 上算是真正的核准，所以政策和分支規則要放在一起讀。</p>
 </div>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 262" role="img" aria-labelledby="t5-title t5-desc" xmlns="http://www.w3.org/2000/svg">
-<title id="t5-title">從觀察模式到強制執行的步驟</title>
-<desc id="t5-desc">五個步驟由上而下：用觀察模式跑一兩週；拿 AI 的判定比對人的做法，先修「AI 會核准但人要求修改」的情況；把一定要人看的路徑寫成沒有覆寫的規則；移除觀察模式並重跑；請管理員把 Claude Approvals 檢查設為必要。</desc>
-<defs><marker id="t5-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
-<rect x="0" y="0" width="340" height="262" fill="#f5f8fb"/>
-<g font-size="12">
-<rect x="20" y="10" width="300" height="38" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.3"/>
-<text x="34" y="34" fill="#2d3142">1 觀察模式跑一兩週，只記錄不核准</text>
-<line x1="170" y1="48" x2="170" y2="59" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#t5-a)"/>
-<rect x="20" y="61" width="300" height="38" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.3"/>
-<text x="34" y="85" fill="#2d3142">2 比對人的判斷，先修「AI 放行人卻擋」</text>
-<line x1="170" y1="99" x2="170" y2="110" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#t5-a)"/>
-<rect x="20" y="112" width="300" height="38" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.3"/>
-<text x="34" y="136" fill="#2d3142">3 一定要人看的路徑，寫成沒有例外的規則</text>
-<line x1="170" y1="150" x2="170" y2="161" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#t5-a)"/>
-<rect x="20" y="163" width="300" height="38" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.3"/>
-<text x="34" y="187" fill="#2d3142">4 移除觀察模式並合併，重跑清掉舊結果</text>
-<line x1="170" y1="201" x2="170" y2="212" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#t5-a)"/>
-<rect x="20" y="214" width="300" height="38" rx="6" fill="#1d6fb8"/>
-<text x="34" y="238" fill="#ffffff">5 請管理員把這項檢查設為必要</text>
-</g>
-</svg></div>
-<figcaption>放手是一步一步來的，而且每一步都留下紀錄。</figcaption>
-</figure>
 
-<h2>怎麼開始（作者建議的本週練習）</h2>
+<h2>可套用的方法論／框架</h2>
+<p>原文的路線是：先在自己的合併請求（PR）上用指令試，再把學到的東西寫成儲存庫裡的檔案，最後才和管理員談團隊層級的自動化。以下依這個順序整理。</p>
+
+<h3>一、依時機選指令</h3>
+<div class="tbl-wrap"><table class="tbl">
+<tr><th>時機</th><th>指令</th><th>做什麼</th></tr>
+<tr><td>推送之前</td><td><code>/code-review</code></td><td>在任何人看之前找出正確性錯誤（correctness bugs）</td></tr>
+<tr><td>準備開合併請求（PR）</td><td><code>/ship</code></td><td>提交、推送並開啟合併請求（PR）、審查並修正成立的發現（findings），再持續關注最多七天</td></tr>
+<tr><td>合併請求（PR）已經開了</td><td><code>/steward</code></td><td>只做持續關注：處理失敗的檢查、衝突和留言，不先審查</td></tr>
+</table></div>
+<p>三個指令都在你自己的工作階段（session）裡、以你的身分執行，不需要管理員。幾個容易忽略的限制：</p>
+<ul>
+<li><code>/ship</code> 會像 <code>git add -A</code> 一樣提交尚未提交的變更，執行前先跑 <code>git status</code>。它不會提交規則檔（例如 <code>CLAUDE.md</code>、<code>REVIEW.md</code>，或 <code>.claude/</code>、<code>.github/</code> 裡的檔案）和檔名像機密（secrets）的檔案；在公開儲存庫裡，它不會替你提交任何變更。</li>
+<li>持續關注以你的身分、在你的電腦上執行，並使用你的用量額度。要保持工作階段開著、電腦不要睡眠、該分支維持簽出（checkout）；在 Windows 上持續關注不會啟動。</li>
+<li><code>/steward</code> 和 PR Steward 不同：前者以你的身分在你的工作階段執行，後者是管理員開啟、以 claude[bot] 身分執行的團隊服務。</li>
+</ul>
+
+<h3>二、重複出現的事，依「誰要讀」寫進對應的檔案</h3>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 392" width="100%" role="img" aria-labelledby="tr-title tr-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="tr-title">重複的事該寫進哪個檔案</title>
+<desc id="tr-desc">樹狀圖。左側根節點「重複出現的事」以直角連線分出右側四個子節點：程式碼慣例寫進 CLAUDE.md；審查規則寫進 REVIEW.md，本機 /code-review 不讀；啟動與操作步驟寫進 verify 技能；照顧合併請求的習慣寫進 steward 技能。</desc>
+<rect x="0" y="0" width="340" height="392" fill="#f5f5f5"/>
+<path d="M108 196 H130 M130 52 V340 M130 52 H152 M130 148 H152 M130 244 H152 M130 340 H152" fill="none" stroke="#4f5d75" stroke-width="1.2"/>
+<rect x="8" y="164" width="100" height="64" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="58" y="192" font-size="14" font-weight="600" fill="#1d6fb8" text-anchor="middle">重複出現</text>
+<text x="58" y="212" font-size="14" font-weight="600" fill="#1d6fb8" text-anchor="middle">的事</text>
+<rect x="152" y="14" width="180" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.3"/>
+<text x="166" y="44" font-size="13.5" font-weight="600" fill="#2d3142">程式碼慣例</text>
+<text x="166" y="68" font-size="13" fill="#5a6580">→ CLAUDE.md</text>
+<rect x="152" y="110" width="180" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.3"/>
+<text x="166" y="140" font-size="13.5" font-weight="600" fill="#2d3142">審查規則</text>
+<text x="166" y="164" font-size="13" fill="#5a6580">→ REVIEW.md</text>
+<rect x="152" y="206" width="180" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.3"/>
+<text x="166" y="236" font-size="13.5" font-weight="600" fill="#2d3142">啟動與操作步驟</text>
+<text x="166" y="260" font-size="13" fill="#5a6580">→ verify 技能</text>
+<rect x="152" y="302" width="180" height="76" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.3"/>
+<text x="166" y="332" font-size="13.5" font-weight="600" fill="#2d3142">照顧合併請求的習慣</text>
+<text x="166" y="356" font-size="13" fill="#5a6580">→ steward 技能</text>
+</svg></div>
+<figcaption>樹狀圖（tree）：依原文〈在你的儲存庫裡〉與表格〈這個該放哪裡？〉整理。verify 技能指 <code>.claude/skills/verify/SKILL.md</code>，steward 技能指 <code>.claude/skills/steward/SKILL.md</code>。注意：本機的 <code>/code-review</code> 不讀 <code>REVIEW.md</code>；Code Review 也不會讀正在被審查的那個合併請求（PR）裡的 <code>REVIEW.md</code>。</figcaption>
+</figure>
+<p>寫規則的門檻：團隊的原則是，一個模式至少要在 2 個合併請求（PR）上重複出現，才會被考慮寫成規則，接著由一個人核准新增這條規則的合併請求（PR）。過時的規則也要視需要刪除。verify 技能寫好後，讓 Claude 執行幾次並修好不穩定（flaky）的行為，因為人們會忽略他們不信任的驗證。steward 技能無法改變持續關注的限制，而且任何能合併進儲存庫的人都能編輯它，所以要像審查持續整合（CI）的變更一樣仔細審查。</p>
+
+<h3>三、團隊層級：先觀察，再逐步鎖緊</h3>
+<p>要開始，向管理員要一個儲存庫、幾位自願者和一段有限的時間，並事先講好預算限制。接著保護預設分支（default branch）、開啟 Code Review、以手動模式（Manual mode）開啟 PR Steward，並建立一份觀察模式（observe mode）的核准政策；因為合併政策檔就會啟用 Approvals，要先跟 Owner（擁有者）確認。一兩週後，用下表比對觀察到的判定（verdict）和審查者的實際做法：</p>
+<div class="tbl-wrap"><table class="tbl">
+<tr><th>政策說</th><th>你的審查者</th><th>該怎麼做</th></tr>
+<tr><td>會核准</td><td>核准，沒有補充</td><td>保留這條規則</td></tr>
+<tr><td>會核准</td><td>要求修改</td><td>加一條需要一個人的路徑規則，或修正 <code>REVIEW.md</code></td></tr>
+<tr><td>需要兩個人</td><td>每次都看一眼就核准</td><td>看過足夠的例子後，考慮縮小範圍</td></tr>
+<tr><td>需要兩個人</td><td>有實質的疑問</td><td>保留這條規則</td></tr>
+</table></div>
+<p>最要注意第二列，在放寬任何規則之前先把那些修好。確認後依序鎖緊：</p>
 <ol>
-<li><strong>今天：</strong>在目前的分支上跑一次 <code>/code-review</code>，記下它錯在哪、漏了什麼。</li>
-<li><strong>下一個合併請求：</strong>在你信任所有協作者的儲存庫試 <code>/ship</code>，並待在旁邊看；另開一個終端機和簽出（checkout），在舊的合併請求上試 <code>/steward</code>。</li>
-<li><strong>星期五前：</strong>把你最常重複的那條規則寫進規則檔，自己提交（<code>/ship</code> 不會替你提交規則檔），再把它和觀察模式的範例政策分享給團隊。</li>
+<li>永遠需要第二雙眼睛的路徑，用一條沒有 <code>if</code> 也沒有覆寫（override）的規則；<code>nested: inherit</code> 會把它帶進有自己政策的子目錄。</li>
+<li>移除 <code>mode: observe</code> 並合併。</li>
+<li>大約五分鐘後，在開著的合併請求（PR）上留言 <code>@claude approvals rerun</code>，清掉過時的結果。</li>
+<li>請儲存庫管理員把 Claude Approvals 檢查設為必要檢查（required check）。在那之前，不管這項檢查說什麼，合併請求（PR）都可能被合併。</li>
 </ol>
-<p class="tn">譯者提醒：PR Steward 與 Claude Approvals 在原文發表時仍是測試版（beta），功能、計費方式與限制（例如 Windows 上不會啟動持續關注、公開儲存庫不會自動提交）可能隨版本改變，實際使用前請以官方說明文件為準。</p>
+<p><strong>常見誤區</strong></p>
+<ul>
+<li>刪掉政策裡的 <code>advisory</code> 那一行：政策檔進到預設分支後，Code Review 只會在符合「有點名它的規則」的合併請求（PR）上自動啟動，少了那一行，自動審查就會停止。</li>
+<li>以為觀察模式不花錢：點名 Code Review 的政策，即使在觀察模式下也會啟動計費的審查；自訂分類器（classifier）每次執行都會計費。</li>
+<li>在不受信任的儲存庫使用：PR Steward 會讀審查者的留言並據此行動，可能被別人說的話騙。</li>
+<li>讓 <code>/ship</code> 處理規則檔：它不會提交規則檔，規則要自己提交。</li>
+</ul>
+<p class="tn"><strong>適用邊界／反例</strong>：這套做法針對在 GitHub 上協作、而且協作者都值得信任的團隊；能改基底分支的人不值得信任時，不要在本機執行持續關注。PR Steward 與 Claude Approvals 在原文發表時仍是測試版（beta），功能與計費可能改變。若合併請求（PR）的核心是設計辯論，或同一問題已經反覆失敗，該由作者決定，不適合交給 AI 代理繼續處理。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 440" width="100%" role="img" aria-labelledby="st-title st-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="st-title">持續關注期間，合併請求在幾個狀態之間移動</title>
+<desc id="st-desc">狀態圖。從起點進入「持續關注中」。遇到失敗的檢查、衝突或審查意見，轉到「處理小修改」，推送修正後以右側虛線回到持續關注中。遇到設計問題、未解決的安全問題，或同一問題已推送 3 次，轉到「交回作者」。合併請求被合併或關閉時，持續關注結束。</desc>
+<defs>
+<marker id="st-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker>
+<marker id="st-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="440" fill="#f5f5f5"/>
+<circle cx="124" cy="14" r="6" fill="#2d3142"/>
+<line x1="124" y1="20" x2="124" y2="34" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#st-a)"/>
+<rect x="14" y="36" width="220" height="60" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="124" y="72" font-size="15" font-weight="600" fill="#1d6fb8" text-anchor="middle">持續關注中</text>
+<line x1="124" y1="96" x2="124" y2="150" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#st-a)"/>
+<text x="14" y="128" font-size="12.5" fill="#2d3142">檢查失敗、</text>
+<text x="14" y="146" font-size="12.5" fill="#2d3142">衝突、意見</text>
+<rect x="14" y="152" width="220" height="60" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.3"/>
+<text x="124" y="188" font-size="15" font-weight="600" fill="#2d3142" text-anchor="middle">處理小修改</text>
+<path d="M234 182 H312 V66 H236" fill="none" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#st-b)"/>
+<text x="240" y="124" font-size="12.5" fill="#1d6fb8">推送修正</text>
+<text x="240" y="142" font-size="12.5" fill="#1d6fb8">後繼續</text>
+<line x1="124" y1="212" x2="124" y2="286" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#st-a)"/>
+<text x="136" y="240" font-size="12.5" fill="#2d3142">設計問題、安全問題，</text>
+<text x="136" y="258" font-size="12.5" fill="#2d3142">或同一問題推送 3 次</text>
+<rect x="14" y="288" width="220" height="60" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.3"/>
+<text x="124" y="324" font-size="15" font-weight="600" fill="#2d3142" text-anchor="middle">交回作者</text>
+<line x1="124" y1="348" x2="124" y2="392" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#st-a)"/>
+<text x="136" y="376" font-size="12.5" fill="#2d3142">合併或關閉</text>
+<circle cx="124" cy="406" r="9" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+<circle cx="124" cy="406" r="5" fill="#2d3142"/>
+<text x="146" y="411" font-size="13" fill="#2d3142">持續關注結束</text>
+</svg></div>
+<figcaption>狀態圖（state）：依原文〈讓 Claude 持續關注合併請求〉與〈Claude 會把較大的決定交回給你〉整理。虛線是回到持續關注的回圈；藍色標出持續關注中的狀態。合併或關閉可能發生在持續關注期間的任何時候，不一定經過「交回作者」。</figcaption>
+</figure>
+<ol>
+<li><strong>前提／問題</strong>：合併請求（PR）開了之後的後續工作都是小事，但每一件都會把人從專注的工作中拉走，造成情境切換（context switching）。</li>
+<li><strong>推論</strong>：這些小事多半有固定做法，可以交給 AI 代理處理，並把反覆出現的做法寫成規則檔；但合併與否是決定，而且 AI 會漏掉問題，所以標準要由人寫進分支保護和政策檔，並先用觀察模式比對。</li>
+<li><strong>結論</strong>：前兩段可以部分自動化，最後一段留給人；呼叫 AI 代理的人仍要為變更負責。</li>
+</ol>
+<p><strong>證據與來源性質</strong></p>
+<ul>
+<li><strong>作者的親身經驗</strong>：在他們團隊，後續工作通常由 AI 代理來做；作者認為這是更有生產力、也更愉快的寫程式方式，能讓他保持在心流狀態（flow state）。</li>
+<li><strong>團隊的內部實務</strong>：團隊自己的提交關卡（commit gate）用的就是和觀察模式一樣的流程，記錄本來會做出的決定，在變成強制之前先分析誤報（false positive）。</li>
+<li><strong>團隊先前的主張</strong>：同一個檢查三輪後仍然失敗，做法大概就是錯的；持續關注對同一問題最多推送 3 次，與此對應。</li>
+<li><strong>原文給的具體門檻</strong>：規則至少要在 2 個合併請求（PR）上重複出現才考慮寫下；持續關注最多七天。</li>
+</ul>
+<p class="tn">原文沒有提出外部研究或量化實驗數據，以上是作者與 Claude Code 團隊的經驗和做法。</p>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>你仍然是這個流程的架構師，所以由你定義要做什麼、怎麼做，以及合併的標準是什麼。</p>
+<p class="orig">You're still the architect of the process, so you're defining what to build, how to build it, and what the bar for merging is.</p>
+<p class="src">—— 開頭</p>
+<p class="note">適合引用在討論「把工作交給 AI 之後，人還負責什麼」的場合。</p>
+</blockquote>
+<blockquote>
+<p>如果這篇文章你只做一件事，那就是在推送分支（branch）之前先審查它。</p>
+<p class="orig">If you only do one thing from this post, review your branch before you push it.</p>
+<p class="src">—— 在你自己的合併請求上（On your own PRs）／今天就從 /code-review 開始（Getting started today with /code-review）</p>
+</blockquote>
+<blockquote>
+<p>人們會忽略他們不信任的驗證。</p>
+<p class="orig">People ignore verification they don't trust.</p>
+<p class="src">—— 在你的儲存庫裡（In your repo）／重複的設定步驟，變成 verify 技能（Repeat setup becomes verify skills）</p>
+</blockquote>
+<blockquote>
+<p>記住，只有在你真的去監看時，觀察模式（observe mode）才有價值。</p>
+<p class="orig">Keep in mind that you only get the value of observe mode if you actually monitor it.</p>
+<p class="src">—— 擴及團隊的合併請求（Across your team's PRs）／監看，並轉為強制執行（Monitoring and transitioning to enforcement）</p>
+</blockquote>
+<blockquote>
+<p>在 Claude Code 團隊，呼叫 AI 代理的那個人要為變更負責，就好像那是他們自己打出來的一樣。</p>
+<p class="orig">for the Claude Code team, the person who called the agent is responsible for a change. It's as if they typed it themselves.</p>
+<p class="src">—— 這週可以試的事（Things to try this week）</p>
+<p class="note">適合引用在談 AI 產出的責任歸屬時。</p>
+</blockquote>
+
+<h2>怎麼開始</h2>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 330" width="100%" role="img" aria-labelledby="kb-title kb-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="kb-title">這週的三欄起步看板</title>
+<desc id="kb-desc">看板圖，三欄沒有連線。今天：跑一次程式碼審查，記下錯與漏。下一個合併請求：在信任的儲存庫試 ship，另開終端機試 steward。星期五前：寫下最常重複的規則，自己提交並分享給團隊。</desc>
+<rect x="0" y="0" width="340" height="330" fill="#f5f5f5"/>
+<rect x="2" y="8" width="110" height="314" rx="6" fill="#ffffff" stroke="#e3e6ea" stroke-width="1"/>
+<rect x="115" y="8" width="110" height="314" rx="6" fill="#ffffff" stroke="#e3e6ea" stroke-width="1"/>
+<rect x="228" y="8" width="110" height="314" rx="6" fill="#ffffff" stroke="#e3e6ea" stroke-width="1"/>
+<text x="57" y="36" font-size="14" font-weight="600" fill="#1d6fb8" text-anchor="middle">今天</text>
+<text x="170" y="36" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">下一個</text>
+<text x="170" y="54" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">合併請求</text>
+<text x="283" y="36" font-size="14" font-weight="600" fill="#2d3142" text-anchor="middle">星期五前</text>
+<line x1="14" y1="66" x2="100" y2="66" stroke="#e3e6ea" stroke-width="1"/>
+<line x1="127" y1="66" x2="213" y2="66" stroke="#e3e6ea" stroke-width="1"/>
+<line x1="240" y1="66" x2="326" y2="66" stroke="#e3e6ea" stroke-width="1"/>
+<rect x="4" y="78" width="106" height="112" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="57" y="118" font-size="12.5" font-weight="600" fill="#1d6fb8" text-anchor="middle">跑一次</text>
+<text x="57" y="140" font-size="12.5" font-weight="600" fill="#1d6fb8" text-anchor="middle">/code-review</text>
+<rect x="5" y="202" width="104" height="108" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="57" y="248" font-size="12.5" fill="#2d3142" text-anchor="middle">記下它</text>
+<text x="57" y="270" font-size="12.5" fill="#2d3142" text-anchor="middle">錯與漏</text>
+<rect x="118" y="78" width="104" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="170" y="112" font-size="12.5" fill="#2d3142" text-anchor="middle">信任的</text>
+<text x="170" y="134" font-size="12.5" fill="#2d3142" text-anchor="middle">儲存庫試</text>
+<text x="170" y="156" font-size="12.5" fill="#2d3142" text-anchor="middle">/ship</text>
+<rect x="118" y="202" width="104" height="108" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="170" y="244" font-size="12.5" fill="#2d3142" text-anchor="middle">另開終端機</text>
+<text x="170" y="266" font-size="12.5" fill="#2d3142" text-anchor="middle">試 /steward</text>
+<rect x="231" y="78" width="104" height="112" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="283" y="122" font-size="12.5" fill="#2d3142" text-anchor="middle">寫下最常</text>
+<text x="283" y="144" font-size="12.5" fill="#2d3142" text-anchor="middle">重複的規則</text>
+<rect x="231" y="202" width="104" height="108" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1.2"/>
+<text x="283" y="244" font-size="12.5" fill="#2d3142" text-anchor="middle">自己提交</text>
+<text x="283" y="266" font-size="12.5" fill="#2d3142" text-anchor="middle">分享給團隊</text>
+</svg></div>
+<figcaption>看板圖（kanban）：依原文〈這週可以試的事〉整理成三欄，各欄是一個時間點要完成的事，欄與欄之間沒有先後箭頭。藍色標出今天就能做的第一步。</figcaption>
+</figure>
+<ol>
+<li><strong>今天 10 分鐘：在目前的分支上跑一次 <code>/code-review</code>。</strong>跑完後填這張兩欄紀錄：<br>□ 它抓到、而且確實是錯的：＿＿<br>□ 它說錯的（誤報）：＿＿<br>□ 它漏掉、後來才被人或測試發現的：＿＿<br>驗收：三欄至少有一欄寫得出具體項目，並能說出它在哪一類問題上比較可靠。</li>
+<li><strong>下一個合併請求（PR）：在你信任所有能合併的人的儲存庫試 <code>/ship</code>，並待在旁邊。</strong>執行前先跑 <code>git status</code>，確認它即將提交的檔案是你要的。另外用另一個終端機和另一份 git 簽出（checkout），在一個既有的合併請求（PR）上試 <code>/steward</code>；優先挑檢查亮紅燈、或卡在衝突裡的。<br>驗收：你能列出持續關注替你處理了哪些事、把哪些決定交回給你，以及用量是否在預期之內。</li>
+<li><strong>星期五之前：把你重複最多次的那條規則寫成一個小合併請求（PR）。</strong>先確認這件事至少在 2 個合併請求（PR）上出現過，再依上圖寫進 <code>CLAUDE.md</code>、<code>REVIEW.md</code> 或一個技能。提交要自己做，因為 <code>/ship</code> 不會提交規則檔。把這個合併請求（PR）和觀察模式的範例政策分享給團隊。<br>驗收：規則檔的合併請求（PR）已由你自己提交並交給人審查，團隊也收到了觀察模式的範例政策。</li>
+</ol>
+<p class="tn">譯者提醒：PR Steward 與 Claude Approvals 在原文發表時仍是測試版（beta），功能、計費方式與限制可能隨版本改變，實際使用前請以官方說明文件為準。</p>
 
 </section>
 <footer>原文：Addy Osmani〈A practical guide to shipping with Claude Code〉。繁體中文翻譯，僅供個人閱讀。</footer>

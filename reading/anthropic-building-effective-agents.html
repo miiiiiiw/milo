@@ -389,142 +389,242 @@ figcaption{font-size:12px;line-height:18px}
 </section>
 <section class="panel tk" id="panel-takeaways" role="tabpanel">
 <p class="note">以下為譯者整理，非原文內容。</p>
+
 <h2>這篇在說什麼</h2>
-<p class="lead">Anthropic 兩位作者 Erik S. 與 Barry Zhang 根據與數十個團隊合作的經驗，說明怎麼打造有效的 AI 代理：最成功的做法不是複雜的框架（framework），而是簡單、可組合的模式。</p>
-<p>文章先區分「工作流程（workflow）」與「AI 代理」，再依序介紹從增強型 LLM（augmented LLM）、五種工作流程（workflow）模式，到自主 AI 代理的做法，最後提出三項原則，以及客戶支援、程式開發兩個實際應用，和為工具做提示詞工程（prompt engineering）的建議。</p>
+<p class="lead">Anthropic 的 Erik S. 與 Barry Zhang 根據過去一年與各行各業數十個團隊合作、以及自己打造 AI 代理的經驗指出：最成功的實作並不是使用複雜的框架（framework）或專門的函式庫，而是用簡單、可組合（composable）的模式來打造。</p>
+<p>文章先區分工作流程（workflow）與 AI 代理，再從基本單元增強型 LLM（augmented LLM）出發，介紹五種工作流程（workflow）模式與自主 AI 代理，最後提出三項核心原則，並在兩個附錄談客戶支援、程式開發 AI 代理兩個實際應用，以及怎麼為工具做提示詞工程（prompt engineering）。</p>
+
 <h2>為什麼值得學</h2>
-<p>就算你不寫程式，也能從這篇學到一個很實用的判斷方式：遇到事情時，先用最簡單的做法，確實不夠用，才一步步加上複雜度。原文也提醒，AI 代理通常要用更高的成本，換取更好的表現，還可能出現錯誤累積。讀的時候留意一點：原文開頭註明，文中描述的工具生態自 2024 年 12 月以來有許多已經改變，所以重點放在這些設計思路，而不是個別工具。</p>
-<h2>你可以帶走的重點</h2>
-<div class="pt"><h3>1. 從最簡單的做法開始，需要時才增加複雜度</h3>
-<p>原文建議，用 LLM 打造應用程式時，先找出盡可能簡單的解決方案；這可能意味著根本不要打造代理式系統（agentic systems），因為它們往往以延遲（latency）與成本，換取更好的任務表現。對許多應用來說，只要用檢索（retrieval）與脈絡內範例（in-context examples）來優化單一一次 LLM 呼叫，通常就已經足夠。框架（framework）能幫你快速上手，但會多加抽象層（abstraction），讓除錯（debug）更困難，所以原文建議一開始先直接使用 LLM API，並確實理解底層的程式碼。</p></div>
-<div class="pt"><h3>2. 工作流程走寫好的路，AI 代理自己決定路</h3>
-<p>Anthropic 把這兩者統稱為代理式系統（agentic systems），但做了架構上的區分：工作流程（workflow）是透過預先定義好的程式碼路徑，來編排 LLM 與工具；AI 代理則是由 LLM 動態主導自己的流程與工具使用。工作流程（workflow）適合定義明確、需要可預測性與一致性的任務；需要大規模彈性與由模型驅動的決策時，才輪到 AI 代理。</p>
+<p>很多人一想到 AI 代理，就先找一套功能最多的框架（framework）。這篇提供的是相反的判斷順序：先用最簡單的做法，只有在複雜度能明確改善成果時才加上去。它也把常被混用的「代理」拆成兩種架構，讓你分得出什麼時候該走寫好的流程，什麼時候才值得讓模型自己決定下一步。要注意的是，原文開頭註明，自 2024 年 12 月以來，文中描述的工具生態有許多已經改變；文中列出的框架（framework）與模型名稱可能已經不同，值得帶走的是這些設計判斷。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 成功不在於最精密，而在於適合</h3>
+<p>原文的總結說，在 LLM 領域，成功不在於打造最精密複雜的系統，而在於打造適合你需求的系統。代理式系統（agentic systems）往往以延遲（latency）與成本，換取更好的任務表現；對許多應用來說，只要用檢索（retrieval）與脈絡內範例（in-context examples）來優化單一一次 LLM 呼叫，通常就已經足夠。</p>
+<ul>
+<li><strong>傳統做法</strong>：要做 AI 代理，就先導入複雜的框架（framework），把系統做得越完整越好。</li>
+<li><strong>作者做法與代價</strong>：從簡單的提示詞（prompt）開始，用完整的評估來優化，比較簡單的解法不夠用時才加入多步驟系統。代價是要自己理解底層的程式碼，也要花時間做評估，才能知道複雜度是否真的改善了成果。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>2. 同樣叫「代理」，路徑可能是寫死的，也可能是模型自己決定的</h3>
+<p>Anthropic 把各種定義都歸類為代理式系統（agentic systems），但在架構上區分兩者：工作流程（workflow）是透過預先定義好的程式碼路徑，來編排 LLM 與工具；AI 代理則是由 LLM 動態主導自己的流程與工具使用。工作流程（workflow）為定義明確的任務提供可預測性與一致性；需要大規模的彈性與由模型驅動的決策時，AI 代理才是比較好的選擇。先分清楚是哪一種，才知道該把多少控制權交給模型。</p>
+</div>
+
+<div class="pt">
+<h3>3. 能處理複雜任務的 AI 代理，實作往往很直接</h3>
+<p>原文說，AI 代理能處理精密複雜的任務，但它們的實作往往很直接：通常只是 LLM 在迴圈（loop）中，根據環境的回饋來使用工具。所以關鍵不在把架構堆得更複雜，而在清楚而周全地設計工具組與它們的文件。作者在為 SWE-bench 打造 AI 代理時，花在優化工具上的時間比整體提示詞（prompt）還多。</p>
+<ul>
+<li><strong>傳統做法</strong>：把心力主要放在提示詞（prompt）與系統架構上。</li>
+<li><strong>作者做法與代價</strong>：把工具定義與規格當成和整體提示詞（prompt）一樣重要的提示詞工程（prompt engineering）對象。代價是要反覆測試模型怎麼用工具，並修改參數與描述。</li>
+</ul>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+<p>原文從增強型 LLM（augmented LLM）這個基本單元開始，逐步提高複雜度。增強型 LLM（augmented LLM）是加上檢索（retrieval）、工具與記憶的 LLM。原文強調這些基本單元不是硬性規定，可以依使用情境調整與組合。</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 292" role="img" aria-labelledby="d1-t d1-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d1-t">工作流程與 AI 代理的差別</title>
-<desc id="d1-d">左欄是工作流程：由預先定義好的程式碼路徑，依序經過輸入、LLM 呼叫 1、LLM 呼叫 2，再到輸出。右欄是 AI 代理：LLM 自己決定下一步並使用工具，從環境取得回饋，在迴圈中反覆進行，直到完成或遇到停止條件。</desc>
-<defs><marker id="d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="292" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="85" y="22" font-size="12" font-weight="600" text-anchor="middle">工作流程（workflow）</text>
-<text x="255" y="22" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">AI 代理（agent）</text>
-<text x="85" y="40" font-size="12" text-anchor="middle">程式碼決定路徑</text>
-<text x="255" y="40" font-size="12" text-anchor="middle">LLM 決定路徑</text>
-<rect x="10" y="54" width="150" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="74.2" font-size="12" text-anchor="middle">輸入</text>
-<rect x="10" y="100" width="150" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="120.2" font-size="12" text-anchor="middle">LLM 呼叫 1</text>
-<rect x="10" y="146" width="150" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="166.2" font-size="12" text-anchor="middle">LLM 呼叫 2</text>
-<rect x="10" y="192" width="150" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="212.2" font-size="12" text-anchor="middle">輸出</text>
-<polyline points="85,86 85,100" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<polyline points="85,132 85,146" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<polyline points="85,178 85,192" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="180" y="54" width="138" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="249.0" y="74.2" font-size="12" text-anchor="middle">任務（人類的指令）</text>
-<rect x="180" y="100" width="138" height="32" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="249.0" y="120.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">LLM 決定下一步</text>
-<rect x="180" y="146" width="138" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="249.0" y="166.2" font-size="12" text-anchor="middle">使用工具、取得回饋</text>
-<rect x="180" y="192" width="138" height="32" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="249.0" y="212.2" font-size="12" text-anchor="middle">完成或遇到停止條件</text>
-<polyline points="249,86 249,100" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<polyline points="249,132 249,146" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<polyline points="249,178 249,192" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d1-a)"/>
-<polyline points="318,162 330,162 330,116 318,116" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d1-a)"/>
-<text x="85" y="250" font-size="12" text-anchor="middle">透過預先定義的</text>
-<text x="85" y="266" font-size="12" text-anchor="middle">程式碼路徑來編排</text>
-<text x="255" y="250" font-size="12" text-anchor="middle">動態主導自己的流程</text>
-<text x="255" y="266" font-size="12" text-anchor="middle">與工具使用</text>
+<svg class="dg" viewBox="0 0 340 560" width="100%" role="img" aria-labelledby="tr-t tr-d" xmlns="http://www.w3.org/2000/svg">
+<title id="tr-t">代理式系統的分類樹</title>
+<desc id="tr-d">樹狀圖。根節點是代理式系統，分成工作流程與 AI 代理兩支。工作流程由預先定義的程式碼路徑決定，底下依序列出提示詞串接、路由、平行化、協調器—工作者、評估者—優化者五種模式。AI 代理由 LLM 動態主導流程，說明文字寫它是在迴圈中依環境回饋使用工具。</desc>
+<defs><marker id="tr-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="tr-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="560" fill="#f5f5f5"/>
+<g stroke="#4f5d75" stroke-width="1.2" fill="none">
+<line x1="170" y1="76" x2="170" y2="82"/>
+<line x1="88" y1="82" x2="252" y2="82"/>
+<line x1="88" y1="82" x2="88" y2="90"/>
+<line x1="252" y1="82" x2="252" y2="90"/>
+<line x1="88" y1="176" x2="88" y2="200"/>
+<line x1="30" y1="200" x2="88" y2="200"/>
+<line x1="30" y1="200" x2="30" y2="514"/>
+<line x1="30" y1="254" x2="52" y2="254"/>
+<line x1="30" y1="310" x2="52" y2="310"/>
+<line x1="30" y1="366" x2="52" y2="366"/>
+<line x1="30" y1="440" x2="52" y2="440"/>
+<line x1="30" y1="514" x2="52" y2="514"/>
 </g>
-</svg></div>
-<figcaption>工作流程（workflow）走的是寫好的路徑；AI 代理則由 LLM 在迴圈中自己決定下一步。（譯者整理的示意圖）</figcaption></figure></div>
-<div class="pt"><h3>3. 五種工作流程模式，各解決一種情況</h3>
-<p>原文從增強型 LLM（augmented LLM）這個基本單元出發——它是加上檢索（retrieval）、工具與記憶的 LLM，再介紹五種工作流程（workflow）：提示詞串接（prompt chaining）把任務拆成一連串步驟；路由（routing）先分類再交給專門的後續任務；平行化（parallelization）分為分段（sectioning）與投票（voting）；協調器—工作者（orchestrator-workers）由中央 LLM 動態拆解任務；評估者—優化者（evaluator-optimizer）一個產生、一個評估並回饋。原文強調這些模式不是硬性規定，可以依使用情境調整與組合，而且只有在複雜度能明確改善成果時才增加。</p>
+<rect x="90" y="8" width="160" height="68" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170.0" y="37.5" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">代理式系統</text>
+<text x="170.0" y="55.5" font-size="12" font-weight="400" fill="#1d6fb8" text-anchor="middle">agentic systems</text>
+<rect x="12" y="90" width="152" height="86" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="88.0" y="119.5" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">工作流程</text>
+<text x="88.0" y="137.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">預先定義的</text>
+<text x="88.0" y="155.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">程式碼路徑</text>
+<rect x="176" y="90" width="152" height="86" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="252.0" y="119.5" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">AI 代理</text>
+<text x="252.0" y="137.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">LLM 動態主導</text>
+<text x="252.0" y="155.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">迴圈中用工具</text>
+<rect x="52" y="230" width="276" height="48" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="190.0" y="258.5" font-size="12.5" font-weight="400" fill="#2d3142" text-anchor="middle">提示詞串接（prompt chaining）</text>
+<rect x="52" y="286" width="276" height="48" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="190.0" y="314.5" font-size="12.5" font-weight="400" fill="#2d3142" text-anchor="middle">路由（routing）</text>
+<rect x="52" y="342" width="276" height="48" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="190.0" y="370.5" font-size="12.5" font-weight="400" fill="#2d3142" text-anchor="middle">平行化（parallelization）</text>
+<rect x="52" y="406" width="276" height="68" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="190.0" y="435.5" font-size="12.5" font-weight="400" fill="#2d3142" text-anchor="middle">協調器—工作者</text>
+<text x="190.0" y="453.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">（orchestrator-workers）</text>
+<rect x="52" y="480" width="276" height="68" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="190.0" y="509.5" font-size="12.5" font-weight="400" fill="#2d3142" text-anchor="middle">評估者—優化者</text>
+<text x="190.0" y="527.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">（evaluator-optimizer）</text>
+</svg>
+</div>
+<figcaption>樹狀圖（tree）：依原文「什麼是 AI 代理？」與「基本單元、工作流程與 AI 代理」整理。代理式系統（agentic systems）分為工作流程（workflow）與 AI 代理；五種工作流程（workflow）模式列在工作流程（workflow）之下。</figcaption>
+</figure>
+
+<p>選擇做法時，可以依原文各節的「何時使用」整理成下面的決策規則：</p>
+<ol>
+<li><strong>先試單一一次 LLM 呼叫。</strong>用檢索（retrieval）與脈絡內範例（in-context examples）優化它；通常已經足夠，就不必打造代理式系統（agentic systems）。</li>
+<li><strong>任務能輕易且乾淨地拆成固定子任務：用提示詞串接（prompt chaining）。</strong>每一次 LLM 呼叫處理上一次的輸出，可在中間步驟加上程式化的檢查，也就是閘門（gate）。目標是以延遲（latency）換取更高的準確度。例如先產生行銷文案，再翻譯成另一種語言。</li>
+<li><strong>輸入有幾個明顯不同的類別，而且能準確分類：用路由（routing）。</strong>先分類，再導向專門的後續任務、提示詞（prompt）與工具。例如把簡單／常見的問題導向較小的模型，把困難／少見的問題導向能力更強的模型。</li>
+<li><strong>子任務可以平行處理，或需要多種觀點：用平行化（parallelization）。</strong>分段（sectioning）把任務拆成彼此獨立的子任務平行執行，例如由另一個模型實例負責護欄（guardrails）；投票（voting）把同一個任務執行多次，例如用幾個不同的提示詞（prompt）審查程式碼漏洞。</li>
+<li><strong>無法預測需要哪些子任務：用協調器—工作者（orchestrator-workers）。</strong>中央 LLM 動態拆解任務、委派給工作者（worker）LLM，再綜合結果。它和平行化（parallelization）結構相似，差別在子任務不是預先定義好的。</li>
+<li><strong>有明確的評估標準，而且反覆精修能帶來可衡量的價值：用評估者—優化者（evaluator-optimizer）。</strong>一次 LLM 呼叫產生回應，另一次在迴圈（loop）中提供評估與回饋。適合的兩個徵兆：人類說出回饋時，LLM 的回應確實能明顯改善；LLM 本身也能提供這樣的回饋。</li>
+<li><strong>步驟數難以預測，也無法把固定路徑寫死：才用 AI 代理。</strong>AI 代理適合開放式問題，但自主性意味著更高的成本與錯誤累積（compounding errors），要在沙箱（sandbox）環境中大量測試，並搭配適當的護欄（guardrails）。</li>
+</ol>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 280" role="img" aria-labelledby="d2-t d2-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d2-t">五種工作流程模式各適合什麼情況</title>
-<desc id="d2-d">五列：提示詞串接，適合能乾淨拆成固定子任務的任務；路由，適合輸入有明顯不同類別的情況；平行化，子任務同時進行或同一任務多跑幾次；協調器—工作者，適合事先無法預測子任務的任務；評估者—優化者，一次呼叫產生、另一次評估並回饋。</desc>
-<defs><marker id="d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="280" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="10" width="138" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="79.0" y="28.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">提示詞串接</text>
-<text x="79.0" y="44.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">prompt chaining</text>
-<polyline points="148,32 160,32" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d2-a)"/>
-<rect x="160" y="10" width="170" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="245.0" y="28.2" font-size="12" text-anchor="middle">任務能乾淨拆成固定子任務</text>
-<text x="245.0" y="44.2" font-size="12" text-anchor="middle">每次呼叫處理上一次的輸出</text>
-<rect x="10" y="64" width="138" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="79.0" y="82.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">路由</text>
-<text x="79.0" y="98.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">routing</text>
-<polyline points="148,86 160,86" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d2-a)"/>
-<rect x="160" y="64" width="170" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="245.0" y="82.2" font-size="12" text-anchor="middle">輸入分成明顯不同的類別</text>
-<text x="245.0" y="98.2" font-size="12" text-anchor="middle">各自導向專門的後續任務</text>
-<rect x="10" y="118" width="138" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="79.0" y="136.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">平行化</text>
-<text x="79.0" y="152.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">parallelization</text>
-<polyline points="148,140 160,140" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d2-a)"/>
-<rect x="160" y="118" width="170" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="245.0" y="136.2" font-size="12" text-anchor="middle">子任務同時進行（分段）</text>
-<text x="245.0" y="152.2" font-size="12" text-anchor="middle">或同一任務多跑幾次（投票）</text>
-<rect x="10" y="172" width="138" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="79.0" y="190.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">協調器—工作者</text>
-<text x="79.0" y="206.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">orchestrator-workers</text>
-<polyline points="148,194 160,194" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d2-a)"/>
-<rect x="160" y="172" width="170" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="245.0" y="190.2" font-size="12" text-anchor="middle">事先無法預測子任務</text>
-<text x="245.0" y="206.2" font-size="12" text-anchor="middle">由中央 LLM 動態拆解與委派</text>
-<rect x="10" y="226" width="138" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="79.0" y="244.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">評估者—優化者</text>
-<text x="79.0" y="260.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">evaluator-optimizer</text>
-<polyline points="148,248 160,248" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d2-a)"/>
-<rect x="160" y="226" width="170" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="245.0" y="244.2" font-size="12" text-anchor="middle">一次呼叫產生回應</text>
-<text x="245.0" y="260.2" font-size="12" text-anchor="middle">另一次在迴圈中評估與回饋</text>
+<svg class="dg" viewBox="0 0 340 470" width="100%" role="img" aria-labelledby="lp-t lp-d" xmlns="http://www.w3.org/2000/svg">
+<title id="lp-t">AI 代理的運作迴圈</title>
+<desc id="lp-d">循環圖。四個站點順時針排列：人類下達指令或討論、LLM 規劃並採取動作、環境回傳真實依據、評估進度並決定下一步。最後一站以虛線回到第一站形成迴圈。中央是任務進度，虛線表示每一步都把進度寫回中央。底部在完成或達到停止條件時離開迴圈。</desc>
+<defs><marker id="lp-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="lp-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="470" fill="#f5f5f5"/>
+<g stroke="#4f5d75" stroke-width="1.4" fill="none">
+<line x1="170" y1="112" x2="170" y2="150" stroke-dasharray="4 3"/>
+<line x1="170" y1="306" x2="170" y2="340" stroke-dasharray="4 3"/>
+<line x1="124" y1="228" x2="106" y2="228" stroke-dasharray="4 3"/>
+<line x1="216" y1="228" x2="234" y2="228" stroke-dasharray="4 3"/>
 </g>
-</svg></div>
-<figcaption>五種工作流程（workflow）模式各適合的情況。（譯者整理的示意圖）</figcaption></figure></div>
-<div class="pt"><h3>4. AI 代理就是 LLM 在迴圈中用工具，要設好停止條件與護欄</h3>
-<p>原文說，AI 代理的實作往往很直接：通常只是 LLM 在迴圈（loop）中，根據環境的回饋來使用工具。執行時要在每一步從環境取得真實依據（ground truth），並可以在檢查點（checkpoints）或遇到阻礙時暫停，等待人類回饋；也常會加入停止條件（stopping conditions），例如最大迭代次數。因為自主特性意味著更高的成本與錯誤累積（compounding errors），原文建議在沙箱（sandbox）環境中大量測試，並搭配適當的護欄（guardrails）。</p>
+<g stroke="#4f5d75" stroke-width="1.4" fill="none">
+<path d="M258,44 L300,44 L300,180" marker-end="url(#lp-a)"/>
+<path d="M300,276 L300,374 L258,374" marker-end="url(#lp-a)"/>
+<path d="M82,374 L40,374 L40,276" marker-end="url(#lp-a)"/>
+<path d="M40,180 L40,44 L82,44" stroke-dasharray="5 4" marker-end="url(#lp-a)"/>
+</g>
+<rect x="124" y="150" width="92" height="156" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170.0" y="214.5" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">任務進度</text>
+<text x="170.0" y="232.5" font-size="12" font-weight="400" fill="#1d6fb8" text-anchor="middle">每一步</text>
+<text x="170.0" y="250.5" font-size="12" font-weight="400" fill="#1d6fb8" text-anchor="middle">更新</text>
+<rect x="82" y="12" width="176" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170.0" y="39.5" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">人類下達指令</text>
+<text x="170.0" y="57.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">或互動討論</text>
+<rect x="234" y="180" width="98" height="96" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="283.0" y="214.5" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">LLM 規劃</text>
+<text x="283.0" y="232.5" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">並採取</text>
+<text x="283.0" y="250.5" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">動作</text>
+<rect x="82" y="340" width="176" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170.0" y="367.5" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">環境回傳</text>
+<text x="170.0" y="385.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">真實依據</text>
+<rect x="8" y="180" width="98" height="96" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="57.0" y="214.5" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">評估進度</text>
+<text x="57.0" y="232.5" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">決定</text>
+<text x="57.0" y="250.5" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">下一步</text>
+<line x1="170" y1="404" x2="170" y2="420" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#lp-a)"/>
+<rect x="70" y="418" width="200" height="50" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170.0" y="447.5" font-size="12.5" font-weight="400" fill="#2d3142" text-anchor="middle">完成或達停止條件</text>
+</svg>
+</div>
+<figcaption>循環圖（loop）：依原文「AI 代理」一節整理。AI 代理從人類的指令或互動討論開始，由 LLM 規劃並對環境採取動作，每一步從環境取得真實依據（ground truth）來評估進度，再決定下一步；虛線表示回到下一輪。中央的「任務進度」表示每一輪都依環境回饋更新對進度的判斷。完成或達到停止條件（stopping conditions）時離開迴圈（loop）。</figcaption>
+</figure>
+
+<p>如果決定打造 AI 代理，原文提出三項核心原則：</p>
+<ul>
+<li>讓你的 AI 代理在設計上保持<strong>簡潔</strong>（<strong>simplicity</strong>）。</li>
+<li>優先考慮<strong>透明度</strong>（<strong>transparency</strong>），明確顯示 AI 代理的規劃步驟。</li>
+<li>透過完整的工具<strong>文件與測試</strong>（<strong>documentation and testing</strong>），謹慎打造你的 AI 代理—電腦介面（agent-computer interface，ACI）。</li>
+</ul>
+<p>工具設計方面，附錄 2 建議：給模型足夠的令牌（token）去「思考」；讓格式貼近模型在網際網路上自然看過的樣子；避免格式上的負擔，例如精確計算數千行程式碼的行數，或對程式碼做字串跳脫（string-escaping）。寫工具定義時，可以把它想成在為初階開發者（junior developer）寫文件字串（docstring），並為工具做防呆（Poka-yoke）設計，讓人更難犯錯。</p>
+<p class="note">適用邊界／反例：這套順序的前提是你能衡量表現。原文說，成功的關鍵和任何 LLM 功能一樣，是衡量表現並反覆改進；沒有評估方式時，很難判斷增加的複雜度是否真的改善了成果。另外，AI 代理的自主性適合在受信任的環境中擴大任務規模；如果任務的步驟固定、需要可預測性，工作流程（workflow）會比較合適，不必為了「自主」而改用 AI 代理。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>原文的論證主要來自作者在 Anthropic 打造 AI 代理的經驗，以及與客戶合作時客戶分享的見解，屬於親身經驗與客戶案例，沒有附量化的比較數據。</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 248" role="img" aria-labelledby="d3-t d3-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d3-t">AI 代理的運作迴圈</title>
-<desc id="d3-d">人類與 LLM 之間以虛線雙向箭頭連接，表示在檢查點或遇到阻礙時可回到人類。LLM 對環境採取動作，環境回傳回饋，LLM 再依回饋行動，構成迴圈。LLM 下方的虛線箭頭通往停止。</desc>
-<defs><marker id="d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="248" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="70" width="70" height="56" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="45.0" y="102.2" font-size="12" text-anchor="middle">人類</text>
-<rect x="120" y="70" width="76" height="56" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="158.0" y="102.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">LLM</text>
-<rect x="250" y="70" width="80" height="56" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="290.0" y="102.2" font-size="12" text-anchor="middle">環境</text>
-<polyline points="80,98 120,98" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d3-a)" marker-start="url(#d3-a)"/>
-<text x="100" y="62" font-size="12" text-anchor="middle">檢查點</text>
-<polyline points="196,84 250,84" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<text x="223" y="76" font-size="12" text-anchor="middle">動作</text>
-<polyline points="250,112 196,112" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d3-a)"/>
-<text x="223" y="130" font-size="12" text-anchor="middle">回饋</text>
-<polyline points="158,126 158,166" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d3-a)"/>
-<rect x="108" y="166" width="100" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="158.0" y="187.2" font-size="12" text-anchor="middle">停止</text>
-<text x="158" y="222" font-size="12" text-anchor="middle">停止條件：例如最大迭代次數</text>
+<svg class="dg" viewBox="0 0 340 462" width="100%" role="img" aria-labelledby="st-t st-d" xmlns="http://www.w3.org/2000/svg">
+<title id="st-t">AI 代理執行過程的狀態</title>
+<desc id="st-d">狀態圖。開始後進入釐清任務，與人類來回釐清；任務明確後進入規劃並執行。執行中對環境採取動作，進入取得真實依據。尚未完成就沿右側虛線回到規劃並執行；遇到檢查點或阻礙，進入等待人類回饋，收到回饋後沿左側虛線回到規劃並執行；完成或達到停止條件則進入結束。</desc>
+<defs><marker id="st-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="st-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="462" fill="#f5f5f5"/>
+<g stroke="#4f5d75" stroke-width="1.4" fill="none">
+<line x1="170" y1="26" x2="170" y2="41" marker-end="url(#st-a)"/>
+<line x1="170" y1="111" x2="170" y2="143" marker-end="url(#st-a)"/>
+<line x1="170" y1="213" x2="170" y2="245" marker-end="url(#st-a)"/>
+<path d="M262,281 L312,281 L312,179 L264,179" stroke-dasharray="5 4" marker-end="url(#st-a)"/>
+<line x1="110" y1="315" x2="110" y2="353" marker-end="url(#st-a)"/>
+<line x1="236" y1="315" x2="236" y2="353" marker-end="url(#st-a)"/>
+<path d="M28,389 L16,389 L16,179 L76,179" stroke-dasharray="5 4" marker-end="url(#st-a)"/>
 </g>
-</svg></div>
-<figcaption>AI 代理的運作迴圈：採取動作、取得環境回饋，必要時回到人類，並設有停止條件。（譯者整理的示意圖）</figcaption></figure></div>
-<div class="pt"><h3>5. 工具介面要花和提示詞一樣多的心力</h3>
-<p>原文的三項核心原則是：設計簡潔（simplicity）、優先考慮透明度（transparency）、並透過完整的工具文件與測試，謹慎打造 AI 代理—電腦介面（agent-computer interface，ACI）。附錄給了幾個具體做法：站在模型的立場想想工具好不好懂；把參數名稱與描述寫得像給初階開發者（junior developer）的文件字串（docstring）；在 workbench 裡跑大量範例輸入、看模型犯什麼錯；對工具做防呆（Poka-yoke）設計。原文的實例是：在打造 SWE-bench 的 AI 代理時，他們花在優化工具上的時間比整體提示詞（prompt）還多；把工具改成一律要求絕對檔案路徑後，模型使用起來毫無失誤。</p></div>
+<circle cx="170" cy="18" r="7" fill="#2d3142"/>
+<rect x="78" y="43" width="184" height="68" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170.0" y="72.5" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">釐清任務</text>
+<text x="170.0" y="90.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">與人類來回討論</text>
+<text x="182" y="133" font-size="12" fill="#5a6580">任務明確</text>
+<rect x="78" y="145" width="184" height="68" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170.0" y="174.5" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">規劃並執行</text>
+<text x="170.0" y="192.5" font-size="12" font-weight="400" fill="#1d6fb8" text-anchor="middle">LLM 主導流程</text>
+<text x="182" y="235" font-size="12" fill="#5a6580">採取動作</text>
+<rect x="78" y="247" width="184" height="68" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170.0" y="276.5" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">取得真實依據</text>
+<text x="170.0" y="294.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">工具或程式執行結果</text>
+<text x="306" y="235" font-size="12" fill="#5a6580" text-anchor="end">尚未完成</text>
+<rect x="28" y="355" width="150" height="68" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="103.0" y="384.5" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">等待人類回饋</text>
+<text x="103.0" y="402.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">檢查點或阻礙</text>
+<rect x="186" y="355" width="142" height="68" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="257.0" y="384.5" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">結束</text>
+<text x="257.0" y="402.5" font-size="12" font-weight="400" fill="#5a6580" text-anchor="middle">完成或停止條件</text>
+<text x="26" y="446" font-size="12" fill="#5a6580">虛線：收到回饋或尚未完成時，回到規劃並執行</text>
+</svg>
+</div>
+<figcaption>狀態圖（state）：依原文「AI 代理」一節整理。AI 代理先與人類釐清任務，再自行規劃並執行；每一步從環境取得真實依據（ground truth）。虛線是回到「規劃並執行」的路徑：尚未完成時繼續下一輪，或在檢查點（checkpoints）、遇到阻礙時等待人類回饋後再繼續。完成或達到停止條件（stopping conditions）時結束。</figcaption>
+</figure>
+
+<ul>
+<li><strong>前提（親身經驗與客戶合作）：</strong>過去一年，作者與各行各業數十個團隊合作打造以 LLM 為基礎的 AI 代理，一再看到最成功的實作使用的是簡單、可組合（composable）的模式。</li>
+<li><strong>推論一：</strong>代理式系統（agentic systems）往往以延遲（latency）與成本換取更好的任務表現，所以應該先找出盡可能簡單的解決方案，只有在需要時才增加複雜度。</li>
+<li><strong>推論二：</strong>框架（framework）能簡化呼叫 LLM、定義與解析工具等底層任務，但也常多加幾層抽象（abstraction），遮住底層的提示詞（prompt）與回應，讓除錯（debug）更困難，並讓人在簡單設定就夠用時忍不住增加複雜度。因此建議一開始先直接使用 LLM API；對底層運作方式的錯誤假設，是客戶常見的出錯來源。</li>
+<li><strong>推論三（親身經驗）：</strong>AI 代理通常只是 LLM 在迴圈（loop）中依環境回饋使用工具，所以工具設計影響很大。在為 SWE-bench 打造 AI 代理時，模型在 AI 代理離開根目錄後，會在使用相對檔案路徑的工具上出錯；改成一律要求絕對檔案路徑後，模型使用起來毫無失誤。</li>
+<li><strong>案例（客戶應用與自家實作）：</strong>客戶支援與程式開發是兩個特別有前景的應用。兩者都需要對話與行動、有明確的成功標準、能形成回饋迴圈（feedback loops），並納入有意義的人為監督。有幾家公司只對成功解決的客服案件收費；作者自己的 AI 代理只憑合併請求（pull request）的描述，就能解決 SWE-bench Verified 中的真實 GitHub 議題，但要確保解法符合更廣泛的系統需求，人工審查仍然至關重要。</li>
+<li><strong>結論：</strong>打造適合你需求的系統。從簡單的提示詞（prompt）開始，只有在比較簡單的解法不夠用時，才加入多步驟的代理式系統（agentic systems）。</li>
+</ul>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>一再出現的情形是：最成功的實作並不是使用複雜的框架（framework）或專門的函式庫，而是用簡單、可組合（composable）的模式來打造。</p>
+<p class="orig">Consistently, the most successful implementations weren't using complex frameworks or specialized libraries. Instead, they were building with simple, composable patterns.</p>
+<p class="src">——開頭</p>
+<p class="src">適合引用在有人主張「要做 AI 代理就得先上大型框架」的時候。</p>
+</blockquote>
+<blockquote>
+<p>用 LLM 打造應用程式時，我們建議先找出盡可能簡單的解決方案，只有在需要時才增加複雜度。</p>
+<p class="orig">When building applications with LLMs, we recommend finding the simplest solution possible, and only increasing complexity when needed.</p>
+<p class="src">——何時該用 AI 代理（何時不該用）（When (and when not) to use agents）</p>
+</blockquote>
+<blockquote>
+<p>AI 代理能處理精密複雜的任務，但它們的實作往往很直接。它們通常只是 LLM 在迴圈（loop）中，根據環境的回饋來使用工具。</p>
+<p class="orig">Agents can handle sophisticated tasks, but their implementation is often straightforward. They are typically just LLMs using tools based on environmental feedback in a loop.</p>
+<p class="src">——AI 代理（Agents）</p>
+</blockquote>
+<blockquote>
+<p>在 LLM 領域，成功不在於打造最精密複雜的系統，而在於打造適合你需求的系統。</p>
+<p class="orig">Success in the LLM space isn't about building the most sophisticated system. It's about building the right system for your needs.</p>
+<p class="src">——總結（Summary）</p>
+<p class="src">適合引用在比較不同 AI 系統方案、需要回到需求本身的時候。</p>
+</blockquote>
+<blockquote>
+<p>工具定義與規格，應該得到和你整體提示詞（prompt）同樣多的提示詞工程（prompt engineering）關注。</p>
+<p class="orig">Tool definitions and specifications should be given just as much prompt engineering attention as your overall prompts.</p>
+<p class="src">——附錄 2：為你的工具做提示詞工程（Appendix 2: Prompt engineering your tools）</p>
+</blockquote>
+
 <h2>怎麼開始</h2>
 <ol>
-<li>先問自己：單一一次 LLM 呼叫，加上檢索（retrieval）與範例，是不是已經夠用？夠用就不必打造代理式系統（agentic systems）。</li>
-<li>需要更多時，先判斷任務是否能拆成固定的步驟：能的話，從五種工作流程（workflow）模式挑一種；步驟數無法預測，才考慮 AI 代理。</li>
-<li>用框架（framework）之前，先直接呼叫 LLM API 試試；真的用了，要理解底層的程式碼。</li>
-<li>做 AI 代理時，設好停止條件（stopping conditions），在沙箱（sandbox）環境裡大量測試，並加上護欄（guardrails）。</li>
-<li>把每個工具的名稱、參數與描述寫清楚，並在 workbench 裡實際試用，依模型犯的錯誤反覆調整。</li>
+<li><strong>今天 10 分鐘：替一個任務寫下「最簡單做法」。</strong>挑一個你正在考慮交給 LLM 的任務，先寫一句話描述它，再回答：只用一次 LLM 呼叫，加上查資料與幾個範例，能不能做到可以接受的程度？<br>可直接複製的起步提示詞（prompt）：「我想完成的任務是：＿＿。請先只用一次回覆完成它。如果做不到，請指出卡在哪一步，不要直接建議多步驟系統。」<br>驗收：你寫得出「夠用」或「不夠用」，不夠用時能指出具體卡在哪一步。</li>
+<li><strong>接著：用不夠用的那一步選模式。</strong>對照下面的檢查表，只勾一項最符合的：<br>□ 能拆成固定的先後步驟 → 提示詞串接（prompt chaining）<br>□ 輸入分成幾種明顯不同的類別 → 路由（routing）<br>□ 可以同時處理，或需要多個觀點 → 平行化（parallelization）<br>□ 事先不知道要拆成哪些子任務 → 協調器—工作者（orchestrator-workers）<br>□ 有明確標準，而且反覆修改會變好 → 評估者—優化者（evaluator-optimizer）<br>□ 步驟數無法預測，也寫不出固定路徑 → AI 代理<br>驗收：勾選的模式能對應到原文該節的「何時使用」，而且你說得出為什麼不用更簡單的做法。</li>
+<li><strong>這週：挑一個工具，站在模型的立場檢查一次。</strong>選一個你讓 AI 使用的工具或功能，逐項檢查：<br>□ 光看名稱、描述與參數，就知道什麼時候該用它嗎？<br>□ 描述裡有使用範例、邊界情況（edge cases）與輸入格式要求嗎？<br>□ 它和其他相似工具的界線寫清楚了嗎？<br>□ 參數設計有沒有讓模型比較難犯錯，例如原文把相對檔案路徑改成一律要求絕對檔案路徑？<br>然後用幾個實際輸入試一次，把模型用錯的地方記下來，只修改對應的描述或參數。<br>驗收：四項都檢查過，至少修正一處模型實際犯過的錯，並確認同樣的輸入不再出現同樣的錯誤。</li>
 </ol>
+<p class="eg">第 1、2 步依原文「何時該用 AI 代理（何時不該用）」與各模式的「何時使用」整理；第 3 步的檢查項目出自附錄 2。第 1 步的起步提示詞（prompt）是譯者依原文建議擬的範本。</p>
 
 </section>
 <footer>原文：Erik S.、Barry Zhang（Anthropic）〈Building effective agents〉。繁體中文翻譯，僅供個人閱讀。</footer>

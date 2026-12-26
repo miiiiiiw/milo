@@ -202,191 +202,232 @@ figcaption{font-size:12px;line-height:18px}
 </section>
 <section class="panel tk" id="panel-takeaways" role="tabpanel">
 <p class="note">以下為譯者整理，非原文內容。</p>
+
 <h2>這篇在說什麼</h2>
-<p class="lead">Feifan（<a href="https://x.com/tongfeifan">@tongfeifan</a>）主張：按軟體公司的職位，一口氣建出產品、架構、前端、後端、測試六七個 AI 代理並拉進群聊，是照搬人類為了彌補腦容量不足才發明的分工，對模型來說是負優化。他的團隊（17 人、14 位常駐專職 AI 代理）改成「一件交付由一個端到端會話幹到底」，只在獨立交付與獨立審查時才拆開。</p>
-<p>文章分四部分：為什麼人類要分工而 AI 不需要、帳怎麼算、什麼時候才該拆多個助理，以及兩個設計取捨（用共享的只追加紀錄取代交接摘要、在產品引導裡預設推薦端到端助理）。</p>
+<p class="lead">Feifan（<a href="https://x.com/tongfeifan">@tongfeifan</a>）認為，照軟體公司的職位一口氣建出產品、架構、前端、後端、測試六七個 AI 代理（Agent）再拉進群聊，是把人類為了彌補腦容量不足才有的分工原樣搬給模型，本質上是負優化。</p>
+<p>他的團隊有 17 人、帶著 14 位常駐專職 AI 代理，做法改成「一件交付由一個端到端會話幹到底」，只在獨立交付與獨立審查時才拆開助理，並用一位只分單、不下場的協調者居中調度。</p>
+
 <h2>為什麼值得學</h2>
-<p>只要你準備替自己的工作流「組一支 AI 代理團隊」，這篇是個很實用的煞車：它把「該不該拆」從感覺變成具體判準，也給了拆了之後怎麼避免空轉的限制。讀的時候留意兩點：文中的團隊統計全部來自作者自家的工作台 Mirasim，屬於自行回報的資料；學術與廠商的數字（3–10 倍令牌、39%–70%、64% 對 30%）也是作者轉引，並未附連結，要引用請回頭查原始出處。</p>
-<h2>你可以帶走的重點</h2>
-<div class="pt"><h3>1. 先問「這個分工是在補誰的缺」</h3>
-<p>人類分工的前提是單一腦袋裝不下全部知識，代價是溝通空轉、脈絡衰減、局部最優無人兜底。旗艦模型加原廠程式開發 AI 代理（Coding Agent）之後，單一會話已經能讀需求、改前後端、跑瀏覽器自我檢查，前提不成立，分工的損耗卻原封不動。作者的說法是：有時照搬分工也跑得出來，那只是模型太強、硬扛過了負優化的流程；換成單一端到端助理，大約三分之一的時間與令牌（token）就能交活。</p>
+<p>如果你正打算替工作「組一支 AI 代理團隊」，這篇能幫你先踩煞車：它說明分工為什麼會變成損耗，也給出什麼時候才值得拆、拆了之後怎麼防止助理互相推託的規則。就算你不寫程式，只要會把一件事交給好幾個 AI 接力，同樣用得上。</p>
+<p>讀的時候留意：團隊統計全部來自作者自家的工作台 Mirasim，屬於自行回報；Anthropic、Google 與《Worse Together》的數字是作者轉引，文中沒有附連結，引用前請回頭查原始出處。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 分工是在補誰的缺，先問這一句</h3>
+<p>人類分工的前提是一個人的腦袋裝不下全部知識與狀態，所以才把事情切碎。這個前提帶來三筆代價：溝通空轉、脈絡衰減，以及各管一段、局部最優卻無人兜底。旗艦模型配上原廠的程式開發 AI 代理（Coding Agent）之後，單一會話就能讀需求、改前後端、自己檢查，前提消失了，三筆代價卻原封不動。</p>
+<ul>
+<li><strong>傳統做法</strong>：按職位拆成五道工序，靠群聊交接。有時最後也跑得出來，容易被當成「分工立了功」。</li>
+<li><strong>作者做法與代價</strong>：一件能單獨驗收的交付，交給一個端到端會話做完。作者說，換成這樣大約三分之一的時間與令牌（token）就能交活。代價是不能把所有事都塞進一個萬能視窗，真正獨立的交付仍要分開。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>2. 跑得出來，不等於流程是對的</h3>
+<p>作者的解釋是：照搬分工有時也能交付，那是底層模型太強，硬扛著一套負優化的流程磨出結果。判斷一套多 AI 代理設計好不好，要看它比單一端到端做法多花了多少時間與令牌（token），而不是只看最後有沒有產出。</p>
+</div>
+
+<div class="pt">
+<h3>3. 能互相聊天，不一定比較會合作</h3>
+<p>直覺上，讓 AI 代理彼此討論應該更周全。作者轉引的結果卻相反：在不少情境下，「禁聊天、只看公共記錄」反而勝過「能群聊」，因為群聊會誘發還沒讀完就搶著動手，以及互相覆蓋。協作的關鍵在大家看到的是不是同一份完整紀錄，而不在能不能對話。</p>
+</div>
+
+<div class="pt">
+<h3>4. 拉開差距的不是角色架構圖</h3>
+<p>作者把過去幾百年的人類分工稱為「向有限腦容量妥協的歷史補丁」。他認為多 AI 代理架構真正的差別，在於餵進完整的原始脈絡、沉澱高手的驗收規範，以及守住不可逆操作由人拍板的底線。</p>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+<p>原則是：不按「工序步驟」橫切，只按「獨立交付」和「獨立審查」豎切。作者列出三種拆成多個助理、收益遠大於損耗的情況：</p>
+<ol>
+<li><strong>交付物獨立、規範與權限底座各異的專業領域</strong>：例如產研、資料分析、設計、中英文文案潤飾。它們之間沒有上下游接力，各自掛著專屬規範與長期經驗本，獨立交付最終結果。</li>
+<li><strong>執行與審查需要強制脈絡隔離的卡口</strong>：模型在同一個脈絡裡自我審查，容易說服自己放行。核心合併請求（PR）評審、高危 SQL 審核、安全掃描等節點，另設唯讀、獨立脈絡的審查助理；也可以在同一個話題裡找兩三個不同底座模型，背靠背各自審完再彙總。</li>
+<li><strong>星狀拓樸下唯一的純調度協調者</strong>：全空間只留一位只分單答疑、絕不下場寫程式碼的協調者。</li>
+</ol>
+<p>鐵律只有一條：一個事項是一件能單獨驗收的交付，不是其中的一步。每拆碎一件，就要新開會話重讀資料，越碎越慢、越貴。</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 316" role="img" aria-labelledby="d1-t d1-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d1-t">照搬分工與端到端：脈絡剩多少</title>
-<desc id="d1-d">上半部：產品、架構、後端、前端、測試五個方塊依序接力，下方五個長條表示原始脈絡逐跳衰減為 100%、78%、60%、45%、32%。下半部：單一端到端會話，從讀需求到提審合併請求都在同一個脈絡裡，原始脈絡維持 100%。</desc>
-<defs><marker id="d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="316" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="170" y="20" font-size="12" font-weight="600" text-anchor="middle">照搬人類編制：接力一次，脈絡少一截</text>
-<rect x="10" y="30" width="56" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="38.0" y="49.2" font-size="12" text-anchor="middle">產品</text>
-<polyline points="66,45 74,45" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="18" y="68" width="40" height="60" rx="3" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="38" y="142" font-size="11.5" text-anchor="middle">100%</text>
-<rect x="74" y="30" width="56" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="102.0" y="49.2" font-size="12" text-anchor="middle">架構</text>
-<polyline points="130,45 138,45" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="82" y="81" width="40" height="47" rx="3" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="102" y="142" font-size="11.5" text-anchor="middle">78%</text>
-<rect x="138" y="30" width="56" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="166.0" y="49.2" font-size="12" text-anchor="middle">後端</text>
-<polyline points="194,45 202,45" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="146" y="92" width="40" height="36" rx="3" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="166" y="142" font-size="11.5" text-anchor="middle">60%</text>
-<rect x="202" y="30" width="56" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="230.0" y="49.2" font-size="12" text-anchor="middle">前端</text>
-<polyline points="258,45 266,45" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="210" y="101" width="40" height="27" rx="3" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="230" y="142" font-size="11.5" text-anchor="middle">45%</text>
-<rect x="266" y="30" width="56" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="294.0" y="49.2" font-size="12" text-anchor="middle">測試</text>
-<rect x="274" y="109" width="40" height="19" rx="3" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="294" y="142" font-size="11.5" text-anchor="middle">32%</text>
-<text x="170" y="159" font-size="10.5" fill="#777" text-anchor="middle">長條＝各階段手上還剩多少原始脈絡</text>
-<line x1="10" y1="166" x2="330" y2="166" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5 4"/>
-<text x="170" y="186" font-size="12" font-weight="600" text-anchor="middle">AI 原生做法：同一個會話幹到底</text>
-<rect x="10" y="196" width="320" height="62" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170.0" y="223.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">讀需求與原始碼 → 改後端與前端</text>
-<text x="170.0" y="239.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">→ 起服務截圖驗證 → 提審 PR 等人拍板</text>
-<rect x="10" y="270" width="320" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="170.0" y="291.2" font-size="12" text-anchor="middle">原始脈絡 100%，零傳話對齊</text>
+<svg class="dg" viewBox="0 0 340 372" width="100%" role="img" aria-labelledby="a1-t a1-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="a1-t">星狀拓樸：純調度協調者與端到端助理</title>
+<desc id="a1-d">架構圖。上方團隊成員把需求交給中間的純調度協調者，協調者只分單答疑、絕不下場。協調者往下分派給四個助理：產研迭代、資料分析、設計與文案三個端到端助理，以及一個唯讀、獨立脈絡的獨立審查助理。藍色虛線表示人的追問與拍板直達幹活的會話。</desc>
+<defs><marker id="a1-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="a1-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="372" fill="#f5f5f5"/>
+<g fill="none" stroke="#4f5d75" stroke-width="1.3">
+<line x1="170" y1="62" x2="170" y2="82" marker-end="url(#a1-m)"/>
+<line x1="170" y1="152" x2="170" y2="166"/>
+<line x1="88" y1="166" x2="252" y2="166"/>
+<line x1="88" y1="166" x2="88" y2="188" marker-end="url(#a1-m)"/>
+<line x1="252" y1="166" x2="252" y2="188" marker-end="url(#a1-m)"/>
+<path d="M170,166 V290 H88 V310" marker-end="url(#a1-m)"/>
+<path d="M170,290 H252 V304" fill="none" stroke="#4f5d75" stroke-width="1.3" marker-end="url(#a1-m)"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>2. 群聊不等於協作：作者引用的三組數字</h3>
-<p>作者引用：多 AI 代理的令牌（token）開銷是單一 AI 代理的 3–10 倍（Anthropic 統計）；串行任務硬拆成多 AI 代理，表現下降 39%–70%（Google 實測 180 種配置）；《Worse Together》測了 77 個情境，單一協調者統籌拿到最優解的 64%，互發訊息協商只有 30%，連「禁聊天、只看公共記錄」（81%）都贏過「能群聊」（71%）。原因是群聊會誘發未讀就搶跑與互相覆蓋。</p>
+<path d="M64,36 H22 V214 H34" fill="none" stroke="#1d6fb8" stroke-width="1.2" stroke-dasharray="5 4" marker-end="url(#a1-b)"/>
+<g font-size="13" fill="#2d3142" text-anchor="middle">
+<text x="176" y="78" font-size="12" fill="#4f5d75" text-anchor="start">提需求</text>
+<rect x="64" y="12" width="212" height="50" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="43" font-weight="600">團隊成員</text>
+<rect x="60" y="84" width="220" height="68" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="113" font-weight="600" fill="#1d6fb8">純調度協調者</text>
+<text x="170" y="134" font-size="12.5">只分單答疑・絕不下場</text>
+<rect x="36" y="190" width="124" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="98" y="217" font-weight="600">產研迭代</text>
+<text x="98" y="237" font-size="12.5">端到端閉環</text>
+<rect x="180" y="190" width="124" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="242" y="217" font-weight="600">資料分析</text>
+<text x="242" y="237" font-size="12.5">端到端閉環</text>
+<rect x="36" y="312" width="124" height="52" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="98" y="343" font-weight="600">設計與文案</text>
+<rect x="180" y="306" width="124" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="242" y="333">獨立審查</text>
+<text x="242" y="353" font-size="12">唯讀・獨立脈絡</text>
+</g>
+<text x="43" y="112" font-size="12" fill="#1d6fb8" text-anchor="middle"><tspan x="43" dy="0">追</tspan><tspan x="43" dy="15">問</tspan><tspan x="43" dy="15">直</tspan><tspan x="43" dy="15">達</tspan></text>
+</svg>
+</div>
+<figcaption>架構圖（architecture）：依原文第三部分的星狀拓樸整理。中間的純調度協調者（藍色）只分單答疑；三個端到端助理各負責一件獨立交付，獨立審查助理則唯讀、與執行的脈絡隔離。左側藍色虛線是人的追問與拍板，直達幹活的會話，不必經協調者層層傳話。</figcaption>
+</figure>
+
+<p>協調者配三條硬限制：</p>
+<ul>
+<li>幹活的助理之間禁止互相 @、禁止用機器訊息互相喚醒。</li>
+<li>極少數需要跨專長補位時，直接把對方叫進同一個任務話題，讀現成的紀錄補完，不另開新單。</li>
+<li>已參與的助理禁止回環；同一話題轉交超過 3 次就直接熔斷，找人處理。</li>
+</ul>
+
+<p>跨領域接力時，作者用「共享、只追加的原始現場」取代交接摘要：不讓前一個助理寫總結傳給下一個，討論、程式碼和產出物都存成只追加的原始紀錄，接手的助理直接翻原件。</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 296" role="img" aria-labelledby="d2-t d2-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d2-t">《Worse Together》兩組數字</title>
-<desc id="d2-d">兩組長條圖。第一組：單一協調者統籌拿到最優解的 64%，群聊互發訊息協商只有 30%。第二組：禁聊天、只看公共記錄拿到 81%，能群聊的只有 71%。</desc>
-<defs><marker id="d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="296" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="10" y="18" font-size="12" font-weight="600" text-anchor="start">最優解達成率（77 個情境）</text>
-<text x="10" y="42" font-size="11.5" text-anchor="start">單一協調者統籌</text>
-<rect x="10" y="46" width="154" height="22" rx="3" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="169.6" y="62" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="start">64%</text>
-<text x="10" y="90" font-size="11.5" text-anchor="start">一群 AI 代理互發訊息協商</text>
-<rect x="10" y="94" width="72" height="22" rx="3" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="88.0" y="110" font-size="12" text-anchor="start">30%</text>
-<line x1="10" y1="140" x2="330" y2="140" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5 4"/>
-<text x="10" y="162" font-size="12" font-weight="600" text-anchor="start">能不能聊天？</text>
-<text x="10" y="186" font-size="11.5" text-anchor="start">禁聊天、只看公共記錄</text>
-<rect x="10" y="190" width="194" height="22" rx="3" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="210.4" y="206" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="start">81%</text>
-<text x="10" y="234" font-size="11.5" text-anchor="start">能群聊</text>
-<rect x="10" y="238" width="170" height="22" rx="3" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="186.4" y="254" font-size="12" text-anchor="start">71%</text>
-<text x="170" y="284" font-size="11" fill="#777" text-anchor="middle">群聊會誘發未讀搶跑與互相覆蓋</text>
+<svg class="dg" viewBox="0 0 340 470" width="100%" role="img" aria-labelledby="d3-t d3-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="d3-t">跨領域接力：交接摘要與共享原始紀錄</title>
+<desc id="d3-d">資料流圖，左右兩欄。左欄「交接摘要」：前一個助理往下寫出交接摘要，只剩二手轉述，再往下交給下一個助理。右欄「共享原始現場」：前一個助理把討論、程式碼與產出物存進只追加的原始紀錄，後一位助理往下直接翻原件。右欄以藍色標示，是作者的做法。</desc>
+<defs><marker id="d3-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="d3-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="470" fill="#f5f5f5"/>
+<line x1="170" y1="12" x2="170" y2="458" stroke="#e3e6ea" stroke-width="1"/>
+<g fill="none" stroke="#4f5d75" stroke-width="1.3">
+<line x1="85" y1="116" x2="85" y2="176" marker-end="url(#d3-m)"/>
+<line x1="85" y1="252" x2="85" y2="312" marker-end="url(#d3-m)"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>3. 豎切，不橫切：只有三種情況值得拆</h3>
-<p>不按「工序步驟」切，只按「獨立交付」和「獨立審查」切：（1）交付物獨立、規範與權限底座各異的專業領域，例如產研、資料分析、設計與文案；（2）執行與審查需要強制脈絡隔離的卡口，用唯讀、獨立脈絡的審查助理對抗「說服自己放行」；（3）星狀拓樸中唯一的純調度協調者。判準只有一句：一個事項是一件能單獨驗收的交付，不是其中一步，每拆碎一件就要新開會話重讀資料。</p>
+<g fill="none" stroke="#1d6fb8" stroke-width="1.5">
+<line x1="255" y1="116" x2="255" y2="176" marker-end="url(#d3-b)"/>
+<line x1="255" y1="252" x2="255" y2="312" marker-end="url(#d3-b)"/>
+</g>
+<g font-size="13" fill="#2d3142" text-anchor="middle">
+<text x="85" y="36" font-weight="600" fill="#4f5d75">交接摘要</text>
+<text x="255" y="36" font-weight="600" fill="#1d6fb8">共享原始現場</text>
+<rect x="14" y="52" width="142" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="85" y="91">前一個助理</text>
+<rect x="184" y="52" width="142" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="255" y="91">前一個助理</text>
+<rect x="14" y="180" width="142" height="72" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="85" y="209">交接摘要</text>
+<text x="85" y="229" font-size="12.5" fill="#4f5d75">只剩二手轉述</text>
+<rect x="184" y="180" width="142" height="72" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="255" y="209" fill="#1d6fb8" font-weight="600">只追加的</text>
+<text x="255" y="229" fill="#1d6fb8" font-weight="600">原始紀錄</text>
+<text x="120" y="152" font-size="12" fill="#4f5d75">寫總結</text>
+<text x="292" y="152" font-size="12" fill="#1d6fb8">存原件</text>
+<rect x="14" y="316" width="142" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="85" y="355">下一個助理</text>
+<rect x="184" y="316" width="142" height="64" rx="6" fill="#ffffff" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="255" y="355" fill="#1d6fb8" font-weight="600">後一位助理</text>
+<text x="85" y="414" font-size="12.5" fill="#4f5d75">讀到的是總結</text>
+<text x="255" y="414" font-size="12.5" fill="#1d6fb8">直接翻原件</text>
+</g>
+</svg>
+</div>
+<figcaption>資料流圖（data flow）：依原文第四部分整理。左欄是交接摘要的流向，下一位只拿到前一個助理寫的總結；右欄是作者的做法，原始現場只追加保存，後一位助理直接讀原件。</figcaption>
+</figure>
+
+<p>產品面也用同一個思路：新使用者想一次建六七個角色時，作者團隊不寫長篇文件說教，而是在建立助理的引導裡預設推薦一個從需求做到上線的端到端開發助理，最多再配一個獨立審查助理；使用者堅持要分角色，再把勾選權交還給他。</p>
+
+<p class="tn">〔譯者補充〕適用邊界：這套做法的前提，是單一模型加上工具已經能把一件交付從頭做到尾。如果任務本身超出單一脈絡能裝下的範圍，或各部分必須同時由不同權限的人處理，拆開仍然合理。反例是審查：作者自己就把獨立審查列為值得多花令牌（token）的例外，所以「一律不拆」並不是他的主張。另外，原文說的分工損耗針對的是 AI 代理之間的工序接力，不是在否定人類團隊的專業分工。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ol>
+<li><strong>前提</strong>：人類分工是因為個人的記憶、學習頻寬與注意力有限；分工同時帶來溝通空轉、脈絡衰減、無人兜底三筆代價。</li>
+<li><strong>推論</strong>：旗艦模型的單一會話已能做完全端工作，分工的收益歸零，損耗卻被放大。</li>
+<li><strong>結論</strong>：一件交付由一個端到端會話做完；只按獨立交付與獨立審查拆開，並限制助理之間互相轉交。</li>
+</ol>
+<div class="tbl-wrap"><table class="tbl">
+<tr><th>證據</th><th>內容</th><th>來源性質</th></tr>
+<tr><td>令牌（token）開銷</td><td>多 AI 代理是單一 AI 代理的 3–10 倍</td><td>外部研究：作者轉引 Anthropic 統計</td></tr>
+<tr><td>串行任務</td><td>180 種配置中，硬拆成多 AI 代理，表現下降 39%–70%</td><td>外部研究：作者轉引 Google 實測</td></tr>
+<tr><td>《Worse Together》</td><td>77 個情境：單一協調者統籌拿到最優解的 64%，互發訊息協商只有 30%；「能群聊」71% 不如「禁聊天、只看公共記錄」81%</td><td>外部研究：作者轉引論文</td></tr>
+<tr><td>團隊規模</td><td>17 人帶 14 位常駐專職 AI 代理；19 天派發 1,769 項任務；半年 5,803 次正式環境提交裡，署名由 AI 共同撰寫的超過 58.9%</td><td>親身經驗：作者團隊自行回報</td></tr>
+<tr><td>收斂後的一週多</td><td>658 件任務中超過 85% 由單一助理獨立閉環；跨助理轉交 12 件（1.8%）</td><td>親身經驗：作者團隊自行回報</td></tr>
+<tr><td>脈絡遺失抽查</td><td>兩週內 59 次跨會話呼叫，遺失脈絡的 4 次都出在跨會話傳參被截斷</td><td>親身經驗：作者團隊自行回報</td></tr>
+</table></div>
+
+<p>規則的來源是一次真實事故：同事請研發助理把改動分兩批推進，它看到另外兩個同掛「產研迭代」職責的助理，就把兩批活轉派出去；其中一個碰上帳號異常連掛三次，活一直懸著，直到同事叫停。當天團隊就把規則寫死：接手的活必須自己幹到底，同職責或職責重疊的助理嚴禁互轉。</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 282" role="img" aria-labelledby="d3-t d3-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d3-t">只按獨立交付與獨立審查豎切</title>
-<desc id="d3-d">上方是純調度協調者，只分單答疑、不下場。往下分出四個助理：產研迭代、資料分析、設計與文案，三者各自端到端閉環；第四個是獨立審查助理，唯讀、獨立脈絡。最下方虛線方塊：不按工序橫切。</desc>
-<defs><marker id="d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="282" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="95" y="10" width="150" height="40" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170.0" y="26.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">純調度協調者</text>
-<text x="170.0" y="42.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">只分單、不下場</text>
-<polyline points="170,50 170,68 55,68 55,84" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<rect x="10" y="84" width="90" height="50" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="55.0" y="105.0" font-size="11.5" text-anchor="middle">產研迭代</text>
-<text x="55.0" y="121.0" font-size="11.5" text-anchor="middle">端到端閉環</text>
-<polyline points="170,50 170,68 165,68 165,84" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<rect x="120" y="84" width="90" height="50" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="165.0" y="105.0" font-size="11.5" text-anchor="middle">資料分析</text>
-<text x="165.0" y="121.0" font-size="11.5" text-anchor="middle">端到端閉環</text>
-<polyline points="170,50 170,68 275,68 275,84" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d3-a)"/>
-<rect x="230" y="84" width="90" height="50" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="275.0" y="105.0" font-size="11.5" text-anchor="middle">設計與文案</text>
-<text x="275.0" y="121.0" font-size="11.5" text-anchor="middle">端到端閉環</text>
-<polyline points="245,30 336,30 336,179 280,179" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d3-a)"/>
-<rect x="40" y="150" width="240" height="58" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="160.0" y="167.0" font-size="11.5" text-anchor="middle">獨立審查助理</text>
-<text x="160.0" y="183.0" font-size="11.5" text-anchor="middle">唯讀・獨立脈絡</text>
-<text x="160.0" y="199.0" font-size="11.5" text-anchor="middle">背靠背審核心 PR 與高危 SQL</text>
-<rect x="10" y="226" width="320" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="170.0" y="244.0" font-size="11.5" text-anchor="middle">切分原則：一件事項 ＝ 一件能單獨驗收的交付</text>
-<text x="170.0" y="260.0" font-size="11.5" text-anchor="middle">不拆「步驟」，只拆「交付」與「審查」</text>
+<svg class="dg" viewBox="0 0 340 330" width="100%" role="img" aria-labelledby="s1-t s1-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
+<title id="s1-t">同職責轉交事故的訊息順序</title>
+<desc id="s1-d">循序圖。三個角色：同事、研發助理、同行助理。同事請研發助理分兩批推進；研發助理沒有自己動手，把兩批活轉派給同行；其中一個同行連掛三次，活一直懸著；同事叫停，要研發助理直接開工，不要給別的助理；當天寫死規則：同職責或職責重疊的助理嚴禁互轉。</desc>
+<defs><marker id="s1-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="s1-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="330" fill="#f5f5f5"/>
+<g stroke="#4f5d75" stroke-width="1" stroke-dasharray="3 4">
+<line x1="56" y1="58" x2="56" y2="262"/>
+<line x1="170" y1="58" x2="170" y2="262"/>
+<line x1="284" y1="58" x2="284" y2="262"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>4. 給協調者三條硬限制，並設熔斷</h3>
-<p>作者團隊的做法：幹活的助理之間禁止互相 @、禁止機器訊息互相喚醒；跨專長補位時，直接把對方叫進同一個任務話題讀現成紀錄，不另開新單；同職責或職責重疊的助理嚴禁互轉，已參與的助理不能二進，同一話題轉交超過 3 次就熔斷找人。這條規則來自一次真實事故：研發助理把兩批活轉派給「同行」，其中一個連掛三次、活懸著沒人動。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 284" role="img" aria-labelledby="d4-t d4-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d4-t">轉交次數熔斷</title>
-<desc id="d4-d">由左到右三個方塊表示同一話題內的第 1、2、3 次轉交，第三次之後的虛線箭頭接到「熔斷，找人處理」。上方一行規則：同職責嚴禁互轉、已參與的助理不二進。</desc>
-<defs><marker id="d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="284" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="20" width="320" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="170.0" y="41.0" font-size="11.5" text-anchor="middle">規則：同職責嚴禁互轉；已參與的助理不回環</text>
-<rect x="10" y="86" width="96" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="58.0" y="110.2" font-size="12" text-anchor="middle">轉交 1</text>
-<polyline points="106,106 122,106" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="122" y="86" width="96" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="110.2" font-size="12" text-anchor="middle">轉交 2</text>
-<polyline points="218,106 234,106" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="234" y="86" width="96" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="282.0" y="110.2" font-size="12" text-anchor="middle">轉交 3</text>
-<polyline points="274,126 274,164" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d4-a)"/>
-<rect x="10" y="164" width="320" height="44" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170.0" y="190.4" font-size="12.5" font-weight="600" fill="#1d6fb8" text-anchor="middle">超過 3 次：直接熔斷，找人</text>
-<rect x="10" y="226" width="320" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="245.0" font-size="11.5" text-anchor="middle">跨專長補位：叫進同一個任務話題</text>
-<text x="170.0" y="261.0" font-size="11.5" text-anchor="middle">讀現成紀錄補完，不另開新單</text>
+<g fill="none" stroke="#4f5d75" stroke-width="1.3">
+<line x1="56" y1="92" x2="168" y2="92" marker-end="url(#s1-m)"/>
+<line x1="170" y1="136" x2="282" y2="136" marker-end="url(#s1-m)"/>
+<line x1="284" y1="180" x2="172" y2="180" marker-end="url(#s1-m)"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>5. 用共享的原始紀錄取代交接摘要，並把好預設做進產品</h3>
-<p>跨領域接力時，不讓前一個助理寫總結傳給下一個，而是把討論、程式碼與產出物存成只追加的原始紀錄，後者直接翻原件。產品面也是同樣的思路：新使用者想一次建六七個角色時，不靠文件說教，而是在建立助理的引導裡預設推薦端到端開發助理（最多加一個獨立審查助理），使用者堅持再交還勾選權。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 272" role="img" aria-labelledby="d5-t d5-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d5-t">交接摘要與共享原始紀錄</title>
-<desc id="d5-d">左邊：助理 A 寫總結交給助理 B，只剩二手資訊。右邊：所有討論、程式碼與產出物存成只追加的原始紀錄，助理 A 與助理 B 都直接讀這份紀錄。</desc>
-<defs><marker id="d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="272" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="88" y="20" font-size="12" font-weight="600" text-anchor="middle">傳二手摘要</text>
-<rect x="28" y="32" width="120" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="88.0" y="53.2" font-size="12" text-anchor="middle">助理 A</text>
-<polyline points="88,66 88,96" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d5-a)"/>
-<text x="88" y="86" font-size="10.5" text-anchor="middle">寫總結</text>
-<rect x="28" y="98" width="120" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="88.0" y="119.2" font-size="12" text-anchor="middle">助理 B</text>
-<rect x="8" y="150" width="160" height="36" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="88.0" y="163.8" font-size="11" text-anchor="middle">只剩二手資訊</text>
-<text x="88.0" y="179.8" font-size="11" text-anchor="middle">細節在途中流失</text>
-<text x="252" y="20" font-size="12" font-weight="600" text-anchor="middle">共享原始紀錄</text>
-<rect x="192" y="32" width="128" height="40" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="256.0" y="47.9" font-size="11" font-weight="600" fill="#1d6fb8" text-anchor="middle">只追加的原始紀錄</text>
-<text x="256.0" y="63.9" font-size="11" font-weight="600" fill="#1d6fb8" text-anchor="middle">討論、程式碼、產出</text>
-<polyline points="256,72 256,96" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="226,96 286,96" fill="none" stroke="#4f5d75" stroke-width="1.4"/>
-<polyline points="226,96 226,112" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d5-a)"/>
-<polyline points="286,96 286,112" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d5-a)"/>
-<rect x="192" y="112" width="60" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="222.0" y="133.0" font-size="11.5" text-anchor="middle">助理 A</text>
-<rect x="262" y="112" width="60" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="292.0" y="133.0" font-size="11.5" text-anchor="middle">助理 B</text>
-<rect x="192" y="160" width="128" height="26" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="256.0" y="177.0" font-size="11.5" text-anchor="middle">直接翻原件</text>
-<rect x="10" y="208" width="320" height="52" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="170.0" y="230.0" font-size="11.5" text-anchor="middle">新使用者想一次建六七個角色？</text>
-<text x="170.0" y="246.0" font-size="11.5" text-anchor="middle">預設先推薦一個端到端助理（最多加一個獨立審查）</text>
+<line x1="56" y1="224" x2="168" y2="224" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#s1-b)"/>
+<g font-size="13" fill="#2d3142" text-anchor="middle">
+<rect x="8" y="12" width="96" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="56" y="41" font-weight="600">同事</text>
+<rect x="122" y="12" width="96" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="41" font-weight="600">研發助理</text>
+<rect x="236" y="12" width="96" height="46" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="284" y="41" font-weight="600">同行助理</text>
+<text x="113" y="84" font-size="12.5">分兩批推進</text>
+<text x="227" y="128" font-size="12.5">轉派兩批活</text>
+<text x="227" y="172" font-size="12.5">連掛三次・活懸著</text>
+<text x="113" y="216" font-size="12.5" fill="#1d6fb8">直接開工・別轉派</text>
+<rect x="16" y="270" width="308" height="48" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="300" font-size="12.5" fill="#1d6fb8" font-weight="600">當天寫死：同職責嚴禁互轉</text>
 </g>
-</svg></div></figure></div>
+</svg>
+</div>
+<figcaption>循序圖（sequence）：依原文第二部分「同職責轉交」的事故紀錄，按時間排出訊息順序。藍色箭頭是同事叫停；底部是當天寫死的規則。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>把人類的傳統分工原樣照搬給 AI，市面上大部分人的助理設計從根本上就是錯的，本質上是負優化。</p>
+<p class="src">——文章開頭</p>
+</blockquote>
+<blockquote>
+<p>說白了，那純粹是因為底層模型太強，硬扛著一套負優化的流程磨出了結果。換成單一個端到端的助理，花三分之一的時間和令牌（token）早就交活了。</p>
+<p class="src">——文章開頭</p>
+<p class="src">適合引用在有人拿「最後有做出來」證明多角色分工有效的時候。</p>
+</blockquote>
+<blockquote>
+<p>一個事項是一件能單獨驗收的交付，絕不是其中的一步</p>
+<p class="src">——三、前沿架構正在收斂：什麼時候才真該拆多個助理？</p>
+<p class="src">適合引用在討論一件工作該不該拆給多個 AI 代理的時候。</p>
+</blockquote>
+<blockquote>
+<p>過去幾百年的人類分工，是向有限腦容量妥協的歷史補丁。</p>
+<p class="src">——四、一點體會</p>
+</blockquote>
+<blockquote>
+<p>別用最前沿的模型，去搭一套天天開會、層層傳話的舊流程。</p>
+<p class="src">——四、一點體會</p>
+<p class="src">適合作為談 AI 工作流程設計的收尾句。</p>
+</blockquote>
+
 <h2>怎麼開始</h2>
 <ol>
-<li>下次想「建一支 AI 代理團隊」之前，先寫下每個角色之間的交接點：每多一個交接點，就多一次脈絡衰減與重讀成本。</li>
-<li>預設用一個端到端的 AI 代理處理一件完整的交付（讀需求、改程式、自我驗證、提交審查），做不好再考慮拆。</li>
-<li>真要拆時，只拆「獨立交付」（規範與權限不同的領域）和「獨立審查」（唯讀、獨立脈絡，不要讓寫程式的那個脈絡自我審查）。</li>
-<li>多個助理並存時，先立規則：助理之間不互相 @、不互轉同職責的活、同一話題轉交最多 3 次，超過就找人。</li>
-<li>需要接力時，保留完整的原始討論與產出紀錄讓下一位直接讀，不要依賴一份總結。</li>
-<li>引用文中的統計時，記得它們多是作者團隊自行回報或轉引的資料，建議自己用一週的任務紀錄算一次轉交率與重工率。</li>
+<li><strong>今天 10 分鐘：盤點最近一次交給 AI 的任務有幾個交接點。</strong>打開那次的對話或任務紀錄，列出參與的助理，以及每一次「把成果交給下一個助理」的地方。<br>照勾的檢查表：□ 這個交接點的前後，是同一件能單獨驗收的交付嗎？□ 接手的助理拿到的是原始紀錄，還是一份總結？□ 有沒有同職責的助理把活轉給另一個同職責的助理？<br>驗收：你有一張交接點清單，並標出至少一個「其實是同一件交付、卻被拆開」的地方；如果一個都沒有，就寫下「沒有」。</li>
+<li><strong>這週：挑一件完整的交付，交給一個端到端會話做完。</strong>可直接複製的起步說法：「這件事請你從頭做到可以驗收：先讀原始需求和相關資料，自己完成修改，自己檢查一遍，最後交給我確認。不要拆給其他助理，也不要把活轉出去。」<br>驗收：這件交付中途沒有轉交給其他助理，而且你驗收時看的是它的實際產出，不是它的自我總結。</li>
+<li><strong>有多個助理並存時：把三條硬限制寫進協調者的規則。</strong>可直接複製的規則：「助理之間不要互相 @，也不要用訊息互相喚醒。需要別的專長補位時，把對方叫進同一個任務話題，讓它讀現成的紀錄。已經參與的助理不要再接回同一件事；同一個話題轉交超過 3 次就停下來找我。」<br>驗收：規則已寫進協調者的設定或說明，而且下一次出現轉交時，你能從紀錄看出它有沒有被遵守。</li>
 </ol>
+<p class="eg">〔譯者補充〕起步說法與規則是譯者依原文第三、四部分的做法改寫，不是原文原句。</p>
 
 </section>
 <footer><footer><p>譯自 <a href="https://x.com/tongfeifan/status/2122887230046023763">@tongfeifan 的 X Article</a>〈为什么我觉得市面上大多数多 Agent 分工都是错的〉。繁體中文翻譯，僅供個人閱讀。</p></footer></footer>

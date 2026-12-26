@@ -296,201 +296,262 @@ figcaption{font-size:12px;line-height:18px}
 </section>
 <section class="panel tk" id="panel-takeaways" role="tabpanel">
 <p class="note">以下為譯者整理，非原文內容。</p>
+
 <h2>這篇在說什麼</h2>
-<p class="lead">Thariq（<a href="https://x.com/trq212">@trq212</a>）介紹 Claude Code 新推出的動態工作流程（dynamic workflows）：Claude 可以針對眼前的任務，當場寫出一套量身打造的工作環境（harness），派出多個各有獨立脈絡的 AI 代理分頭做事、互相檢查，再把結果彙整起來。</p>
-<p>文章依序講了：它怎麼運作、為什麼比單一長對話可靠、六種常見的組合模式、十種適合的使用情境，以及提示、令牌（token）預算和分享的訣竅。</p>
+<p class="lead">Thariq（<a href="https://x.com/trq212">@trq212</a>）與 Sid Bidasaria 介紹 Claude Code 新推出的動態工作流程（dynamic workflows）：Claude 可以針對眼前的任務，當場寫出一套量身打造的工作環境（harness），也就是一個會產生並協調多個子代理（subagents）的 JavaScript 檔案。</p>
+<p>文章先給範例提示詞（prompt），再說明它怎麼運作、為什麼能避開單一長對話的三種失敗、和靜態工作流程（static workflows）的差別，接著介紹六種常見模式、十種使用情境，以及何時不該用和建構時的訣竅。</p>
+
 <h2>為什麼值得學</h2>
-<p>即使你不寫程式，也能從中學到「把一件大事拆給多個互相檢查的 AI 代理」這種思路：原文的範例就包含排序 80 份履歷、替產品想名字、驗證部落格文章的每項主張。讀的時候留意兩點：原文沒有附效果數據，作者也明說「最佳實踐仍在發展中」，而且動態工作流程（dynamic workflows）通常會消耗更多令牌（token），要先想清楚值不值得。</p>
-<h2>你可以帶走的重點</h2>
-<div class="pt"><h3>1. 靜態流程是固定步驟，動態流程是為任務量身打造</h3>
-<p>靜態工作流程（static workflow）要能應付所有邊界情況（edge cases），所以通常比較通用。有了 Claude Opus 4.8 與動態工作流程（dynamic workflows），Claude 夠聰明，能為你的使用情境寫出客製的工作環境（harness）。原文的例子：問「要不要把結帳服務遷移到新供應商」，靜態做法只會得到一份泛泛的報告；動態做法會先讀自家帳務程式碼，再逐項對照新供應商文件、以自家交易量算價格，最後讓唱反調者提出最有力的反對理由，得到具體建議。</p>
+<p>它示範一種分工思路：與其讓一個 AI 從頭做到尾，不如把事情拆給多個各有獨立脈絡、彼此檢查的 AI 代理。原文的例子不限於寫程式，還包括替 80 份履歷排名、替 CLI 工具想名字、從投資人、客戶和競爭對手的角度拆解商業計畫；作者也說，工作流程（workflow）有時對非技術性的工作甚至更有用。要注意的是，作者明說最佳實踐（best practices）仍在發展中，而且動態工作流程（dynamic workflows）通常會消耗更多令牌（token）。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 流程不必事先寫死，可以為眼前這一件事現場寫</h3>
+<p>靜態工作流程（static workflows）必須能應付所有邊界情況（edge cases），所以通常比較通用。有了 Claude Opus 4.8 與動態工作流程（dynamic workflows），Claude 夠聰明，能為你的使用情境寫出量身打造的客製工作環境（harness）。</p>
+<ul>
+<li><strong>傳統做法</strong>：人事先用 Claude Agent SDK 或 <code>claude -p</code> 寫好固定流程，每個問題都走同一套步驟。原文圖中的例子是「要不要把結帳服務遷移到新供應商」，靜態做法轉成 5 次網路搜尋、抓取、驗證、摘要，得到一份泛泛的研究報告。</li>
+<li><strong>作者做法與代價</strong>：讓 Claude 依這個任務展開流程：先讀自家帳務程式碼，再對照新供應商文件、以自家交易量算價格，最後由唱反調者提出最有力的反對理由，得到具體建議。代價是通常會消耗更多令牌（token）。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>2. 長任務出錯，常常是因為全部擠在同一個脈絡裡</h3>
+<p>預設的 Claude Code 工作環境（harness）必須在同一個脈絡視窗（context window）裡同時規劃與執行。做得越久，越容易出現代理惰性（agentic laziness）、自我偏好偏誤（self-preferential bias）與目標漂移（goal drift）。解法不是叫它更專心，而是從結構上拆開：調度多個各自擁有獨立脈絡視窗（context window）、目標專一且彼此隔離的 Claude。</p>
+</div>
+
+<div class="pt">
+<h3>3. 做的人和檢查的人分開，判斷才比較可信</h3>
+<p>原文反覆讓另一個獨立的 AI 代理來檢查：對抗式驗證（adversarial verification）替每個被派出的 AI 代理，再派一個依評分規準（rubric）檢查的 AI 代理；規則檢查後再由懷疑論者（skeptic persona）複查，避免過多誤報（false positive）；排序時，原文說比較式判斷比絕對評分更可靠。根本原因調查也從互不重疊的證據各自產生假說，再讓每個假說面對驗證器（verifier）與反駁者（refuter）。</p>
+</div>
+
+<div class="pt">
+<h3>4. 能拆成很多 AI 代理，不代表應該這樣做</h3>
+<p>作者說工作流程（workflow）是新東西，不是每項任務都需要，最後可能會用掉多得多的令牌（token）。一般的寫程式任務，他建議先問自己：它真的需要更多運算資源（compute）嗎？例如大多數傳統的寫程式任務，並不需要一個由 5 位審查者組成的小組。</p>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+<p>原文說，只要請 Claude 做一個工作流程（workflow）就能開始；想確保 Claude Code 會建立工作流程（workflow），可以用觸發詞（trigger word）「ultracode」。建立心智模型（mental model）則能幫你判斷何時該用、怎麼用提示詞（prompt）引導 Claude。Claude 建立工作流程（workflow）時，可能使用並組合以下六種模式：</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 316" role="img" aria-labelledby="d1-t d1-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d1-t">靜態流程與動態流程的差別</title>
-<desc id="d1-d">頂端問題：要不要把結帳服務遷移到新供應商？左欄靜態：固定四步，轉成五次搜尋、抓取結果、驗證、摘要，得到一份泛泛的報告。右欄動態：先讀自家帳務程式碼，分兩路對照新供應商文件與以自家交易量算價格，再由唱反調者提出最有力的反對理由，得到具體建議。</desc>
-<defs><marker id="d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="316" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="10" width="320" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="31.4" font-size="12.5" font-weight="600" text-anchor="middle">要不要把結帳服務遷移到新供應商？</text>
-<polyline points="85,44 85,58" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<polyline points="255,44 255,58" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<text x="85" y="74" font-size="12" font-weight="600" text-anchor="middle">靜態：固定步驟</text>
-<text x="255" y="74" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">動態：量身打造</text>
-<rect x="10" y="84" width="150" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="103.2" font-size="12" text-anchor="middle">轉成 5 次搜尋</text>
-<polyline points="85,114 85,128" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="10" y="128" width="150" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="147.2" font-size="12" text-anchor="middle">抓取前幾名結果</text>
-<polyline points="85,158 85,172" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="10" y="172" width="150" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="191.2" font-size="12" text-anchor="middle">驗證</text>
-<polyline points="85,202 85,216" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="10" y="216" width="150" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="235.2" font-size="12" text-anchor="middle">摘要</text>
-<polyline points="85,244 85,268" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="10" y="268" width="150" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="85.0" y="289.2" font-size="12" text-anchor="middle">泛泛的研究報告</text>
-<rect x="180" y="84" width="150" height="30" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="255.0" y="103.2" font-size="12" text-anchor="middle">讀自家的帳務程式碼</text>
-<polyline points="255,114 255,128" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="180" y="128" width="150" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="255.0" y="147.2" font-size="12" text-anchor="middle">逐項對照新供應商文件</text>
-<polyline points="255,158 255,172" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="180" y="172" width="150" height="30" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="255.0" y="191.2" font-size="12" text-anchor="middle">以自家交易量算價格</text>
-<polyline points="255,202 255,216" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d1-a)"/>
-<rect x="180" y="216" width="150" height="44" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="255.0" y="234.2" font-size="12" text-anchor="middle">唱反調者：</text>
-<text x="255.0" y="250.2" font-size="12" text-anchor="middle">最有力的反對理由</text>
-<polyline points="255,260 255,268" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d1-a)"/>
-<rect x="180" y="268" width="150" height="34" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="255.0" y="289.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">具體的建議</text>
+<svg class="dg" viewBox="0 0 340 584" width="100%" role="img" aria-labelledby="tw-t tw-d" xmlns="http://www.w3.org/2000/svg">
+<title id="tw-t">六種工作流程模式的分類樹</title>
+<desc id="tw-d">樹狀圖。根節點是六種常見模式，可以組合使用。底下依譯者整理分成三類：分流與拆解，包含分類後行動、扇出再彙整；檢查與篩選，包含對抗式驗證、生成後篩選；競爭與重複，包含淘汰賽、迴圈直到完成。</desc>
+<rect x="0" y="0" width="340" height="584" fill="#f5f5f5"/>
+<g stroke="#4f5d75" stroke-width="1.2" fill="none">
+<line x1="170" y1="74" x2="170" y2="86"/>
+<line x1="18" y1="86" x2="170" y2="86"/>
+<line x1="18" y1="86" x2="18" y2="502"/>
+<line x1="18" y1="170" x2="32" y2="170"/>
+<line x1="144" y1="170" x2="148" y2="170"/>
+<line x1="148" y1="132" x2="148" y2="208"/>
+<line x1="148" y1="132" x2="156" y2="132"/>
+<line x1="148" y1="208" x2="156" y2="208"/>
+<line x1="18" y1="336" x2="32" y2="336"/>
+<line x1="144" y1="336" x2="148" y2="336"/>
+<line x1="148" y1="298" x2="148" y2="374"/>
+<line x1="148" y1="298" x2="156" y2="298"/>
+<line x1="148" y1="374" x2="156" y2="374"/>
+<line x1="18" y1="502" x2="32" y2="502"/>
+<line x1="144" y1="502" x2="148" y2="502"/>
+<line x1="148" y1="464" x2="148" y2="540"/>
+<line x1="148" y1="464" x2="156" y2="464"/>
+<line x1="148" y1="540" x2="156" y2="540"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>2. 為什麼要拆開：單一脈絡視窗會出現三種失敗</h3>
-<p>預設做法是在同一個脈絡視窗（context window）裡同時規劃與執行，Claude 做得越久，越容易出現三種狀況：代理惰性（agentic laziness，只做一部分就宣布完成）、自我偏好偏誤（self-preferential bias，偏愛自己的結果）、目標漂移（goal drift，經過多次壓縮（compaction）後離原本目標越來越遠）。建立工作流程（workflow）的作用，就是調度多個各自擁有獨立脈絡視窗（context window）、目標專一且彼此隔離的 Claude。</p>
+<rect x="70" y="10" width="200" height="64" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="38" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">六種常見模式</text>
+<text x="170" y="57" font-size="12" fill="#1d6fb8" text-anchor="middle">可以組合使用</text>
+<rect x="32" y="136" width="112" height="68" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="88" y="166" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">分流與拆解</text>
+<text x="88" y="186" font-size="12" fill="#5a6580" text-anchor="middle">〔譯者分類〕</text>
+<rect x="156" y="100" width="174" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="243" y="128" font-size="12.5" fill="#2d3142" text-anchor="middle">分類後行動</text>
+<text x="243" y="147" font-size="12" fill="#5a6580" text-anchor="middle">Classify-and-act</text>
+<rect x="156" y="176" width="174" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="243" y="204" font-size="12.5" fill="#2d3142" text-anchor="middle">扇出再彙整</text>
+<text x="243" y="223" font-size="12" fill="#5a6580" text-anchor="middle">Fan-out-and-synthesize</text>
+<rect x="32" y="302" width="112" height="68" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="88" y="332" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">檢查與篩選</text>
+<text x="88" y="352" font-size="12" fill="#5a6580" text-anchor="middle">〔譯者分類〕</text>
+<rect x="156" y="266" width="174" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="243" y="294" font-size="12.5" fill="#2d3142" text-anchor="middle">對抗式驗證</text>
+<text x="243" y="313" font-size="12" fill="#5a6580" text-anchor="middle">Adversarial verification</text>
+<rect x="156" y="342" width="174" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="243" y="370" font-size="12.5" fill="#2d3142" text-anchor="middle">生成後篩選</text>
+<text x="243" y="389" font-size="12" fill="#5a6580" text-anchor="middle">Generate-and-filter</text>
+<rect x="32" y="468" width="112" height="68" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="88" y="498" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">競爭與重複</text>
+<text x="88" y="518" font-size="12" fill="#5a6580" text-anchor="middle">〔譯者分類〕</text>
+<rect x="156" y="432" width="174" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="243" y="460" font-size="12.5" fill="#2d3142" text-anchor="middle">淘汰賽</text>
+<text x="243" y="479" font-size="12" fill="#5a6580" text-anchor="middle">Tournament</text>
+<rect x="156" y="508" width="174" height="64" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="243" y="536" font-size="12.5" fill="#2d3142" text-anchor="middle">迴圈直到完成</text>
+<text x="243" y="555" font-size="12" fill="#5a6580" text-anchor="middle">Loop until done</text>
+</svg>
+</div>
+<figcaption>樹狀圖（tree）：依原文「使用動態工作流程時的實用模式」整理六種模式。三個中間分類「分流與拆解」「檢查與篩選」「競爭與重複」是〔譯者補充〕的歸類，原文只是並列六種模式，並說明它們可以組合使用。</figcaption>
+</figure>
+
+<ul>
+<li><strong>分類後行動（Classify-and-act）</strong>：用分類器 AI 代理（classifier agent）判斷任務類型，再導向不同的 AI 代理或行為；也可以在最後用分類器決定輸出。</li>
+<li><strong>扇出再彙整（Fan-out-and-synthesize）</strong>：拆成許多小步驟，每步各跑一個 AI 代理，再彙整（synthesize）。適合小步驟很多，或每步都需要乾淨的脈絡視窗（context window）以免交叉污染的情況。彙整是一道屏障（barrier），會等所有扇出（fan-out）的 AI 代理完成，再合併它們的結構化輸出。</li>
+<li><strong>對抗式驗證（Adversarial verification）</strong>：每個被派出的 AI 代理，都另派一個獨立的 AI 代理，依評分規準（rubric）或標準以對抗式方式驗證它的輸出。</li>
+<li><strong>生成後篩選（Generate-and-filter）</strong>：產生一批點子，依評分規準（rubric）或驗證篩選、去除重複（dedupe），只回傳品質最高且經過測試的點子。</li>
+<li><strong>淘汰賽（Tournament）</strong>：不分工，而是讓 N 個 AI 代理用不同方法做同一件事，再由評審 AI 代理（judging agent）兩兩比較（pairwise），直到產生優勝者。</li>
+<li><strong>迴圈直到完成（Loop until done）</strong>：工作量未知時，持續派出 AI 代理，直到滿足停止條件，例如沒有新的發現，或日誌中不再有錯誤，而不是跑固定次數。</li>
+</ul>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 280" role="img" aria-labelledby="d2-t d2-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d2-t">單一脈絡視窗與多個獨立 Claude</title>
-<desc id="d2-d">左邊是同一個脈絡視窗，規劃與執行都擠在裡面，越久越容易出現代理惰性、自我偏好偏誤與目標漂移三種失敗。右邊是調度多個各自擁有獨立脈絡視窗、目標專一的 Claude。</desc>
-<defs><marker id="d2-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="280" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<text x="80" y="22" font-size="12" font-weight="600" text-anchor="middle">單一脈絡視窗</text>
-<text x="80" y="38" font-size="12" text-anchor="middle">（context window）</text>
-<rect x="10" y="50" width="140" height="190" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="80.0" y="149.4" font-size="12.5" text-anchor="middle"></text>
-<text x="80" y="72" font-size="12" text-anchor="middle">規劃＋執行都在這裡</text>
-<rect x="18" y="86" width="124" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="80.0" y="110.2" font-size="12" text-anchor="middle">只做一部分就收工</text>
-<rect x="18" y="136" width="124" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="80.0" y="160.2" font-size="12" text-anchor="middle">偏愛自己的結果</text>
-<rect x="18" y="186" width="124" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="80.0" y="210.2" font-size="12" text-anchor="middle">離原本目標越來越遠</text>
-<text x="80" y="264" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">越久越容易失靈</text>
-<text x="255" y="22" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">多個獨立的 Claude</text>
-<text x="255" y="38" font-size="12" text-anchor="middle">各有自己的脈絡視窗</text>
-<rect x="180" y="50" width="150" height="34" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="255.0" y="71.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">調度</text>
-<rect x="180" y="104" width="150" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="255.0" y="125.2" font-size="12" text-anchor="middle">目標專一、彼此隔離</text>
-<rect x="180" y="150" width="150" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="255.0" y="171.2" font-size="12" text-anchor="middle">目標專一、彼此隔離</text>
-<rect x="180" y="196" width="150" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="255.0" y="217.2" font-size="12" text-anchor="middle">目標專一、彼此隔離</text>
-<polyline points="255,84 255,104" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d2-a)"/>
-<text x="255" y="264" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">對抗上面三種失敗</text>
+<svg class="dg" viewBox="0 0 340 372" width="100%" role="img" aria-labelledby="st-t st-d" xmlns="http://www.w3.org/2000/svg">
+<title id="st-t">迴圈直到完成的狀態圖</title>
+<desc id="st-d">狀態圖。開始後進入派出一輪 AI 代理，一輪結束後進入檢查停止條件。若尚未滿足，例如仍有新發現或日誌仍有錯誤，沿右側虛線回到派出一輪 AI 代理；若已滿足，例如沒有新發現或日誌不再有錯誤，進入完成並結束。可搭配 /goal 設定硬性的完成要求。</desc>
+<defs><marker id="st-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="st-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="372" fill="#f5f5f5"/>
+<circle cx="150" cy="16" r="7" fill="#2d3142"/>
+<g stroke="#4f5d75" stroke-width="1.4" fill="none">
+<line x1="150" y1="24" x2="150" y2="42" marker-end="url(#st-a)"/>
+<line x1="150" y1="100" x2="150" y2="130" marker-end="url(#st-a)"/>
+<line x1="150" y1="214" x2="150" y2="262" marker-end="url(#st-a)"/>
+<path d="M244,172 L312,172 L312,72 L246,72" stroke-dasharray="5 4" marker-end="url(#st-a)"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>3. 六種常見模式，可以組合使用</h3>
-<p>分類後行動（Classify-and-act）、扇出再彙整（Fan-out-and-synthesize）、對抗式驗證（Adversarial verification）、生成後篩選（Generate-and-filter）、淘汰賽（Tournament）、迴圈直到完成（Loop until done）。理解這些模式，就能判斷何時該用，也能在提示詞（prompt）裡引導 Claude。你可以直接請 Claude 建一個，或用觸發詞（trigger word）「ultracode」確保它建立工作流程（workflow）。</p>
+<rect x="56" y="44" width="188" height="56" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="150" y="78" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">派出一輪 AI 代理</text>
+<text x="156" y="122" font-size="12" fill="#5a6580">一輪結束</text>
+<rect x="56" y="132" width="188" height="82" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="150" y="166" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">檢查停止條件</text>
+<text x="150" y="186" font-size="12" fill="#5a6580" text-anchor="middle">可搭配 /goal</text>
+<text x="256" y="118" font-size="12" fill="#5a6580" text-anchor="middle">未滿足</text>
+<text x="156" y="244" font-size="12" fill="#5a6580">已滿足</text>
+<rect x="56" y="264" width="188" height="56" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="150" y="298" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">完成，停止迴圈</text>
+<circle cx="150" cy="348" r="9" fill="none" stroke="#2d3142" stroke-width="1.4"/>
+<circle cx="150" cy="348" r="5" fill="#2d3142"/>
+<line x1="150" y1="320" x2="150" y2="337" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#st-a)"/>
+<text x="196" y="30" font-size="12" fill="#5a6580">開始</text>
+</svg>
+</div>
+<figcaption>狀態圖（state）：依原文「迴圈直到完成（Loop until done）」整理。每一輪派出 AI 代理後檢查停止條件；未滿足就沿虛線再派一輪，已滿足（例如沒有新的發現，或日誌中不再有錯誤）就停止。原文在訣竅一節提到，可重複的工作流程（workflow）可以搭配 <code>/goal</code> 設定硬性的完成要求。</figcaption>
+</figure>
+
+<p>原文十種使用情境，大致是把上面的模式套到具體工作上：</p>
+<div class="tbl-wrap"><table class="tbl">
+<tr><th>使用情境</th><th>原文的做法</th></tr>
+<tr><td>遷移與重構</td><td>拆成呼叫點（callsites）、失敗的測試、模組等步驟；每個修正在一個工作樹（worktree）中派一個子代理（subagent），再由另一個 AI 代理對抗式審查後合併。Bun 就是這樣從 Zig 改寫成 Rust 的。</td></tr>
+<tr><td>深度研究</td><td>Claude Code 內建的 <code>/deep-research</code>：扇出（fan-out）網路搜尋、擷取來源、對抗式驗證主張，彙整成附引用的報告。也能用於從 Slack 整理狀態報告，或探索程式碼庫。</td></tr>
+<tr><td>深度驗證</td><td>一個 AI 代理找出報告中所有事實主張，每項主張派一個子代理（subagent）詳細檢查，還可以再讓驗證 AI 代理檢查來源品質。</td></tr>
+<tr><td>排序</td><td>用淘汰賽（tournament）、兩兩比較（pairwise-comparison）的流水線（pipeline），或平行分桶排名（bucket-rank）後合併。每次比較都是獨立的 AI 代理，由確定性（deterministic）的迴圈掌握對戰表（bracket）。</td></tr>
+<tr><td>記憶與規則遵循</td><td>每條規則一個驗證器（verifier），再由懷疑論者複查。反方向也能從最近的工作階段（session）與程式碼審查意見挖掘反覆出現的修正，對抗式驗證後提煉回 CLAUDE.md。</td></tr>
+<tr><td>根本原因調查</td><td>從日誌、檔案、資料等互不重疊的證據各自產生假說，每個假說面對一組驗證器（verifier）與反駁者（refuter）。也適用於銷售下滑、資料流水線（pipeline）失敗或事後檢討（post-mortem）。</td></tr>
+<tr><td>大規模分類處理</td><td>替每個項目歸類、與已追蹤的項目去重（dedupe），再嘗試修正或轉交給人。可搭配隔離（quarantine），並用 <code>/loop</code> 持續執行。</td></tr>
+<tr><td>探索與品味</td><td>探索一堆解決方案，給審查 AI 代理一份評分規準（rubric）；審查 AI 代理認為達標時就完成，也可以依評分規準（rubric）用淘汰賽（tournament）挑選。</td></tr>
+<tr><td>評估</td><td>在工作樹（worktree）裡派出獨立的 AI 代理，再由比較用的 AI 代理依評分規準（rubric）評分，例如評估並改進一個 skill。</td></tr>
+<tr><td>模型與智慧路由</td><td>由針對任務調校的分類器 AI 代理（classifier agent）先做研究，再依預期複雜度路由（routing）到 Sonnet 或 Opus。</td></tr>
+</table></div>
+
+<p>分類（triage）裡的隔離（quarantine）：禁止讀取不可信公開內容的 AI 代理執行高權限的動作，那些動作改由負責依據資訊採取行動的 AI 代理來執行。</p>
+
+<p>建構時的訣竅：</p>
+<ul>
+<li><strong>提示詞撰寫（Prompting）</strong>：用上面的特定技巧詳細提示，效果最好。工作流程（workflow）不只適用於大型任務，也可以要求「快速工作流程（quick workflow）」，例如對某項假設做一次快速的對抗式審查。</li>
+<li><strong>搭配 <code>/goal</code> 與 <code>/loop</code></strong>：可重複的工作流程（workflow），例如分類（triage）、研究或驗證，搭配 <code>/loop</code> 以固定間隔執行，並搭配 <code>/goal</code> 設定硬性的完成要求。</li>
+<li><strong>令牌（token）用量預算</strong>：用「use 10k tokens」這類提示設定上限。</li>
+<li><strong>儲存與分享</strong>：在工作流程（workflow）選單按「s」儲存，放進 <code>~/.claude/workflows</code>，或透過 skill 發行。透過 skill 分享時，把 JavaScript 工作流程（workflow）檔案放進 skill 的資料夾，並在 SKILL.md 中引用；也可以提示 Claude 把 skill 裡的工作流程（workflow）當成範本，而不是必須逐字執行的腳本。</li>
+</ul>
+<p class="note">適用邊界／反例：這套做法適合複雜、需要多面向檢查或大量平行處理的任務。一般的寫程式任務先問是否真的需要更多運算資源（compute）；若只是想快速檢查一個假設，用「快速工作流程（quick workflow）」就夠，不必派出一整組審查者。另外，作者說最佳實踐（best practices）仍在發展中，上面的模式是起步的心智模型（mental model），不是定論。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>原文的論證來自作者最初使用工作流程（workflow）的經驗，屬於親身經驗；案例方面引用了 Bun 改寫與 Claude Code 內建的 <code>/deep-research</code>，屬於產品與產業案例。原文沒有附效果比較的量化數據。</p>
+
 <figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 272" role="img" aria-labelledby="d3-t d3-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d3-t">六種常見的工作流程模式</title>
-<desc id="d3-d">六個方塊：分類後行動（先分類再派工）、扇出再彙整（分頭做再合併）、對抗式驗證（另一個來挑錯）、生成後篩選（多想再篩）、淘汰賽（互相比拼）、迴圈直到完成（沒有新發現才停）。</desc>
-<defs><marker id="d3-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="272" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="10" width="154" height="72" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="87.0" y="42.2" font-size="12" text-anchor="middle">1 分類後行動</text>
-<text x="87.0" y="58.2" font-size="12" text-anchor="middle">先分類，再派工</text>
-<rect x="176" y="10" width="154" height="72" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="253.0" y="42.2" font-size="12" text-anchor="middle">2 扇出再彙整</text>
-<text x="253.0" y="58.2" font-size="12" text-anchor="middle">分頭做，再合併</text>
-<rect x="10" y="96" width="154" height="72" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="87.0" y="128.2" font-size="12" text-anchor="middle">3 對抗式驗證</text>
-<text x="87.0" y="144.2" font-size="12" text-anchor="middle">另一個來挑錯</text>
-<rect x="176" y="96" width="154" height="72" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="253.0" y="128.2" font-size="12" text-anchor="middle">4 生成後篩選</text>
-<text x="253.0" y="144.2" font-size="12" text-anchor="middle">多想一些，再篩選</text>
-<rect x="10" y="182" width="154" height="72" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="87.0" y="214.2" font-size="12" text-anchor="middle">5 淘汰賽</text>
-<text x="87.0" y="230.2" font-size="12" text-anchor="middle">各做一份，互相比拼</text>
-<rect x="176" y="182" width="154" height="72" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="253.0" y="214.2" font-size="12" text-anchor="middle">6 迴圈直到完成</text>
-<text x="253.0" y="230.2" font-size="12" text-anchor="middle">沒有新發現才停</text>
+<svg class="dg" viewBox="0 0 340 406" width="100%" role="img" aria-labelledby="dp-t dp-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dp-t">單一脈絡視窗的三種失敗，與工作流程的對策</title>
+<desc id="dp-d">依賴圖。頂端是同一個脈絡視窗裡規劃並執行，往下分成三種失敗：代理惰性、自我偏好偏誤、目標漂移。三者匯流到「長時間、平行或對抗任務容易失靈」。底部以藍色標示對策：建立工作流程，調度多個各自獨立脈絡視窗、目標專一的 Claude。</desc>
+<defs><marker id="dp-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker><marker id="dp-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#1d6fb8"/></marker></defs>
+<rect x="0" y="0" width="340" height="406" fill="#f5f5f5"/>
+<g stroke="#4f5d75" stroke-width="1.3" fill="none">
+<line x1="170" y1="76" x2="170" y2="88"/>
+<line x1="58" y1="88" x2="282" y2="88"/>
+<line x1="58" y1="88" x2="58" y2="102" marker-end="url(#dp-a)"/>
+<line x1="170" y1="88" x2="170" y2="102" marker-end="url(#dp-a)"/>
+<line x1="282" y1="88" x2="282" y2="102" marker-end="url(#dp-a)"/>
+<line x1="58" y1="182" x2="58" y2="196"/>
+<line x1="170" y1="182" x2="170" y2="196"/>
+<line x1="282" y1="182" x2="282" y2="196"/>
+<line x1="58" y1="196" x2="282" y2="196"/>
+<line x1="170" y1="196" x2="170" y2="210" marker-end="url(#dp-a)"/>
 </g>
-</svg></div></figure></div>
-<div class="pt"><h3>4. 適合的情境很多，連非技術工作也行</h3>
-<p>原文列出的情境：遷移與重構（每個修正一個子代理（subagent））、深度研究、深度驗證（每項主張一個子代理（subagent））、排序（1,000 筆以上用淘汰賽（tournament））、記憶與規則遵循（每條規則一個驗證器（verifier））、根本原因調查（多個互相競爭的假說）、分類（triage）、探索與品味（taste）、評估（evals）、模型與智慧路由（routing）。作者說工作流程（workflow）有時對非技術性的工作甚至更有用。</p>
-<p>其中分類（triage）有個值得記住的設計：隔離（quarantine）。讀取不可信內容的 AI 代理只能唯讀，不准做高權限的動作；真正動手的 AI 代理只看它們整理好的摘要。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 412" role="img" aria-labelledby="d4-t d4-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d4-t">隔離區與受信任區</title>
-<desc id="d4-d">待辦事項（不可信內容）先進隔離區：讀取者 AI 代理歸類並去重，只輸出結構化摘要；摘要再交給受信任區的執行者 AI 代理，判斷能修就嘗試修正並開 PR，不能就轉交給人；/loop 讓整個流程持續執行。</desc>
-<defs><marker id="d4-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="412" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="10" width="320" height="40" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="26.2" font-size="12" text-anchor="middle">待辦事項：客服工單、錯誤回報、使用者回饋</text>
-<text x="170.0" y="42.2" font-size="12" text-anchor="middle">（不可信的內容）</text>
-<polyline points="170,50 170,70" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="10" y="70" width="320" height="128" rx="6" fill="rgba(29,111,184,0.05)" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="5 4"/>
-<text x="170.0" y="138.4" font-size="12.5" text-anchor="middle"></text>
-<text x="20" y="90" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="start">隔離區（quarantine）：唯讀、無特權</text>
-<rect x="24" y="100" width="292" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="115.2" font-size="12" text-anchor="middle">讀取者 AI 代理（每項一個）</text>
-<text x="170.0" y="131.2" font-size="12" text-anchor="middle">讀取內容並歸類</text>
-<polyline points="170,138 170,148" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="24" y="148" width="292" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="163.2" font-size="12" text-anchor="middle">去重（dedupe）</text>
-<text x="170.0" y="179.2" font-size="12" text-anchor="middle">對照已在追蹤的項目</text>
-<polyline points="170,198 170,226" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<text x="180" y="216" font-size="12" text-anchor="start">只傳結構化摘要</text>
-<rect x="10" y="226" width="320" height="176" rx="6" fill="rgba(29,111,184,0.05)" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="318.4" font-size="12.5" text-anchor="middle"></text>
-<text x="20" y="246" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="start">受信任區：高權限工具在這裡</text>
-<rect x="24" y="256" width="292" height="38" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="271.2" font-size="12" text-anchor="middle">執行者 AI 代理</text>
-<text x="170.0" y="287.2" font-size="12" text-anchor="middle">只依摘要行動，不碰原始內容</text>
-<polyline points="170,294 170,310" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<rect x="110" y="310" width="120" height="30" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170.0" y="329.2" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="middle">能修嗎？</text>
-<polyline points="170,340 170,348 90,348 90,358" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<polyline points="170,340 170,348 250,348 250,358" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d4-a)"/>
-<text x="128" y="356" font-size="12" text-anchor="end">能</text>
-<text x="212" y="356" font-size="12" text-anchor="start">不能</text>
-<rect x="24" y="360" width="132" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="90.0" y="373.2" font-size="12" text-anchor="middle">嘗試修正</text>
-<text x="90.0" y="389.2" font-size="12" text-anchor="middle">（開 PR）</text>
-<rect x="184" y="360" width="132" height="34" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="250.0" y="381.2" font-size="12" text-anchor="middle">轉交給人</text>
-</g>
-</svg></div></figure></div>
-<div class="pt"><h3>5. 先想值不值得，再用預算和分享把它管起來</h3>
-<p>作者提醒：工作流程（workflow）是新東西，不是每項任務都需要，可能多用很多令牌（token）。一般的寫程式任務，先問自己「它真的需要更多運算資源（compute）嗎？」，例如大多數傳統任務並不需要一個由 5 位審查者組成的小組。需要的話，可以用「use 10k tokens」這類提示設定令牌（token）用量上限；可重複的流程搭配 <code>/loop</code>（定期執行）與 <code>/goal</code>（硬性的完成要求）；好用的工作流程（workflow）在選單按 s 儲存，放進 <code>~/.claude/workflows</code>，或放進 skill 資料夾分享。</p>
-<figure class="dgf"><div class="dg-wrap">
-<svg class="dg" viewBox="0 0 340 224" role="img" aria-labelledby="d5-t d5-d" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" xmlns="http://www.w3.org/2000/svg">
-<title id="d5-t">把工作流程檔放進 skill 資料夾分享</title>
-<desc id="d5-d">上方是 skill 資料夾 deep-verify，裡面有 SKILL.md、verify-claims.workflow.js 與 rubric.md，SKILL.md 引用 workflow 檔；下方說明：分享整個資料夾，裝了這個 skill 的人執行的就是同一個工作流程。</desc>
-<defs><marker id="d5-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#4f5d75"/></marker></defs>
-<rect x="0" y="0" width="340" height="224" fill="#f5f5f5"/>
-<g font-size="12.5" fill="#2d3142">
-<rect x="10" y="10" width="320" height="120" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
-<text x="170.0" y="74.4" font-size="12.5" text-anchor="middle"></text>
-<text x="24" y="34" font-size="12" font-weight="600" text-anchor="start">~/.claude/skills/deep-verify/</text>
-<text x="34" y="60" font-size="12" text-anchor="start">SKILL.md</text>
-<text x="34" y="84" font-size="12" font-weight="600" fill="#1d6fb8" text-anchor="start">verify-claims.workflow.js</text>
-<text x="34" y="108" font-size="12" text-anchor="start">rubric.md</text>
-<text x="262" y="72" font-size="12" text-anchor="middle">SKILL.md 引用</text>
-<text x="262" y="88" font-size="12" text-anchor="middle">workflow 檔</text>
-<polyline points="250,76 210,76 210,81 205,81" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#d5-a)"/>
-<polyline points="170,130 170,152" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#d5-a)"/>
-<rect x="10" y="152" width="320" height="58" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
-<text x="170.0" y="177.2" font-size="12" text-anchor="middle">分享整個資料夾</text>
-<text x="170.0" y="193.2" font-size="12" text-anchor="middle">裝了這個 skill 的人，執行的是同一個工作流程</text>
-</g>
-</svg></div></figure></div>
+<line x1="170" y1="282" x2="170" y2="310" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#dp-b)"/>
+<rect x="40" y="10" width="260" height="66" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="38" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">同一個脈絡視窗</text>
+<text x="170" y="57" font-size="12" fill="#5a6580" text-anchor="middle">規劃與執行都在裡面</text>
+<rect x="8" y="104" width="100" height="78" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="58" y="137" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">代理惰性</text>
+<text x="58" y="157" font-size="12" fill="#5a6580" text-anchor="middle">半途停下</text>
+<rect x="120" y="104" width="100" height="78" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="132" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">自我偏好</text>
+<text x="170" y="150" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">偏誤</text>
+<text x="170" y="167" font-size="12" fill="#5a6580" text-anchor="middle">偏袒自己</text>
+<rect x="232" y="104" width="100" height="78" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="282" y="137" font-size="12.5" font-weight="600" fill="#2d3142" text-anchor="middle">目標漂移</text>
+<text x="282" y="157" font-size="12" fill="#5a6580" text-anchor="middle">越做越離題</text>
+<rect x="30" y="212" width="280" height="70" rx="6" fill="#ffffff" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="170" y="242" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">長時間、平行或對抗任務</text>
+<text x="170" y="261" font-size="13" font-weight="600" fill="#2d3142" text-anchor="middle">容易失靈</text>
+<rect x="30" y="312" width="280" height="82" rx="6" fill="rgba(29,111,184,0.09)" stroke="#1d6fb8" stroke-width="1.6"/>
+<text x="170" y="340" font-size="13" font-weight="600" fill="#1d6fb8" text-anchor="middle">對策：建立工作流程</text>
+<text x="170" y="359" font-size="12" fill="#1d6fb8" text-anchor="middle">多個 Claude，各自獨立脈絡</text>
+<text x="170" y="377" font-size="12" fill="#1d6fb8" text-anchor="middle">目標專一、彼此隔離</text>
+</svg>
+</div>
+<figcaption>依賴圖（dependency）：依原文「為什麼要用動態工作流程」整理。在同一個脈絡視窗（context window）裡規劃並執行，做得越久越容易出現三種失敗，匯流成「長時間執行、大規模平行，以及／或高度結構化的對抗式任務」有時會失靈。藍色方塊是原文提出的對策：用工作流程（workflow）調度多個各自擁有獨立脈絡視窗（context window）的 Claude。</figcaption>
+</figure>
+
+<ul>
+<li><strong>前提：</strong>預設的 Claude Code 工作環境（harness）是為寫程式打造的，對許多寫程式任務非常有效；但有些任務，例如 Research、安全性分析、agent teams 或 Code Review，過去必須另外打造客製的工作環境（harness）。</li>
+<li><strong>問題：</strong>在同一個脈絡視窗（context window）裡同時規劃與執行，遇到長時間執行、大規模平行，以及／或高度結構化的對抗式任務時，有時會失靈。三種失敗模式是：代理惰性（agentic laziness），例如安全審查 50 項只處理了 20 項就宣布完成；自我偏好偏誤（self-preferential bias），尤其在被要求對照評分規準（rubric）驗證自己的結果時；目標漂移（goal drift），尤其在壓縮（compaction）之後，邊界情況（edge cases）的需求或「不要做 X」這類限制可能在摘要中遺失。</li>
+<li><strong>推論：</strong>建立工作流程（workflow），調度多個各自擁有獨立脈絡視窗（context window）、目標專一且彼此隔離的 Claude，有助於對抗這些問題。工作流程（workflow）還能決定 AI 代理使用哪個模型、子代理（subagents）是否在各自的工作樹（worktree）中執行；被中斷後，恢復工作階段（session）就能從中斷處接續。</li>
+<li><strong>案例（產品與產業案例）：</strong>Bun 用工作流程（workflow）從 Zig 改寫成 Rust。排序方面，原文指出若在一個提示詞（prompt）裡排序 1000 多列資料，品質會下降，也塞不進脈絡（context），因此改用每次比較都獨立的 AI 代理。</li>
+<li><strong>限制（作者自述）：</strong>工作流程（workflow）不是每項任務都需要，可能用掉多得多的令牌（token）。</li>
+<li><strong>結論：</strong>把工作流程（workflow）用在複雜、值得多花運算資源（compute）的任務上，並創意地用它把 Claude Code 推到以前沒試過的地方；一般任務則先問是否真的需要。</li>
+</ul>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>話雖如此，最佳實踐（best practices）仍在發展中！動態工作流程（dynamic workflows）通常會消耗更多令牌（token），所以請仔細考慮何時、如何使用。</p>
+<p class="orig">That said, best practices are still developing! Dynamic workflows often use more tokens, so think carefully about when and how to use them.</p>
+<p class="src">——開頭</p>
+</blockquote>
+<blockquote>
+<p>但因為靜態工作流程（static workflows）必須能應付所有邊界情況（edge cases），它們通常比較通用。有了 Claude Opus 4.8 和動態工作流程（dynamic workflows），Claude 現在夠聰明，可以寫出為你的使用情境量身打造的客製工作環境（harness）。</p>
+<p class="orig">But because static workflows need to work for all edge cases, they are usually more generic. With Claude Opus 4.8 and dynamic workflows, Claude is now intelligent enough to write a custom harness tailor-made for your use case.</p>
+<p class="src">——動態與靜態工作流程（Dynamic vs static workflows）</p>
+</blockquote>
+<blockquote>
+<p>建立工作流程（workflow）有助於對抗這些問題，做法是調度多個各自擁有獨立脈絡視窗（context window）、目標專一且彼此隔離的 Claude。</p>
+<p class="orig">Creating a workflow helps combat these by orchestrating separate Claudes with their own context windows and focused, isolated goals.</p>
+<p class="src">——為什麼要用動態工作流程（Why dynamic workflows）</p>
+</blockquote>
+<blockquote>
+<p>我發現工作流程（workflow）有時對非技術性的工作甚至更有用。</p>
+<p class="orig">I’ve found that workflows are sometimes even more useful for non-technical work.</p>
+<p class="src">——使用情境（Use cases）</p>
+<p class="src">適合引用在有人以為這類 AI 工作流程只適合工程師的時候。</p>
+</blockquote>
+<blockquote>
+<p>對於一般的寫程式任務，試著問問自己：它真的需要更多運算資源（compute）嗎？例如，大多數傳統的寫程式任務並不需要一個由 5 位審查者組成的小組。</p>
+<p class="orig">For regular coding tasks, try and ask yourself does it really need more compute? For example, most traditional coding tasks do not need a panel of 5 reviewers.</p>
+<p class="src">——何時不該使用動態工作流程（When not to use dynamic workflows）</p>
+<p class="src">適合引用在討論要不要為一件小事動用多個 AI 代理的時候。</p>
+</blockquote>
+
 <h2>怎麼開始</h2>
 <ol>
-<li>挑一件你手上已有、需要「多面向檢查」的事，用一句話請 Claude「用一個工作流程（workflow）」去做；原文範例包括為 80 份履歷排名、替工具想名字、驗證部落格文章的每項主張。</li>
-<li>想確保它真的建立工作流程（workflow）時，在提示詞（prompt）裡加上觸發詞（trigger word）「ultracode」。</li>
-<li>先想好「怎樣算好」的標準：原文範例是請 Claude 用 AskUserQuestion 工具訪問你，來訂出評分規準（rubric）。</li>
-<li>先設令牌（token）用量上限（例如「use 10k tokens」）；小事也可以只要求一個「快速工作流程（quick workflow）」。</li>
-<li>會重複做的流程，搭配 <code>/loop</code> 定期執行，並用 <code>/goal</code> 設定完成條件。</li>
-<li>一般的寫程式任務，先問自己真的需要更多運算資源（compute）嗎；好用的工作流程（workflow）再按 s 儲存，並用 skill 分享給別人。</li>
+<li><strong>今天 10 分鐘：挑一件需要多面向檢查的事，請 Claude 用工作流程（workflow）做。</strong>從原文的範例裡挑一種你手上就有的，例如替一批履歷排名、替工具想名字，或驗證一篇文章草稿的每項技術主張。<br>可直接複製的起步提示詞（prompt）：「這裡有一個放了 80 份履歷的資料夾，用一個工作流程（workflow）依後端職缺幫它們排名，並再次檢查前十名。用 AskUserQuestion 工具訪問我，來訂出評分規準（rubric）。ultracode」<br>驗收：Claude 建立了工作流程（workflow），而且排名前，先用 AskUserQuestion 問過你評分標準。</li>
+<li><strong>接著：替這次執行加上成本與完成條件。</strong>在提示詞（prompt）裡加上令牌（token）預算；如果事情不大，改要求「快速工作流程（quick workflow）」。<br>可直接複製的句子：「use 10k tokens」。可重複的流程再加上：「搭配 /loop 以固定間隔執行，並用 /goal 設定完成條件：＿＿。」<br>驗收：你事先寫下了預算與完成條件，執行後能對照工作流程（workflow）選單上的令牌（token）數，確認沒有超出預算。</li>
+<li><strong>這週：把一次好用的執行留下來，並檢查下次還要不要用。</strong>在工作流程（workflow）選單按「s」儲存，放進 <code>~/.claude/workflows</code>；要分享給別人時，把 JavaScript 檔案放進 skill 資料夾，並在 SKILL.md 中引用。<br>下次遇到一般的寫程式任務時，用二元檢查：□ 這件事是否複雜到值得多花運算資源（compute）？□ 是否需要多個面向或多個 AI 代理互相檢查？兩項都是否，就用預設的 Claude Code。<br>驗收：至少儲存一個工作流程（workflow），並能再次叫出來使用；而且你能說出一個你決定不用工作流程（workflow）的任務，以及原因。</li>
 </ol>
+<p class="eg">起步提示詞（prompt）取自原文「範例提示詞」中的履歷範例，並加上原文提到的觸發詞（trigger word）「ultracode」；預算、儲存與分享的做法出自「建構動態工作流程的訣竅」。第 3 步的二元檢查是譯者依「何時不該使用動態工作流程」整理的。</p>
 
 </section>
 <footer><p>原文：Thariq〈A harness for every task: dynamic workflows in Claude Code〉。繁體中文翻譯，僅供個人閱讀。</p></footer>
