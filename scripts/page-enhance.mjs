@@ -261,3 +261,69 @@ export function inlineGaps(t) {
   NAMED_LIGHT.lastIndex = 0;
   return miss.size ? [`暗色模式可能未涵蓋的行內樣式或具名顏色：${[...miss].slice(0, 8).map((x) => "`" + x + "`").join("、")}`] : [];
 }
+
+// ── 暗色模式：圖解顏色自動換算 ──
+// 對照表（各 sync.mjs 的 SVG_MAP）沒有的 fill／stroke 顏色，依明度自動換成暗色版，保留色相：
+// 淺色底 → 比卡片略亮的深色底；中間色 → 明度對調；深色字或線 → 淺色。半透明的深墨色 → 半透明米白，半透明藍 → 半透明亮藍。
+// 有明確設計意圖的顏色（例如色票示範）仍應放進 SVG_MAP 或 SVG_KEEP，對照表優先於自動換算。
+function parseColor(c) {
+  c = c.trim().toLowerCase();
+  let m = c.match(/^#([0-9a-f]{3,8})$/);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3 || h.length === 4) h = [...h].map((x) => x + x).join("");
+    const n = (i) => parseInt(h.slice(i, i + 2), 16);
+    return { r: n(0), g: n(2), b: n(4), a: h.length === 8 ? n(6) / 255 : 1 };
+  }
+  m = c.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+%?)\s*)?\)$/);
+  if (m) return { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : m[4].endsWith("%") ? parseFloat(m[4]) / 100 : +m[4] };
+  return null;
+}
+function rgb2hsl({ r, g, b }) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  if (mx === mn) return { h: 0, s: 0, l };
+  const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+  const h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return { h: h / 6, s, l };
+}
+function hsl2hex({ h, s, l }) {
+  const f = (p, q, t) => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+  let r, g, b;
+  if (s === 0) r = g = b = l;
+  else { const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; r = f(p, q, h + 1 / 3); g = f(p, q, h); b = f(p, q, h - 1 / 3); }
+  return "#" + [r, g, b].map((x) => Math.round(x * 255).toString(16).padStart(2, "0")).join("");
+}
+export function autoDarkColor(c) {
+  const p = parseColor(c);
+  if (!p) return null;
+  const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+  const hsl = rgb2hsl(p);
+  if (p.a < 1) {
+    if (p.a === 0) return "transparent";
+    const blue = p.b > p.r + 60 && hsl.s > 0.35;
+    if (blue) return `rgba(111,177,236,${+clamp(p.a * 1.3, 0.04, 1).toFixed(3)})`;
+    if (hsl.l < 0.5) return `rgba(236,230,216,${+clamp(p.a * 0.9, 0.03, 1).toFixed(3)})`;
+    return `rgba(30,28,22,${+p.a.toFixed(3)})`;
+  }
+  let { h, s, l } = hsl;
+  if (l >= 0.85) { l = 0.13 + (1 - l) * 0.55; s *= 0.5; }
+  else if (l >= 0.7) l = clamp(1 - l, 0.2, 0.32); // 淺邊框、淺色塊
+  else if (l >= 0.5) l = clamp(1.15 - l, 0.5, 0.62); // 中間灰：多是次要文字或線條，暗色下要看得到
+  else { l = clamp(1.05 - l, 0.6, 0.88); s = Math.min(s, 0.75); }
+  return hsl2hex({ h, s, l });
+}
+// 收集頁面圖解裡不在 known（小寫）中的 fill／stroke 顏色，產生暗色覆寫規則（未加範圍前綴）
+export function autoSvgRules(html, known) {
+  const seen = new Map();
+  const t = html.replace(/data:[a-z0-9.+\/-]+;base64,[A-Za-z0-9+\/=\s]+/gi, "data:");
+  for (const [, attr, c] of t.matchAll(/\s(fill|stroke)=["']([^"']+)["']/gi)) {
+    const k = c.trim();
+    if (known.has(k.toLowerCase()) || k.startsWith("url(") || seen.has(k)) continue;
+    const to = autoDarkColor(k);
+    if (to) seen.set(k, to);
+  }
+  let out = "";
+  for (const [from, to] of seen) out += `svg [fill="${from}" i]{fill:${to}}svg [stroke="${from}" i]{stroke:${to}}`;
+  return { rules: out, count: seen.size };
+}

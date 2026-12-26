@@ -10,7 +10,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { extractInlineImages, pruneDir } from "../../scripts/inline-images.mjs";
-import { TABS_CSS, TABS_JS, FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS, TAGS_JS, LIGHT_CSS, inlineDarkRules, inlineGaps } from "../../scripts/page-enhance.mjs";
+import { TABS_CSS, TABS_JS, FONT_LINK, TYPE_CSS, PROGRESS_CSS, PROGRESS_JS, TAGS_CSS, TAGS_JS, LIGHT_CSS, inlineDarkRules, inlineGaps, autoSvgRules } from "../../scripts/page-enhance.mjs";
 
 const [inboxDir, reportPath] = process.argv.slice(2);
 if (!inboxDir || !reportPath) { console.error("用法：node reading/_inbox/sync.mjs <收件匣資料夾> <報告.md>"); process.exit(2); }
@@ -30,7 +30,7 @@ const CSS =
   "h1+.meta{margin-top:18px}\n";
 
 // 轉換版本：改了 transform（例如配色）就 +1，已同步的頁面下次執行會全部重新套用
-const VERSION = 42;
+const VERSION = 43;
 
 // ── 暗色模式：配色取自 milo 導覽頁（index.html :root 的暗色變數），對應 Grok 翻譯頁模板寫死的顏色 ──
 // 規則同導覽頁：預設跟系統；導覽頁 ◐ 切換後寫入 localStorage「cab:theme」，頁面讀取並即時同步。
@@ -136,7 +136,7 @@ function darkGaps(html) {
   const out = [];
   if (sels.size) out.push(`暗色模式可能未涵蓋的樣式：${[...sels].slice(0, 8).map((x) => "`" + x + "`").join("、")}${sels.size > 8 ? ` 等 ${sels.size} 項` : ""}`);
   out.push(...inlineGaps(t));
-  if (svg.size) out.push(`暗色模式可能未涵蓋的圖解顏色：${[...svg].slice(0, 8).map((x) => "`" + x + "`").join("、")}`);
+  // 圖解顏色不再提醒：對照表沒有的會自動換算（autoSvgRules）
   return out;
 }
 
@@ -242,7 +242,10 @@ function transform(html, { kicker, date, category }) {
     s = s.replace(/(<meta\s+name=["']keywords["']\s+content=["'])([^"']*)/i, `$1${CATEGORY}, $2`);
   }
   const i = s.search(/<\/style>/i);
-  s = s.slice(0, i) + CSS + TYPE_CSS + LIGHT_CSS + DARK_CSS + TABS_CSS + PROGRESS_CSS + TAGS_CSS + s.slice(i);
+  // 對照表沒有的圖解顏色：依明度自動換算暗色版（scripts/page-enhance.mjs 的 autoSvgRules）
+  const auto = autoSvgRules(s, SVG_KNOWN).rules;
+  const AUTO_CSS = auto ? `\n/* ── milo 暗色模式：本頁圖解顏色自動換算 ── */\n@media (prefers-color-scheme:dark){${scope(':root:not([data-theme="light"])', auto)}}\n${scope(':root[data-theme="dark"]', auto)}\n` : "";
+  s = s.slice(0, i) + CSS + TYPE_CSS + LIGHT_CSS + DARK_CSS + AUTO_CSS + TABS_CSS + PROGRESS_CSS + TAGS_CSS + s.slice(i);
   s = s.replace(/<\/head>/i, FONT_LINK + THEME_JS + TABS_JS + PROGRESS_JS + TAGS_JS + "</head>");
   s = s.replace(/(<main[^>]*>)\s*(<h1[\s>])/i, `$1\n<p class="eyebrow page-kicker">${CATEGORY} · ${esc(kicker)}</p>$2`);
   return s;

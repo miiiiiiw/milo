@@ -43,6 +43,7 @@ Grok Bot ──寫入──▶ grokbot-inbox 的 milo/reading/<檔名>.html
 - **文章標籤**（2026-11-22 與使用者確認，原文學習與影片學習共用）：`sync.mjs` 注入 `scripts/page-enhance.mjs` 的 `TAGS_CSS`、`TAGS_JS`，把 `keywords` 顯示成資訊框下方的一排標籤（省略「原文學習」「影片學習」）。點標籤：在導覽頁預覽框裡會直接搜尋；單獨開啟會回到導覽頁並帶 `?q=標籤`。
 - **分頁置頂縮小**：`sync.mjs` 另外注入 `scripts/page-enhance.mjs`（原文學習與影片學習共用）的 CSS 與腳本：分頁按鈕滑到置頂後縮成細列、只顯示英文；2026-12-18 起改為 0.3 秒平順縮小（中文淡出）：置頂時按鈕列的版面高度維持不變，只用 clip-path 把可見範圍收成細條，下緣分隔線跟著上收，所以內文完全不被推動、也不需逐格補位；置頂時切換分頁會捲到新分頁開頭。改 `page-enhance.mjs` 後兩邊 `VERSION` 都要 +1。
 - **行內樣式顏色**（2026-12-26）：頁面 CSS 蓋不過 `style="background:#…"`，所以 `scripts/page-enhance.mjs` 的 `INLINE_BG`／`INLINE_FG` 以屬性選擇器加 `!important` 覆寫，`inlineGaps()` 讓報告也提醒沒對照的行內顏色。補對照後兩邊 `VERSION` 都要 +1。
+- **圖解顏色自動換算**（2026-12-27）：`SVG_MAP` 沒有的 fill／stroke 顏色，由 `scripts/page-enhance.mjs` 的 `autoSvgRules()` 依明度自動換成暗色版（淺色底→深色底、中間灰→較亮、深色字→淺色，保留色相），報告不再為圖解顏色提醒。需要特定效果的顏色仍放進 `SVG_MAP`（指定換成什麼）或 `SVG_KEEP`（維持原色），對照表優先。
 - 不允許 `<script>`、`<iframe>`、`<form>`、事件屬性、外部資源；圖片一律 data: URI。頁面在公開網站上，這些限制用來避免 Grok 產出夾帶可執行內容。
 - **PR 報告**：每篇標「新增／內容更新／格式重新套用」（最後一種是 `VERSION` 變動造成、內容沒變）。提醒欄的「⚠️ 暗色模式可能未涵蓋」由 `darkGaps()` 產生：Grok 頁面有暗色規則沒處理到的上色樣式或 SVG 顏色時出現，不擋上線；補 `DARK_RULES`／`SVG_MAP` 並把 `VERSION` +1。
 - 手動上架（milo-reading-publish skill）仍可使用；之後若收件匣出現同名檔，會覆蓋手動版本並在報告提醒。
