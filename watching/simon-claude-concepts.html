@@ -218,122 +218,271 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">Anthropic 在 2026 年 11 月替〈Claude Code 最佳實務〉加了一節「你可以停止做的事」，宣告不少舊建議已經過時。Simon Scrapes 反過來找出九個仍然有效、卻很少人在用的建議，全部出自 Anthropic 自己的工程文章與文件，並用同一個「牙醫診所廣告月報」的例子示範怎麼套用。九個建議可以分成三類：少花詞元（token）、讓長任務不跑偏、讓規則與提示詞更可靠。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 292" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">九個仍有效的 Claude 建議</title>
-<desc id="d-lt1">三個由上而下的分組框。第一組少花詞元：一、讓 Claude 寫腳本處理檔案。第二組長任務不跑偏：二、先開一個只做規劃的工作階段；三、用 JSON 檢查清單交接。第三組規則與提示詞：四、改用 hook 和拒絕規則；五、要有企圖心；六、資料放前面、問題放最後；七、技能附範例；八、允許說不知道；九、研究先廣後窄。</desc>
-<rect x="4" y="4" width="332" height="284" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="10" y="8" width="320" height="58" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="24" y="30" fill="#1d6fb8" font-size="13" font-weight="700">少花詞元</text>
-<text x="24" y="52" fill="#2d3142" font-size="12">1 寫腳本處理檔案，別讀進對話</text>
-<rect x="10" y="76" width="320" height="76" rx="8" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="24" y="98" fill="#1d6fb8" font-size="13" font-weight="700">長任務不跑偏</text>
-<text x="24" y="120" fill="#2d3142" font-size="12">2 第一個工作階段只做規劃</text>
-<text x="24" y="140" fill="#2d3142" font-size="12">3 用 JSON 檢查清單交接</text>
-<rect x="10" y="162" width="320" height="122" rx="8" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="24" y="184" fill="#1d6fb8" font-size="13" font-weight="700">規則與提示詞</text>
-<text x="24" y="205" fill="#2d3142" font-size="12">4 規則改用 hook／拒絕規則</text>
-<text x="24" y="223" fill="#2d3142" font-size="12">5 加一句「要有企圖心」</text>
-<text x="24" y="241" fill="#2d3142" font-size="12">6 資料在前、問題在最後</text>
-<text x="24" y="259" fill="#2d3142" font-size="12">7 技能附好範例　8 允許說不知道</text>
-<text x="24" y="277" fill="#2d3142" font-size="12">9 研究先廣後窄</text>
-
-</svg></div><figcaption>九個建議依用途分成三組（全片 00:36–11:01）</figcaption></figure>
+<p class="lead">Anthropic 在 2026 年 11 月替〈Claude Code 最佳實務〉新增「你可以停止做的事（What you can stop doing）」，宣告不少舊提示詞（prompt）習慣已過時。YouTuber Simon Scrapes 反其道而行，從 Anthropic 官方工程文與文件中整理出九個至今仍然有效、卻少有人用的實務技巧，並以同一份「牙醫診所廣告月報」案例串起三大主題：少花詞元（token）、讓長任務不跑偏，以及把規則與提示詞（prompt）做得真正可靠。</p>
+<p class="note">補充說明：片中 <a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=273">04:33</a>–<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=326">05:26</a> 為贊助商 Viktor 的業配段落，以下重點只整理九項 Anthropic 官方實務建議。</p>
 
 <h2>為什麼值得學</h2>
-<p>新模型一出，大家就忙著追新功能，舊建議很快被埋掉。這支影片提醒：有些建議不是因為模型變強而失效的「權宜之計」，而是處理資訊的基本道理，例如「不需要讀的資料就不要讀」「靠工具擋錯，不要靠語氣」。每一點都附了可以直接照抄的提示詞或設定，十分鐘就能套進自己的工作。</p>
-<h2>可以帶走的重點</h2>
-<h3>1. 檔案不用讀，就讓 Claude 寫腳本去讀</h3>
-<p>把整份檔案交給 Claude，它會逐列讀進對話；要轉交別處時還會再讀一次。Anthropic 讓 Claude 改用程式碼處理，某項工作從 150,000 個詞元（token）降到 2,000 個（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=0">00:00</a>）。判斷標準很簡單：要摘要內容，就得讀；只是搬移資料或算數字（確定性（deterministic）的分析），就請它寫腳本，只把結果帶回對話（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=90">01:30</a>）。提示詞可以直接寫「不要打開這個檔案，寫一個腳本……只給我報告」（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=113">01:53</a>）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 214" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">讀進對話與寫腳本的差別</title>
-<desc id="d-lt2">上方紅框：把檔案讀進對話，每一列都讀、轉交時再讀一次，兩小時逐字稿約 50,000 個詞元、讀兩次約 80 美分。下方綠框：讓 Claude 寫腳本，檔案留在電腦上，Claude 只看到需要的 10 到 20 行，詞元從 150,000 降到 2,000。</desc>
-<rect x="4" y="4" width="332" height="206" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="10" y="8" width="320" height="94" rx="8" fill="#fdecea" stroke="#c0392b"/>
-<text x="24" y="32" fill="#c0392b" font-size="13" font-weight="700">讀進對話</text>
-<text x="24" y="54" fill="#2d3142" font-size="12">每一列都讀，轉交時再讀一次</text>
-<text x="24" y="74" fill="#2d3142" font-size="12">兩小時逐字稿約 50,000 詞元</text>
-<text x="24" y="92" fill="#5b6b82" font-size="11">讀兩次約 80 美分（講者估算）</text>
-<rect x="10" y="112" width="320" height="94" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="24" y="136" fill="#2e7d32" font-size="13" font-weight="700">寫腳本處理</text>
-<text x="24" y="158" fill="#2d3142" font-size="12">檔案留在電腦，只回傳結果</text>
-<text x="24" y="178" fill="#2d3142" font-size="12">Claude 只看需要的 10–20 行</text>
-<text x="24" y="196" fill="#5b6b82" font-size="11">150,000 → 2,000 詞元</text>
-
-</svg></div><figcaption>同一份檔案，兩種處理方式的詞元用量（約 00:36–02:01）</figcaption></figure>
-
-<h3>2. 大型工作：先開一個只做規劃的工作階段</h3>
-<p>直接叫 Claude 做大專案，常見兩種失敗：一口氣做到脈絡腐化（context rot），或做一點就宣布完成（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=125">02:05</a>）。Anthropic 的做法是第一個工作階段（session）不做事，只產出檢查清單（checklist）和進度檔（progress file）；之後每個工作階段只做清單上的一項、打勾、更新進度（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=159">02:39</a>）。就像 Claude 玩寶可夢時靠筆記，在記憶被清空後還能接著做（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=187">03:07</a>）。</p>
-<h3>3. 檢查清單用 JSON，不要用 Markdown</h3>
-<p>Anthropic 把每項任務寫進 JSON 檔、標成 <code>"passes": false</code>，Claude 要測試過才能改成 true。原因是模型比較不會亂改 JSON 檔；面對 Markdown 清單，它會順手合併或刪掉項目（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=212">03:32</a>）。套到月報上，就是花費、潛在客戶數、每筆成本、客戶信各一行，驗證一項翻一項（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=257">04:17</a>）。</p>
-<h3>4. 規則一直被忽略，就別再大聲強調</h3>
-<p>在 <code>CLAUDE.md</code> 裡加全大寫、IMPORTANT、ALWAYS，Claude 還是可以選擇忽略。Anthropic 2024 年就用防呆（poka-yoke）的思路解決：改工具，讓錯誤不可能發生（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=326">05:26</a>）。在 Claude Code 裡，這代表把規則寫成 hook 或拒絕規則（deny rule），由 Claude Code 每次強制執行（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=362">06:02</a>）。例如請 Claude「加一條拒絕規則，讓你不能讀 exports 資料夾」（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=389">06:29</a>）。但只用在絕對不能破的規則上；有 40 個 hook，大多只是偏好（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=402">06:42</a>）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 236" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">Claude 可以忽略與不能忽略的指示</title>
-<desc id="d-lt3">左欄紅框標題：Claude 自己決定，內容為提示詞、CLAUDE.md、技能，加強語氣也可能被漏掉。右欄綠框標題：Claude Code 強制執行，內容為 hook、拒絕規則，每次都會執行。中間箭頭由左指向右，箭頭下方寫：一直被漏掉就搬過去。</desc>
-<rect x="4" y="4" width="332" height="228" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="10" y="8" width="138" height="172" rx="8" fill="#fdecea" stroke="#c0392b"/>
-<text x="20" y="32" fill="#c0392b" font-size="12" font-weight="700">Claude 自己決定</text>
-<text x="20" y="58" fill="#2d3142" font-size="12">提示詞</text>
-<text x="20" y="80" fill="#2d3142" font-size="12">CLAUDE.md</text>
-<text x="20" y="102" fill="#2d3142" font-size="12">技能（skill）</text>
-<text x="20" y="140" fill="#5b6b82" font-size="11">加強語氣</text>
-<text x="20" y="158" fill="#5b6b82" font-size="11">也可能被漏掉</text>
-<rect x="192" y="8" width="138" height="172" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="202" y="32" fill="#2e7d32" font-size="12" font-weight="700">Claude Code 強制</text>
-<text x="202" y="58" fill="#2d3142" font-size="12">hook</text>
-<text x="202" y="80" fill="#2d3142" font-size="12">拒絕規則</text>
-<text x="202" y="140" fill="#5b6b82" font-size="11">每一次</text>
-<text x="202" y="158" fill="#5b6b82" font-size="11">都會執行</text>
-<path d="M150 94 L188 94" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah3)"/>
-<text x="170" y="210" fill="#1d6fb8" font-size="12" text-anchor="middle">一直被漏掉，就搬到右邊</text>
-<text x="170" y="228" fill="#7a8ba3" font-size="11" text-anchor="middle">只搬絕對不能破的規則</text>
-
-</svg></div><figcaption>同一條規則，寫在 CLAUDE.md 和寫成 hook／拒絕規則的差別（約 05:26–06:49）</figcaption></figure>
-
-<h3>5. 想要它多做一點，就說「要有企圖心」</h3>
-<p>Claude 預設會保守解讀需求，只做出滿足完成條件的最小成品（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=411">06:51</a>）。「一步一步思考」「要徹底」這類片語已經沒有特別作用，但講者說「要有企圖心（be ambitious）」仍有幫助，會影響它做出多少東西；他也坦白自己沒有並排比較過（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=442">07:22</a>）。</p>
-<h3>6. 資料放前面，問題放最後</h3>
-<p>多數人習慣先問問題、再貼資料。Anthropic 的測試顯示，把資料放前面、問題放在提示詞最後，回答品質最多可提升 30%，多份文件時尤其明顯（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=479">07:59</a>）。再搭配一招：請 Claude 先引用它用到的原句再回答，讓答案緊扣文件（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=502">08:22</a>）。</p>
-<h3>7. 技能做得差一點，就給範例，不要再加規則</h3>
-<p>週報技能的版面老是差一點，別再往技能（skill）裡加說明，直接附上「好的成品長這樣」的範例，Anthropic 建議三到五個（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=523">08:43</a>）。範例可以放在 <code>SKILL.md</code> 內文，多個時放成獨立的參考檔（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=543">09:03</a>）。講者引用的 72% 到 90% 準確率，畫面原文是工具使用範例的內部測試。</p>
-<h3>8. 明確允許 Claude 說「我不知道」</h3>
-<p>Claude 預設會想回答每個問題。在提示詞裡寫明「不確定或資訊不足時，就說我沒有足夠的資訊可以有把握地評估」，Anthropic 文件說可以大幅減少錯誤資訊（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=559">09:19</a>）。</p>
-<h3>9. 研究和找東西：先廣後窄</h3>
-<p>只問一個很具體的問題，拿回來的多半是自己早就半知道的事。Anthropic 的研究系統先用簡短、廣泛的搜尋，再逐步縮小，並依問題大小決定派出多少 AI 代理；<code>/deep-<wbr>research</code> 就是這樣運作（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=609">10:09</a>）。同樣的思路可用在挑工具、找內容點子、找供應商：先列出全部，再比較前三名（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=636">10:36</a>）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">先廣後窄的找東西流程</title>
-<desc id="d-lt4">由上而下三層、逐漸變窄的框：第一層最寬，先短而廣地搜尋、列出所有選項；第二層較窄，看看有什麼、聚焦；第三層最窄，比較最好的三個。右側註明依問題大小決定派出多少研究用 AI 代理。</desc>
-<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="10" y="8" width="320" height="46" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="170" y="36" fill="#2d3142" font-size="12" text-anchor="middle">短而廣的搜尋，列出所有選項</text>
-<path d="M170 54 L170 72" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah4)"/>
-<rect x="50" y="76" width="240" height="46" rx="8" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="170" y="104" fill="#2d3142" font-size="12" text-anchor="middle">看看有什麼，再聚焦</text>
-<path d="M170 122 L170 140" stroke="#1d6fb8" stroke-width="2" marker-end="url(#ah4)"/>
-<rect x="90" y="144" width="160" height="46" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="170" y="172" fill="#2e7d32" font-size="12" font-weight="700" text-anchor="middle">比較最好的三個</text>
-
-</svg></div><figcaption>研究、選工具、找點子都適用的先廣後窄流程（約 09:47–10:59）</figcaption></figure>
-
-<h2>怎麼做</h2>
+<p>模型每一代都在變強，很多以前背下來的「一步一步思考（think step by step）」或全大寫警告如今已沒用，但真正決定成本、穩定度與準確率的底層工程習慣反而被新功能淹沒。看完這支片可立刻拿到三個槓桿：</p>
 <ul>
-<li>處理大型檔案前先問自己：要讀內容，還是只要搬移或計算？後者就請 Claude 寫腳本，提示詞註明「不要打開這個檔案」。</li>
-<li>大型專案先開一個只做規劃的工作階段（session），產出 JSON 格式的檢查清單（checklist）（每項 <code>"passes": false</code>）和進度檔（progress file），之後每個工作階段只做一項。</li>
-<li>翻一遍 <code>CLAUDE.md</code>：加了全大寫還一直被漏掉、而且絕對不能破的規則，改成 hook 或拒絕規則（deny rule）；只是偏好的就留在原處。</li>
-<li>長資料提問時，把資料貼在前面、問題放最後，並請 Claude 先引用用到的原句。</li>
-<li>技能產出不穩定時，附至少一個、最好三到五個好範例，而不是再加規則。</li>
-<li>需要事實的任務，在提示詞裡允許 Claude 說「資訊不足」。</li>
-<li>研究或挑選時，先要「全部選項」，再要「前三名比較」。</li>
+  <li><strong>把資料處理移出對話視窗</strong>：用腳本（script）取代整份檔案讀進對話，把詞元（token）消耗從數十萬壓到幾千。</li>
+  <li><strong>用結構化檔案與硬護欄防呆</strong>：用獨立規劃工作階段（session）、JSON 檢查清單（checklist）與 hook／拒絕規則（deny rule），防止長任務失憶或規則被無視。</li>
+  <li><strong>用經實證有效的提示詞（prompt）佈局提質</strong>：資料放前面問題放最後、附 3–5 個好範例、允許說不知道，以及研究先廣後窄。</li>
 </ul>
 
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 別讓 Claude 在對話裡「讀整份檔」，讓它寫腳本（script）只回傳結果（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=0">00:00</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=36">00:36</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=90">01:30</a>）</h3>
+<p>只要把大型試算表或兩小時逐字稿直接丟進對話，Claude 就會把每一列全讀進脈絡（context）；若後續還要搬移到 CRM 等系統，甚至會整份再讀第二次（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=64">01:04</a>）。若是確定性（deterministic）的資料篩選、計算或搬移，改讓 Claude 寫一小段本機腳本（script）去讀檔、對話裡只收最終 10–20 行摘要，即可省下高達 98% 的詞元（token）用量。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>直接上傳大檔或貼連結叫 Claude 算數字、搬資料，整份檔案反覆被當成輸入詞元（token）計費。</li>
+  <li><strong>講者做法：</strong>檔案留在本機，提示詞（prompt）明確要求「不要打開檔案，寫腳本（script）跑完只給我報告」（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=113">01:53</a>）。</li>
+  <li><strong>代價：</strong>需具備本機執行環境（如 Claude Code），換來詞元（token）成本最高縮減 75 倍且計算結果完全確定。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>2. 規則一直被漏掉時，別再全大寫吼叫——改用防呆（poka-yoke）機制強制執行（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=326">05:26</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=354">05:54</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=379">06:19</a>）</h3>
+<p>許多人發現 Claude 忽略 <code>CLAUDE.md</code> 某條指令，就改成 <code>IMPORTANT</code>、<code>ALWAYS</code> 等全大寫加強語氣，但文字指示本質上仍可被模型略過。Anthropic 借用工廠的防呆（poka-yoke）思維：把絕對不能犯的錯移到工具層與權限層——改寫成每次必定觸發的 hook 或拒絕規則（deny rule），讓錯誤在結構上不可能發生。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>在 <code>CLAUDE.md</code> 越寫越長、狂加全大寫與驚嘆號，寄望模型每次都記得遵守。</li>
+  <li><strong>講者做法：</strong>只對「絕不可違背」的少數底線（例如禁止讀取 <code>exports/</code> 原始檔）設 hook 或拒絕規則（deny rule），其餘偏好才留給文字說明。</li>
+  <li><strong>代價：</strong>需花幾分鐘設定權限與勾點，換來 100% 確定執行且不再汙染規則檔。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>3. 檔案格式與提示詞（prompt）順序會直接改寫模型行為（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=206">03:26</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=231">03:51</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=465">07:45</a>）</h3>
+<p>兩個反直覺卻至今仍成立的細節：第一，跨工作階段（session）交接清單改用 JSON（每項標 <code>passes: false</code>）而非 Markdown，模型會把 JSON 當「資料」看待，大幅降低順手合併或偷刪待辦的機率（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=231">03:51</a>）；第二，貼入長文件時「先把資料放前面，最後才問問題」並要求先引用原文句子，回答品質可顯著提升（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=465">07:45</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=493">08:13</a>）。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>用 Markdown 存待辦清單、先問問題再貼長文件、靠長篇文字規則修版面。</li>
+  <li><strong>講者做法：</strong>交接清單用 JSON 鎖死結構、資料在前問題壓軸、技能（skill）改附 3–5 個好成品範例（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=512">08:32</a>）。</li>
+  <li><strong>代價：</strong>寫起來略違反人類聊天直覺，換來長任務不亂改清單、長文件不漏讀細節的高穩定輸出。</li>
+</ul>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+
+<h3>框架一：長任務三泳道交接架構（護欄 × 獨立規劃 × 單項執行）</h3>
+<p><strong>適用情境：</strong>需要跨多次對話完成的大型專案（如產出多段客戶月報或重構模組），避免一口氣做完導致脈絡腐化（context rot），或太早宣布完工而未達完成標準（finish criteria）（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=125">02:05</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=159">02:39</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=206">03:26</a>）。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 278" width="100%" role="img" aria-labelledby="t-sc1 d-sc1" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-sc1">長任務三泳道交接架構</title>
+  <desc id="d-sc1">泳道圖（Swimlane）：共三條水平泳道。上泳道為「人類與權限層」（設定 hook 與拒絕規則、最終抽檢）；中泳道為「規劃工作階段（Session 1）」（只建立 JSON 檢查清單 passes: false 與進度檔，不動手實作）；下泳道為「執行工作階段（Session 2..N）」（每次只挑一項寫腳本實作、實測通過後改 passes: true 並更新進度檔，虛線循環交棒給下一個乾淨工作階段）。</desc>
+  <defs>
+    <marker id="ar-sc1-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#1d6fb8"/></marker>
+    <marker id="ar-sc1-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#2e7d32"/></marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">長任務不跑偏：三泳道防呆交接流程</text>
+  <!-- Lane 1: 人類／權限 -->
+  <rect x="12" y="34" width="316" height="66" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="20" y="50" fill="#5b6b82" font-size="10" font-weight="700">泳道 1｜人類與權限層（防呆護欄）</text>
+  <rect x="20" y="56" width="136" height="36" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="88" y="71" text-anchor="middle" fill="#1d6fb8" font-size="11" font-weight="700">設 hook／拒絕規則</text>
+  <text x="88" y="85" text-anchor="middle" fill="#5b6b82" font-size="10">鎖死禁讀資料夾等底線</text>
+  <rect x="184" y="56" width="136" height="36" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="252" y="71" text-anchor="middle" fill="#2e7d32" font-size="11" font-weight="700">驗收報告與 JSON</text>
+  <text x="252" y="85" text-anchor="middle" fill="#2d3142" font-size="10">確認全數 passes: true</text>
+  <!-- Lane 2: 規劃 Session -->
+  <rect x="12" y="108" width="316" height="68" rx="6" fill="#e8f2fa" fill-opacity="0.55" stroke="#1d6fb8" stroke-width="1.1"/>
+  <text x="20" y="124" fill="#1d6fb8" font-size="10" font-weight="700">泳道 2｜規劃階段</text><text x="320" y="124" text-anchor="end" fill="#5b6b82" font-size="10">只建清單、不動手</text>
+  <rect x="20" y="131" width="136" height="38" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="88" y="147" text-anchor="middle" fill="#2d3142" font-size="11" font-weight="700">建 JSON 檢查清單</text>
+  <text x="88" y="161" text-anchor="middle" fill="#5b6b82" font-size="10">每項標 passes: false</text>
+  <rect x="184" y="131" width="136" height="38" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="252" y="147" text-anchor="middle" fill="#2d3142" font-size="11" font-weight="700">初始化進度檔</text>
+  <text x="252" y="161" text-anchor="middle" fill="#5b6b82" font-size="10">紀錄規格與交接脈絡</text>
+  <!-- Lane 3: 執行 Session -->
+  <rect x="12" y="184" width="316" height="82" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="20" y="200" fill="#2d3142" font-size="10" font-weight="700">泳道 3｜執行階段</text><text x="320" y="200" text-anchor="end" fill="#5b6b82" font-size="10">每次只做 1 項防腐化</text>
+  <rect x="20" y="208" width="136" height="40" rx="6" fill="#fff" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="88" y="225" text-anchor="middle" fill="#2d3142" font-size="11" font-weight="700">讀進度＋寫腳本做 1 項</text>
+  <text x="88" y="239" text-anchor="middle" fill="#5b6b82" font-size="10">不把大檔讀進對話</text>
+  <rect x="184" y="208" width="136" height="40" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="252" y="225" text-anchor="middle" fill="#2e7d32" font-size="11" font-weight="700">實測通過改 true</text>
+  <text x="252" y="239" text-anchor="middle" fill="#5b6b82" font-size="10">更新進度檔交棒下輪</text>
+  <!-- Connectors -->
+  <path d="M138,92 L138,127" fill="none" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#ar-sc1-b)"/>
+  <path d="M156,150 L180,150" fill="none" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#ar-sc1-b)"/>
+  <path d="M252,169 L252,178 L138,178 L138,204" fill="none" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#ar-sc1-b)"/>
+  <path d="M156,228 L180,228" fill="none" stroke="#2e7d32" stroke-width="1.3" marker-end="url(#ar-sc1-g)"/>
+  <!-- Dashed loop for next session -->
+  <path d="M252,248 L252,260 L88,260 L88,252" fill="none" stroke="#1d6fb8" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ar-sc1-b)"/>
+  <!-- Final arrow up to human review -->
+  <path d="M320,228 L332,228 L332,74 L324,74" fill="none" stroke="#2e7d32" stroke-width="1.3" marker-end="url(#ar-sc1-g)"/>
+</svg></div><figcaption>三泳道分工：把「設護欄」「建 JSON 規劃」「逐項實作交棒」拆開，從根源解決脈絡腐化與提早收工。</figcaption></figure>
+
+<h3>框架二：遇到 Claude 表現不佳時的官方對症分流決策圖</h3>
+<p>把其餘六項仍有效的官方建議收斂成一張排錯決策流，不必再亂試已失效的舊口訣（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=411">06:51</a>–<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=636">10:36</a>）：</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 296" width="100%" role="img" aria-labelledby="t-sc2 d-sc2" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-sc2">Claude 輸出問題對症分流決策圖</title>
+  <desc id="d-sc2">流程圖（Flowchart）：從頂部起點「輸出不如預期？」出發，依序分流四種常見症狀：1. 做太保守陽春 → 加上「要有企圖心（be ambitious）」；2. 長文件漏讀或亂編 → 資料放前問題壓軸＋先引原句＋允許說不知道；3. 技能版面差一點 → 別再補規則，改附 3–5 個好範例；4. 研究只搜到已知答案 → 先短而廣列全清單，再聚焦前三名比較。</desc>
+  <defs>
+    <marker id="ar-sc2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1,1 L9,5 L1,9 z" fill="#1d6fb8"/></marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="296" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">Claude 表現卡關？四大症狀對症分流</text>
+  <!-- Start Oval -->
+  <rect x="86" y="34" width="168" height="30" rx="15" fill="#1d6fb8"/>
+  <text x="170" y="53" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">輸出不如預期？先看症狀</text>
+  <!-- Vertical spine down left -->
+  <line x1="170" y1="64" x2="170" y2="76" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="68" y1="76" x2="170" y2="76" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="68" y1="76" x2="68" y2="262" stroke="#1d6fb8" stroke-width="1.3"/>
+  <!-- Row 1 -->
+  <polygon points="68,84 118,104 68,124 18,104" fill="#f7fafc" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="68" y="101" text-anchor="middle" fill="#2d3142" font-size="10" font-weight="700">成品太</text>
+  <text x="68" y="113" text-anchor="middle" fill="#2d3142" font-size="10" font-weight="700">保守陽春？</text>
+  <line x1="118" y1="104" x2="148" y2="104" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#ar-sc2)"/>
+  <text x="131" y="99" text-anchor="middle" fill="#1d6fb8" font-size="10">是</text>
+  <rect x="152" y="86" width="174" height="36" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="162" y="101" fill="#1d6fb8" font-size="11" font-weight="700">#5 加「要有企圖心」</text>
+  <text x="162" y="115" fill="#2d3142" font-size="10">要求超越基本款、補全互動</text>
+  <!-- Row 2 -->
+  <polygon points="68,136 118,156 68,176 18,156" fill="#f7fafc" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="68" y="153" text-anchor="middle" fill="#2d3142" font-size="10" font-weight="700">漏讀文件</text>
+  <text x="68" y="165" text-anchor="middle" fill="#2d3142" font-size="10" font-weight="700">或硬編？</text>
+  <line x1="118" y1="156" x2="148" y2="156" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#ar-sc2)"/>
+  <text x="131" y="151" text-anchor="middle" fill="#1d6fb8" font-size="10">是</text>
+  <rect x="152" y="136" width="174" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="162" y="152" fill="#1d6fb8" font-size="11" font-weight="700">#6＋#8 改順序＋允說不知</text>
+  <text x="162" y="167" fill="#2d3142" font-size="10">資料放前問題壓軸、先引原句</text>
+  <!-- Row 3 -->
+  <polygon points="68,188 118,208 68,228 18,208" fill="#f7fafc" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="68" y="205" text-anchor="middle" fill="#2d3142" font-size="10" font-weight="700">技能版面</text>
+  <text x="68" y="217" text-anchor="middle" fill="#2d3142" font-size="10" font-weight="700">總差一點？</text>
+  <line x1="118" y1="208" x2="148" y2="208" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#ar-sc2)"/>
+  <text x="131" y="203" text-anchor="middle" fill="#1d6fb8" font-size="10">是</text>
+  <rect x="152" y="190" width="174" height="36" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="162" y="205" fill="#2e7d32" font-size="11" font-weight="700">#7 停寫規則，附好範例</text>
+  <text x="162" y="219" fill="#2d3142" font-size="10">在 SKILL.md 放 3–5 個成品範例</text>
+  <!-- Row 4 -->
+  <polygon points="68,240 118,260 68,280 18,260" fill="#f7fafc" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="68" y="257" text-anchor="middle" fill="#2d3142" font-size="10" font-weight="700">研究結果</text>
+  <text x="68" y="269" text-anchor="middle" fill="#2d3142" font-size="10" font-weight="700">過於狹隘？</text>
+  <line x1="118" y1="260" x2="148" y2="260" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#ar-sc2)"/>
+  <text x="131" y="255" text-anchor="middle" fill="#1d6fb8" font-size="10">是</text>
+  <rect x="152" y="242" width="174" height="36" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="162" y="257" fill="#2e7d32" font-size="11" font-weight="700">#9 先廣後窄、依規模派工</text>
+  <text x="162" y="271" fill="#2d3142" font-size="10">先列全部選項，再比較前三名</text>
+</svg></div><figcaption>對症決策圖：不用盲目堆砌過時口訣，依實際卡關症狀直接套用對應的 Anthropic 官方作法。</figcaption></figure>
+
+<p><strong>常見誤區：</strong>把每條偏好都寫成 hook（講者轉述 Anthropic 提醒：如果你有 40 個 hook，多數其實只是偏好，只該留少數絕不能破的底線，<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=379">06:19</a>），或需要 AI 閱讀語意做摘要時硬套「不打開檔案只寫腳本（script）」（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=90">01:30</a>）。</p>
+<p><strong>適用邊界／反例：</strong>第一招「寫腳本（script）取代讀檔」僅適用於搬移資料與確定性（deterministic）數字運算；若任務本身需要語意摘要（如整理會議重點），Claude 仍必須閱讀全文（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=90">01:30</a>）。此外，講者坦言並未親自實測「要有企圖心（be ambitious）」的對照組（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=434">07:14</a>），且官方最佳實務會隨新模型迭代，套用前應以當前專案實測為準。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ul>
+  <li><strong>論證鏈 1（程式碼處理省詞元）</strong>：〔外部研究／官方案例〕Anthropic 示範把大檔改由腳本（script）處理、只回傳結果，詞元（token）從 150,000 降至 2,000（縮減 98%、75 倍，<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=0">00:00</a>、<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=36">00:36</a>）；另舉 2 小時逐字稿約 50,000 詞元（token）讀兩次即花約 80 美分（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=64">01:04</a>）→ 結論：非語意摘要任務一律讓腳本（script）處理。</li>
+  <li><strong>論證鏈 2（長脈絡排序與範例提質）</strong>：〔外部研究／官方文件〕Anthropic 測試「資料在前、問題在後」在多文件長脈絡（context）下回答品質最多提升 30%（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=465">07:45</a>）；工具使用範例在複雜參數處理的內部測試中讓準確率從 72% 升至 90%（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=512">08:32</a>，註：畫面原文指 tool use examples，講者延伸應用於技能範例）→ 結論：調整資訊順序與提供成品範例比反覆改寫文字規則更可靠。</li>
+  <li><strong>論證鏈 3（研究投入與先廣後窄）</strong>：〔外部研究／官方研究系統〕Anthropic 打造研究系統時發現，詞元（token）用量本身就解釋了 80% 的研究表現差異（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=587">09:47</a>），並已內建進 <code>/deep-research</code> 斜線指令（slash command）（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=609">10:09</a>）→ 結論：研究與選型任務應先廣搜全清單、依規模調整投入，再收斂比較。</li>
+</ul>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 242" width="100%" role="img" aria-labelledby="t-sc3 d-sc3" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-sc3">Anthropic 四組官方量化實證數據對照</title>
+  <desc id="d-sc3">橫向長條圖（Bar Chart）：呈現片中引述的四組 Anthropic 官方數據：1. 腳本取代讀檔省詞元 98%（150K 降至 2K）；2. 工具使用加範例後準確率達 90%（原本 72%，提升 18 個百分點）；3. 研究系統中詞元用量解釋表現差異 80%；4. 長脈絡資料放前、問題放後品質最高提升 30%。</desc>
+  <rect x="0" y="0" width="340" height="242" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">片中引述 Anthropic 四組官方量化數據</text>
+  <!-- Row 1: 98% -->
+  <text x="16" y="50" fill="#2d3142" font-size="12" font-weight="700">1. 腳本處理省下詞元（150K → 2K）</text>
+  <rect x="16" y="58" width="260" height="18" rx="4" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <rect x="16" y="58" width="255" height="18" rx="4" fill="#1d6fb8"/>
+  <text x="284" y="71" fill="#1d6fb8" font-size="12" font-weight="700">98%</text>
+  <!-- Row 2: 72% -> 90% -->
+  <text x="16" y="100" fill="#2d3142" font-size="12" font-weight="700">2. 加範例後工具參數準確率（72% → 90%）</text>
+  <rect x="16" y="108" width="260" height="18" rx="4" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <rect x="16" y="108" width="234" height="18" rx="4" fill="#2e7d32"/>
+  <rect x="16" y="108" width="187" height="18" rx="4" fill="#5b6b82" fill-opacity="0.45"/>
+  <text x="284" y="121" fill="#2e7d32" font-size="12" font-weight="700">90%</text>
+  <!-- Row 3: 80% -->
+  <text x="16" y="150" fill="#2d3142" font-size="12" font-weight="700">3. 詞元用量解釋研究表現差異</text>
+  <rect x="16" y="158" width="260" height="18" rx="4" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <rect x="16" y="158" width="208" height="18" rx="4" fill="#1d6fb8"/>
+  <text x="284" y="171" fill="#1d6fb8" font-size="12" font-weight="700">80%</text>
+  <!-- Row 4: +30% -->
+  <text x="16" y="200" fill="#2d3142" font-size="12" font-weight="700">4. 資料放前、問題放後品質最高提升</text>
+  <rect x="16" y="208" width="260" height="18" rx="4" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <rect x="16" y="208" width="78" height="18" rx="4" fill="#2e7d32"/>
+  <text x="284" y="221" fill="#2e7d32" font-size="12" font-weight="700">+30%</text>
+</svg></div><figcaption>量化實證總覽：四組數據均出自講者轉述之 Anthropic 工程文與文件（其中第 2 項原文為工具參數測試，非技能直接評測）。</figcaption></figure>
+
+<h2>原文金句</h2>
+<p class="note">本機未保留英文原始逐字稿檔案，以下金句 100% 依第一頁逐字稿精選，只保留片中確鑿出現的英文關鍵詞與官方原句，不臆測回譯整句。</p>
+
+<blockquote>「不要打開這個檔案，寫一個腳本（script），算出這個客戶每個月的花費和潛在客戶數，只給我報告。」（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=113">01:53</a>）</blockquote>
+<p class="note">適合引用：日常讓 AI 處理大檔時，直接貼用的省詞元（token）起手式。</p>
+
+<blockquote>「跟 Markdown 檔相比，模型比較不會不當地修改或覆寫 JSON 檔。」（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=231">03:51</a>）</blockquote>
+<p class="note">適合引用：設計跨工作階段（session）交接清單時，說明為何選 JSON 而非 Markdown。</p>
+
+<blockquote>「因為 Claude 可以選擇忽略 CLAUDE.md 裡的一行，卻不能忽略 hook 或拒絕規則（deny rule），Claude Code 每一次都會強制執行它們。」（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=354">05:54</a>）</blockquote>
+<p class="note">適合引用：勸阻團隊把規則檔寫滿全大寫警告、改用防呆（poka-yoke）護欄時。</p>
+
+<blockquote>「如果你對任何部分不確定，或報告缺少必要資訊，就說『我沒有足夠的資訊可以有把握地評估這一點』。」（<a class="tc" href="https://www.youtube.com/watch?v=6VjeXzvpoJo&amp;t=559">09:19</a>）</blockquote>
+<p class="note">適合引用：加進分析型提示詞（prompt）以大幅降低模型硬編答案的風險。</p>
+
+<h2>怎麼開始</h2>
+<p>九個技巧不必一天全改，照下面四階段導入時間軸，從今天 10 分鐘就能立刻感受到詞元（token）省量與輸出穩定度提升：</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 218" width="100%" role="img" aria-labelledby="t-sc4 d-sc4" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-sc4">九項 Claude 實務技巧四階段導入時間軸（譯者補充）</title>
+  <desc id="d-sc4">時間軸（Timeline）：水平主軸由左到右四個里程碑節點，採上下交錯標註：今天 10 分鐘（資料放前＋允許說不知道）、第 2–3 天（大檔改寫腳本＋加第一條拒絕規則）、第 1 週（獨立規劃階段＋JSON passes: false 清單）、第 2 週（技能補 3–5 範例＋研究先廣後窄）。</desc>
+  <rect x="0" y="0" width="340" height="218" fill="#fff"/>
+  <text x="16" y="22" fill="#2d3142" font-size="13" font-weight="700">四階段導入時間軸〔譯者補充〕</text>
+  <!-- Horizontal Timeline Spine -->
+  <line x1="20" y1="112" x2="320" y2="112" stroke="#1d6fb8" stroke-width="1.6"/>
+  <!-- Node 1 (Above) -->
+  <circle cx="52" cy="112" r="5" fill="#1d6fb8"/>
+  <line x1="52" y1="107" x2="52" y2="86" stroke="#1d6fb8" stroke-width="1.2"/>
+  <rect x="14" y="40" width="144" height="46" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="24" y="58" fill="#1d6fb8" font-size="11" font-weight="700">今天 10 分鐘</text>
+  <text x="24" y="74" fill="#2d3142" font-size="10">資料放前＋允許說不知道</text>
+  <!-- Node 2 (Below) -->
+  <circle cx="130" cy="112" r="5" fill="#5b6b82"/>
+  <line x1="130" y1="117" x2="130" y2="138" stroke="#5b6b82" stroke-width="1.2"/>
+  <rect x="14" y="138" width="150" height="46" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="24" y="156" fill="#2d3142" font-size="11" font-weight="700">第 2–3 天</text>
+  <text x="24" y="172" fill="#5b6b82" font-size="10">大檔改寫腳本＋加拒絕規則</text>
+  <!-- Node 3 (Above) -->
+  <circle cx="212" cy="112" r="5" fill="#5b6b82"/>
+  <line x1="212" y1="107" x2="212" y2="86" stroke="#5b6b82" stroke-width="1.2"/>
+  <rect x="174" y="40" width="152" height="46" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="184" y="58" fill="#2d3142" font-size="11" font-weight="700">第 1 週（長專案）</text>
+  <text x="184" y="74" fill="#5b6b82" font-size="10">獨立規劃＋JSON passes 清單</text>
+  <!-- Node 4 (Below) -->
+  <circle cx="288" cy="112" r="5" fill="#2e7d32"/>
+  <line x1="288" y1="117" x2="288" y2="138" stroke="#2e7d32" stroke-width="1.2"/>
+  <rect x="176" y="138" width="150" height="46" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="186" y="156" fill="#2e7d32" font-size="11" font-weight="700">第 2 週（進階提質）</text>
+  <text x="186" y="172" fill="#2d3142" font-size="10">技能補範例＋研究先廣後窄</text>
+  <!-- Bottom note -->
+  <text x="170" y="206" text-anchor="middle" fill="#5b6b82" font-size="10">建議每次只改 1–2 項，確認有效再疊加下一階段</text>
+</svg></div><figcaption>〔譯者補充〕四階段導入節奏：先從零設定成本的提示詞順序下手，再逐步加上腳本、拒絕規則與 JSON 交接。</figcaption></figure>
+
+<ol>
+  <li><strong>今天 10 分鐘最小動作（把「大檔寫腳本＋防編造」變成固定收尾提示詞）</strong>：下次要分析 CSV 或試算表時，把檔案留在本機並直接貼上這段提示詞（prompt）〔譯者補充〕：
+    <p><code>不要直接打開這份資料檔；請寫一個本機腳本（script）計算所需指標，只回傳精簡報告。先引用資料裡實際出現的關鍵數據作為依據；若任何部分缺少必要資訊，請直接說「我沒有足夠的資訊可以有把握地評估這一點」。</code></p>
+    <p><strong>驗收標準：</strong>成功跑完一次本機腳本（script）分析且未把原始檔案讀進對話，對話詞元（token）消耗明顯低於平時。</p>
+  </li>
+  <li><strong>這週放進工作流程（做一次 <code>CLAUDE.md</code> 防呆體檢＋為下一個長任務建 JSON 清單）</strong>：打開手邊專案的 <code>CLAUDE.md</code> 與權限設定，照勾這份二元檢查表〔譯者補充〕：
+    <ul>
+      <li>[ ] 我有沒有把「絕不能讀的敏感資料夾」從文字警告移成拒絕規則（deny rule）或 hook？</li>
+      <li>[ ] 我的 hook 總數是否保持在少數關鍵底線（沒有把偏好全塞成幾十個 hook）？</li>
+      <li>[ ] 下一個跨階段長任務，我有沒有先開獨立規劃工作階段（session）產出 <code>passes: false</code> 的 JSON 檢查清單（checklist）？</li>
+      <li>[ ] 最常版面跑偏的那份技能（skill），我有沒有補上至少 1–3 個「好成品範例」？</li>
+    </ul>
+    <p><strong>驗收標準：</strong>完成至少 1 條拒絕規則（deny rule）設定，並實際用 JSON 檢查清單（checklist）交接完一個多步驟任務。</p>
+  </li>
+  <li><strong>兩週進階習慣（研究與選型一律改採「先廣後窄」兩步問法）</strong>：選工具、找內容題材或比較供應商時，第一輪只要求「列出該領域所有主要選項與簡短差異」，第二輪再挑出前三名做深入比較。
+    <p><strong>驗收標準：</strong>完成 1 次工具或方案選型，且第一輪廣搜清單中至少出現 1 個你原本沒想過要搜尋的候選選項。</p>
+  </li>
+</ol>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Simon Scrapes（@simonscrapes）YouTube。</footer>
 </main></body></html>

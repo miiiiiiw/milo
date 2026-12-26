@@ -256,137 +256,370 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p>Anthropic 應用 AI 團隊的 Lamis Mukta 在 AI Native DevCon 倫敦場，講 AI 代理怎麼「記住」事情：從一份 CLAUDE.md 說明檔，一路演進到讓 AI 代理自己讀寫一整個資料夾的記憶（memory）。最後她介紹 Anthropic 的新做法「做夢（dreaming）」：趁 AI 代理沒在工作時，另外派 AI 代理回頭看過去的工作紀錄，整理、修正記憶（memory），讓隔天的 AI 代理變聰明。</p>
+<p class="lead">Anthropic 應用 AI 團隊的 Lamis Mukta 在 AI Native DevCon 2026 的演講，拆解 AI 代理記憶（memory）在過去一年如何從單一 <code>CLAUDE.md</code> 演進到檔案系統，並說明把記憶（memory）推上正式環境（production）必備的四道工程護欄（guardrails）。</p>
+<p>演講最後提出「做夢（dreaming）」這個帶外（out-of-band）批次整併流程：在工作階段（session）之間專門花算力審閱紀錄稿（transcripts）、驗證並清理記憶（memory），讓 AI 代理不只記住昨天，而是每天自動越做越好。</p>
+
 <h2>為什麼值得學</h2>
-<p>很多人覺得 AI 不夠好用，是因為每次都要從頭交代一遍，同樣的錯也一犯再犯。這場演講解釋了原因：模型再聰明，也不知道你的習慣和你公司的規矩，這些要靠脈絡（context）補上。她談的不是怎麼寫提示詞（prompt），而是一套「怎麼讓 AI 越用越懂你」的結構，從個人用到上千個 AI 代理都適用。</p>
-<p class="note">轉載貼文的中文導讀寫「我們內部已經不怎麼寫 prompt 了，寫的是循環」，這不是講者原話；演講本身談的是記憶（memory）與做夢。另外，講者在問答時說明，她講的正式環境做法可透過自家的 Claude Managed Agents 使用，立場上有推廣自家產品的成分。</p>
-<h2>你可以帶走的重點</h2>
-<h3>1. 先做最簡單的：一份寫給 AI 看的說明檔 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">03:18</a></h3>
-<p>Anthropic 的口號是「做行得通的簡單做法」。他們最早的做法，只是一個叫 CLAUDE.md 的 Markdown 文字檔，寫幾條「程式碼放哪裡、我喜歡怎麼做」，在每次開工時塞給 AI 代理看，效果就好得出奇。之後雖然一路演進，但核心沒變：用人看得懂、人和 AI 都能改的純文字檔來當記憶（memory）。就像新同事報到時給他一張「本部門注意事項」，比讓他自己摸索快得多。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">AI 代理記憶的四個階段</title>
-<desc id="d-lt1">由上到下四個階段：CLAUDE.md 單一說明檔、記憶工具、skills 技能、整個資料夾由 AI 代理自己讀寫；最後一個階段以藍色強調為目前的最佳做法</desc>
-<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<p>就算你不寫程式，平常只要有長期用 AI 寫簡報、整報告、回客服信，都會遇到「每次開新對話都要重新教一次、同一個錯反覆糾正」的困擾。這支影片能幫你解開三個關鍵卡點：</p>
+<ul>
+  <li><strong>不再把希望全押在等下一代模型</strong>：看懂為什麼模型變聰明不會自動認識你的工作標準，投資在脈絡工程（context engineering）才會產生複利。</li>
+  <li><strong>看懂記憶（memory）變大後為何會變災難</strong>：提早避開同時寫入打架、過時筆記汙染結果、甚至單一錯誤擴散全團隊的坑。</li>
+  <li><strong>拿到非技術人也能照做的雙軌節奏</strong>：學會「平時讓 AI 即時記筆記＋每週固定跑一次帶外做夢大掃除」的實戰流程。</li>
+</ul>
 
-<rect x="20" y="10" width="300" height="36" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="36" y="33" font-size="13" fill="#2d3142">① CLAUDE.md</text>
-<text x="310" y="33" text-anchor="end" font-size="12" fill="#5b6b82">一份說明檔</text>
-<path d="M170 46 V56" stroke="#7a8ba3" fill="none"/>
-<rect x="20" y="56" width="300" height="36" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="36" y="79" font-size="13" fill="#2d3142">② memory tool</text>
-<text x="310" y="79" text-anchor="end" font-size="12" fill="#5b6b82">AI 自己決定讀寫</text>
-<path d="M170 92 V102" stroke="#7a8ba3" fill="none"/>
-<rect x="20" y="102" width="300" height="36" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="36" y="125" font-size="13" fill="#2d3142">③ skills</text>
-<text x="310" y="125" text-anchor="end" font-size="12" fill="#5b6b82">需要時才翻開</text>
-<path d="M170 138 V148" stroke="#1d6fb8" fill="none"/>
-<rect x="20" y="148" width="300" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="36" y="173" font-size="13" fill="#1d6fb8">④ memory/ 資料夾</text>
-<text x="310" y="173" text-anchor="end" font-size="12" fill="#2d3142">AI 用 grep 自己找</text>
+<h2>核心洞見</h2>
 
-</svg></div><figcaption>四個階段都用純文字檔，差別在誰來寫、怎麼找。</figcaption></figure>
+<div class="pt">
+<h3>1. 光有模型智慧不會自動複利，脈絡（context）才是跨世代放大器（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">02:05</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">02:28</a>）</h3>
+<p>模型每一代都更聰明，但剛出廠的新模型不會天生知道「在你的組織裡怎樣算做得好」。沒有記憶（memory）累積，每個工作階段（session）都是冷啟動，第 50 次任務不會比第 1 次更好。反過來說，只要把領域知識與偏好沉澱成乾淨的脈絡（context），未來無論模型怎麼升級，這份投資都會持續放大智慧。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>等更強模型自動變懂你，或每次開新對話重貼落落長的背景說明。</li>
+  <li><strong>講者做法：</strong>把組織慣例與個人偏好寫成可長期累積、可搜尋的 Markdown 記憶（memory）。</li>
+  <li><strong>代價：</strong>前期要花點時間立規矩並維護目錄，換來跨任務、跨世代模型的長期複利。</li>
+</ul>
+</div>
 
-<h3>2. 書架原則：只看書名，需要才翻開 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">06:20</a></h3>
-<p>說明檔越寫越長，會把 AI 的腦袋塞爆。技能（skills）用的是漸進揭露（progressive disclosure）：AI 代理平常只看每份 skill 開頭幾句的簡介（前置資料，frontmatter），覺得用得上才把整份讀進來。Lamis 的比喻是房間裡的書架：有人突然跟她講法文，她看到架上有本法文字典就拿下來查，不必把七年法文課全背在腦子裡。你整理給 AI 的資料也一樣：每份文件開頭寫清楚「這是什麼、什麼時候用」，比全部貼進對話有效。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">書架原則</title>
-<desc id="d-lt2">左邊是書架上的三本書，只看書名；中間箭頭；右邊是打開的一本法文字典，以藍色強調只在需要時才讀全文</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>2. 留下來的記憶（memory）做法共有三條鐵律：純文字、漸進載入、交給 AI 自主寫（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">03:39</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">06:00</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">08:01</a>）</h3>
+<p>過去一年從單一 <code>CLAUDE.md</code>、專用記憶工具（memory tool）、技能（skills）走到一般檔案系統，凡是存活下來的設計都符合三件事：用人與 AI 都看得懂的 Markdown；靠前置資料（frontmatter）與通用搜尋（如 <code>grep</code>）漸進揭露（progressive disclosure），絕不一次把整座記憶庫倒進脈絡視窗（context window）；以及放手讓 AI 代理自己決定何時記下重點。</p>
+<p class="eg">生活化例子：Lamis 把漸進揭露（progressive disclosure）比喻成房間書架——有人跟你講法文時，你只要掃一眼書單抽出法文字典，不必把七年法文課本全背在腦袋裡隨時待命（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">06:20</a>）。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>把所有規則一次塞進系統提示詞（system prompt），或全靠人工決定該記什麼。</li>
+  <li><strong>講者做法：</strong>用前置摘要加搜尋按需讀取，並賦予 AI 代理自主記下工作心得的權限。</li>
+  <li><strong>代價：</strong>必須搭配權限護欄與定期清理，換來不塞爆脈絡視窗（context window）的持續成長。</li>
+</ul>
+</div>
 
-<rect x="14" y="20" width="140" height="110" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="84" y="42" text-anchor="middle" font-size="12" fill="#5b6b82">平常：只看書名</text>
-<rect x="30" y="54" width="108" height="20" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="84" y="68" text-anchor="middle" font-size="12" fill="#2d3142">簡報風格</text>
-<rect x="30" y="78" width="108" height="20" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="84" y="92" text-anchor="middle" font-size="12" fill="#1d6fb8">法文字典</text>
-<rect x="30" y="102" width="108" height="20" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="84" y="116" text-anchor="middle" font-size="12" fill="#2d3142">部署步驟</text>
-<path d="M156 88 H182" stroke="#1d6fb8" stroke-width="2" fill="none" marker-end="url(#ah2)"/>
-<rect x="188" y="20" width="140" height="110" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="258" y="42" text-anchor="middle" font-size="12" fill="#1d6fb8">需要時：讀全文</text>
-<text x="258" y="74" text-anchor="middle" font-size="13" fill="#2d3142">法文字典</text>
-<text x="258" y="96" text-anchor="middle" font-size="12" fill="#5b6b82">對話當下才拿出來</text>
-<text x="258" y="116" text-anchor="middle" font-size="12" fill="#7a8ba3">不必背七年法文課</text>
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<div class="pt">
+<h3>3. 帶內（in-band）記憶天生有視野天花板，要靠帶外（out-of-band）「做夢」與確定性護欄補位（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">15:02</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">16:54</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">30:10</a>）</h3>
+<p>當 AI 代理在任務中途「帶內（in-band）」寫記憶（memory），一方面得在「把眼前的事做好」和「幫未來的自己做筆記」之間拉扯注意力，另一方面它只看得到自己這一個工作階段（session），完全察覺不到全團隊都在重複踩同一個坑。Lamis 用學校比喻：學生只管交作業，真正能看出全班都把角度寫成弧度、進而修改課綱的，是退一步總覽考卷的老師與校長（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">20:12</a>）。同時她也指出，規則一旦驗證成熟，就該寫死進工作環境（harness），不必每次都靠模型自由發揮（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">30:38</a>）。</p>
+</div>
 
-</svg></div><figcaption>平常只掃書名，用得上才讀全文，腦袋不會被塞爆。</figcaption></figure>
+<h2>可套用的方法論／框架</h2>
 
-<h3>3. 很多 AI 共用一份記憶（memory），就要像管帳一樣有規矩 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">10:56</a></h3>
-<p>一個人用沒問題，但幾千個 AI 代理同時改同一份記憶（memory），就會出事：兩個同時寫會互相蓋掉；某個 AI 寫錯了全公司的共用規則，錯誤會傳給所有 AI 代理；有人用提示注入（prompt injection）故意塞壞東西。她提出四條規矩：版本控管（versioning），每次修改都記下誰、根據哪段對話改的，可以回滾（rollback）；並行控制（concurrency），寫入前後各比對一次雜湊（hash），對不上就重抓再改；權限（permissions），公司共用規則唯讀（read-only），AI 自己的草稿區才能寫；可攜性（portability），記憶（memory）就是檔案加一層 API，換系統也帶得走。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">寫入前先比對雜湊</title>
-<desc id="d-lt3">流程：取雜湊、擬好修改、再取一次雜湊、比對是否一致；一致就寫入，以藍色強調；不一致就重新拉取最新內容，用虛線箭頭回到開頭重來</desc>
-<rect x="4" y="4" width="332" height="192" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="20" y="12" width="130" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="85" y="34" text-anchor="middle" font-size="12" fill="#2d3142">① 取雜湊（hash）</text>
-<rect x="190" y="12" width="130" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="255" y="34" text-anchor="middle" font-size="12" fill="#2d3142">② 擬好修改</text>
-<path d="M150 29 H184" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
-<path d="M255 46 V70" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
-<rect x="190" y="76" width="130" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="255" y="98" text-anchor="middle" font-size="12" fill="#2d3142">③ 再取雜湊（hash）</text>
-<path d="M255 110 V134" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
-<rect x="190" y="140" width="130" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="255" y="160" text-anchor="middle" font-size="12" fill="#1d6fb8">一致 → 寫入</text>
-<text x="255" y="178" text-anchor="middle" font-size="12" fill="#5b6b82">不一致 → 不准寫</text>
-<rect x="20" y="140" width="130" height="48" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="85" y="160" text-anchor="middle" font-size="12" fill="#2d3142">重新拉取</text>
-<text x="85" y="178" text-anchor="middle" font-size="12" fill="#5b6b82">最新內容</text>
-<path d="M190 176 H156" stroke="#7a8ba3" fill="none" marker-end="url(#ah3)"/>
-<path d="M85 140 V52" stroke="#7a8ba3" stroke-dasharray="4 3" fill="none" marker-end="url(#ah3)"/>
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-
-</svg></div><figcaption>寫入前確認沒人搶先改過；被搶先就重抓最新版再改。</figcaption></figure>
-
-<h3>4. 邊工作邊記筆記，有三個天生的盲點 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">15:30</a></h3>
-<p>讓 AI 代理在工作中順手寫記憶（memory），這叫帶內（in-band）記憶（memory）。它有侷限：第一，AI 一邊趕任務、一邊還要替未來的自己記筆記，兩頭分心；第二，它只看得到這一次對話，看不出「每次都犯同一個錯」這種跨工作階段（session）的模式，也不知道其他 AI 代理踩過什麼坑；第三，記憶（memory）會過時，舊規則沒人清。就像只靠學生自己寫錯題本，永遠看不出全班都錯同一題。</p>
-<h3>5. 「做夢」：下班後，有人專門回頭整理 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">17:50</a></h3>
-<p>解法是另開一個帶外（out-of-band）流程，Anthropic 叫它做夢。它定期批次執行：把現有的記憶（memory）和一段時間內的工作紀錄稿（transcripts）一起交給一個協調者（orchestrator），協調者（orchestrator）派子代理（subagent）各讀一份紀錄稿（transcripts），找出反覆出現的問題，再提出修改建議，附上發生在哪些紀錄稿（transcripts）、有多普遍的統計，最後由人決定接受或拒絕。Lamis 用學校比喻：校長看完全校考卷，發現地理科全班都答錯同一題，原來是課綱漏了這個主題，就補進課綱；數學全班都用弧度不用角度，就發一條「計算機要這樣設定」的通知。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 230" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">做夢的循環</title>
-<desc id="d-lt4">循環流程：白天 AI 代理工作，留下紀錄稿；晚上做夢，由協調者派子代理分析，以藍色強調；提出修改並附證據；人審核接受或拒絕；更新記憶；隔天 AI 代理更聰明，虛線箭頭回到白天工作</desc>
-<rect x="4" y="4" width="332" height="222" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="20" y="12" width="140" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="90" y="30" text-anchor="middle" font-size="12" fill="#2d3142">白天：AI 代理工作</text>
-<text x="90" y="45" text-anchor="middle" font-size="12" fill="#7a8ba3">留下工作紀錄</text>
-<path d="M160 32 H186" stroke="#7a8ba3" fill="none" marker-end="url(#ah4)"/>
-<rect x="190" y="12" width="130" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="255" y="32" text-anchor="middle" font-size="13" fill="#1d6fb8">晚上：做夢</text>
-<text x="255" y="49" text-anchor="middle" font-size="12" fill="#2d3142">主 AI 分派多個 AI</text>
-<text x="255" y="64" text-anchor="middle" font-size="12" fill="#2d3142">逐份分析紀錄</text>
-<path d="M255 70 V96" stroke="#1d6fb8" fill="none" marker-end="url(#ah4)"/>
-<rect x="190" y="100" width="130" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="255" y="118" text-anchor="middle" font-size="12" fill="#2d3142">提出修改</text>
-<text x="255" y="133" text-anchor="middle" font-size="12" fill="#7a8ba3">附證據與統計</text>
-<path d="M255 140 V166" stroke="#7a8ba3" fill="none" marker-end="url(#ah4)"/>
-<rect x="190" y="170" width="130" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="255" y="188" text-anchor="middle" font-size="12" fill="#2d3142">人審核</text>
-<text x="255" y="203" text-anchor="middle" font-size="12" fill="#7a8ba3">接受或拒絕</text>
-<path d="M190 190 H164" stroke="#7a8ba3" fill="none" marker-end="url(#ah4)"/>
-<rect x="20" y="170" width="140" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="90" y="188" text-anchor="middle" font-size="12" fill="#2d3142">更新筆記</text>
-<text x="90" y="203" text-anchor="middle" font-size="12" fill="#7a8ba3">隔天直接用上</text>
-<path d="M90 170 V58" stroke="#7a8ba3" stroke-dasharray="4 3" fill="none" marker-end="url(#ah4)"/>
-<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-
-</svg></div><figcaption>白天做事、晚上整理，隔天的 AI 代理自動用上整理好的筆記。</figcaption></figure>
-
-<h3>6. 多花的錢，可能從「一次做對」省回來 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">24:10</a></h3>
-<p>做夢要另外花令牌（token），聽起來很貴。她的回答是：記憶（memory）整理好之後，AI 代理更常一次做對（one shot），花的令牌（token）反而變少，速度和成本都下降。投影片上也列了客戶的說法，例如首次產出的錯誤少 97%，但這些是投影片引用，講者沒有口頭展開。</p>
-<h3>7. 不只寫程式能用 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">25:47</a></h3>
-<p>她特別強調，這套做法不限於程式開發。她自己做簡報也一直用記憶（memory），裡面記著她喜歡的寫法和投影片風格，越用越合她的口味。你給 AI 寫文章、整理會議紀錄、回客服信，都可以這樣累積。</p>
-<h3>8. 規則穩定了，就寫死，不必讓 AI 每次自己判斷 <a class="tc" href="https://x.com/huxlab/status/2133364107047031029">30:10</a></h3>
-<p>有觀眾問：版本、並行、持久性這些，不就是在重新發明資料庫嗎？她說是，某種程度上確實在回到軟體工程的老原則。關鍵是找到分界：哪些讓 AI 自己決定，哪些已經證明好用、就應該用固定的程式寫進代理工作環境（harness），不用重新發明輪子。</p>
-<h2>怎麼開始</h2>
+<h3>框架一：正式環境多 AI 代理記憶系統四護欄（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">10:20</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">11:49</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">12:45</a>）</h3>
+<p><strong>適用情境：</strong>當記憶（memory）不再只給單一對話用，而是要支撐多個 AI 代理長時間協作、共用同一份團隊或組織知識庫時。</p>
 <ol>
-<li>今天就替你最常用的 AI 工具寫一份說明檔（例如 Claude Code 的 CLAUDE.md，或你用的工具裡的自訂指令欄），先寫三條：你是誰、你要的語氣、你最常糾正它的一件事。</li>
-<li>文件多了，就拆成幾份，每份開頭用一兩句寫清楚「這是什麼、什麼時候用」，讓 AI 只在需要時才讀。</li>
-<li>每週找一天幫 AI 「做夢」：把這週的對話翻一遍，找出你重複糾正的地方，補進說明檔；同時刪掉已經過時的規則。</li>
-<li>每次改說明檔前留一份帶日期的舊版，改壞了可以回去，這就是最陽春的版本控管（versioning）。</li>
+  <li><strong>版本控管（versioning）與來源稽核</strong>：每次更新都記錄作者（哪個人或哪個 AI 代理）、對應的工作階段（session）紀錄稿（transcripts）與時間戳，改壞或遭到提示注入（prompt injection）汙染時能立刻回滾（rollback）。</li>
+  <li><strong>雜湊並行控制（hash concurrency）</strong>：多代理同時寫同一個檔時，由工作環境（harness）在讀取與提交前各取一次內容雜湊（content SHA-256）；兩次不同就拒絕寫入，要求代理重新拉取再提交，避免互相覆蓋。</li>
+  <li><strong>分級權限（permissions）</strong>：全組織共用規範（如風格與安全準則）設為唯讀（read-only），防止單一代理誤改後擴散災情；只把團隊工作區或個人草稿區（scratchpad）開成可讀寫（read-write）。</li>
+  <li><strong>可攜性（portability）</strong>：底層保持純 Markdown 檔案，上方包一層獨立 API，讓長期累積的高價值脈絡（context）不綁死在單一產品介面。</li>
 </ol>
+<p><strong>常見誤區：</strong>把「版本與鎖定」當成提示詞（prompt）交代模型自己注意，而不是寫死在工作環境（harness）；或讓所有代理對全公司規範都有寫入權限。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 336" role="img" aria-labelledby="t1 d1" xmlns="http://www.w3.org/2000/svg">
+  <title id="t1">正式環境多 AI 代理記憶四護欄架構圖</title>
+  <desc id="d1">多個 AI 代理透過工作環境中的雜湊並行檢查與版本控管閘門，以可攜 API 存取分級記憶庫：組織規範區唯讀，團隊工作記憶區可讀寫。</desc>
+  <defs>
+    <marker id="a1-b" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#1d6fb8"/></marker>
+    <marker id="a1-m" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#5b6b82"/></marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="336" fill="#fff"/>
+  <text x="16" y="24" font-size="13" font-weight="700" fill="#2d3142">多 AI 代理記憶四護欄架構</text>
+  <text x="16" y="40" font-size="11" fill="#5b6b82">把確定性規則寫進工作環境（harness）</text>
+
+  <!-- Connectors behind boxes -->
+  <path d="M64,96 V112 Q64,118 70,118 H164 Q170,118 170,124 V134" fill="none" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#a1-m)"/>
+  <line x1="170" y1="96" x2="170" y2="134" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#a1-b)"/>
+  <path d="M276,96 V112 Q276,118 270,118 H176 Q170,118 170,124 V134" fill="none" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#a1-m)"/>
+
+  <!-- Harness to Storage -->
+  <path d="M126,196 V210 Q126,216 120,216 H96 Q90,216 90,222 V234" fill="none" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#a1-m)"/>
+  <path d="M214,196 V210 Q214,216 220,216 H244 Q250,216 250,222 V234" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#a1-b)"/>
+
+  <!-- Tier 1: Multi-agent sessions -->
+  <rect x="18" y="54" width="92" height="42" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="64" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Agent A</text>
+  <text x="64" y="88" text-anchor="middle" font-size="11" fill="#5b6b82">工作階段 1</text>
+
+  <rect x="124" y="54" width="92" height="42" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Agent B</text>
+  <text x="170" y="88" text-anchor="middle" font-size="11" fill="#5b6b82">工作階段 2</text>
+
+  <rect x="230" y="54" width="92" height="42" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="276" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Agent C</text>
+  <text x="276" y="88" text-anchor="middle" font-size="11" fill="#5b6b82">工作階段 3</text>
+
+  <!-- Tier 2: Harness focal box -->
+  <rect x="22" y="136" width="296" height="60" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="170" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">工作環境閘門（Harness）</text>
+  <text x="170" y="177" text-anchor="middle" font-size="11" fill="#2d3142">① 版本控管＋來源稽核　② 雜湊並行鎖</text>
+
+  <!-- Permission labels -->
+  <rect x="52" y="207" width="76" height="17" rx="4" fill="#fff"/>
+  <text x="90" y="219" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6b82">唯讀（RO）</text>
+  <rect x="208" y="207" width="84" height="17" rx="4" fill="#fff"/>
+  <text x="250" y="219" text-anchor="middle" font-size="11" font-weight="600" fill="#1d6fb8">可讀寫（RW）</text>
+
+  <!-- Tier 3: Portable API boundary -->
+  <rect x="14" y="228" width="312" height="96" rx="6" fill="none" stroke="#7a8ba3" stroke-width="1.2" stroke-dasharray="5 3"/>
+  <rect x="22" y="236" width="140" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="92" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">③ 組織規範區</text>
+  <text x="92" y="274" text-anchor="middle" font-size="11" fill="#5b6b82">style / security.md</text>
+  <text x="92" y="288" text-anchor="middle" font-size="11" fill="#5b6b82">防單點錯誤擴散</text>
+
+  <rect x="178" y="236" width="140" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="248" y="256" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">③ 團隊工作記憶</text>
+  <text x="248" y="274" text-anchor="middle" font-size="11" fill="#2d3142">deploy / tests.md</text>
+  <text x="248" y="288" text-anchor="middle" font-size="11" fill="#2d3142">驗證雜湊後寫入</text>
+
+  <text x="170" y="314" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6b82">④ 可攜性：純 Markdown 檔＋獨立 API 跨產品沿用</text>
+</svg></div><figcaption>多 AI 代理記憶四護欄架構：用工作環境（harness）鎖住版本與並行檢查，並隔離唯讀規範與可讀寫工作區。</figcaption></figure>
+
+<h3>框架二：「記憶（Memory）＋做夢（Dreaming）」雙軌持續學習流程（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">17:50</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">21:25</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">23:30</a>）</h3>
+<p><strong>適用情境：</strong>已有日常記憶（memory）機制，但發現筆記越來越雜、條目互相矛盾，或跨工作階段（session）反覆出現相同工具錯誤與風格偏差時。</p>
+<ol>
+  <li><strong>雙軌分工</strong>：平時靠帶內（in-band）記憶（memory）讓下一個工作階段（session）立刻受惠（回饋快）；定期在帶外（out-of-band）排程跑「做夢（dreaming）」，用專屬令牌（token）預算處理跨工作階段的總體整理。</li>
+  <li><strong>隔離複製與權限對齊</strong>：每次做夢先把現有記憶庫（<code>$MEM</code>）複製成輸出副本（<code>$MEM_OUT</code>），並且只撈取「權限組合與該記憶庫一致」的紀錄稿（transcripts），避免越權混雜（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">29:18</a>）。</li>
+  <li><strong>分派子代理（subagent）檢視全量中繼資料（metadata）</strong>：由協調者（orchestrator）替每個工作階段（session）派一名子代理（subagent），不只看對話文字，更要檢查工具呼叫失敗紀錄與使用的技能（skills），抓出系統性盲點（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">20:43</a>）。</li>
+  <li><strong>產出「驗證・整理・充實」提案並由人類拍板</strong>：協調者彙整跨階段的普遍模式，逐條提出「Verify（驗證刪除過時項）、Organize（重整結構）、Enrich（補齊缺口）」的修改建議，並附上原始紀錄稿（transcripts）與發生頻率統計，交由人類逐條核准寫回（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">22:37</a>）。</li>
+</ol>
+<p><strong>常見誤區：</strong>把不同權限群組的對話全部混進同一次做夢批次；或跳過人工抽檢與證據統計，直接讓背景流程無條件覆寫核心規範。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 344" role="img" aria-labelledby="t2 d2" xmlns="http://www.w3.org/2000/svg">
+  <title id="t2">帶外「做夢」批次整併流程時序圖</title>
+  <desc id="d2">展示協調者複製記憶庫、派子代理分頭讀紀錄稿、彙整驗證整理充實提案，並交由人類審核後更新正式記憶庫的時序互動。</desc>
+  <defs>
+    <marker id="a2-b" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#1d6fb8"/></marker>
+    <marker id="a2-m" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#5b6b82"/></marker>
+    <marker id="a2-g" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#2e7d32"/></marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="344" fill="#fff"/>
+  <text x="16" y="24" font-size="13" font-weight="700" fill="#2d3142">一次帶外「做夢」的時序流程</text>
+  <text x="16" y="40" font-size="11" fill="#5b6b82">專屬資源、跨工作階段，經人核准後寫回</text>
+
+  <!-- Lifelines -->
+  <line x1="52" y1="90" x2="52" y2="328" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="132" y1="90" x2="132" y2="328" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="212" y1="90" x2="212" y2="328" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="292" y1="90" x2="292" y2="328" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- Actors -->
+  <rect x="16" y="52" width="72" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="52" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">協調者</text>
+  <text x="52" y="84" text-anchor="middle" font-size="10" fill="#5b6b82">Orchestrator</text>
+
+  <rect x="96" y="52" width="72" height="38" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="132" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">子代理群</text>
+  <text x="132" y="84" text-anchor="middle" font-size="10" fill="#5b6b82">Subagents</text>
+
+  <rect x="176" y="52" width="72" height="38" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="212" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">記憶庫</text>
+  <text x="212" y="84" text-anchor="middle" font-size="10" fill="#5b6b82">$MEM</text>
+
+  <rect x="256" y="52" width="72" height="38" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="292" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">人類審核</text>
+  <text x="292" y="84" text-anchor="middle" font-size="10" fill="#5b6b82">Reviewer</text>
+
+  <!-- Activation bars -->
+  <rect x="48" y="106" width="8" height="194" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="0.9"/>
+  <rect x="128" y="146" width="8" height="58" fill="#f0f2f5" stroke="#5b6b82" stroke-width="0.9"/>
+  <rect x="288" y="236" width="8" height="40" fill="#e8f5e9" stroke="#2e7d32" stroke-width="0.9"/>
+
+  <!-- Msg 1: Clone -->
+  <text x="64" y="114" font-size="11" font-weight="600" fill="#2d3142">① 複製記憶副本（$MEM_OUT）</text>
+  <line x1="56" y1="120" x2="206" y2="120" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#a2-m)"/>
+
+  <!-- Msg 2: Dispatch subagents -->
+  <text x="92" y="146" text-anchor="middle" font-size="11" font-weight="600" fill="#1d6fb8">② 分派紀錄稿</text>
+  <line x1="56" y1="152" x2="126" y2="152" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#a2-b)"/>
+
+  <!-- Self note on subagents -->
+  <path d="M136,162 H148 V182 H138" fill="none" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#a2-m)"/>
+  <rect x="152" y="157" width="128" height="32" rx="4" fill="#fff"/>
+  <text x="156" y="170" font-size="11" fill="#2d3142">讀對話與工具紀錄</text>
+  <text x="156" y="184" font-size="11" fill="#5b6b82">找出跨階段重複錯</text>
+
+  <!-- Msg 3: Return patterns -->
+  <text x="92" y="200" text-anchor="middle" font-size="11" fill="#5b6b82">③ 回報模式</text>
+  <line x1="128" y1="206" x2="58" y2="206" stroke="#5b6b82" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a2-m)"/>
+
+  <!-- Msg 4: Propose diffs to Human -->
+  <text x="172" y="234" text-anchor="middle" font-size="11" font-weight="600" fill="#1d6fb8">④ 驗證・整理・充實提案＋統計證據</text>
+  <line x1="56" y1="240" x2="286" y2="240" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#a2-b)"/>
+
+  <!-- Msg 5: Human approve -->
+  <text x="172" y="268" text-anchor="middle" font-size="11" font-weight="600" fill="#2e7d32">⑤ 逐條核准或退回修改</text>
+  <line x1="288" y1="274" x2="58" y2="274" stroke="#2e7d32" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a2-g)"/>
+
+  <!-- Msg 6: Commit to $MEM -->
+  <text x="64" y="298" font-size="11" font-weight="700" fill="#1d6fb8">⑥ 寫回新版記憶，隔天更聰明</text>
+  <line x1="56" y1="304" x2="206" y2="304" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#a2-b)"/>
+</svg></div><figcaption>一次帶外「做夢」的時序流程：協調者派子代理檢視紀錄稿與工具中繼資料，提出附統計證據的修改建議，經人類審核後才寫回正式記憶庫。</figcaption></figure>
+
+<p class="note"><strong>適用邊界／反例：</strong>如果你只是單人偶爾查資料、做一次性任務，或剛開始建立個人 AI 工作流，切忌一開始就硬蓋雜湊鎖與分散式做夢管線——這正違背講者強調的「做行得通的簡單做法」（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">03:18</a>）。先寫好一份精簡的 <code>CLAUDE.md</code> 與幾份 Markdown 筆記，等到規則開始膨脹、多人共用或反覆踩同樣的錯時，再依序加上版本控管、權限分級與每週做夢。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>整場演講由三個依序浮現的瓶頸（bottleneck）推進。以下拆解三條「前提／問題 → 推論 → 結論」的論證骨架與片中實證：</p>
+
+<div class="pt">
+<h3>論證一：為什麼記憶（memory）載體最終會收斂到「Markdown 檔案系統＋通用搜尋」？</h3>
+<p><strong>前提／問題：</strong>單一 <code>CLAUDE.md</code> 隨時間膨脹會塞爆脈絡視窗（context window），而幫記憶（memory）設計專有工具又限制了代理的彈性（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">04:04</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">07:10</a>）。</p>
+<p><strong>推論：</strong>現代 AI 代理天生就擅長用 <code>bash</code>、<code>grep</code> 等通用檔案系統工具操作純文字；把記憶（memory）建模成目錄與 Markdown 檔，搭配前置資料（frontmatter）索引，就能兼顧人機可讀、按需漸進載入與高度自主性（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">07:48</a>）。</p>
+<p><strong>結論：</strong>不必為記憶（memory）發明封閉格式，人看得懂的 Markdown 檔案系統就是目前最耐用的底層。</p>
+<ul>
+  <li><strong>〔親身經驗〕</strong>Anthropic 過去一年依序實戰 <code>CLAUDE.md</code> → <code>memory tool</code> → <code>skills</code> → <code>memory/</code> 目錄，發現留下來的做法全部共用「Markdown＋漸進載入＋自主寫入」三條主線（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">03:39</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">08:01</a>）。</li>
+  <li><strong>〔親身經驗〕</strong>Lamis 本人連製作演講簡報也長期使用 Markdown 記憶（memory）累積寫法與排版偏好，證明此架構不限於寫程式（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">25:47</a>）。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>論證二：為什麼多代理記憶上線，必須把雜湊與權限寫死在工作環境（harness）？</h3>
+<p><strong>前提／問題：</strong>當成百上千個 AI 代理長期共用同一份記憶庫，會同時面臨寫入衝突、來源不明、過時汙染與提示注入（prompt injection）攻擊（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">09:07</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">09:41</a>）。</p>
+<p><strong>推論：</strong>這些問題屬於確定性的資料一致性與安全邊界，不該賭模型每次都乖乖聽話；一旦我們已經確認哪些規則不可或缺，就該回歸成熟軟體工程原則，寫進代理工作環境（harness）強制執行（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">30:10</a>）。</p>
+<p><strong>結論：</strong>把「創意與判斷」留給模型自主管理內容，把「版本、雜湊鎖與唯讀權限」交給確定性程式碼把關。</p>
+<ul>
+  <li><strong>〔親身經驗〕</strong>Anthropic 將版本控管、<code>content_sha256</code> 雜湊前置條件與分級權限直接落地為 Claude Managed Agents 的記憶（memory）與做夢 API 基礎設施（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">10:56</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">27:46</a>）。</li>
+  <li><strong>〔親身經驗〕</strong>現場投影片以 <code>team/deploy.md</code> 示範：在 v1–v4 版本歷史中，明確記錄是因為使用者在第 412、418、431 號合併請求（PR）重複糾正，才寫入「改用 <code>make ship</code> 部署」（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">10:56</a>）。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>論證三：額外花令牌（token）跑「做夢」看似昂貴，為什麼總帳反而更省錢更快？</h3>
+<p><strong>前提／問題：</strong>帶外（out-of-band）做夢需要動用協調者與多個子代理重讀大量紀錄稿（transcripts），直覺上會增加額外算力開銷（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">24:10</a>）。</p>
+<p><strong>推論：</strong>未整理的記憶庫會讓代理在日常任務中反覆試錯、重跑與多輪修正；一旦透過高品質記憶（memory）與定期整併讓代理更容易「一次做對（one shot）」，日常消耗的令牌（token）與延遲（latency）都會顯著下降（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">13:50</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">24:10</a>）。</p>
+<p><strong>結論：</strong>把算力前置投資在帶外學習，換取日常任務更高的首次命中率，整體成本與速度反而雙雙改善。</p>
+<ul>
+  <li><strong>〔外部案例〕</strong>投影片引述全球電商平台 AI for Business 總經理實測：在正式環境導入大規模記憶（memory）後，首次產出錯誤降低 97%、延遲（latency）降低 34%、成本降低 27%（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">14:35</a>，數據見投影片）。</li>
+  <li><strong>〔外部案例〕</strong>投影片引述文件 AI 平台機器學習主管實測：跨工作階段（session）記憶（memory）讓文件驗證速度加快 30%，並自動記住團隊原先沒想到的常見問題（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">14:35</a>，數據見投影片）。</li>
+</ul>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 244" role="img" aria-labelledby="t3 d3" xmlns="http://www.w3.org/2000/svg">
+  <title id="t3">正式環境導入記憶系統四大實測成效長條圖</title>
+  <desc id="d3">整理講者投影片所列客戶實測數據：首次產出錯誤降低 97%，延遲降低 34%，文件驗證速度加快 30%，整體成本降低 27%。</desc>
+  <rect x="0" y="0" width="340" height="244" fill="#fff"/>
+  <text x="16" y="24" font-size="13" font-weight="700" fill="#2d3142">正式環境實測成效（投影片客戶數據）</text>
+  <text x="16" y="40" font-size="11" fill="#5b6b82">跨工作階段記憶讓代理更容易一次做對</text>
+
+  <!-- Gridlines: x=104 (0%) to x=284 (100%), width=180px -->
+  <line x1="104" y1="54" x2="104" y2="204" stroke="#7a8ba3" stroke-width="1"/>
+  <line x1="194" y1="54" x2="194" y2="204" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="284" y1="54" x2="284" y2="204" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- Bar 1: 97% (174.6px) -->
+  <text x="96" y="78" text-anchor="end" font-size="12" font-weight="700" fill="#2d3142">首次產出錯誤</text>
+  <rect x="104" y="61" width="175" height="24" rx="4" fill="#1d6fb8"/>
+  <text x="285" y="78" font-size="12" font-weight="700" fill="#1d6fb8">-97%</text>
+
+  <!-- Bar 2: 34% (61.2px) -->
+  <text x="96" y="116" text-anchor="end" font-size="12" font-weight="600" fill="#2d3142">回應延遲</text>
+  <rect x="104" y="99" width="61" height="24" rx="4" fill="#5b6b82"/>
+  <text x="172" y="116" font-size="12" font-weight="700" fill="#2d3142">-34%</text>
+
+  <!-- Bar 3: 30% (54px) -->
+  <text x="96" y="154" text-anchor="end" font-size="12" font-weight="600" fill="#2d3142">文件驗證速度</text>
+  <rect x="104" y="137" width="54" height="24" rx="4" fill="#2e7d32"/>
+  <text x="165" y="154" font-size="12" font-weight="700" fill="#2e7d32">+30%</text>
+
+  <!-- Bar 4: 27% (48.6px) -->
+  <text x="96" y="192" text-anchor="end" font-size="12" font-weight="600" fill="#2d3142">整體成本</text>
+  <rect x="104" y="175" width="49" height="24" rx="4" fill="#5b6b82"/>
+  <text x="160" y="192" font-size="12" font-weight="700" fill="#2d3142">-27%</text>
+
+  <!-- Axis ticks -->
+  <text x="104" y="220" text-anchor="middle" font-size="10" fill="#7a8ba3">0%</text>
+  <text x="194" y="220" text-anchor="middle" font-size="10" fill="#7a8ba3">50%</text>
+  <text x="284" y="220" text-anchor="middle" font-size="10" fill="#7a8ba3">100%</text>
+  <text x="16" y="236" font-size="10" fill="#7a8ba3">來源：全球電商平台與文件 AI 平台客戶引言（14:35 投影片）</text>
+</svg></div><figcaption>正式環境導入記憶系統的四大實測成效（整理自 14:35 演講投影片客戶引言）。</figcaption></figure>
+
+<h2>原文金句</h2>
+
+<blockquote>
+<p>「光有智慧並不會自己累積。」</p>
+<p class="eg">“Intelligence alone doesn't compound.”</p>
+<p class="note">— Lamis Mukta（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">02:05</a>，演講口述與投影片標題）</p>
+</blockquote>
+<p class="note">適合引用：說明為何不能只靠等下一代模型，必須投資脈絡整理時。</p>
+
+<blockquote>
+<p>「做行得通的簡單做法。」</p>
+<p class="eg">“Do the simple thing that works.”</p>
+<p class="note">— Lamis Mukta（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">03:18</a>、<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">24:50</a>）</p>
+</blockquote>
+<p class="note">適合引用：勸團隊先從單一說明檔起步、避免過度工程時。</p>
+
+<blockquote>
+<p>「靠前置資料加搜尋，而不是載入整座記憶庫；讓 AI 代理自己決定什麼值得留下。」</p>
+<p class="eg">“Frontmatter + grep, not the whole store. The agent decides what's worth keeping.”</p>
+<p class="note">— Lamis Mukta（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">08:01</a>，投影片〈The lessons so far〉）</p>
+</blockquote>
+<p class="note">適合引用：設計知識庫與技能索引架構時。</p>
+
+<blockquote>
+<p>「繼續思考，繼續學習，繼續做夢。」</p>
+<p class="eg">“Keep thinking, keep learning, keep dreaming.”</p>
+<p class="note">— Lamis Mukta（<a class="tc" href="https://x.com/huxlab/status/2133364107047031029">26:30</a>）</p>
+</blockquote>
+<p class="note">適合引用：分享 AI 持續學習主題結尾收束時。</p>
+
+<h2>怎麼開始</h2>
+<p>不限於寫程式，無論你用 AI 寫報告、做簡報或管專案，照下面三階段從今天 10 分鐘就能把記憶（memory）與做夢跑起來：</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 266" role="img" aria-labelledby="t4 d4" xmlns="http://www.w3.org/2000/svg">
+  <title id="t4">三階段導入記憶與每週做夢排程時間軸</title>
+  <desc id="d4">譯者整理的三階段節奏：今天十分鐘建立三條個人說明檔，本週拆分唯讀規範與工作筆記並保留版本備份，每週五固定執行十五分鐘帶外做夢整併。</desc>
+  <rect x="0" y="0" width="340" height="266" fill="#fff"/>
+  <text x="16" y="24" font-size="13" font-weight="700" fill="#2d3142">三階段落地時間軸〔譯者補充〕</text>
+  <text x="16" y="40" font-size="11" fill="#5b6b82">從單一 Markdown 檔走到每週固定做夢</text>
+
+  <!-- Vertical timeline spine -->
+  <line x1="34" y1="68" x2="34" y2="230" stroke="#c5d0dc" stroke-width="2"/>
+
+  <!-- Node 1 -->
+  <circle cx="34" cy="78" r="7" fill="#1d6fb8"/>
+  <rect x="54" y="54" width="270" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="68" y="74" font-size="12" font-weight="700" fill="#1d6fb8">今天 10 分鐘｜寫第一份說明檔</text>
+  <text x="68" y="92" font-size="11" fill="#2d3142">寫 3 條：身分、語氣、最常糾正的 1 件事</text>
+  <text x="68" y="106" font-size="11" fill="#5b6b82">先用最簡單做法立刻見效</text>
+
+  <!-- Node 2 -->
+  <circle cx="34" cy="150" r="7" fill="#2d3142"/>
+  <rect x="54" y="124" width="270" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="68" y="144" font-size="12" font-weight="700" fill="#2d3142">這週 30 分鐘｜權限拆分＋備份</text>
+  <text x="68" y="162" font-size="11" fill="#2d3142">拆「唯讀核心」與「可改筆記」加前置摘要</text>
+  <text x="68" y="176" font-size="11" fill="#5b6b82">每次修改前另存日期版，出錯可秒回滾</text>
+
+  <!-- Node 3 -->
+  <circle cx="34" cy="222" r="7" fill="#2e7d32"/>
+  <rect x="54" y="194" width="270" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="68" y="214" font-size="12" font-weight="700" fill="#2e7d32">每週五 15 分鐘｜人工版帶外做夢</text>
+  <text x="68" y="232" font-size="11" fill="#2d3142">丟本週對話叫 AI 抓重複錯、刪過時條目</text>
+  <text x="68" y="246" font-size="11" fill="#5b6b82">由你逐條勾選核准，才寫回核心說明檔</text>
+</svg></div><figcaption>〔譯者補充〕三階段落地時間軸：先立 3 條個人規則，再做權限拆分與備份，最後養成每週五帶外做夢習慣。</figcaption></figure>
+
+<div class="pt">
+<h3>第一步（今天 10 分鐘｜最小動作）：寫出你的第一份 3 條核心說明檔</h3>
+<p><strong>具體動作：</strong>在你最常用的 AI 工具裡建立一份純文字說明檔（例如 <code>CLAUDE.md</code>、專案指令或自訂指示欄），先別貪多，只寫清楚三件事：你是誰、你要的語氣與格式、你最常糾正它的一件事。</p>
+<p><strong>可直接複製的起步範本〔譯者補充〕：</strong></p>
+<p><code># 我的工作偏好</code><br><code>1. 角色與受眾：我是［職稱］，輸出主要給［內部團隊／客戶］閱讀。</code><br><code>2. 語氣與格式：使用繁體中文台灣用語，結論放最前面，條列不超過五點，禁用多餘客套話。</code><br><code>3. 絕對不要犯的錯：［填入你最近糾正超過兩次的事，例如：不要擅自使用破折號／不要捏造未提供的數據］。</code></p>
+<p><strong>驗收標準：</strong>開一個全新工作階段（session）派一份真實工作給 AI，它不需要你再次口頭提醒，就自動遵守上述 3 條規則。</p>
+</div>
+
+<div class="pt">
+<h3>第二步（這週 30 分鐘｜放進流程）：拆成「唯讀核心＋可改筆記」並加版本備份</h3>
+<p><strong>具體動作：</strong>當說明檔超過一頁或開始跨主題時，把它拆成兩層：一份「核心原則檔」（只有你能改，等同唯讀區）與數份「主題筆記檔」（開頭寫兩句「這是什麼、何時使用」的前置摘要，讓 AI 按需查詢）。每次大改前另存一份帶日期的舊版（如 <code>rules-2026-12-26.md</code>）。</p>
+<p><strong>起步檢查表（照勾）：</strong></p>
+<ul>
+  <li>☐ 已把「全組織／個人不可破的原則」與「可隨任務更新的工作筆記」分成不同檔案</li>
+  <li>☐ 每份主題筆記前兩行都寫明適用情境，不必每次對話全量載入</li>
+  <li>☐ 已留有一份帶日期的舊版備份，改壞時能在 1 分鐘內回滾（rollback）</li>
+</ul>
+<p><strong>驗收標準：</strong>新任務開始時只載入相關筆記，沒有把無關規則塞進對話；且你能明確說出哪份檔 AI 只能讀、哪份檔 AI 可以幫你補筆記。</p>
+</div>
+
+<div class="pt">
+<h3>第三步（每週五 15 分鐘｜人工版帶外做夢）：批次審閱本週對話、清舊補新</h3>
+<p><strong>具體動作：</strong>每週五固定排 15 分鐘，挑出本週最卡或重複糾正 AI 的 3–5 段對話紀錄，連同你目前的說明檔一起貼進一個全新工作階段（session），把下面這段「人工版做夢提示詞」送給 AI，由它幫你找跨對話的重複模式，再由你逐條決定是否寫回。</p>
+<p><strong>可直接複製的「做夢審閱」提示詞〔譯者補充〕：</strong></p>
+<p><code>請扮演審閱本週紀錄稿的校長，對照我目前的說明檔與以下幾段本週對話紀錄，依三類給我精簡修改提案：(1) Verify 驗證——指出說明檔裡已經過時或互相矛盾、應該刪除的規則；(2) Organize 整理——哪些重複零散的條目可以合併精簡；(3) Enrich 充實——找出我在不同對話裡重複糾正超過一次的盲點，建議新增 1–2 條具體規則，並附上對應對話證據。請只給條列提案，等我逐條核准後再改寫檔案。</code></p>
+<p><strong>驗收標準：</strong>每次做夢至少刪掉或合併 1 條過時規則、補進 1 條有跨對話證據的新規則，且下週同一類任務不再重複出現該錯誤。</p>
+</div>
 
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：AI Native Dev（AI Native DevCon 2026 倫敦場演講，講者 Lamis Mukta；X 轉載：Hux @huxlab）〈Lamis Mukta - Learning while you sleep: Beyond memory to dreaming - AI Native DevCon June 2026〉。</footer>

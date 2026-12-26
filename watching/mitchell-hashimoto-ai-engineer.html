@@ -418,156 +418,371 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p>Podcast 主持人 Ryan Peterman 訪問 HashiCorp 共同創辦人、Terraform 與 Ghostty 終端機的作者 Mitchell Hashimoto。他現在同時開著幾十個 AI 代理（agent）寫程式，卻仍堅持親自審查最底層的程式碼。整集談的是：AI 能寫大部分程式之後，工程師的價值剩在哪裡。</p>
+<p class="lead">The Peterman Pod 主持人 Ryan Peterman 深度專訪 HashiCorp 共同創辦人、Terraform 與 Ghostty 終端機作者 Mitchell Hashimoto，探討在 AI 代理（agent）已經能寫出大量程式碼的時代，頂尖工程師真正的護城河與日常工作流是什麼。</p>
+<p>Mitchell 一方面同時在多台機器上指揮幾十個 AI 代理打造新終端機 Rex，另一方面仍堅持逐行審查底層核心 <code>libghostty</code>。整場 73 分鐘對談圍繞一套務實的「放手 vs 親自把關」光譜、白板答辯標準、軟體工廠（software factory）架構、AI 精神錯亂警訊，以及為何底層電腦原理與對使用者的同理心反而更值錢。</p>
+
 <h2>為什麼值得學</h2>
-<p>網路上對 AI 寫程式的討論，常常只有「全交給 AI」和「AI 不可信」兩種聲音。Hashimoto 兩邊都用得很深，給的是一套判斷方法：什麼時候可以放手、什麼時候一定要自己看。就算你不寫程式，只要你開始把工作交給 AI，這套「該管多細」的判斷都用得上。</p>
-<h2>你可以帶走的重點</h2>
-<h3>1. 讀不讀 AI 寫的程式，看有沒有東西幫你把關 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">01:52</a></h3>
-<p>他畫界線的標準很具體：規格清不清楚？有沒有一套能驗證結果的測試？有沒有現成的「標準答案」可以對照？Rex 裡接到 Ghostty 的那一大段程式，有十幾個現成終端機可以對照，他幾乎沒讀過，也沒出過問題。但最底層、大家都依賴的 libghostty，他每一行都審，而且 AI 寫的幾乎每次都被他找到問題。就像裝潢：照標準圖施工的櫃子可以驗收就好，承重牆就得自己看。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 190" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">哪些程式碼可以放手</title>
-<desc id="d-lt1">左欄是可以放手的程式碼：規格清楚、有測試、有參考實作，例如 Rex 的 Swift 綁定；右欄是要親自審的程式碼：底層、大家依賴，例如 libghostty，強調 AI 寫的幾乎每次都有問題</desc>
-<rect x="4" y="4" width="332" height="182" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="10" y="10" width="150" height="170" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="85" y="36" text-anchor="middle" font-size="14" fill="#2d3142">可以放手讓 AI 寫</text>
-<text x="85" y="64" text-anchor="middle" font-size="12" fill="#5b6b82">規格清楚</text>
-<text x="85" y="84" text-anchor="middle" font-size="12" fill="#5b6b82">有測試能驗證</text>
-<text x="85" y="104" text-anchor="middle" font-size="12" fill="#5b6b82">有參考實作可對照</text>
-<text x="85" y="140" text-anchor="middle" font-size="12" fill="#7a8ba3">例：Rex 的</text>
-<text x="85" y="158" text-anchor="middle" font-size="12" fill="#7a8ba3">Swift 綁定</text>
-<rect x="180" y="10" width="150" height="170" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="255" y="36" text-anchor="middle" font-size="14" fill="#1d6fb8">一定親自審</text>
-<text x="255" y="64" text-anchor="middle" font-size="12" fill="#2d3142">最底層的元件</text>
-<text x="255" y="84" text-anchor="middle" font-size="12" fill="#2d3142">很多東西依賴它</text>
-<text x="255" y="104" text-anchor="middle" font-size="12" fill="#1d6fb8">AI 版本幾乎每次有錯</text>
-<text x="255" y="140" text-anchor="middle" font-size="12" fill="#7a8ba3">例：libghostty</text>
-
-</svg></div><figcaption>差別不在誰寫的，而在出錯時有沒有東西先擋下來。</figcaption></figure>
-
-<h3>2. 濫作（slop）用在對的階段是好事 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">08:25</a></h3>
-<p>他說「AI 濫作（slop）其實是好事」，指的是驗證點子的階段。以前有人說「這點子要三週才做得出展示」，現在應該今天下午就拼一個出來看。等東西要給真正的使用者用，才該慢下來把品質做好。重點不是品質不重要，而是把力氣花在已經證明值得做的東西上。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">開發節奏的改變</title>
-<desc id="d-lt2">上排是以前：概念驗證三週、正式實作六個月；下排是現在：概念驗證一天、正式實作約一個月，以藍色強調</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text x="10" y="30" font-size="12" fill="#5b6b82">以前</text>
-<rect x="50" y="15" width="60" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="80" y="33" text-anchor="middle" font-size="12" fill="#2d3142">驗證 3 週</text>
-<rect x="114" y="15" width="216" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="222" y="33" text-anchor="middle" font-size="12" fill="#2d3142">正式實作 6 個月</text>
-<text x="10" y="90" font-size="12" fill="#1d6fb8">現在</text>
-<rect x="50" y="75" width="24" height="26" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<rect x="78" y="75" width="70" height="26" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="113" y="93" text-anchor="middle" font-size="12" fill="#1d6fb8">約 1 個月</text>
-<text x="62" y="125" text-anchor="middle" font-size="12" fill="#1d6fb8">1 天</text>
-<text x="230" y="93" text-anchor="middle" font-size="12" fill="#7a8ba3">他說這樣還算慢</text>
-
-</svg></div><figcaption>省下來的不是品質，而是等待證明點子的時間。</figcaption></figure>
-
-<h3>3. AI 逼每個人當主管，而主管是學出來的 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">11:21</a></h3>
-<p>他用 15 年帶人的經驗看 AI：好主管知道哪些事要親自盯、哪些可以交出去；爛主管什麼都要管，結果事情做得少、人也忙死。把工作交給 AI 也是一樣。他給自己的標準叫「白板答辯（whiteboard defense）」：隨時被人拉到白板前，都要能說清楚自己推出的系統怎麼運作、為什麼這樣決定。說不出來，就是放手放過頭了。<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:49</a></p>
-<h3>4. 模型技術很資深，但不懂使用者的感受 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">13:01</a></h3>
-<p>他認為 Claude、Opus 這類模型，技術上像非常資深的工程師，犯的錯卻是「不懂人」：解決了問題，卻讓設定變麻煩、讓新手引導多一步。他拿名校第一名的新人比喻，技術一流，理解客戶的能力卻還很稚嫩。所以使用者體驗、取捨這些灰色地帶，仍然是人的工作。</p>
-<h3>5. 他現在怎麼同時指揮幾十個 AI 代理 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">24:26</a></h3>
-<p>每個大任務先交給一個負責統籌的 Claude，也就是協調器（orchestrator），擬出計畫，拆成許多小任務（有時超過 100 個），每個都小到他坐下來審得完。任務自動派到不同的機器上跑，做完的成果進「收件匣」等他審。他說「接受 T5」之後，系統還會另開一個 AI 做對抗式審查（adversarial review），專門挑毛病，通過才建分支送出。他把這叫軟體工廠（software factory），關鍵是人審查的位置一直都在。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 230" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">Hashimoto 的軟體工廠</title>
-<desc id="d-lt3">流程：協調器擬計畫，拆成可審查的小任務 T1 到 T100，派到多台機器執行，進收件匣，人審查並接受，再由另一個 AI 做對抗式審查，通過後建分支送出；人審查一格以藍色強調</desc>
-<rect x="4" y="4" width="332" height="222" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="10" y="10" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="85" y="32" text-anchor="middle" font-size="12" fill="#2d3142">協調器 Claude 擬計畫</text>
-<path d="M160 27 H176" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
-<rect x="180" y="10" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="255" y="32" text-anchor="middle" font-size="12" fill="#2d3142">拆成 T1…T100 小任務</text>
-<path d="M255 44 V62" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
-<rect x="180" y="66" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="255" y="88" text-anchor="middle" font-size="12" fill="#2d3142">派到多台機器執行</text>
-<path d="M180 83 H164" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
-<rect x="10" y="66" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="85" y="88" text-anchor="middle" font-size="12" fill="#2d3142">成果進收件匣</text>
-<path d="M85 100 V118" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
-<rect x="10" y="122" width="150" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="85" y="144" text-anchor="middle" font-size="12" fill="#1d6fb8">人審查：接受 T5</text>
-<path d="M160 139 H176" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
-<rect x="180" y="122" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="255" y="144" text-anchor="middle" font-size="12" fill="#2d3142">另一個 AI 對抗式審查</text>
-<path d="M255 156 V174" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ah3)"/>
-<rect x="180" y="178" width="150" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="255" y="200" text-anchor="middle" font-size="12" fill="#2d3142">通過：建分支送出</text>
-
-</svg></div><figcaption>AI 負責大量產出，人負責每一個「接受」。</figcaption></figure>
-
-<h3>6. 小心「AI 精神錯亂」：只顧能動，忘了好用 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">28:23</a></h3>
-<p>他看到很多以前做出漂亮軟體的人，現在推出的東西「能動，但用起來不對」。原因是 AI 讓「讓東西能動」變得太容易，人就沉迷於一直推出新功能。他另一個說法是「成果」與「成果機器（outcome machine）」：做出一個成果比以前容易，但建立一套能持續做出好成果的團隊與流程，還是一樣難。<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">32:29</a></p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 140" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">能動與好用</title>
-<desc id="d-lt4">左邊是只求能動：功能做出來、紙面上完成任務；右邊是做到好用：組合起來順、使用者用得舒服，以藍色強調</desc>
-<rect x="4" y="4" width="332" height="132" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="10" y="10" width="150" height="120" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="85" y="38" text-anchor="middle" font-size="14" fill="#c0392b">只求能動</text>
-<text x="85" y="70" text-anchor="middle" font-size="12" fill="#2d3142">功能做出來了</text>
-<text x="85" y="92" text-anchor="middle" font-size="12" fill="#2d3142">紙面上完成任務</text>
-<text x="85" y="114" text-anchor="middle" font-size="12" fill="#5b6b82">展示濫作（demo slop）</text>
-<rect x="180" y="10" width="150" height="120" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="255" y="38" text-anchor="middle" font-size="14" fill="#1d6fb8">做到好用</text>
-<text x="255" y="70" text-anchor="middle" font-size="12" fill="#2d3142">組合起來順</text>
-<text x="255" y="92" text-anchor="middle" font-size="12" fill="#2d3142">使用者用得舒服</text>
-<text x="255" y="114" text-anchor="middle" font-size="12" fill="#5b6b82">需要人的判斷</text>
-
-</svg></div><figcaption>AI 讓左邊變便宜，右邊的價值反而更明顯。</figcaption></figure>
-
-<h3>7. 懂底層，看什麼都不神奇 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">44:25</a></h3>
-<p>他花了一段時間解釋終端機：你打字的視窗只負責「畫」，真正執行指令的是 shell，兩者之間靠一條叫 PTY 的特殊管道溝通；連線到遠端再開 tmux，中間就疊了六七層。Rex 的做法是把層數砍半，所以能做到「點一下遠端的 localhost 連結，就在自己的瀏覽器打開」。他說別人覺得神奇，他看了只覺得「我知道電腦怎麼做到的」。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 170" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">終端機的層層結構</title>
-<desc id="d-lt5">傳統做法：終端機、shell、SSH、網路、遠端 PTY、shell、tmux、PTY、shell，共約七層；Rex 直接連到遠端伺服器再執行 shell，層數約減半，以藍色強調</desc>
-<rect x="4" y="4" width="332" height="162" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text x="10" y="24" font-size="12" fill="#5b6b82">傳統：SSH 加 tmux</text>
-<rect x="10" y="34" width="56" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="38" y="52" text-anchor="middle" font-size="12" fill="#2d3142">終端機</text>
-<rect x="70" y="34" width="44" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="92" y="52" text-anchor="middle" font-size="12" fill="#2d3142">shell</text>
-<rect x="118" y="34" width="40" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="138" y="52" text-anchor="middle" font-size="12" fill="#2d3142">SSH</text>
-<rect x="162" y="34" width="40" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="182" y="52" text-anchor="middle" font-size="12" fill="#2d3142">PTY</text>
-<rect x="206" y="34" width="44" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="228" y="52" text-anchor="middle" font-size="12" fill="#2d3142">shell</text>
-<rect x="254" y="34" width="76" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="292" y="52" text-anchor="middle" font-size="12" fill="#2d3142">tmux…</text>
-<text x="170" y="84" text-anchor="middle" font-size="12" fill="#7a8ba3">約七層</text>
-<text x="10" y="112" font-size="12" fill="#1d6fb8">Rex：直接連線</text>
-<rect x="10" y="122" width="80" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="50" y="140" text-anchor="middle" font-size="12" fill="#1d6fb8">Rex</text>
-<rect x="96" y="122" width="96" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="144" y="140" text-anchor="middle" font-size="12" fill="#1d6fb8">遠端 Rex 伺服器</text>
-<rect x="198" y="122" width="60" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="228" y="140" text-anchor="middle" font-size="12" fill="#1d6fb8">shell</text>
-<text x="294" y="140" text-anchor="middle" font-size="12" fill="#7a8ba3">約三層</text>
-
-</svg></div><figcaption>層數越少，終端機能「知道」的事越多，像是哪個 localhost 才是遠端的。</figcaption></figure>
-
-<h3>8. 追求卓越不需要理由 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">57:46</a></h3>
-<p>常有人問他「已經夠快了，為什麼還要更快」。他舉自己最得意的一次：Ghostty 讀取資料時，作業系統每次只給 1,024 位元組，反覆來回非常耗時。他之前每年都試著突破、每年都失敗，這次終於調對做法，讓所有終端機工作的速度直接翻倍，後來其他終端機也照著做。很多改進，要做了才知道價值有多大。</p>
-<h3>9. 選工具可以憑感覺，新手選大生態系 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">34:03</a></h3>
-<p>他選 Zig 不選 Rust，理由只是「我寫起來喜歡」，就像選冰淇淋口味。有了 AI，換語言、學語言都變快，語言本身沒那麼重要了。但如果你經驗還不多，他建議選生態系大的主流語言，因為資料多，AI 也比較能幫你做出對的決定。</p>
-<h3>10. 給新人的兩個建議 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:09:35</a></h3>
-<p>第一，弄懂基本原理：電腦、網路、作業系統怎麼運作。就算不讀程式碼，它也會讓你判斷什麼做得到、什麼做不到。第二，變得非常擅長駕馭 AI，學會同時指揮很多 AI 代理（agent），這會是這一代工作者的差異化能力。兩件事缺一不可：懂底層讓你知道方向，會用 AI 讓你走得快。</p>
-<h2>怎麼開始</h2>
+<p>網路上對 AI 寫程式的爭論常落入兩個極端——不是宣稱「完全不必再看程式碼」，就是一棍子打死「AI 寫的全是垃圾」。Mitchell 是少數同時把 AI 代理用到極致、又對底層系統品質近乎偏執的實戰派，看完能帶走三個高價值視角：</p>
 <ul>
-<li><strong>幫你的 AI 產出分級</strong>：列出最近交給 AI 做的三件事，各問一句：有沒有規格、測試或標準答案可以對照？沒有的那件，就是你該親自看的。</li>
-<li><strong>點子今天就做出來</strong>：下次想到「這可能有用」，先請 AI 做一個粗糙但能動的版本，看了再決定要不要認真做。</li>
-<li><strong>交代任務時要求「拆小、編號」</strong>：請 AI 把大任務拆成你一次看得完的小份量，編成 T1、T2……，再一個一個驗收。</li>
-<li><strong>試一次白板答辯</strong>：挑一個你用 AI 做出來的東西，不看螢幕，向朋友或同事講清楚它怎麼運作、為什麼這樣做。卡住的地方就是你該補的。</li>
-<li><strong>讀他的原文</strong>：他在影片中提到的〈My AI Adoption Journey〉在 mitchellh.com，分階段記錄他怎麼把 AI 用進工作，最後一步是「隨時讓一個 AI 代理（agent）在跑」。</li>
+  <li><strong>建立「讀不讀程式碼」的清晰分界線</strong>：不再靠感覺決定信任 AI 多少，而是用「規格清晰度、驗證機制、參考實作」三把尺精準分級。</li>
+  <li><strong>看懂多代理「軟體工廠」怎麼管而不失控</strong>：學他如何靠協調器拆 100+ 編號小任務、收件匣逐一審核、對抗式審查代理與「白板答辯」守住品質。</li>
+  <li><strong>避開「AI 精神錯亂」與只顧產出的陷阱</strong>：就算你不是軟體工程師，只要開始把工作委派給 AI，他對同理心、成果機器（outcome machine）與主管式委派的洞察都能直接套用。</li>
 </ul>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 讀不讀 AI 寫的程式碼不是信仰問題，而是「驗證護欄」問題（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">01:52</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">03:20</a>）</h3>
+<p>Mitchell 認為程式碼存在一條光譜：當輸入規格極為明確、有完整自動化測試或形式化驗證、甚至有十幾個現成參考實作可對照時（例如 Rex 接到 <code>libghostty</code> 的 Swift 綁定），可以放心放手不逐行讀；反之，若是所有功能賴以為生的最底層基礎元件（<code>libghostty</code>），則必須逐行審查——因為他每次審查 AI 寫的核心程式碼，幾乎百分之百都能找出效能浪費、漏測 Windows 或只寫特例而非解根本問題的缺陷。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>非黑即白——要嘛所有程式碼都要人從頭寫到尾，要嘛盲目相信 AI「能跑就合併」。</li>
+  <li><strong>講者做法：</strong>按「規格清晰度＋可驗證性＋影響半徑」分級，有強驗收機制的大膽放手，無護欄的核心底層逐行把關。</li>
+  <li><strong>代價：</strong>必須先花力氣寫清楚規格與測試套件（harness），才能真正換來後面高信任度的放手速度。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>2. 「AI 濫作（AI slop）是好事」——前提是把它關在概念驗證的邊界裡（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">08:25</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">09:59</a>）</h3>
+<p>這句看似反直覺的觀點其實切中研發節奏：過去驗證一個點子動輒要三週概念驗證（POC），現在 AI 讓你可以今天下午、甚至趁放假讓背景代理平行跑出多個粗糙但能動的原型，大幅降低試錯成本。真正的技術不在於排斥濫作，而在於清楚劃定「探索期可以髒、交付給真實使用者前必須清理與重做」的邊界。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>連點子值不值得做都還沒驗證，就花數週按正式上線標準慢慢雕琢；或反過來把粗糙原型直接塞給客戶。</li>
+  <li><strong>講者做法：</strong>探索期擁抱 AI 濫作把 POC 壓縮到 1 天內看結果，確認值得投入後再花時間打磨成正式品質。</li>
+  <li><strong>代價：</strong>需要強紀律在原型驗證完後果斷清理或重寫，避免「暫時能動」的原型永久留在正式系統裡。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>3. 模型技術很資深但「缺少同理心」，工程師要守住使用者感受與「白板答辯」（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:09</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:49</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">13:01</a>）</h3>
+<p>Mitchell 把當代頂尖模型（如 Claude Opus）比喻成名校第一名畢業的天才新人：技術解題能力像極資深工程師，卻不懂真實使用者的痛點，常在修好一個問題時順手把設定變麻煩、讓新手引導多出無謂步驟。當 AI 讓「把東西做出來」變便宜，很多人陷入他稱為「AI 精神錯亂」的狀態——沉迷瘋狂出貨、卻忘了自己試用看看「感覺對不對」。AI 逼著每個工程師都得像帶人主管一樣懂得委派與驗收，而他衡量負責任使用 AI 的底線只有一條：<strong>白板答辯（whiteboard defense）</strong>。</p>
+<p><strong>觀念翻轉對照：</strong></p>
+<ul>
+  <li><strong>傳統做法：</strong>只追短期功能交付量（執著於單次成果），把自己沒搞懂的 AI 程式碼直接推出去。</li>
+  <li><strong>講者做法：</strong>親自當重度使用者感受產品順不順手，堅持推出任何面向客戶的系統都要能隨時在白板前講清楚原理並為取捨辯護，持續打造「成果機器（outcome machine）」。</li>
+  <li><strong>代價：</strong>出貨節奏看起來比「盲目 vibe coding」慢半拍，卻能避免債台高築與做出沒人愛用的冰冷軟體。</li>
+</ul>
+</div>
+
+<div class="pt">
+<h3>4. 懂電腦底層原理，看什麼新功能都不再覺得神奇（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">16:45</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">44:25</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:09:35</a>）</h3>
+<p>就算 AI 幫你寫了多數程式碼，對作業系統、網路、虛擬機與終端機管道的基礎理解反而更關鍵——它決定了你知道什麼做得到、什麼做不到、瓶頸卡在哪一層。Mitchell 指出，連「macOS 上的 Docker 其實跑在虛擬機裡」都不懂，很容易在架構上做錯決定；而他能讓 Rex 一鍵在本機打開遠端 <code>localhost</code>，或把 Ghostty 效能翻倍，全是建立在吃透底層原理之上。</p>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+
+<h3>框架一：AI 程式碼「讀不讀」分級決策與白板答辯標準</h3>
+<p><strong>適用情境：</strong>每天都在決定某段 AI 產出該直接合併、交給測試把關，還是坐下來逐行細讀時（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">01:52</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">08:25</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:49</a>）。</p>
+<ul>
+  <li><strong>第一級（探索原型 POC）</strong>：不面向正式使用者 → 允許 AI 濫作，1 天內平行跑出可操作展示，確認方向後再清理或重寫。</li>
+  <li><strong>第二級（高規格＋強驗證模組）</strong>：規格明確、有完整測試套件／形式化驗證或多個參考實作可比對 → 可不逐行讀碼，靠自動化驗收與低錯誤率監控把關。</li>
+  <li><strong>第三級（核心底層／高影響決策）</strong>：所有元件依賴的基礎層或涉及使用者體驗取捨 → 必須逐行審查，並通過「白板答辯」（隨時能不看螢幕講清運作原理與設計理由）。</li>
+</ul>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 364" width="100%" role="img" aria-labelledby="t-m1 d-m1" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-m1">AI 產出「讀不讀程式碼」分級決策流程圖（流程圖）</title>
+  <desc id="d-m1">依「是否面向正式使用者或核心基礎元件」與「有無明確規格、測試或參考實作」兩道判斷，分流至三種審查深度：快速 POC 濫作、自動化測試驗收、逐行審查與白板答辯。</desc>
+  <defs>
+    <marker id="am1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="am1g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#5b6b82"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="364" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">AI 程式碼「讀不讀」分級決策樹</text>
+
+  <!-- Start oval -->
+  <rect x="38" y="34" width="156" height="30" rx="15" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.3"/>
+  <text x="116" y="53" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">收到 AI 生成程式碼</text>
+
+  <!-- Arrow start -> D1 -->
+  <path d="M116 64 V80" fill="none" stroke="#5b6b82" stroke-width="1.4" marker-end="url(#am1g)"/>
+
+  <!-- Decision 1 diamond (shifted slightly left so right box fits cleanly) -->
+  <polygon points="116,82 198,116 116,150 34,116" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.4"/>
+  <text x="116" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">面向正式用戶</text>
+  <text x="116" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">或核心底層？</text>
+
+  <!-- Branch 1: NO (right directly into POC box) -->
+  <path d="M198 116 H212" fill="none" stroke="#5b6b82" stroke-width="1.4" marker-end="url(#am1g)"/>
+  <text x="205" y="106" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5b6b82">否</text>
+  <rect x="214" y="86" width="114" height="60" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="271" y="107" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">允許 AI 濫作</text>
+  <text x="271" y="124" text-anchor="middle" font-size="10.5" fill="#5b6b82">1 天內跑 POC</text>
+  <text x="271" y="138" text-anchor="middle" font-size="10.5" fill="#5b6b82">上線前再清理</text>
+
+  <!-- Branch 1: YES (down -> D2) -->
+  <path d="M116 150 V184" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#am1)"/>
+  <text x="106" y="172" text-anchor="end" font-size="11" font-weight="700" fill="#1d6fb8">是</text>
+
+  <!-- Decision 2 diamond (focal) -->
+  <polygon points="116,186 202,224 116,262 30,224" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.7"/>
+  <text x="116" y="220" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">有明確規格＋</text>
+  <text x="116" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">測試或標準答案？</text>
+
+  <!-- D2 YES -> Right-bottom box -->
+  <path d="M202 224 H258 V284" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#am1)"/>
+  <text x="256" y="216" text-anchor="middle" font-size="11" font-weight="600" fill="#2e7d32">有（如綁定）</text>
+  <rect x="180" y="286" width="148" height="62" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="254" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">測試與對照把關</text>
+  <text x="254" y="326" text-anchor="middle" font-size="10.5" fill="#2d3142">如 Rex Swift 綁定</text>
+  <text x="254" y="340" text-anchor="middle" font-size="10.5" fill="#2d3142">可不逐行讀，靠驗收</text>
+
+  <!-- D2 NO -> Left-bottom box (focal) -->
+  <path d="M116 262 V284" fill="none" stroke="#c0392b" stroke-width="1.6" marker-end="url(#am1)"/>
+  <text x="106" y="278" text-anchor="end" font-size="11" font-weight="700" fill="#c0392b">無</text>
+  <rect x="12" y="286" width="156" height="62" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="90" y="308" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c0392b">逐行審查＋白板答辯</text>
+  <text x="90" y="326" text-anchor="middle" font-size="10.5" fill="#2d3142">如核心 libghostty</text>
+  <text x="90" y="340" text-anchor="middle" font-size="10.5" fill="#2d3142">幾乎 100% 抓出問題</text>
+</svg></div><figcaption>AI 程式碼「讀不讀」分級決策樹：差別不在是誰寫的，而在於面向對象與出錯時有沒有自動化護欄先擋下來。</figcaption></figure>
+
+<h3>框架二：多代理「軟體工廠（Software Factory）」三泳道協作與六階導入路徑</h3>
+<p><strong>適用情境：</strong>從單一對話框升級到同時指揮多個背景 AI 代理，卻又不想犧牲程式碼審查品質時（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">24:13</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">24:26</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:40</a>）。</p>
+<ol>
+  <li><strong>協調器拆解（Orchestrator）</strong>：把大目標先交給負責統籌的 Claude 擬訂計畫，拆成數十甚至上百個編號小任務（<code>T1</code>、<code>T2</code>…），每個都小到人類坐下來一次審得完，並要求漸進式（incremental）可審查 commit。</li>
+  <li><strong>多機平行執行進收件匣</strong>：背景代理自動派發到不同機器平行實作（連放假都在跑），完成後送進待審收件匣。</li>
+  <li><strong>人類逐一「接受」＋對抗式審查（Adversarial Review）</strong>：人類審查後下達「接受 T5」，系統另開一個專門挑毛病的 AI 代理做對抗式審查，通過後才建立分支準備合併。</li>
+  <li><strong>六階採用階梯（My AI Adoption Journey）</strong>：丟掉聊天框 → 重做自己的工作 → 下班前派代理 → 外包十拿九穩工作 → 打造運作框架（harness）→ 隨時讓一個代理在跑。</li>
+</ol>
+<p><strong>常見誤區：</strong>把過大任務一次交給 AI 導致 diff 大到根本審不動；或跳過「打造運作框架（harness）」與人類驗收，直接追求全自動出貨。</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 330" width="100%" role="img" aria-labelledby="t-m2 d-m2" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-m2">軟體工廠三泳道協作流程（泳道圖）</title>
+  <desc id="d-m2">Mitchell Hashimoto 同時指揮數十個 AI 代理的三條泳道：協調器拆小任務、多機代理平行實作送收件匣、人類逐一審核接受後再由對抗式審查挑毛病才開分支。</desc>
+  <defs>
+    <marker id="am2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="am2g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#5b6b82"/>
+    </marker>
+    <marker id="am2gr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 1 L9 5 L1 9 Z" fill="#2e7d32"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="330" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">軟體工廠（Software Factory）三泳道</text>
+
+  <!-- Lane 1: 協調器 -->
+  <rect x="10" y="36" width="320" height="74" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="22" y="54" font-size="11" font-weight="700" fill="#5b6b82">泳道 A｜協調器（Orchestrator Claude）</text>
+  <rect x="22" y="62" width="134" height="38" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="89" y="85" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3142">擬訂大計畫與規格</text>
+  <path d="M156 81 H176" fill="none" stroke="#5b6b82" stroke-width="1.4" marker-end="url(#am2g)"/>
+  <rect x="178" y="62" width="140" height="38" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="248" y="79" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3142">拆成 100+ 編號小任務</text>
+  <text x="248" y="94" text-anchor="middle" font-size="10.5" fill="#5b6b82">T1、T2…小到審得完</text>
+
+  <!-- Lane 2: 背景代理群 -->
+  <rect x="10" y="128" width="320" height="76" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="28" y="146" font-size="11" font-weight="700" fill="#5b6b82">泳道 B｜多機背景 AI 代理群＋對抗式審查</text>
+  <rect x="28" y="154" width="130" height="40" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="93" y="172" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3142">跨機平行實作</text>
+  <text x="93" y="187" text-anchor="middle" font-size="10.5" fill="#5b6b82">成果送入收件匣</text>
+  <rect x="178" y="154" width="140" height="40" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="248" y="172" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">對抗式審查代理</text>
+  <text x="248" y="187" text-anchor="middle" font-size="10.5" fill="#2d3142">專門挑錯，過才開分支</text>
+
+  <!-- Lane 3: 人類把關 (focal) -->
+  <rect x="10" y="218" width="320" height="84" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.7"/>
+  <text x="28" y="236" font-size="11" font-weight="700" fill="#1d6fb8">泳道 C｜人類工程師（核心把關點）</text>
+  <rect x="28" y="246" width="130" height="44" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="93" y="265" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">逐一審查收件匣</text>
+  <text x="93" y="282" text-anchor="middle" font-size="10.5" fill="#2d3142">下指令「接受 T5」</text>
+  <path d="M158 268 H176" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#am2)"/>
+  <rect x="178" y="246" width="140" height="44" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="248" y="265" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">白板答辯責任</text>
+  <text x="248" y="282" text-anchor="middle" font-size="10.5" fill="#2d3142">打回重做或放行合併</text>
+
+  <!-- Cross-lane handoffs routed cleanly along left gutter (x=18) so zero text overlap -->
+  <!-- Lane A -> Lane B -->
+  <path d="M248 100 V119 H18 V174 H26" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#am2)"/>
+  <!-- Lane B -> Lane C -->
+  <path d="M93 194 V211 H18 V268 H26" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#am2)"/>
+  <!-- Lane C -> Lane B adversarial review (dashed upward) -->
+  <path d="M248 246 V196" fill="none" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#am2gr)"/>
+
+  <text x="170" y="318" text-anchor="middle" font-size="11" fill="#7a8ba3">AI 負責平行產出與挑錯，人類永遠握有每個「接受」</text>
+</svg></div><figcaption>軟體工廠（Software Factory）三泳道：透過拆小編號任務、收件匣逐一審核與對抗式審查，兼顧多代理產量與人類主導權。</figcaption></figure>
+
+<p><strong>適用邊界／反例：</strong>這套「多機平行軟體工廠＋幾十個背景代理」最契合熟悉系統架構、有能力快速審查 diff 與設計測試護欄的資深個人貢獻者（IC）或精實團隊。若是剛入門的新手工程師，直接同時開數十個代理反而會因缺乏底層判斷而失去「白板答辯」能力——Mitchell 建議新手應先選主流大生態系語言、紮實搞懂電腦與網路基本原理，再沿六階路線循序擴大委派規模（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">34:03</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">1:09:35</a>）。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+
+<div class="pt">
+<h3>論證 1：有無明確規格與驗證機制，直接決定「不讀程式碼」能不能安全落地</h3>
+<p><strong>推導骨架：</strong>LLM 在規則清楚且可自動驗證的空間表現極佳，但在效能取捨與跨平台邊界仍常犯錯（前提） → 用同一套「全讀」或「全不讀」標準都會浪費人力或埋下地雷（推論） → 必須把心力集中在核心底層審查，同時把高驗證性模組大膽交給代理（結論）。</p>
+<p><strong>片中證據：</strong>Rex 中接到 <code>libghostty</code> 的大段 Swift 綁定有 Ghostty 與十幾個現成終端機可對照，Mitchell 幾乎沒逐行讀，目前 beta 已有<strong>十萬名使用者</strong>且錯誤率極低；相對地，底層 <code>libghostty</code> 每行必審且「幾乎百分之百找到問題」（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">02:24</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">02:55</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">03:20</a>）<code>〔親身經驗〕</code>。另舉開源實驗專案 <code>Formally Verified Garbage</code>：密碼學與 CPU 組合語言規格皆極嚴格，由 LLM 撰寫並全數通過形式化驗證，把過去人類維護不起的多架構安全實作變為可行（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">05:26</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">05:51</a>）<code>〔產業歷史〕</code>。</p>
+</div>
+
+<div class="pt">
+<h3>論證 2：深入理解底層原理與「不問理由地追求卓越」，能帶來同業抄不走的架構躍升</h3>
+<p><strong>推導骨架：</strong>多數人把既有工具層疊當成理所當然（前提） → 吃透作業系統、PTY、shell 與網路運作後，才能看出多餘抽象層與系統預設限制（推論） → 砍掉多餘層數或突破底層瓶頸，往往會創造出人意表的產品體驗與效能倍增（結論）。</p>
+<p><strong>片中證據：</strong>傳統本機連遠端開 <code>tmux</code> 中間疊了六七層導致上下文斷裂；Rex 將層數砍半後，點一下遠端啟動的 <code>localhost:5173</code> 就能直接在本機瀏覽器開啟（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">44:25</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">55:03</a>）<code>〔親身經驗〕</code>。另一例是 Ghostty 讀取資料原本受作業系統每次僅回傳 <strong>1,024 位元組（bytes）</strong>限制，Mitchell 連年嘗試失敗後終獲突破，讓所有終端機工作速度直接<strong>翻倍</strong>，連其他終端機也相繼跟進（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">57:46</a>）<code>〔親身經驗〕</code>。</p>
+</div>
+
+<div class="pt">
+<h3>論證 3：當寫碼速度不再是瓶頸，管理委派能力與對使用者的同理心成為真正分水嶺</h3>
+<p><strong>推導骨架：</strong>AI 把單次產出成果的成本壓低（前提） → 團隊若只追功能數量，很容易陷入「能動但難用」的 AI 精神錯亂（推論） → 唯有持續投資看不見的基本功（成果機器）、親自試用產品並練好主管級委派，才能長期做出卓越軟體（結論）。</p>
+<p><strong>片中證據：</strong>Mitchell 以自己 15 年帶人與創業經驗（HashiCorp）指出，好主管與爛主管的差別在「知道該管多細」；同時觀察到身邊許多過去作品極佳的工程師近期推出的新工具自己一用就覺得「你們自己有用過嗎？感覺不對」（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:09</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">11:21</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">28:23</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">32:29</a>）<code>〔親身經驗〕</code>。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 310" width="100%" role="img" aria-labelledby="t-m3 d-m3" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-m3">懂底層才能砍半抽象層數（層級堆疊對照圖）</title>
+  <desc id="d-m3">左側展示傳統遠端終端機的六層堆疊（視窗、shell、SSH、遠端 PTY、tmux、遠端 shell），右側展示 Rex 砍半層數後支援本機直開遠端 localhost，並附上 Ghostty 突破 1,024-byte 讀取讓速度翻倍的實證。</desc>
+  <rect x="0" y="0" width="340" height="310" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">懂底層的回報：終端機層級瘦身</text>
+
+  <!-- Left column: Traditional 6 layers -->
+  <text x="88" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b6b82">傳統遠端連線（6 層）</text>
+  <rect x="18" y="50" width="140" height="24" rx="5" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="88" y="66" text-anchor="middle" font-size="11" fill="#2d3142">1. 本機終端機視窗</text>
+  <rect x="18" y="78" width="140" height="24" rx="5" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="88" y="94" text-anchor="middle" font-size="11" fill="#2d3142">2. 本機 shell＋PTY</text>
+  <rect x="18" y="106" width="140" height="24" rx="5" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="88" y="122" text-anchor="middle" font-size="11" fill="#2d3142">3. SSH 網路通道</text>
+  <rect x="18" y="134" width="140" height="24" rx="5" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="88" y="150" text-anchor="middle" font-size="11" fill="#2d3142">4. 遠端 PTY 管道</text>
+  <rect x="18" y="162" width="140" height="24" rx="5" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.1"/>
+  <text x="88" y="178" text-anchor="middle" font-size="11" fill="#2d3142">5. tmux 多工器</text>
+  <rect x="18" y="190" width="140" height="24" rx="5" fill="#fdecea" stroke="#c0392b" stroke-width="1.1"/>
+  <text x="88" y="206" text-anchor="middle" font-size="11" fill="#c0392b">6. 遠端 shell（資訊斷裂）</text>
+
+  <!-- Right column: Rex halved layers (focal) -->
+  <text x="252" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">Rex 架構（層數砍半）</text>
+  <rect x="182" y="50" width="140" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="252" y="71" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">Rex 客戶端＋libghostty</text>
+  <text x="252" y="88" text-anchor="middle" font-size="10.5" fill="#2d3142">直接掌握遠端上下文</text>
+
+  <rect x="182" y="108" width="140" height="48" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="252" y="129" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">原生遠端協定直連</text>
+  <text x="252" y="146" text-anchor="middle" font-size="10.5" fill="#5b6b82">省去 SSH＋tmux 夾層</text>
+
+  <rect x="182" y="166" width="140" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="252" y="187" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">一鍵本機開遠端網址</text>
+  <text x="252" y="204" text-anchor="middle" font-size="10.5" fill="#2d3142">點 localhost:5173 直達</text>
+
+  <!-- Evidence footer box -->
+  <rect x="18" y="228" width="304" height="68" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="30" y="248" font-size="11.5" font-weight="700" fill="#2d3142">同類底層實證：Ghostty 速度翻倍〔親身經驗〕</text>
+  <text x="30" y="267" font-size="11" fill="#2d3142">・突破 OS 每次只讀 1,024 bytes 的預設限制</text>
+  <text x="30" y="285" font-size="11" fill="#5b6b82">・連年嘗試終突破，全終端工作效能翻倍、同業跟進</text>
+</svg></div><figcaption>懂底層的回報：Rex 砍半傳統六層遠端終端機堆疊實現本機直開遠端 localhost，Ghostty 突破 1,024-byte 讀取瓶頸讓效能翻倍。</figcaption></figure>
+
+<h2>原文金句</h2>
+<p class="note">（註：本機已無英文原始逐字稿檔，以下金句 100% 忠於第一頁譯文並保留原片與畫面推文確鑿關鍵詞，不另行臆測回譯英文整句。）</p>
+
+<blockquote>
+<p>「可是我一審查，幾乎百分之百都會找到問題。」</p>
+<p class="note">— Mitchell Hashimoto（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:00</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">03:20</a>）</p>
+</blockquote>
+<p class="note">適合引用：反駁「核心基礎程式碼從此不必人工審查」時。</p>
+
+<blockquote>
+<p>「這些模型缺少同理心，而同理心正是讓一個人真正卓越的東西。他們現在推出的一些東西我自己也在用，用了就想：你們自己有用過嗎？這不行，用起來感覺不對。」</p>
+<p class="note">— Mitchell Hashimoto（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">00:09</a>）</p>
+</blockquote>
+<p class="note">適合引用：提醒團隊別只看 AI 產出量，務必親自試用體驗時。</p>
+
+<blockquote>
+<p>「『白板答辯（whiteboard defense）』：我應該能隨時把你拉到一旁，請你解釋你推出過的任何面向客戶的系統。你應該能清楚說明它怎麼運作，並為你做的決定辯護。這是我衡量 AI 使用是否負責任的標準。」</p>
+<p class="note">— Mitchell Hashimoto 推文畫面（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">10:49</a>）</p>
+</blockquote>
+<p class="note">適合引用：制定團隊負責任使用 AI 寫程式的驗收標準時。</p>
+
+<blockquote>
+<p>「小心那些執著於成果、而不打造成果機器的人。……投資在打造扎實的基本功、看不見的支撐，成果自然會流出來。」</p>
+<p class="note">— Mitchell Hashimoto 推文畫面（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">32:34</a>）</p>
+</blockquote>
+<p class="note">適合引用：檢討團隊過度追短期交付、忽略工程體質時。</p>
+
+<blockquote>
+<p>「追求卓越不需要理由。而且我發現在很多情況下，改進要做了才知道它的影響……」</p>
+<p class="note">— Mitchell Hashimoto 推文畫面（<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">57:50</a>）</p>
+</blockquote>
+<p class="note">適合引用：面對「已經夠快了幹嘛再優化」的質疑時。</p>
+
+<h2>怎麼開始</h2>
+<p>不必第一天就架起幾十個代理的軟體工廠，照 Mitchell 的〈My AI Adoption Journey〉與本集方法，分三個階段把委派與把關能力練起來：</p>
+
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 314" width="100%" role="img" aria-labelledby="t-m4 d-m4" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-m4">AI 採用六階演進時間軸（時間軸圖）</title>
+  <desc id="d-m4">依 Mitchell Hashimoto〈My AI Adoption Journey〉整理的六階演進路線：從丟掉聊天框、重做自己的工作、下班前派代理、外包十拿九穩工作、打造運作框架，到隨時讓代理在跑。</desc>
+  <rect x="0" y="0" width="340" height="314" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">AI 採用六階路線〔整理自片中簡報〕</text>
+
+  <!-- Vertical timeline rail -->
+  <line x1="42" y1="44" x2="42" y2="278" stroke="#1d6fb8" stroke-width="2"/>
+
+  <!-- Step 1 -->
+  <circle cx="42" cy="54" r="6" fill="#fff" stroke="#1d6fb8" stroke-width="2"/>
+  <rect x="60" y="38" width="266" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="72" y="59" font-size="11.5" font-weight="700" fill="#2d3142">1. 丟掉聊天框</text>
+  <text x="166" y="59" font-size="11" fill="#5b6b82">改用可直接改檔的代理</text>
+
+  <!-- Step 2 -->
+  <circle cx="42" cy="96" r="6" fill="#fff" stroke="#1d6fb8" stroke-width="2"/>
+  <rect x="60" y="80" width="266" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="72" y="101" font-size="11.5" font-weight="700" fill="#2d3142">2. 重做自己的工作</text>
+  <text x="184" y="101" font-size="11" fill="#5b6b82">用熟悉任務摸清邊界</text>
+
+  <!-- Step 3 -->
+  <circle cx="42" cy="138" r="6" fill="#fff" stroke="#1d6fb8" stroke-width="2"/>
+  <rect x="60" y="122" width="266" height="34" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="72" y="143" font-size="11.5" font-weight="700" fill="#2d3142">3. 下班前派代理</text>
+  <text x="172" y="143" font-size="11" fill="#5b6b82">利用離線時間背景跑</text>
+
+  <!-- Step 4 -->
+  <circle cx="42" cy="180" r="6" fill="#fff" stroke="#1d6fb8" stroke-width="2"/>
+  <rect x="60" y="164" width="266" height="34" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="72" y="185" font-size="11.5" font-weight="700" fill="#2d3142">4. 外包十拿九穩工作</text>
+  <text x="196" y="185" font-size="11" fill="#5b6b82">規格清楚的直接交出</text>
+
+  <!-- Step 5 (focal) -->
+  <circle cx="42" cy="222" r="7" fill="#1d6fb8"/>
+  <rect x="60" y="206" width="266" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.7"/>
+  <text x="72" y="227" font-size="11.5" font-weight="700" fill="#1d6fb8">5. 打造運作框架</text>
+  <text x="174" y="227" font-size="11" fill="#2d3142">補測試與護欄防重犯</text>
+
+  <!-- Step 6 -->
+  <circle cx="42" cy="264" r="6" fill="#2e7d32"/>
+  <rect x="60" y="248" width="266" height="34" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="72" y="269" font-size="11.5" font-weight="700" fill="#2e7d32">6. 隨時讓代理在跑</text>
+  <text x="184" y="269" font-size="11" fill="#2d3142">＋白板答辯守住品質</text>
+
+  <text x="170" y="302" text-anchor="middle" font-size="11" fill="#7a8ba3">〔譯者補充〕循序升階，每一步都維持人類可解釋與可驗收</text>
+</svg></div><figcaption>〔譯者補充〕AI 採用六階路線：從丟掉聊天框與重做熟悉工作起步，逐步建起測試護欄與背景代理節奏。</figcaption></figure>
+
+<div class="pt">
+<h3>第一步（今天 15 分鐘｜最小動作）：幫手邊 3 個 AI 任務分級，並做一次「白板答辯」</h3>
+<p><strong>具體動作：</strong>寫下你最近交給 AI 處理的 3 件工作，逐一用下方二元檢查表決定該放手還是逐行審；接著挑其中 1 件已經上線或交付的成果，合上螢幕、用 3 分鐘口頭向同事或對著錄音講清楚「它怎麼運作、為什麼這樣選」。</p>
+<p><strong>AI 產出分級二元檢查表</strong>（〔譯者補充〕）：</p>
+<ul>
+  <li>☐ 這段產出只用來內部驗證點子（POC），不會直接給正式使用者嗎？ → 是：允許快速濫作，今天看結果。</li>
+  <li>☐ 這段產出有明確規格、自動化測試或現成參考實作可對照嗎？ → 是：靠測試把關；否：列入逐行審查清單。</li>
+  <li>☐ 不看螢幕我也能在白板前解釋它的運作流程與取捨理由嗎？ → 否：在合併或交付前先補齊理解。</li>
+</ul>
+<p><strong>驗收標準：</strong>完成 3 個任務的風險分級，並找出至少 1 個「答辯卡住」的知識盲點補完。</p>
+</div>
+
+<div class="pt">
+<h3>第二步（本週放進流程｜小步委派）：用「漸進式小任務＋對抗式審查」跑完一個真實需求</h3>
+<p><strong>具體動作：</strong>本週挑一個中等大小的真實任務，不要一次叫 AI 改完；改用 Mitchell Apple Notes 裡「Goated Prompts」的精神，先讓協調代理把任務拆成編號小份量（<code>T1</code>、<code>T2</code>…），每做完一塊就審查一次，合併前再多跑一輪對抗式審查挑毛病。</p>
+<p><strong>可直接複製的拆任務與對抗式審查提示詞</strong>（依片中 <a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">24:26</a>、<a class="tc" href="https://x.com/zujingpgg/status/2132683910668841092">27:40</a> 整理，〔譯者補充〕）：</p>
+<p><code>請先不要直接改動整個專案。先把這個需求拆成彼此疊加、編號為 T1、T2、T3… 的漸進式小任務，每個任務的改動量都要小到我 5 分鐘內能逐行審完，並附上對應的驗證方法。等我確認每一步後，再請以「對抗式審查者（adversarial reviewer）」的角色，專門尋找重複工作、跨平台遺漏、只寫特例未解根因，以及讓使用者體驗變複雜的地方。</code></p>
+<p><strong>驗收標準：</strong>用編號小任務跑完 1 個真實需求，且對抗式審查實際揪出至少 1 個你原本沒注意到的邊界問題或體驗瑕疵。</p>
+</div>
+
+<div class="pt">
+<h3>第三步（本月深耕｜建立護欄與基本功）：把一個反覆犯錯變成自動化測試，並補一塊底層知識</h3>
+<p><strong>具體動作：</strong>從本週審查 AI 時抓到的錯裡，挑 1 個最常重犯的錯誤寫進自動化測試或規則檔（打造運作框架 harness），並安排下班前派 1 個十拿九穩的小任務讓代理在背景跑；同時安排 1 次 60 分鐘的底層原理深讀（作業系統、網路、虛擬機或你常用工具的內部管道），把一個原本覺得「好神奇」的黑盒子徹底看懂。</p>
+<p><strong>驗收標準：</strong>新增至少 1 條防重犯的自動化檢查，成功體驗至少 1 次「下班前派代理、隔天收成驗收」，並能用自己的話畫出 1 個底層工具的運作層級圖。</p>
+</div>
 
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Ryan Peterman（The Peterman Pod 訪談，來賓 Mitchell Hashimoto；X 轉載：Jenzin @zujingpgg）〈How To Be A Great Engineer In The AI Era | Mitchell Hashimoto〉。</footer>
