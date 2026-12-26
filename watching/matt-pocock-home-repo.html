@@ -200,143 +200,313 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
-<p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">公司或個人的專案常常拆成很多個「儲存庫（repo）」，可以想成很多個各自獨立的專案資料夾（下文多半簡稱「專案」）。Matt Pocock 分享一個很簡單的做法：另外開一個專屬的「家」，叫 home repo，把 AI 代理要用的技能（skill）、規則檔（引導檔案，steering files）、筆記和工具（tooling）全放在這裡，每次都從這個家出發去操作其他資料夾。他說這個做法太簡單，原本覺得不值得發文，結果在 Twitter 上爆紅<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=0">00:00</a>。</p>
+<p class="lead">Matt Pocock 分享一個他原本覺得「太簡單不值得發」、卻在社群爆紅的架構模式——<strong>Home Repo</strong>：不再把 AI 代理的技能（skill）、引導檔案（steering files）和工具複製到 30、40 個儲存庫（repo）裡，也不藏在看不見的本機使用者目錄，而是專設一個「家」儲存庫集中版本控管，永遠在這裡啟動 AI 代理並向外操作所有專案與外部工具。</p>
 
 <h2>為什麼值得學</h2>
-<p>只要你同時用 AI 代理處理好幾個專案，就會遇到同一個麻煩：每個專案都有一份相同的規則和工具，改一處就得改所有地方，久了一定不同步。這支影片的做法不用買新軟體，也不用重整程式碼，只是改變「從哪裡開工」和「怎麼寫一份導覽清單」。就算你不寫程式，這個「把共用的東西集中在一處、其他地方只放指路牌」的想法，也能套用在文件、範本和工作流程上。</p>
+<p>只要你的工作跨越多個儲存庫（repo）——例如前台、付款 API、管理後台或多個課程與產品專案——你遲早會撞上「跨專案技能不同步」與「AI 脈絡碎片化」兩道牆。Home Repo 不需要推動整個公司整併成單一儲存庫（monorepo），只要一個檔案、幾行路徑就能立刻把散落各處的程式、知識庫與日常服務工具串進同一個 AI 工作階段（session）。</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 問題：同樣的東西複製在每個專案裡，很難維持一致</h3>
-<p>講者舉的例子是一家公司有店面前台、付款系統、管理後台，再加 20 個小專案。要讓 AI 代理在每個專案都有同樣的 skill 和工具（tooling），最直接的方法是每個專案各放一份，但專案多到 30、40 個時，要讓它們保持同步非常痛苦<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=78">01:18</a>。把東西放在每個人自己的電腦裡也不理想：別人看不見、不會更新，而且那是個人依習慣調整的地方，不是團隊統一規則的地方<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=104">01:44</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 170" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">兩種放法的對照</title>
-<desc id="d-lt1">左右兩個方框對照。左邊紅色：每個專案各放一份 skill 和工具，改一次要改很多遍，容易不同步。右邊綠色：共用的東西只放在一個家，改一次全部生效。</desc>
-<rect x="4" y="4" width="332" height="162" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>1. 單一儲存庫（monorepo）理想卻常卡在政治意願，Home Repo 是最輕量的實務解</h3>
+<p>Matt 曾任 Vercel 的 Turborepo 開發者關係（DevRel），本身極愛單一儲存庫（monorepo）；但現實中組織常有部分專案必須公開、部分必須私有的混合需求，或根本缺乏把所有專案合併的政治意願（political will） <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=313">05:13</a>。Home Repo 保留各儲存庫獨立，只把「AI 代理的大腦與工具箱」集中到同一個家。</p>
+<p class="eg"><strong>傳統多儲存庫做法 vs Home Repo 做法與代價：</strong>傳統做法要嘛在 30–40 個儲存庫各複製一份 skill 與 <code>AGENTS.md</code>（陷入同步地獄），要嘛丟進本機 <code>~/.claude</code> 使用者目錄（對團隊隱形、無法版本控管、容易過時） <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=78">01:18</a>、<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=104">01:44</a>；Home Repo 把所有共用規則與設定放進單一受版本控管的儲存庫，代價是多維護一個入口 repo，且多個代理同時作業時仍需定期清理工作樹（worktree） <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=249">04:09</a>。</p>
+</div>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">共用的東西放哪裡？</text>
-<rect x="8" y="36" width="156" height="118" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">每個專案各放一份</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="80" text-anchor="middle" font-size="11" fill="#2d3142">專案 A：規則＋工具</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="98" text-anchor="middle" font-size="11" fill="#2d3142">專案 B：規則＋工具</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="116" text-anchor="middle" font-size="11" fill="#2d3142">專案 C：規則＋工具</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="86" y="138" text-anchor="middle" font-size="11" fill="#5b6b82">改一次，要改很多遍</text>
-<rect x="176" y="36" width="156" height="118" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">放在一個家</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="80" text-anchor="middle" font-size="11" fill="#2d3142">規則＋工具只有一份</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="98" text-anchor="middle" font-size="11" fill="#2d3142">專案 A、B、C</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="116" text-anchor="middle" font-size="11" fill="#2d3142">只負責放自己的內容</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="254" y="138" text-anchor="middle" font-size="11" fill="#5b6b82">改一次，全部生效</text>
+<div class="pt">
+<h3>2. 連線其他儲存庫不需要複雜設定，就只是 <code>AGENTS.md</code> 裡的一行路徑</h3>
+<p>所謂「從 Home Repo 連到其他儲存庫」，並不是寫什麼複雜外掛，而是在 <code>CLAUDE.md</code> 或 <code>AGENTS.md</code> 裡列出日常專案的本機路徑指標（如 <code>~/repos/ai/skills</code>） <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=220">03:40</a>。在全新機器上，AI 代理發現路徑不存在會自動 clone；多代理並行時會自動用工作樹（worktree）隔離，幾乎零設定就能跨儲存庫同時開出多張合併請求（PR） <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=249">04:09</a>。</p>
+</div>
 
-</svg></div><figcaption>像連鎖店的作業手冊：每家分店各印一份，還是總部放一份？</figcaption></figure>
+<div class="pt">
+<h3>3. 真正讓人越用越上癮的複利，是「個人 Wiki ＋ 自訂工具生態系」自然長大</h3>
+<p>因為永遠在同一個地方啟動 AI 代理，Home Repo 會自然成為存放事業敏感知識（Karpathy 風格的 LLM Wiki Markdown 資料夾）與自訂 CLI 工具的明顯基地 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=343">05:43</a>。Matt 在目錄裡掛了 <code>wiki --help</code>，把 Gmail、Slack、Discord、YouTube、GitHub、Google 日曆（GCal）、Buffer 甚至 Cold Turkey 封鎖設定全接進來，讓 Home Repo 從程式碼管家升級成串起整個事業的作業系統 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=394">06:34</a>。</p>
+</div>
 
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 344" role="img" aria-labelledby="m1-t m1-d">
+  <title id="m1-t">多儲存庫 AI 代理架構演進：改前與改後對照</title>
+  <desc id="m1-d">上方為改前痛點：在每個 repo 重複複製 skill 或藏在本機 ~/.claude 導致同步困難；下方為改後的 Home Repo 架構：集中版本控管並向外指向各 repo。</desc>
+  <rect x="0" y="0" width="340" height="344" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">架構演進：多儲存庫痛點 → Home Repo</text>
 
-<h3>2. 解法：有一個「家」，AI 代理永遠從這裡出發</h3>
-<p>home repo 本身就是一個普通的儲存庫（repo），裡面放 skill、規則檔、筆記（wiki）和自訂工具（tooling）。講者每次啟動 AI 代理，都是在這個家裡啟動，再由它去存取其他專案、拉進需要的資料<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=139">02:19</a>。這樣一來，同一個工作階段（session）可以橫跨好幾個專案，一次改好前台和付款系統。講者的貼文列出的三個好處是：共用的東西放一處、所有 AI 代理在同一處執行、能一次處理跨專案的改動<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=20">00:20</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 214" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">以 home repo 為中心的結構</title>
-<desc id="d-lt2">上方藍色方框是 home repo，裡面放 skill、規則檔、wiki 和工具。三條藍色箭頭往下指向三個專案方框：店面前台、付款系統、管理後台，最下面一行寫另外 20 個專案。</desc>
-<rect x="4" y="4" width="332" height="206" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <!-- BEFORE section -->
+  <rect x="12" y="34" width="316" height="122" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <rect x="22" y="42" width="128" height="20" rx="4" fill="#c0392b"/>
+  <text x="86" y="56" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">改前 BEFORE：分散難同步</text>
 
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">一個家，指向所有專案</text>
-<rect x="55" y="30" width="230" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">home repo（家）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="70" text-anchor="middle" font-size="11" fill="#2d3142">skill・規則檔・wiki・工具</text>
-<path d="M90 82 V118" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah2)"/>
-<path d="M170 82 V118" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah2)"/>
-<path d="M250 82 V118" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah2)"/>
-<rect x="8" y="120" width="100" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="145" text-anchor="middle" font-size="12" fill="#2d3142">店面前台</text>
-<rect x="120" y="120" width="100" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="145" text-anchor="middle" font-size="12" fill="#2d3142">付款系統</text>
-<rect x="232" y="120" width="100" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="145" text-anchor="middle" font-size="12" fill="#2d3142">管理後台</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="184" text-anchor="middle" font-size="11" fill="#5b6b82">…另外還有 20 個專案</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="203" text-anchor="middle" font-size="11" fill="#7a8ba3">AI 代理永遠在上面那一格開工</text>
+  <rect x="22" y="70" width="90" height="50" rx="6" fill="#fff" stroke="#c0392b" stroke-width="1"/>
+  <text x="67" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#2d3142">Storefront</text>
+  <text x="67" y="106" text-anchor="middle" font-size="10" fill="#c0392b">各複製一份 skill</text>
 
-</svg></div><figcaption>AI 代理在家裡開工，需要時才走到別的專案。</figcaption></figure>
+  <rect x="125" y="70" width="90" height="50" rx="6" fill="#fff" stroke="#c0392b" stroke-width="1"/>
+  <text x="170" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#2d3142">Payments API</text>
+  <text x="170" y="106" text-anchor="middle" font-size="10" fill="#c0392b">各複製一份 skill</text>
 
+  <rect x="228" y="70" width="90" height="50" rx="6" fill="#fff" stroke="#c0392b" stroke-width="1"/>
+  <text x="273" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#2d3142">本機 ~/.claude</text>
+  <text x="273" y="106" text-anchor="middle" font-size="10" fill="#5b6b82">看不見且易過時</text>
 
-<h3>3. 連結方式簡單到只是一份「路徑清單」</h3>
-<p>家怎麼知道其他專案在哪？講者只是在規則檔（<code>AGENTS.md</code> 或 <code>CLAUDE.md</code>）裡，一行寫一個專案和它在電腦裡的位置，像通訊錄一樣。AI 代理到新電腦上發現位置沒有東西時，會自己把專案下載（clone）下來；要同時開好幾個 AI 代理，就用工作樹（worktree）各做各的。要新增專案，只要多加一行<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=220">03:40</a><a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=249">04:09</a>。</p>
+  <text x="170" y="144" text-anchor="middle" font-size="10" fill="#c0392b">30–40 個 repo 同步地獄；團隊設定無法版本控管</text>
 
-<h3>4. 專案多到幾百個時，改成分層清單</h3>
-<p>講者說這個做法大約撐得住 20 到 40 個專案，到 400 個就太多了。那時要加一層目錄，這就是漸進式揭露（progressive disclosure）：先把專案分成前端、後端、內部工具幾類，各寫一份小清單，AI 代理先找到類別，再找到專案，像從「樓層導覽」走到「店家」<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=282">04:42</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 236" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">漸進式揭露的分層清單</title>
-<desc id="d-lt3">由上而下三層。最上層：AGENTS.md。中間層三個方框：前端清單、後端清單、內部工具清單。下層對應的專案方框。第一層到第二層的路徑以藍色強調，最下面寫適用專案很多的情況。</desc>
-<rect x="4" y="4" width="332" height="228" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <!-- Transition arrow -->
+  <line x1="170" y1="156" x2="170" y2="176" stroke="#1d6fb8" stroke-width="1.8"/>
+  <polygon points="165,172 170,180 175,172" fill="#1d6fb8"/>
 
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">專案很多時：先分類</text>
-<rect x="95" y="30" width="150" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="52" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">AGENTS.md</text>
-<path d="M170 64 V78 H58 V92" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah3)"/>
-<path d="M170 64 V92" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah3)"/>
-<path d="M170 64 V78 H282 V92" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah3)"/>
-<rect x="8" y="94" width="100" height="34" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="116" text-anchor="middle" font-size="12" fill="#2d3142">前端清單</text>
-<rect x="120" y="94" width="100" height="34" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="116" text-anchor="middle" font-size="12" fill="#2d3142">後端清單</text>
-<rect x="232" y="94" width="100" height="34" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="116" text-anchor="middle" font-size="12" fill="#2d3142">內部工具清單</text>
-<path d="M58 128 V156" stroke="#5b6b82" stroke-width="1.2" fill="none" marker-end="url(#ah3)"/>
-<path d="M170 128 V156" stroke="#5b6b82" stroke-width="1.2" fill="none" marker-end="url(#ah3)"/>
-<path d="M282 128 V156" stroke="#5b6b82" stroke-width="1.2" fill="none" marker-end="url(#ah3)"/>
-<rect x="8" y="158" width="100" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="177" text-anchor="middle" font-size="11" fill="#5b6b82">各前端專案</text>
-<rect x="120" y="158" width="100" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="177" text-anchor="middle" font-size="11" fill="#5b6b82">各後端專案</text>
-<rect x="232" y="158" width="100" height="30" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="177" text-anchor="middle" font-size="11" fill="#5b6b82">各內部專案</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="214" text-anchor="middle" font-size="11" fill="#7a8ba3">講者的經驗：20～40 個專案不用分層，</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="229" text-anchor="middle" font-size="11" fill="#7a8ba3">400 個就需要</text>
+  <!-- AFTER section -->
+  <rect x="12" y="182" width="316" height="150" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <rect x="22" y="190" width="146" height="20" rx="4" fill="#1d6fb8"/>
+  <text x="95" y="204" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">改後 AFTER：單一 Home Repo</text>
 
-</svg></div><figcaption>專案很多時，先分類再列專案，AI 代理一層層找。</figcaption></figure>
+  <!-- Central Home Repo box -->
+  <rect x="50" y="218" width="240" height="44" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="236" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">acme/home（永遠在這裡啟動 AI 代理）</text>
+  <text x="170" y="253" text-anchor="middle" font-size="10" fill="#2d3142">集中放 skill、settings、wiki、自訂工具與路徑表</text>
 
+  <!-- Orthogonal fan-out arrows -->
+  <line x1="170" y1="262" x2="170" y2="274" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="67" y1="274" x2="273" y2="274" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="67" y1="274" x2="67" y2="284" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="170" y1="274" x2="170" y2="284" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="273" y1="274" x2="273" y2="284" stroke="#1d6fb8" stroke-width="1.3"/>
+  <polygon points="63,281 67,287 71,281" fill="#1d6fb8"/>
+  <polygon points="166,281 170,287 174,281" fill="#1d6fb8"/>
+  <polygon points="269,281 273,287 277,281" fill="#1d6fb8"/>
 
-<h3>5. 它不是要取代「全部放同一個專案」，而是做不到時的替代方案</h3>
-<p>講者很喜歡把所有東西放進同一個專案（單一儲存庫，monorepo），能這樣做就該這樣做。但現實中常因為有些專案要公開、有些要保密，或是公司內部沒有共識，就做不到；這時 home repo 就是正確選擇<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=313">05:13</a>。</p>
+  <!-- Target repos -->
+  <rect x="22" y="288" width="90" height="32" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="67" y="308" text-anchor="middle" font-size="10" font-weight="700" fill="#2e7d32">Storefront</text>
 
-<h3>6. 集中之後，筆記與工具也會自己長出來</h3>
-<p>因為永遠從同一個地方開工，講者敢投資做更多工具：他的 home repo 同時是個人知識庫（wiki），也有一組指令，能連到 Gmail、Slack、Discord、YouTube、GitHub、行事曆等服務。於是他能一口氣說：「去 Discord 找這則訊息，到課程專案修正，再用課程影片管理器的 skill 改課程」，AI 代理一路做完<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=394">06:34</a><a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=421">07:01</a>。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 150" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">跨工具的一句話任務</title>
-<desc id="d-lt4">三個方框由左到右以藍色箭頭相連：在 Discord 找到訊息、到課程儲存庫做修正、用 CVM skill 編輯課程。最右邊的方框以藍色強調。下方一行字說明三步都在同一個家裡完成。</desc>
-<rect x="4" y="4" width="332" height="142" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <rect x="125" y="288" width="90" height="32" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="170" y="308" text-anchor="middle" font-size="10" font-weight="700" fill="#2e7d32">Payments API</text>
 
-<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">講者舉的例子</text>
-<rect x="6" y="36" width="96" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="54" y="58" text-anchor="middle" font-size="12" fill="#2d3142">① 在 Discord</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="54" y="76" text-anchor="middle" font-size="12" fill="#2d3142">找到那則訊息</text>
-<rect x="122" y="36" width="96" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="58" text-anchor="middle" font-size="12" fill="#2d3142">② 到課程專案</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="76" text-anchor="middle" font-size="12" fill="#2d3142">做出修正</text>
-<rect x="238" y="36" width="96" height="62" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="286" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">③ 用課程影片</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="286" y="76" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">管理器改課程</text>
-<path d="M102 67 H120" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah4)"/>
-<path d="M218 67 H236" stroke="#1d6fb8" stroke-width="1.4" fill="none" marker-end="url(#ah4)"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="124" text-anchor="middle" font-size="11" fill="#5b6b82">三步都由同一個 AI 代理，</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="140" text-anchor="middle" font-size="11" fill="#5b6b82">在同一個家裡完成</text>
+  <rect x="228" y="288" width="90" height="32" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="273" y="308" text-anchor="middle" font-size="10" font-weight="700" fill="#2e7d32">其他 20+ repo</text>
+</svg>
+</div>
+<figcaption>圖 1（架構變化圖 Architecture Delta）：從分散複製與隱形本機目錄的痛點，切換到單一 Home Repo 集中版本控管並向外指向各專案。</figcaption>
+</figure>
 
-</svg></div><figcaption>講者的例子：一句話串起三個不同的地方。</figcaption></figure>
+<h2>可套用的方法論／框架</h2>
+<p>Matt 的 <strong>Home Repo 模式</strong>由四個標準組件與一條規模擴充規則組成：</p>
 
+<ol>
+<li><strong>私有技能庫（<code>.claude/skills</code>）：</strong>集中存放不公開但對事業關鍵的私有技能（skill），確保每一個 AI 工作階段（session）一啟動就全部到位 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=173">02:53</a>。</li>
+<li><strong>受版本控管的團隊組態（<code>settings.json</code>）：</strong>把 AI 代理組態放進 Home Repo 做版控，只要全員一致在這裡啟動同款代理，設定一更新就能立刻擴散到整個組織 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=208">03:28</a>。</li>
+<li><strong>導覽指標與「漸進式揭露（progressive disclosure）」擴充法：</strong>
+  <ul>
+  <li><strong>20–40 個儲存庫以內：</strong>直接在 <code>CLAUDE.md</code>／<code>AGENTS.md</code> 的「Other Repos」一節逐行列出路徑；新增專案只要多寫一行就自動納入 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=277">04:37</a>。</li>
+  <li><strong>超過數百個儲存庫（如 400 個）：</strong>不在頂層直接列清單，改採漸進式揭露——頂層只指向分類檔案（如 <code>docs/FRONTEND.md</code>、<code>docs/BACKEND.md</code>、<code>docs/INTERNAL.md</code>），各分類檔再列出對應儲存庫，讓 AI 代理光靠檔案系統就能精準找到目標 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=282">04:42</a>。</li>
+  </ul>
+</li>
+<li><strong>知識庫與自訂工具層（<code>wiki/</code> ＋ CLI）：</strong>把事業資料整理成 Markdown 放進 <code>wiki/</code>，並為常用外部服務寫薄殼 CLI 工具，讓 AI 代理在同一工作階段同時取用程式碼與業務資料 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=371">06:11</a>。</li>
+</ol>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 326" role="img" aria-labelledby="m2-t m2-d">
+  <title id="m2-t">Home Repo 目錄結構與漸進式揭露擴充樹</title>
+  <desc id="m2-d">以 home/ 為根節點，展開 .claude/skills、settings.json、wiki/ 與 AGENTS.md；在 20 至 40 個 repo 內直接列路徑，規模更大時透過分類索引檔做漸進式揭露。</desc>
+  <rect x="0" y="0" width="340" height="326" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">Home Repo 目錄與漸進式揭露樹</text>
+
+  <!-- Root -->
+  <rect x="100" y="36" width="140" height="34" rx="6" fill="#1d6fb8"/>
+  <text x="170" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">home/（唯一入口）</text>
+
+  <!-- Orthogonal connectors from root to 3 branches -->
+  <line x1="170" y1="70" x2="170" y2="86" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="60" y1="86" x2="280" y2="86" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="60" y1="86" x2="60" y2="98" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="170" y1="86" x2="170" y2="98" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="280" y1="86" x2="280" y2="98" stroke="#1d6fb8" stroke-width="1.3"/>
+
+  <!-- Level 1 nodes (height 58 for generous bottom padding) -->
+  <rect x="12" y="98" width="96" height="58" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="60" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="#2d3142">.claude/skills</text>
+  <text x="60" y="133" text-anchor="middle" font-size="10" fill="#5b6b82">＋ settings.json</text>
+  <text x="60" y="147" text-anchor="middle" font-size="9" fill="#7a8ba3">私有技能與版控設定</text>
+
+  <rect x="122" y="98" width="96" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="#1d6fb8">AGENTS.md</text>
+  <text x="170" y="133" text-anchor="middle" font-size="10" fill="#2d3142">／CLAUDE.md</text>
+  <text x="170" y="147" text-anchor="middle" font-size="9" fill="#5b6b82">儲存庫導覽指標</text>
+
+  <rect x="232" y="98" width="96" height="58" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="280" y="117" text-anchor="middle" font-size="10" font-weight="700" fill="#2d3142">wiki/ 與 CLI</text>
+  <text x="280" y="133" text-anchor="middle" font-size="10" fill="#5b6b82">LLM Wiki 資料</text>
+  <text x="280" y="147" text-anchor="middle" font-size="9" fill="#7a8ba3">wiki --help 工具</text>
+
+  <!-- Branch under AGENTS.md -->
+  <line x1="170" y1="156" x2="170" y2="176" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="88" y1="176" x2="252" y2="176" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="88" y1="176" x2="88" y2="190" stroke="#1d6fb8" stroke-width="1.3"/>
+  <line x1="252" y1="176" x2="252" y2="190" stroke="#1d6fb8" stroke-width="1.3"/>
+
+  <!-- Small scale: 20-40 repos -->
+  <rect x="14" y="190" width="148" height="62" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="88" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">20–40 個 repo：直列</text>
+  <text x="88" y="226" text-anchor="middle" font-size="10" fill="#2d3142">每行一個本機路徑</text>
+  <text x="88" y="242" text-anchor="middle" font-size="10" fill="#5b6b82">缺檔自動 clone／worktree</text>
+
+  <!-- Large scale: 400+ repos -->
+  <rect x="178" y="190" width="148" height="62" rx="6" fill="#f7fafc" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="252" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">400+ 個：漸進式揭露</text>
+  <text x="252" y="226" text-anchor="middle" font-size="10" fill="#2d3142">先連 FRONTEND.md、</text>
+  <text x="252" y="242" text-anchor="middle" font-size="10" fill="#5b6b82">BACKEND.md 等分類檔</text>
+
+  <!-- Bottom leaves under Progressive Disclosure -->
+  <line x1="252" y1="252" x2="252" y2="270" stroke="#5b6b82" stroke-width="1.2"/>
+  <polygon points="248,267 252,273 256,267" fill="#5b6b82"/>
+  <rect x="178" y="274" width="148" height="38" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="252" y="291" text-anchor="middle" font-size="10" font-weight="700" fill="#2d3142">各分類再展開實際 repo</text>
+  <text x="252" y="305" text-anchor="middle" font-size="9" fill="#7a8ba3">光靠檔案系統即可精準檢索</text>
+</svg>
+</div>
+<figcaption>圖 2（樹狀圖 Tree）：Home Repo 核心目錄配置，以及從 20–40 個直列擴充到 400+ 個「漸進式揭露」的分層結構。</figcaption>
+</figure>
+
+<p class="note"><strong>適用邊界／反例：</strong>如果你原本就只有單一儲存庫（或能無痛整合進單一儲存庫 monorepo），照 Matt 的建議直接用 monorepo 更單純，不必多設一層 Home Repo <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=313">05:13</a>；此外，Home Repo 集中了事業敏感資料、私有技能與外部服務工具，切記設為私有儲存庫並做好權限與憑證隔離，絕不把 API 金鑰直接提交進版控〔譯者補充〕。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>核心推導骨架：</strong>現代組織天生擁有多個獨立儲存庫 → 在每個儲存庫複製 AI 設定會造成同步災難，放進本機 <code>~/.claude</code> 又對團隊不可見 → 因此必須把「AI 代理的工作目錄」與「各業務程式碼庫」解耦，建立受版控的 Home Repo 單一入口 → 一旦所有工作階段都固定從同一個家出發，就能大膽投資私有知識庫與跨服務工具，解鎖跨系統自動化。</p>
+<ul>
+<li><strong>社群共鳴驗證（講者親身經驗）：</strong>Matt 原本覺得這個模式太無聊、太理所當然，直到在梯次班（cohort）答疑時段（office hours）示範後學員驚呼連連，發到 X（Twitter）隨即爆紅，證實多儲存庫管理是普遍痛點 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=0">00:00</a>。</li>
+<li><strong>規模邊界實測（講者個人經驗）：</strong>直列路徑表可輕鬆撐到 20、30、40 個儲存庫，但撐不到 400 個，超過時需改用分類 Markdown 做漸進式揭露 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=282">04:42</a>。</li>
+<li><strong>跨服務一條龍實戰案例（講者親身工作流）：</strong>在同一個 Home Repo 對話裡，AI 代理先透過自訂工具查 Discord 上的學員訊息 → 轉進速成班（crash course）儲存庫用既有 skill 修改程式碼 → 接著呼叫課程影片管理器（CVM）的 skill 直接編輯課程完成修正，一次串通客服、程式與課程製作 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=421">07:01</a>。</li>
+<li><strong>完整工具清單舉證（畫面實拍）：</strong>講者於個人 wiki 目錄執行 <code>wiki --help</code>，畫面列出已串接的 <code>gmail</code>、<code>slack</code>、<code>discord</code>、<code>youtube</code>、<code>github</code>、<code>gcal</code>、<code>buffer</code>、Cold Turkey 等服務指令 <a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=394">06:34</a>。</li>
+</ul>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" role="img" aria-labelledby="m3-t m3-d">
+  <title id="m3-t">單一 Home Repo 對話跨系統執行時序圖</title>
+  <desc id="m3-d">四條生命線分別為開發者與 Home 代理、Discord CLI、速成班 repo、課程影片管理器 CVM，展示如何由同一對話串起跨服務修正任務。</desc>
+  <rect x="0" y="0" width="340" height="318" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">實戰時序：一個對話串起整個事業</text>
+
+  <!-- Actors -->
+  <rect x="10" y="36" width="76" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="48" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#1d6fb8">Home 代理</text>
+  <text x="48" y="63" text-anchor="middle" font-size="9" fill="#5b6b82">共用脈絡</text>
+
+  <rect x="94" y="36" width="72" height="34" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="130" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#2d3142">Discord</text>
+  <text x="130" y="63" text-anchor="middle" font-size="9" fill="#5b6b82">自訂 CLI</text>
+
+  <rect x="174" y="36" width="74" height="34" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="211" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#2d3142">速成班</text>
+  <text x="211" y="63" text-anchor="middle" font-size="9" fill="#5b6b82">程式碼庫</text>
+
+  <rect x="256" y="36" width="74" height="34" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="293" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#2e7d32">CVM 技能</text>
+  <text x="293" y="63" text-anchor="middle" font-size="9" fill="#5b6b82">課程編輯</text>
+
+  <!-- Lifelines -->
+  <line x1="48" y1="70" x2="48" y2="288" stroke="#1d6fb8" stroke-width="1.2" stroke-dasharray="3,3"/>
+  <line x1="130" y1="70" x2="130" y2="288" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="3,3"/>
+  <line x1="211" y1="70" x2="211" y2="288" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="3,3"/>
+  <line x1="293" y1="70" x2="293" y2="288" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+  <!-- Message 1: Home -> Discord -->
+  <line x1="48" y1="100" x2="125" y2="100" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="122,96 129,100 122,104" fill="#1d6fb8"/>
+  <rect x="54" y="80" width="70" height="16" rx="3" fill="#fff"/>
+  <text x="89" y="92" text-anchor="middle" font-size="10" fill="#2d3142">1. 查回報訊息</text>
+
+  <!-- Return 1 -->
+  <line x1="130" y1="126" x2="53" y2="126" stroke="#5b6b82" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <polygon points="56,122 49,126 56,130" fill="#5b6b82"/>
+  <text x="89" y="121" text-anchor="middle" font-size="9" fill="#5b6b82">回傳問題脈絡</text>
+
+  <!-- Message 2: Home -> Crash Course repo -->
+  <line x1="48" y1="166" x2="206" y2="166" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="203,162 210,166 203,170" fill="#1d6fb8"/>
+  <rect x="70" y="146" width="124" height="16" rx="3" fill="#fff"/>
+  <text x="132" y="158" text-anchor="middle" font-size="10" fill="#2d3142">2. 依現成 skill 改程式</text>
+
+  <!-- Return 2 -->
+  <line x1="211" y1="192" x2="53" y2="192" stroke="#5b6b82" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <polygon points="56,188 49,192 56,196" fill="#5b6b82"/>
+  <text x="132" y="187" text-anchor="middle" font-size="9" fill="#5b6b82">完成程式碼修正</text>
+
+  <!-- Message 3: Home -> CVM -->
+  <line x1="48" y1="232" x2="288" y2="232" stroke="#2e7d32" stroke-width="1.5"/>
+  <polygon points="285,228 292,232 285,236" fill="#2e7d32"/>
+  <rect x="92" y="212" width="160" height="16" rx="3" fill="#fff"/>
+  <text x="172" y="224" text-anchor="middle" font-size="10" font-weight="700" fill="#2e7d32">3. 呼叫 CVM skill 更新課程</text>
+
+  <!-- Return 3 -->
+  <line x1="293" y1="260" x2="53" y2="260" stroke="#2e7d32" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <polygon points="56,256 49,260 56,264" fill="#2e7d32"/>
+  <text x="172" y="255" text-anchor="middle" font-size="9" fill="#2e7d32">單一工作階段交付完成</text>
+
+  <text x="170" y="304" text-anchor="middle" font-size="10" fill="#7a8ba3">全程不切視窗，透過 wiki --help 工具與共享 skill 一次串完</text>
+</svg>
+</div>
+<figcaption>圖 3（時序圖 Sequence）：在 Home Repo 的單一工作階段裡，AI 代理依序跨 Discord、速成班儲存庫與 CVM 技能完成端到端修正。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+
+<blockquote>「如果這一切都能放在一個儲存庫（repo）裡，我就會這麼做……如果不行，而且多半是因為缺乏政治意願（political will）而做不到，那 home repo 就是正確的做法。」<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=313">05:13</a></blockquote>
+<p class="note">適合引用：在技術團隊討論「該不該推 monorepo」與「怎麼統一 AI 代理設定」時，提出阻力最低的折衷方案。</p>
+
+<blockquote>「這些東西能在個人 wiki 裡自然長大，加進這個我能在其上建造的龐大生態系，是因為我把它全部集中，而且永遠在同一個地點執行。」<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=421">07:01</a></blockquote>
+<p class="note">適合引用：說明為何固定單一 AI 工作入口能產生複利，讓知識與工具越滾越強，而不是每次重開專案都從零開始。</p>
+
+<blockquote>「換句話說，home repo 成了把你事業各個部分串起來的工具（tooling），不只是程式碼，也讓 AI 代理能取用非常豐富的資料來源和工具，做出更好的工作。」<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=462">07:42</a></blockquote>
+<p class="note">適合引用：把 AI 代理的定位從「寫程式助手」提升到「串聯個人或公司各個業務環節的中樞」。</p>
 
 <h2>怎麼開始</h2>
-<ul>
-<li><strong>先盤點：</strong>列出你（或團隊）常碰的專案資料夾有幾個、哪些有重複的規則或工具。數量在 40 個以內，這個做法就適用<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=282">04:42</a>。</li>
-<li><strong>開一個新的私有儲存庫當家：</strong>講者文章裡的提示詞建議放在其他儲存庫旁邊；先放共用的 skill 和一份規則檔就夠了。</li>
-<li><strong>在規則檔寫一行一個專案：</strong>專案名稱、電腦上的位置、必要時加一句提醒（例如「改之前先讀它的說明」）；之後多一個專案就多加一行<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=249">04:09</a>。</li>
-<li><strong>直接用講者的提示詞：</strong>他在文章 The Home Repo Pattern 附了一段提示詞，AI 代理會先盤點你的專案、不斷追問你、讓你確認計畫才開始搬東西<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=476">07:56</a>。</li>
-<li><strong>之後再慢慢加工具：</strong>等家穩定了，再把常用服務（信箱、聊天、行事曆）做成指令放進去，講者說他是這樣一步步長大的<a class="tc" href="https://www.youtube.com/watch?v=hWe-j78vNpc&amp;t=394">06:34</a>。</li>
-</ul>
-<p>片中「撐到 20～40 個專案、400 個就需要分層」是講者的個人經驗，譯者未另查證；講者文章也說明，那段提示詞在你批准計畫之前只會讀取、不會改動任何東西。</p>
 
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 288" role="img" aria-labelledby="m4-t m4-d">
+  <title id="m4-t">由內而外長出 Home Repo 生態系的巢狀層級圖</title>
+  <desc id="m4-d">三層同心方框：最內層為今天 10 分鐘可完成的空儲存庫與路徑表；中層為這週集中技能與組態；最外層為持續長大的個人 Wiki 與外部服務工具生態系。</desc>
+  <rect x="0" y="0" width="340" height="288" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">由內而外長出 Home Repo 三層生態</text>
+
+  <!-- Outer box: Layer 3 -->
+  <rect x="14" y="36" width="312" height="238" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="26" y="55" font-size="11" font-weight="700" fill="#2e7d32">外層｜持續長大：事業級 Wiki 與工具生態</text>
+  <text x="26" y="71" font-size="10" fill="#5b6b82">加進 LLM Wiki、串接 Gmail／Slack／Discord／GitHub CLI</text>
+
+  <!-- Middle box: Layer 2 -->
+  <rect x="28" y="84" width="284" height="176" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="40" y="104" font-size="11" font-weight="700" fill="#1d6fb8">中層｜這週落實：共用技能與版本控管組態</text>
+  <text x="40" y="120" font-size="10" fill="#5b6b82">集中 .claude/skills 與 settings.json，實測跨 repo 修改</text>
+
+  <!-- Inner box: Layer 1 -->
+  <rect x="44" y="134" width="252" height="112" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="56" y="156" font-size="12" font-weight="700" fill="#1d6fb8">核心｜今天 10 分鐘最小起步</text>
+  <text x="56" y="176" font-size="11" fill="#2d3142">1. 建立一個私有 home 儲存庫</text>
+  <text x="56" y="195" font-size="11" fill="#2d3142">2. 在 AGENTS.md 寫入 3–5 個</text>
+  <text x="56" y="212" font-size="11" fill="#2d3142">　 常用 repo 本機路徑指標</text>
+  <text x="56" y="232" font-size="10" fill="#5b6b82">3. 之後一律從這裡啟動 AI 代理</text>
+</svg>
+</div>
+<figcaption>圖 4（巢狀圖 Nested Containment）：從今天 10 分鐘建立最內層核心開始，逐步往外長出共用技能、知識庫與外部工具生態。</figcaption>
+</figure>
+
+<ol>
+<li><strong>今天 10 分鐘最小動作——建立你的私有 <code>home</code> 儲存庫與第一份路徑表：</strong>新建一個名為 <code>home</code> 的私有資料夾並初始化 Git，打開你的 AI 代理並貼入以下設定提示詞（延伸自講者的「追問式設定」思路〔譯者補充〕）：
+  <p><code>我要建立一個 Home Repo 來集中管理我多個專案的 AI 代理設定。請先逐題追問我目前電腦上最常修改的 3–5 個儲存庫本機路徑、各自負責什麼、以及有沒有共用的工作習慣或技能。問完後，幫我產生一份精簡的 AGENTS.md（含 Other Repos 路徑表，並註明路徑不存在時自動 clone、並行作業時使用 git worktree），以及空的 .claude/skills 資料夾結構。</code></p>
+  <p class="eg"><strong>驗收標準：</strong><code>home</code> 目錄裡出現受 Git 追蹤的 <code>AGENTS.md</code>，裡面清楚列出 3–5 個常用專案路徑與簡短說明。</p>
+</li>
+<li><strong>這週放進流程的一步——從 Home Repo 發起一次跨儲存庫任務：</strong>改掉分別進各資料夾開 AI 代理的習慣，強制從 <code>home</code> 啟動代理，並用下方二元檢查表驗收：
+  <ul>
+  <li>[ ] 把至少 1 個原本在多專案重複複製的 skill 或規則檔搬進 <code>home/.claude/skills</code>，並把 <code>settings.json</code> 納入版控。</li>
+  <li>[ ] 在同一個對話裡，讓 AI 代理同時讀取或修改兩個不同儲存庫（例如前端與後端、或程式與文件），成功各自產出變更。</li>
+  <li>[ ] 若同時跑了多個代理，確認結束後有清理遺留的 <code>git worktree</code>。</li>
+  </ul>
+</li>
+<li><strong>持續擴充一步——長出 <code>wiki/</code> 與第一支外部服務 CLI：</strong>在 <code>home</code> 底下開一個 <code>wiki/</code> 資料夾，把你最常重複貼給 AI 的背景資料（產品定位、客戶常見問題、寫作風格）存成 Markdown；接著挑一個你每天必查的外部服務（如 GitHub、Google 日曆或 Slack），讓 AI 幫你寫一支只讀查詢的小指令放進工具清單，親身體驗「一個對話跨出程式碼庫」的威力。</li>
+</ol>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Matt Pocock〈The Home Repo: The effortless multi-repo agent setup〉（YouTube）。</footer>
 </main></body></html>

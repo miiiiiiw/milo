@@ -231,224 +231,247 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">這是一場對談：主持人 Mark 訪問 Anthropic 的 Boris（Bilibili 說明欄稱他是 Claude Code 的創始人兼負責人）。話題是當模型越來越強，工作方式會怎麼變：從「把步驟一步步寫死」變成「給目標，讓 AI 代理自己想辦法」，一個人要怎麼同時管理很多個 AI 代理，以及要怎麼衡量成效、怎麼維持信任。</p>
-<p>先說清楚：Bilibili 標題提到的「圖譜（Graph）」與「工作環境（Harness）」，訪談裡並沒有展開討論；工作環境（harness）只在講評估時順口提到一次<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1383">23:03</a>。標題和說明欄的說法是轉載時加上的，不是對談的主題。</p>
+<p class="lead">這是一場由 AMD 主持人 Mark 訪問 Anthropic 的 Boris（Bilibili 說明欄稱他是 Claude Code 創始人兼負責人）的深度對談。兩人圍繞模型能力的指數成長，討論工作方式如何從「人寫死確定性步驟」轉向「由模型當協調者」、企業如何一次拔除一個瓶頸、從 1 個 AI 代理擴展到上千個、如何取捨評估（evals）與憑感覺（vibes），以及如何用多層安全護欄（含自動模式）支撐長時間自主執行。</p>
+<p class="note">先說明一點：Bilibili 搬運標題提到的「圖譜（Graph）」與「工作環境（Harness）」，對談裡並沒有展開討論；工作環境（harness）只在談評估時順帶提到一次 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1383">23:03</a>，這些字眼是轉載方自行加上的標題。</p>
 
 <h2>為什麼值得學</h2>
-<p>Boris 說，Anthropic 內部每位工程師的程式碼產出，今年年初以來增加了八倍<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=421">07:01</a>（講者口述，本頁未另查證）。就算你不寫程式，他描述的做法也通用：找出流程裡最慢的一環、一次疏通一個，讓同事敢試、不怕試錯，並且在放手之前先想好怎麼檢查結果。這些都是看完就能拿去用的工作習慣，不需要任何技術背景。</p>
+<p>Boris 透露，今年初以來 Anthropic 每位工程師的程式碼產出增加了八倍，大型客戶也開始見到 50% 至 150% 的軟體產能提升 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=421">07:01</a>（講者口述，本頁未另查證）。這套做法的核心並不只屬於寫程式的人：把 AI 放在每個流程的中心、一次疏通最慢的瓶頸、先給大家實驗自由衝高回報再優化成本，以及在放手前先設計好驗證護欄——任何知識工作者與管理者都能直接拿去套用。</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
-<h3>1. 不再寫死步驟，改成給目標</h3>
-<p>幾年前，模型只做單行補完；後來有了「代理式工作流程（agentic workflows）」，但基本上仍是照步驟走的確定性流程，偶爾叫模型算一小步。Boris 說，隨著模型變聰明，更好的做法是讓模型當協調者（coordinator）：你給它目標、起點和工具，由它自己編排（orchestrate）怎麼完成。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=158">02:38</a>他也說，Claude Code 自己也走過這段路：一開始會手把手把脈絡餵給模型，後來客戶越來越常改用 Skills、工具和 MCP，因為這樣模型對「要載入什麼」有更多主導權。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=220">03:40</a></p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 222" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">寫死步驟與給目標的對照</title>
-<desc id="d-lt1">左邊是以前的做法：三個固定步驟由上而下，模型只負責其中一小步。右邊以藍色強調現在的做法：給目標、起點和工具，由模型自己協調，自己決定怎麼編排。</desc>
-<rect x="4" y="4" width="332" height="214" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<div class="pt">
+<h3>1. 別再把步驟寫死，改成「給目標、給工具，讓模型當協調者」</h3>
+<p>幾年前的代理式工作流程（agentic workflows）本質上仍是確定性系統：人類先把流程一步步寫死，只在某一步呼叫大型語言模型（LLM）算一小塊。隨著模型變聰明，更好的架構是讓模型擔任協調者（coordinator），由它自己決定載入什麼脈絡（context）與編排（orchestrate）完成目標——Claude Code 客戶也正從手動餵脈絡，轉向用 Skills、工具與 MCP 讓模型掌握主導權 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=158">02:38</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=220">03:40</a>。</p>
+<p class="eg"><strong>角落電腦做法 vs 流程中心做法與代價：</strong>Boris 援引 1990 年代《哈佛商業評論》談電腦生產力的文章——把新工具塞在辦公室角落、卻保留所有舊紙筆流程的公司看不到生產力提升；唯有把檔案櫃丟掉、讓 AI 位在每個流程中心（新員工查規定、寫程式、審查、行銷素材都先找 Claude）的組織才釋放出倍數成長，代價是領導者必須主動推動文化變革與重設流程 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=278">04:38</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=372">06:12</a>。</p>
+</div>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" fill="#2d3142" font-weight="700">寫死步驟 vs 給目標</text>
-<rect x="16" y="38" width="148" height="172" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="90" y="60" text-anchor="middle" font-size="12.5" fill="#2d3142" font-weight="700">以前：寫死步驟</text>
-<rect x="38" y="74" width="104" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="90" y="91" text-anchor="middle" font-size="11" fill="#2d3142">① 先做這個</text>
-<path d="M90 100 V110" stroke="#7a8ba3" stroke-width="1.4" fill="none"/>
-<rect x="38" y="110" width="104" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="90" y="127" text-anchor="middle" font-size="11" fill="#2d3142">② 再做這個</text>
-<path d="M90 136 V146" stroke="#7a8ba3" stroke-width="1.4" fill="none"/>
-<rect x="38" y="146" width="104" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="90" y="163" text-anchor="middle" font-size="11" fill="#2d3142">③ 否則做那個</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="90" y="196" text-anchor="middle" font-size="11" fill="#5b6b82">模型只算其中一小步</text>
-<rect x="176" y="38" width="148" height="172" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="250" y="60" text-anchor="middle" font-size="12.5" fill="#1d6fb8" font-weight="700">現在：給目標</text>
-<rect x="194" y="74" width="112" height="30" rx="6" fill="#fff" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="250" y="93" text-anchor="middle" font-size="11" fill="#2d3142">目標＋起點＋工具</text>
-<path d="M250 104 V124" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah1)"/>
-<rect x="194" y="126" width="112" height="30" rx="6" fill="#fff" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="250" y="145" text-anchor="middle" font-size="11" fill="#1d6fb8" font-weight="700">模型自己協調</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="250" y="180" text-anchor="middle" font-size="11" fill="#2d3142">自己決定怎麼編排</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="250" y="198" text-anchor="middle" font-size="10.5" fill="#5b6b82">（orchestrate）</text>
-<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<div class="pt">
+<h3>2. 抽象層級兩年連跳兩階，真正的瓶頸已從「工程」移到「點子與上線速度」</h3>
+<p>從硬體到打孔卡、從打孔卡到原始碼走了數十年，但從「操作原始碼」到「管理 AI 代理」，再往上一層到「管理迴圈（loops）與例行任務（routines）」，最後兩階只花了短短兩年，而且還在加速 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=554">09:14</a>。當工程不再是瓶頸，最成功的人不再是依賴十個團隊與龐大流程的人，而是像「一人軍隊」或執行長（CEO）原型——講求實證、充滿好奇、能自己找使用者、看資料、打造並推向市場，這不再限定要有工程背景 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=578">09:38</a>。</p>
+</div>
 
-</svg></div><figcaption>以前由人把步驟寫死；現在由人給目標，模型自己編排。</figcaption></figure>
+<div class="pt">
+<h3>3. 想 ROI 別只盯著 I（省成本），先給實驗自由衝出 R（回報）</h3>
+<p>許多企業一談 AI 投資報酬率（ROI）就急著削減 token 成本（I），結果還沒找到高價值使用情境就把創新掐死。Boris 強調更關鍵的是 R（回報）：讓每個人——包括剛畢業的新人或組織角落的行銷人員——都有安全實驗的自由，等某個內部流程或產品真的起飛了，再進場用較便宜模型或較低費力設定去優化成本 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1069">17:49</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1105">18:25</a>。他甚至自嘲，連自己都曾因卡在舊世代模型的偏見而手動跑效能分析器（profiler）除錯，結果新同事直接交給 Claude 20 分鐘就解出來 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1234">20:34</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1272">21:12</a>。</p>
+</div>
 
+<div class="pt">
+<h3>4. 真正的安全不是靠人「按同意按到麻木」，而是多層架構加上自動模式</h3>
+<p>當 AI 代理一次執行數天甚至數週，不可能靠人盯著每個指令按「可以／不可以」——連 Boris 自己都發現，按久了會直接略過 bash 指令一路按同意 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1637">27:17</a>。Anthropic 的做法是把信任拆成多層：底層做模型對齊（誠實、不諂媚、遇到壞主意會反駁） <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1490">24:50</a>、中層做抗提示注入訓練與執行期分類器 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1572">26:12</a>、操作層改由分類器把關的自動模式（auto mode），經紅隊演練與滲透測試證明比人類疲勞審批更安全 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1637">27:17</a>。</p>
+</div>
 
-<h3>2. 一次疏通一個瓶頸</h3>
-<p>Boris 說，Anthropic 達到八倍的方法，是系統性地一次消除一個瓶頸（bottleneck）。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=421">07:01</a>寫程式曾是瓶頸，就交給 Claude；下一個瓶頸是程式碼審查，也讓 Claude 做；再下一個是為上市策略準備素材，也許就再丟一個 Claude 去處理。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=454">07:34</a>生活化的比方：像一條生產線，先替最慢的那一站加人手，再看下一個最慢的是哪一站。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 212" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">一次疏通一個瓶頸</title>
-<desc id="d-lt2">三個方塊由左到右：寫程式交給 Claude、程式碼審查交給 Claude、上市素材也許交給 Claude，箭頭相連。下方以藍色大字標示八倍，說明是 Anthropic 每位工程師的程式碼產出，講者口述，未另查證。</desc>
-<rect x="4" y="4" width="332" height="204" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 338" role="img" aria-labelledby="bc-f1-t bc-f1-d">
+<title id="bc-f1-t">層級堆疊圖：工程抽象層級的加速攀升</title>
+<desc id="bc-f1-d">六層水平堆疊圖，由下往上依序為硬體、打孔卡、原始碼、單一 AI 代理、子代理嵌套（最高 5 層）與迴圈和例行任務，標示最上兩層在短短兩年內完成躍升。</desc>
+<defs>
+<marker id="bc-up" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="#1d6fb8"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="338" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">工程抽象層級的加速攀升</text>
+<text x="170" y="38" text-anchor="middle" font-size="11" fill="#5b6b82">最後兩階在短短 2 年內發生，且仍在加速</text>
+<!-- Left direction arrow -->
+<line x1="22" y1="308" x2="22" y2="58" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#bc-up)"/>
+<text x="22" y="324" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">抽象↑</text>
+<!-- 6 stacked layers (x=42, w=282, h=42 each, gap=4) -->
+<rect x="42" y="50" width="282" height="42" rx="6" fill="#1d6fb8" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="56" y="69" font-size="12" font-weight="700" fill="#fff">L6  迴圈（Loops）與例行任務</text>
+<text x="56" y="84" font-size="11" fill="#e8f2fa">長時非同步執行，像共事的同事</text>
+<rect x="42" y="96" width="282" height="42" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+<text x="56" y="115" font-size="12" font-weight="700" fill="#1d6fb8">L5  多代理與子代理嵌套</text>
+<text x="56" y="130" font-size="11" fill="#2d3142">最多 5 層嵌套、雲端與動態工作流</text>
+<rect x="42" y="142" width="282" height="40" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.1"/>
+<text x="56" y="160" font-size="12" font-weight="700" fill="#2d3142">L4  單一 AI 代理（Agents）</text>
+<text x="56" y="174" font-size="11" fill="#5b6b82">給目標與工具，由模型協調編排</text>
+<rect x="42" y="186" width="282" height="38" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+<text x="56" y="209" font-size="12" font-weight="600" fill="#5b6b82">L3  高階原始碼（BASIC / JS / Rust）</text>
+<rect x="42" y="228" width="282" height="38" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+<text x="56" y="251" font-size="12" font-weight="600" fill="#5b6b82">L2  打孔卡與組合語言</text>
+<rect x="42" y="270" width="282" height="38" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+<text x="56" y="293" font-size="12" font-weight="600" fill="#7a8ba3">L1  實體硬體層</text>
+<!-- Bracket note for top 2 layers -->
+<text x="316" y="108" text-anchor="end" font-size="11" font-weight="700" fill="#1d6fb8">近 2 年躍升</text>
+</svg>
+</div>
+<figcaption>圖 1（層級堆疊圖 Layer Stack）：從硬體到原始碼跨越數十年，而 L4 到 L6 的兩次跳升在兩年內接連發生。</figcaption>
+</figure>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" fill="#2d3142" font-weight="700">一次疏通一個瓶頸</text>
-<rect x="10" y="38" width="96" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="62" text-anchor="middle" font-size="12.5" fill="#2d3142" font-weight="700">寫程式</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="84" text-anchor="middle" font-size="11" fill="#5b6b82">交給 Claude</text>
-<path d="M106 69 H120" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<rect x="122" y="38" width="96" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="62" text-anchor="middle" font-size="12.5" fill="#2d3142" font-weight="700">程式碼審查</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="84" text-anchor="middle" font-size="11" fill="#5b6b82">交給 Claude</text>
-<path d="M218 69 H232" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
-<rect x="234" y="38" width="96" height="62" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="62" text-anchor="middle" font-size="12.5" fill="#2d3142" font-weight="700">上市素材</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="84" text-anchor="middle" font-size="11" fill="#5b6b82">也許交給 Claude</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="58" y="118" text-anchor="middle" font-size="11" fill="#7a8ba3">瓶頸 ①</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="118" text-anchor="middle" font-size="11" fill="#7a8ba3">瓶頸 ②</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="282" y="118" text-anchor="middle" font-size="11" fill="#7a8ba3">瓶頸 ③</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="148" text-anchor="middle" font-size="22" fill="#1d6fb8" font-weight="700">8 倍</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="167" text-anchor="middle" font-size="11" fill="#5b6b82">Anthropic 每位工程師</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="182" text-anchor="middle" font-size="11" fill="#5b6b82">的程式碼產出</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="200" text-anchor="middle" font-size="11" fill="#7a8ba3">（講者口述，未另查證）</text>
-<defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<h2>可套用的方法論／框架</h2>
+<p>Boris 把企業導入 AI 代理拆成一套<strong>「四階代理規模擴展路徑」</strong>，搭配<strong>「評估（Evals）vs 憑感覺（Vibes）」</strong>的衡量取捨法則：</p>
 
-</svg></div><figcaption>寫程式、審查、上市素材，一個接一個交給 Claude；八倍是講者口述的數字。</figcaption></figure>
+<ol>
+<li><strong>第 1 階（1 個 AI 代理）：</strong>單執行緒（single-threaded），一次專心做一件事，重點是熟悉模型能力並建立信任 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=740">12:20</a>。</li>
+<li><strong>第 2 階（約 10 個 AI 代理）：</strong>同一程式碼庫開多份檢出副本（checkouts），在桌面端輪流（round-robin）啟動多個工作階段並行推進；大多數企業目前卡在第 1 到第 2 階之間 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=740">12:20</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=810">13:30</a>。</li>
+<li><strong>第 3 階（數十至數百個 AI 代理）：</strong>讓 AI 代理自己派發子代理（subagents，Claude Code 支援最多 5 層嵌套），並把執行搬到雲端（手機上也能啟動）；Anthropic 工程師平均處於這一階 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=810">13:30</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=842">14:02</a>。</li>
+<li><strong>第 4 階（數千個 AI 代理）：</strong>以動態工作流程（dynamic workflows）「分而治之（divide and conquer）」，由模型編排大型代理團隊，處理原本需時數月的大型程式碼庫遷移 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=871">14:31</a>。</li>
+<li><strong>衡量與收斂規則（Evals vs Vibes ＋ 降本時機）：</strong>會重複跑數千至數百萬次的關鍵流程，必寫評估（evals）才能在換新模型進工作環境（harness）時量化驗證；產品體驗或探索期靠憑感覺（vibes）即可，因為寫評估有成本 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1361">22:41</a>。面對團隊並行實驗產生的多種分歧做法，選定最佳版本後直接請模型把其他呼叫處（call sites）一併遷移合併 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1361">22:41</a>。等高價值情境跑出來後，才進場用規劃模式（plan mode）、顧問模型（advisor models）、較低費力等級（effort setting）或較便宜模型（Haiku／Sonnet）壓低成本 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1069">17:49</a>。</li>
+</ol>
 
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" role="img" aria-labelledby="bc-f2-t bc-f2-d">
+<title id="bc-f2-t">四象限圖：AI 代理導入的衡量與優化決策矩陣</title>
+<desc id="bc-f2-d">以水平軸「探索期到規模化」與垂直軸「低頻一次性到高頻重複」切出四個象限，說明何時憑感覺快速實驗、何時必寫 Evals 並啟動自動模式與成本優化。</desc>
+<rect x="0" y="0" width="340" height="318" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">Evals vs Vibes 與 ROI 優化四象限</text>
+<!-- Top axis label -->
+<text x="170" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b82">高頻重複（千～百萬次）</text>
+<!-- Quadrant boxes (2x2 grid: left x=22..166, right x=174..318; top y=52..168, bot y=176..286) -->
+<!-- Top-Left -->
+<rect x="22" y="52" width="144" height="114" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="94" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">驗證潛力區</text>
+<text x="94" y="96" text-anchor="middle" font-size="11" fill="#5b6b82">先憑感覺（Vibes）</text>
+<text x="94" y="114" text-anchor="middle" font-size="11" fill="#5b6b82">驗證價值後</text>
+<text x="94" y="132" text-anchor="middle" font-size="11" fill="#5b6b82">再補寫 Evals</text>
+<text x="94" y="152" text-anchor="middle" font-size="11" fill="#7a8ba3">防過早優化</text>
+<!-- Top-Right (focal accent) -->
+<rect x="174" y="52" width="144" height="114" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="246" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">規模化必做區</text>
+<text x="246" y="96" text-anchor="middle" font-size="11" fill="#2d3142">必寫評估（Evals）</text>
+<text x="246" y="114" text-anchor="middle" font-size="11" fill="#2d3142">開啟自動模式護欄</text>
+<text x="246" y="132" text-anchor="middle" font-size="11" fill="#1d6fb8">此時才優化成本 I</text>
+<text x="246" y="152" text-anchor="middle" font-size="11" fill="#5b6b82">換模型可量化比較</text>
+<!-- Bottom-Left -->
+<rect x="22" y="174" width="144" height="110" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="94" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">自由實驗區</text>
+<text x="94" y="218" text-anchor="middle" font-size="11" fill="#5b6b82">給足 token 測上限</text>
+<text x="94" y="236" text-anchor="middle" font-size="11" fill="#5b6b82">不靠寫評估卡住</text>
+<text x="94" y="254" text-anchor="middle" font-size="11" fill="#5b6b82">優先衝高回報 R</text>
+<!-- Bottom-Right -->
+<rect x="174" y="174" width="144" height="110" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="246" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">分歧收斂區</text>
+<text x="246" y="218" text-anchor="middle" font-size="11" fill="#5b6b82">多人做出多套做法</text>
+<text x="246" y="236" text-anchor="middle" font-size="11" fill="#5b6b82">選定最佳版本後</text>
+<text x="246" y="254" text-anchor="middle" font-size="11" fill="#5b6b82">交給模型批次遷移</text>
+<!-- Bottom & horizontal axis labels -->
+<text x="94" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b82">← 探索期（衝回報 R）</text>
+<text x="246" y="302" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">成熟期（管品質與 I）→</text>
+</svg>
+</div>
+<figcaption>圖 2（四象限圖 Quadrant）：探索期用憑感覺衝高回報 R，只有進入高頻規模化才投入成本寫 Evals 與壓低投資 I。</figcaption>
+</figure>
 
-<h3>3. 抽象層級一路往上</h3>
-<p>Boris 回顧：工程師一直都在面對變化，從硬體到打孔卡，從打孔卡到原始碼，再從原始碼到 AI 代理（agents）；現在又往上一層，從「管理 AI 代理」變成管理迴圈（loops）與例行任務（routines）。他說最後兩步發生在短短兩年之內，而且還會加速。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=554">09:14</a>所以他認為最成功的人，是講求實證、好奇、自主的人，而不是非得靠一套龐大流程才能做事的人。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=578">09:38</a></p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 276" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">抽象層級往上爬</title>
-<desc id="d-lt3">五個層級由上而下以箭頭相連：硬體、打孔卡、原始碼、AI 代理、迴圈與例行任務。最後一格以藍色強調。底下註明最後兩步發生在兩年內，講者口述。</desc>
-<rect x="4" y="4" width="332" height="268" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<p class="note"><strong>適用邊界／反例：</strong>多代理嵌套與自動模式的前提是「任務有可驗證的護欄（測試、型別檢查、權限隔離與分類器）」。如果團隊連基本的回歸測試或權限分級都沒有，直接從第 1 階跳到數十個代理並開自動模式，只會把錯誤與資安風險一起放大〔譯者補充〕；正如 Boris 所說，遇到越陌生、越不信任的任務，人類確認進度的頻率本來就該越高 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1296">21:36</a>。</p>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" fill="#2d3142" font-weight="700">工作方式往上爬了五層</text>
-<rect x="70" y="38" width="200" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="57" text-anchor="middle" font-size="12" fill="#2d3142">硬體</text>
-<path d="M170 66 V78" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<rect x="70" y="80" width="200" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="99" text-anchor="middle" font-size="12" fill="#2d3142">打孔卡（punch cards）</text>
-<path d="M170 108 V120" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<rect x="70" y="122" width="200" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="141" text-anchor="middle" font-size="12" fill="#2d3142">原始碼</text>
-<path d="M170 150 V162" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<rect x="70" y="164" width="200" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="183" text-anchor="middle" font-size="12" fill="#2d3142">AI 代理（agents）</text>
-<path d="M170 192 V204" stroke="#1d6fb8" stroke-width="1.6" fill="none" marker-end="url(#ah3)"/>
-<rect x="70" y="206" width="200" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="224" text-anchor="middle" font-size="12" fill="#1d6fb8" font-weight="700">迴圈與例行任務</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="239" text-anchor="middle" font-size="10.5" fill="#1d6fb8">（loops、routines）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="268" text-anchor="middle" font-size="11" fill="#5b6b82">最後兩步，發生在兩年內（講者口述）</text>
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>核心推導骨架：</strong>擴展定律（scaling laws）已從訓練端延伸至測試時運算（test-time compute，透過多代理編排有效運用更多 token） → 組織只要把 AI 放進流程中心、系統性地一次拔除一個瓶頸，並以分類器自動模式取代人類審批疲勞 → 就能同時解鎖倍數級產出與跨層級的「機會民主化」。</p>
+<ul>
+<li><strong>系統拔瓶頸與 8 倍產出（Anthropic 內部與大客戶數據）：</strong>Anthropic 每位工程師今年初以來程式碼產出增至 8 倍，大型 Claude Code 客戶見到 50%–150% 產能提升；做法是依序疏通瓶頸——先寫程式、再程式碼審查、再上市策略（GTM）素材 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=421">07:01</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=454">07:34</a>。</li>
+<li><strong>大型遷移實戰案例（產業實例）：</strong>Stripe 以動態工作流程將原本估計數月的約一萬行 Scala 轉 Java 遷移縮短至約 4 天；Anthropic 剛完成把 JavaScript 執行環境 Bun 從 Zig 遷移到 Rust <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=871">14:31</a>。</li>
+<li><strong>AMD 實證與機會民主化（主持人親身案例）：</strong>AMD 軟體負責人一個週末就打造出並跑完回歸測試的可出貨 Rust 應用 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=925">15:25</a>；一位初級工程師更用代理式流程解開了資深團隊卡關數週、須同時滿足約 20 個條件才浮現的罕見晶片臭蟲 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1165">19:25</a>。</li>
+<li><strong>資安與自動模式實證（Anthropic 系統卡與紅隊測試）：</strong>Opus 4.7、Opus 4.8 與 Fable 的抗提示注入能力領先業界約 5–10 倍，搭配執行期分類器後實務攻擊成功率接近零；自動模式（auto mode）歷經數月評估、紅隊演練（red teaming）與滲透測試（pen testing），證明比人類疲勞按「可以」更安全 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1572">26:12</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1608">26:48</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1637">27:17</a>。</li>
+</ul>
 
-</svg></div><figcaption>每一步都是往上提升一層；最後兩步在兩年內發生，是講者的說法。</figcaption></figure>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 296" role="img" aria-labelledby="bc-f3-t bc-f3-d">
+<title id="bc-f3-t">泳道圖：人、AI 代理與安全分類器如何一次拔除一個瓶頸</title>
+<desc id="bc-f3-d">三條水平泳道分別代表人類、AI 代理群與安全分類器，展示如何從寫程式、程式碼審查到上市素材逐一疏通瓶頸，並由分類器自動模式接手把關。</desc>
+<defs>
+<marker id="bc-sw-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="#1d6fb8"/></marker>
+<marker id="bc-sw-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L9 5 L0 9 Z" fill="#5b6b82"/></marker>
+</defs>
+<rect x="0" y="0" width="340" height="296" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">三泳道協作：一次疏通一個瓶頸</text>
+<!-- Lane 1: Human (y=36..112) -->
+<rect x="10" y="36" width="320" height="74" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+<text x="20" y="54" font-size="11" font-weight="700" fill="#5b6b82">泳道 1｜人類（領導者／從業者）</text>
+<rect x="20" y="62" width="118" height="38" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.1"/>
+<text x="79" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">給脈絡與目標</text>
+<text x="79" y="94" text-anchor="middle" font-size="11" fill="#5b6b82">營造實驗安全感</text>
+<rect x="204" y="62" width="116" height="38" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.1"/>
+<text x="262" y="79" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">檢視成果與決策</text>
+<text x="262" y="94" text-anchor="middle" font-size="11" fill="#5b6b82">抓下一個瓶頸</text>
+<!-- Lane 2: AI Agents (y=118..198) -->
+<rect x="10" y="118" width="320" height="78" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+<text x="52" y="136" font-size="11" font-weight="700" fill="#1d6fb8">泳道 2｜AI 代理與子代理群（瓶頸逐一消除）</text>
+<rect x="20" y="144" width="90" height="42" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="65" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">瓶頸 1</text>
+<text x="65" y="178" text-anchor="middle" font-size="11" fill="#2d3142">寫程式</text>
+<rect x="125" y="144" width="90" height="42" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="170" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">瓶頸 2</text>
+<text x="170" y="178" text-anchor="middle" font-size="11" fill="#2d3142">程式碼審查</text>
+<rect x="230" y="144" width="90" height="42" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+<text x="275" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">瓶頸 3</text>
+<text x="275" y="178" text-anchor="middle" font-size="11" fill="#2d3142">GTM 素材</text>
+<!-- Lane 3: Classifier / Auto Mode (y=204..274) -->
+<rect x="10" y="204" width="320" height="72" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.1"/>
+<text x="20" y="222" font-size="11" font-weight="700" fill="#2e7d32">泳道 3｜安全分類器與自動模式（取代疲勞審批）</text>
+<rect x="20" y="230" width="300" height="36" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1.1"/>
+<text x="170" y="252" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">抗提示注入 ＋ 執行期分類器即時放行／攔截</text>
+<!-- Arrows (routed clear of lane headers) -->
+<path d="M36,100 L36,142" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#bc-sw-b)"/>
+<path d="M110,165 L123,165" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#bc-sw-b)"/>
+<path d="M215,165 L228,165" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#bc-sw-b)"/>
+<path d="M298,144 L298,102" fill="none" stroke="#5b6b82" stroke-width="1.3" marker-end="url(#bc-sw-g)"/>
+<path d="M298,186 L298,228" fill="none" stroke="#2e7d32" stroke-width="1.3" stroke-dasharray="3,2"/>
+<text x="170" y="290" text-anchor="middle" font-size="11" fill="#7a8ba3">結果：Anthropic 工程產出 8x；大客戶 50%–150% 提升</text>
+</svg>
+</div>
+<figcaption>圖 3（泳道圖 Swimlane）：人類負責給脈絡與挑下一個瓶頸，AI 代理依序疏通各環節，安全交給分類器自動模式即時把關。</figcaption>
+</figure>
 
+<h2>原文金句</h2>
 
-<h3>4. 從一個 AI 代理，到上千個</h3>
-<p>Boris 描述企業常見的四個階段：每位工程師先跑一個 AI 代理，再到 10 個、100 個、1,000 個。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=740">12:20</a>一個時，你專心盯著它；信任之後，你會在它工作時開第二個，像輪流照看幾個工地，大約可以到 10 個。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=810">13:30</a>他說多數公司還在第一、二步之間，Anthropic 平均大約在第三步，也就是讓 AI 代理去執行子代理（subagents），Claude Code 目前最多支援五層。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=842">14:02</a>再往上，是把 AI 代理放到雲端執行（可從手機啟動），並用動態工作流程（dynamic workflows）編排很大的團隊，例如大型程式碼庫遷移。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=871">14:31</a></p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 244" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">AI 代理數量的四個階段</title>
-<desc id="d-lt4">四根由低到高的長條：一個、十個、一百個、一千個 AI 代理。第三根以藍色強調，標示 Anthropic 平均約在這一步；前兩根標示多數公司在第一、二步之間。底下說明是每位工程師同時管理的 AI 代理數量。</desc>
-<rect x="4" y="4" width="332" height="236" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<blockquote>「一種是把電腦放在辦公室的角落，然後仍保留所有紙筆流程，一切照舊，只是現在角落多了一台電腦。這些公司看不到生產力提升。另一種公司，則是把檔案櫃丟掉，把紙和筆燒掉；現在電腦位在每個流程的中心，而這些才是釋放出生產力提升的公司。」<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=372">06:12</a></blockquote>
+<p class="note">適合引用：向高層說明為何「買了 AI 授權卻沒看到成效」，關鍵在於流程有沒有以 AI 為中心重設。</p>
 
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" fill="#2d3142" font-weight="700">每人同時管理幾個 AI 代理</text>
-<rect x="14" y="140" width="70" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="49" y="160" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700">1 個</text>
-<rect x="94" y="115" width="70" height="55" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="129" y="140" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700">10 個</text>
-<rect x="174" y="90" width="70" height="80" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="209" y="120" text-anchor="middle" font-size="12" fill="#1d6fb8" font-weight="700">100 個</text>
-<rect x="254" y="65" width="70" height="105" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="289" y="100" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700">1,000 個</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="192" text-anchor="middle" font-size="11" fill="#5b6b82">多數公司</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="208" text-anchor="middle" font-size="10.5" fill="#7a8ba3">第一、二步之間</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="209" y="192" text-anchor="middle" font-size="11" fill="#1d6fb8" font-weight="700">Anthropic</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="209" y="208" text-anchor="middle" font-size="10.5" fill="#1d6fb8">平均約第三步</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="289" y="192" text-anchor="middle" font-size="11" fill="#5b6b82">動態工作流程</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="234" text-anchor="middle" font-size="11" fill="#7a8ba3">長條越高，代表同時管理的數量越多</text>
+<blockquote>「我覺得有些公司其實想錯了，因為他們只專注在 ROI 裡的 I，也就是投資（investment）那一半……但我認為遠為重要的其實是 R，也就是回報（return）：你要怎麼提升從模型得到的回報？」<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1069">17:49</a></blockquote>
+<p class="note">適合引用：預算審查卡在「token 費用太高」時，把討論拉回先探索高回報情境再優化成本。</p>
 
-</svg></div><figcaption>Anthropic 約在第三步；多數公司還在第一、二步之間（皆為講者說法）。</figcaption></figure>
+<blockquote>「我不再需要事事緊盯、微觀管理（micromanage）它，而是越來越像和一位資深工程師共事：我信任他們，我給他們脈絡，給他們目標，然後我去確認進度。」<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1296">21:36</a></blockquote>
+<p class="note">適合引用：調整自己或團隊與新一代 AI 代理協作的心態，從微觀控管轉向設好護欄再授權。</p>
 
-
-<h3>5. 算投資報酬率，別只看「投資」那一半</h3>
-<p>Boris 說，有些公司只盯著 ROI 裡的 I（投資），一心想著怎麼省：用規劃模式、顧問模型、較低的費力設定、較便宜的模型（Haiku、Sonnet），再寫評估（evals）確認。這些該做，但他認為更重要的是 R（回報）：讓工程師、甚至每個人都有實驗的自由，並且覺得實驗是安全的。好點子不一定來自最資深的工程師，可能是新人，或是組織角落裡你從沒見過的行銷人員。某個用途起飛、花了很多 token 但成功了，再回頭優化；沒做第一步，你永遠找不到機會。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1069">17:49</a>主持人 Mark 也分享了 AMD 的例子：一位初級工程師用代理式流程，解決了團隊好幾週解不開的晶片臭蟲。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1173">19:33</a></p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 250" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">投資報酬率的兩半</title>
-<desc id="d-lt5">左邊是投資的一半：規劃模式與顧問模型、較低費力設定、較便宜的模型、寫評估。右邊以藍色強調回報的一半：讓每個人自由實驗、覺得安全、冒出新用途，用途起飛後才優化。</desc>
-<rect x="4" y="4" width="332" height="242" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" fill="#2d3142" font-weight="700">ROI 的兩個字母：I 與 R</text>
-<rect x="14" y="38" width="150" height="160" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="60" text-anchor="middle" font-size="12.5" fill="#2d3142" font-weight="700">I 投資（省成本）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="84" text-anchor="middle" font-size="11" fill="#2d3142">規劃模式、顧問模型</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="104" text-anchor="middle" font-size="11" fill="#2d3142">較低的費力設定</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="124" text-anchor="middle" font-size="11" fill="#2d3142">較便宜的模型</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="140" text-anchor="middle" font-size="10.5" fill="#5b6b82">（Haiku、Sonnet）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="162" text-anchor="middle" font-size="11" fill="#2d3142">寫評估（evals）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="184" text-anchor="middle" font-size="11" fill="#7a8ba3">該做，但不是重點</text>
-<rect x="176" y="38" width="150" height="160" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="60" text-anchor="middle" font-size="12.5" fill="#1d6fb8" font-weight="700">R 回報（要放大）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="84" text-anchor="middle" font-size="11" fill="#2d3142">給每個人實驗的自由</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="104" text-anchor="middle" font-size="11" fill="#2d3142">讓大家覺得安全</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="124" text-anchor="middle" font-size="11" fill="#2d3142">冒出新的用途</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="146" text-anchor="middle" font-size="11" fill="#1d6fb8" font-weight="700">用途起飛後</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="164" text-anchor="middle" font-size="11" fill="#1d6fb8" font-weight="700">才回頭優化</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="224" text-anchor="middle" font-size="11" fill="#5b6b82">沒做第一步，就找不到機會</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="242" text-anchor="middle" font-size="11" fill="#7a8ba3">（講者的說法）</text>
-
-</svg></div><figcaption>講者的順序：先放開實驗找機會，再優化花費。</figcaption></figure>
-
-
-<h3>6. 評估與憑感覺，各有位置</h3>
-<p>當很多 AI 代理並行、一件事冒出五種做法時，怎麼選？Boris 說有兩種工具：評估（evals）和憑感覺（vibes）。會重複執行幾千到幾百萬次的工作流程，一定要寫評估，因為新模型出來時，你把它換進代理的工作環境（harness），要能確認它真的更好；至於像產品體驗這類事，憑感覺就能走很遠，因為寫評估有成本，不必每件事都寫。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1361">22:41</a>選好做法之後，要請模型把其他地方也遷移過去通常很容易。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 214" width="100%" role="img" aria-labelledby="t-lt6 d-lt6">
-<title id="t-lt6">評估與憑感覺的對照</title>
-<desc id="d-lt6">左邊是評估：用在會重複執行幾千到幾百萬次的流程，換新模型時確認真的有進步。右邊是憑感覺：用在像產品體驗這類事，因為寫評估有成本。底下以藍色強調：什麼時候該寫評估，需要取捨。</desc>
-<rect x="4" y="4" width="332" height="206" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" fill="#2d3142" font-weight="700">兩個工具，各有位置</text>
-<rect x="14" y="38" width="150" height="124" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="60" text-anchor="middle" font-size="12.5" fill="#2d3142" font-weight="700">評估（evals）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="84" text-anchor="middle" font-size="11" fill="#2d3142">會重複幾千到</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="100" text-anchor="middle" font-size="11" fill="#2d3142">幾百萬次的流程</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="124" text-anchor="middle" font-size="11" fill="#2d3142">換新模型時，確認</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="89" y="140" text-anchor="middle" font-size="11" fill="#2d3142">真的有進步</text>
-<rect x="176" y="38" width="150" height="124" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="60" text-anchor="middle" font-size="12.5" fill="#2d3142" font-weight="700">憑感覺（vibes）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="84" text-anchor="middle" font-size="11" fill="#2d3142">像產品體驗這類事</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="100" text-anchor="middle" font-size="11" fill="#2d3142">用起來的感覺</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="124" text-anchor="middle" font-size="11" fill="#2d3142">就能走得很遠</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="251" y="140" text-anchor="middle" font-size="11" fill="#5b6b82">寫評估有成本</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="192" text-anchor="middle" font-size="12" fill="#1d6fb8" font-weight="700">什麼時候該寫評估？要取捨</text>
-
-</svg></div><figcaption>兩個工具都要有；重點是分辨什麼時候該寫評估。</figcaption></figure>
-
-
-<h3>7. 信任是多層設計，不是一份檢查清單</h3>
-<p>主持人問信任與驗證怎麼建進去。Boris 說有很多層：最基礎的是模型對齊（alignment），包括誠實、不諂媚，好模型會對壞主意反駁，這反而讓他更信任它。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1490">24:50</a>第二層是資安：訓練時就加入抗提示注入（prompt injection，白話：有人在網頁或文件裡藏指令，想騙 AI 照做）的訓練，再加上執行期的分類器（classifier）。他說實務上的成功率已接近零，並稱幾個新模型是業界最不容易被提示注入的（領先約五到十倍，講者口述，未另查證）。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1599">26:39</a>第三層是自動模式（auto mode）：當工作會連跑好幾天，人按「可以」按到累，就會不再細讀，他自己也這樣，所以改由分類器代為判斷，並經過評估、紅隊演練（red teaming）與滲透測試（pen testing）驗證。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1656">27:36</a></p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 270" width="100%" role="img" aria-labelledby="t-lt7 d-lt7">
-<title id="t-lt7">信任的三層設計</title>
-<desc id="d-lt7">三個方塊由上而下：第一層模型對齊，誠實、不諂媚、會反駁壞主意；第二層資安訓練加執行期分類器，抗提示注入；第三層自動模式，由分類器代替人一直按可以，以藍色強調。底下註明經過評估、紅隊演練與滲透測試驗證。</desc>
-<rect x="4" y="4" width="332" height="262" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="22" text-anchor="middle" font-size="13" fill="#2d3142" font-weight="700">信任是多層設計</text>
-<rect x="20" y="38" width="300" height="56" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="60" text-anchor="middle" font-size="12.5" fill="#2d3142" font-weight="700">① 模型對齊（alignment）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="80" text-anchor="middle" font-size="11" fill="#5b6b82">誠實、不諂媚，會反駁壞主意</text>
-<rect x="20" y="104" width="300" height="56" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="121" text-anchor="middle" font-size="12.5" fill="#2d3142" font-weight="700">② 資安訓練＋執行期分類器</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="139" text-anchor="middle" font-size="11" fill="#5b6b82">抗提示注入</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="153" text-anchor="middle" font-size="10.5" fill="#5b6b82">（prompt injection）</text>
-<rect x="20" y="170" width="300" height="56" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="192" text-anchor="middle" font-size="12.5" fill="#1d6fb8" font-weight="700">③ 自動模式（auto mode）</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="212" text-anchor="middle" font-size="11" fill="#1d6fb8">分類器代替人一直按「可以」</text>
-<text style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif" x="170" y="250" text-anchor="middle" font-size="11" fill="#5b6b82">經過評估、紅隊演練、滲透測試驗證</text>
-
-</svg></div><figcaption>三層疊起來；第三層是講者特別說明的新做法。</figcaption></figure>
-
-
-<h3>8. 講者的預測：六個月與年底</h3>
-<p>被問到未來兩三年，Boris 說時間太長，他只抓六個月：AI 代理會平均執行得更久，大家同時跑的會更多，也更貼合你的意圖，需要的修正與手把手帶領更少，自主性高很多；對多數工程師來說，讓 AI 代理一次跑好幾天、好幾週會變成常態。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1904">31:44</a>到今年年底，他認為會開始看到 Claude 打造更大的東西，不只是功能，而是整個產品，甚至整家新創公司。<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1946">32:26</a>這是講者的預測，不是已發生的事。</p>
+<blockquote>「如果每次都由一個人來決定『可以』或『不可以』，到了某個時間點，那個人其實會不再閱讀，只是一直按『可以、可以、可以』，因為他們按『可以』按累了。」<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1637">27:17</a></blockquote>
+<p class="note">適合引用：討論 AI 治理與資安審批設計，說明為何需要自動化分類器護欄取代流於形式的人工點擊。</p>
 
 <h2>怎麼開始</h2>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 218" role="img" aria-labelledby="bc-f4-t bc-f4-d">
+<title id="bc-f4-t">時間軸圖：90 天三階段導入 AI 代理節奏</title>
+<desc id="bc-f4-d">水平時間軸標示三個節點：第 1 週疏通單一瓶頸並給實驗自由、第 1 個月升級至 3 到 10 個代理輪流並行與自動護欄、第 1 季為高頻流程補寫 Evals 並優化成本。</desc>
+<rect x="0" y="0" width="340" height="218" fill="#fff"/>
+<text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">90 天三階段導入節奏</text>
+<!-- Horizontal baseline -->
+<line x1="28" y1="112" x2="312" y2="112" stroke="#c5d0dc" stroke-width="2"/>
+<!-- Milestone 1 (Week 1) - label above -->
+<circle cx="56" cy="112" r="5" fill="#5b6b82"/>
+<line x1="56" y1="107" x2="56" y2="86" stroke="#c5d0dc" stroke-width="1.2"/>
+<rect x="12" y="42" width="112" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="68" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">拔第一個瓶頸</text>
+<text x="68" y="76" text-anchor="middle" font-size="11" fill="#5b6b82">給目標不寫步驟</text>
+<text x="56" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b82">第 1 週</text>
+<!-- Milestone 2 (Month 1, focal) - label below -->
+<circle cx="170" cy="112" r="7" fill="#1d6fb8"/>
+<line x1="170" y1="119" x2="170" y2="146" stroke="#1d6fb8" stroke-width="1.4"/>
+<rect x="96" y="146" width="148" height="50" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+<text x="170" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">3–10 代理並行</text>
+<text x="170" y="184" text-anchor="middle" font-size="11" fill="#2d3142">輪流推進 ＋ 設護欄</text>
+<text x="170" y="96" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">第 1 個月</text>
+<!-- Milestone 3 (Quarter 1) - label above -->
+<circle cx="284" cy="112" r="5" fill="#5b6b82"/>
+<line x1="284" y1="107" x2="284" y2="86" stroke="#c5d0dc" stroke-width="1.2"/>
+<rect x="216" y="42" width="112" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+<text x="272" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">補 Evals 再降本</text>
+<text x="272" y="76" text-anchor="middle" font-size="11" fill="#5b6b82">先有 R 才優化 I</text>
+<text x="284" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b82">第 1 季</text>
+</svg>
+</div>
+<figcaption>圖 4（時間軸圖 Timeline）：先從單一瓶頸建立實證信心，再擴充並行與護欄，最後才為高頻流程補評估並優化成本。</figcaption>
+</figure>
+
 <ol>
-<li>挑一件你每週重複做、有明確終點的小工作，改用「目標＋起點＋可用的工具」交給 AI，而不是寫成一步一步的指令。</li>
-<li>找出你工作流程裡最慢的一環（瓶頸），先只處理它，處理完再看下一個。</li>
-<li>先試著同時開兩個任務：第一個在跑的時候，去看第二個。信任夠了再增加。</li>
-<li>如果你帶團隊：先讓大家有「試了也不會被扣績效」的空間，等某個用途真的跑起來，再回頭省成本。</li>
-<li>一般的使用體驗，先憑感覺判斷；某件事真的會重複很多次，再補評估，確認換模型或改做法後沒有變差。</li>
-<li>遇到需要你按「可以」的地方，別連續點過去。Boris 自己也承認會不再細讀 bash 指令，這正是需要護欄（guardrails）的原因。</li>
+<li><strong>第 1 週（挑 1 個最慢瓶頸，套用「協調者提示詞」）：</strong>盤點你本週流程裡最卡關的一站（例如除錯、程式碼審查、彙整回饋或產出簡報初稿），改用目標導向提示詞交給 AI 代理：<code>「我的目標是【具體產出】，驗收條件是【2–3 條明確標準】。你可以取用【檔案／工具】。請自行規劃步驟並執行，只在遇到不可逆風險或缺少關鍵業務脈絡時才停下來問我。」</code> <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=158">02:38</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=454">07:34</a><br><strong>驗收標準：</strong>不微觀干預中間步驟，完成 1 件真實瓶頸任務並記下省下的時間。</li>
+<li><strong>第 1 個月（升級到 2–3 個代理輪流並行 ＋ 營造實驗空間）：</strong>把手上互不衝突的 2–3 件小任務拆開同步開跑（例如多份檢出副本或多個獨立工作階段），採輪流（round-robin）檢視進度；若你帶團隊，本週開會直接公開宣布「鼓勵跨層級實驗，試錯不影響考績，下週分享一個最意外的用法」 <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=688">11:28</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=740">12:20</a>。<br><strong>驗收標準：</strong>你或團隊裡至少有 1 位新人或非工程成員，透過實驗解開一個原本擱置多週的問題。</li>
+<li><strong>第 1 季規模化前（跑完「Evals vs 降本二元檢查表」）：</strong>針對已經穩定跑起來的工作流程逐項打勾：<code>[ ] 這個流程未來會重複跑數百到數千次以上？</code> <code>[ ] 出錯會影響外部客戶、正式資料或資安？</code>（任一為「是」→ 補上自動化評估 <code>evals</code> 與分類器／權限護欄再放手自動執行；兩題皆「否」→ 維持憑感覺快速迭代）。確認回報 <code>R</code> 成立後，再依序測試規劃模式、較低費力等級或較便宜模型壓低 <code>I</code> <a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1069">17:49</a>、<a class="tc" href="https://www.bilibili.com/video/BV1s2xM6PExc?t=1361">22:41</a>。<br><strong>驗收標準：</strong>核心高頻流程都有一份可重跑的評估集，下次切換新模型時能用分數而非主觀印象決定是否上線。</li>
 </ol>
-<p class="note">提醒：影片中的數字（八倍、約五到十倍、成功率接近零、Stripe 與 Bun 的遷移、AMD 的晶片臭蟲案例）都是講者或主持人口述，本頁未另查證。對談者的身分依對話中彼此的稱呼（Boris、Mark）與說明欄；片尾口白提到 AMD 的 YouTube 頻道、畫面出現 AMD 字卡，但畫面與說明欄都沒有標示節目名稱。</p>
+
+<p class="note">說明：片中的數據（如產出增加八倍、客戶 50%–150% 提升、Stripe 遷移約四天等）與模型名稱（如 Opus 4.7、Opus 4.8、Fable 等）皆依講者口述翻譯，譯者未另查證。對談者的身分依對話中彼此的稱呼（Boris、Mark）與說明欄；片尾口白提到 AMD 的 YouTube 頻道、畫面出現 AMD 字卡，但畫面與說明欄都沒有標示節目名稱。</p>
 
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。原片：GoldenSpiderAI 於 Bilibili 搬運的英文對談〈停止寫提示詞！Claude Code 負責人用 Opus 5.5 + 圖譜（Graph）+ 工作環境（Harness）打造永不遺忘的 AI 代理〉。</footer>

@@ -445,185 +445,249 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
-<p class="lead">這支 2 小時 11 分鐘的完整實戰課，是前 OpenAI 共同創辦人 Andrej Karpathy 寫給一般大眾的「大型語言模型（LLM）使用說明書」。他不只把 ChatGPT、Claude、Perplexity、Grok、Gemini、NotebookLM 與 Cursor 全部拉上台實機比較，更先幫你建立正確的底層心智模型，讓你一眼看穿什麼事該交給哪個模型、什麼時候會出錯，以及怎麼用最短路徑把 AI 融入工作與生活。</p>
+
+<h2>這支影片在說什麼</h2>
+<p class="lead">前 OpenAI 創始成員 Andrej Karpathy 用超過兩小時的實機操作，完整示範他日常如何使用大型語言模型（LLM）生態系：從拆解「對話背後其實是 1 TB 有損壓縮檔加上工作記憶」，到什麼時候該換思考模型（thinking models）、開聯網搜尋與深度研究（Deep Research）、上傳整本書伴讀、呼叫 Python 與 Claude Artifacts 畫圖做小應用，乃至語音、影像與自訂 GPT（Custom GPTs）的實務配置。</p>
 
 <h2>為什麼值得學</h2>
-<p>多數人把 ChatGPT 當成「會說話的百科全書」，結果不是被它一本正經胡說八道（幻覺）嚇到，就是只用到最陽春的打字問答。Karpathy 帶你從底層看懂「你其實在跟一個 1 TB 的網路壓縮檔對話」，一旦有了這個觀念，你就會自然明白為什麼換話題要開新對話、為什麼算大數要開 Python、為什麼最新資訊要按搜尋、以及為什麼所有輸出都該當成「初稿」而不是標準答案。</p>
+<p>多數人把 ChatGPT 當成強化版 Google，開同一個視窗聊到底、遇到幻覺（hallucinate）就覺得 AI 不可靠，卻忽略不同模型方案、推理模式與外掛工具之間的天壤之別。這支導覽最珍貴的地方，是 Karpathy 把所有功能放回同一個底層心智模型裡——一旦看懂「詞元（token）＋脈絡視窗（context window）＋工具呼叫」，未來不管哪家公司出新介面，你都能一眼看懂它解決哪一層問題。</p>
 
-<h2>你可以帶走的重點</h2>
-
-<div class="pt">
-<h3>1. 先建立心智模型：你對話的其實是一個「1 TB 網路壓縮檔」</h3>
-<p>預設狀態下的大型語言模型沒有網路、沒有計算機，也不是即時資料庫。它在預訓練（pre-training）階段把整個網際網路壓縮成約 1 兆個參數的「有損壓縮檔」，所以知識有知識截止日（knowledge cutoff）、常見的事記得很牢、冷門的事容易模糊；接著在後訓練（post-training）階段由人類範例教出助手個性；最新的「思考模型」（如 o1、DeepSeek-R1）則加上第三階段強化學習（reinforcement learning），讓它像人一樣先在腦中打草稿再回答（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=483">08:03</a>、<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1377">22:57</a>）。</p>
-</div>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 210" width="100%" role="img" aria-labelledby="t-lt1 d-lt1">
-<title id="t-lt1">大型語言模型的三階段訓練與心智模型</title>
-<desc id="d-lt1">流程圖呈現預訓練、後訓練與強化學習三階段如何塑造大型語言模型的能力與限制</desc>
-<rect x="4" y="4" width="332" height="202" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="16" y="16" width="308" height="48" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="28" y="36" font-size="13" font-weight="700" fill="#2d3142">1. 預訓練（Pre-training）</text>
-<text x="28" y="54" font-size="12" fill="#5b6b82">壓縮整個網路 → 1 TB 有損壓縮檔（有知識截止日）</text>
-<line x1="170" y1="64" x2="170" y2="80" stroke="#1d6fb8" stroke-width="1.8" marker-end="url(#ah1)"/>
-<rect x="16" y="82" width="308" height="48" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="28" y="102" font-size="13" font-weight="700" fill="#2d3142">2. 後訓練（Post-training）</text>
-<text x="28" y="120" font-size="12" fill="#5b6b82">人類對話範例 → 學會「助手」語氣與問答格式</text>
-<line x1="170" y1="130" x2="170" y2="146" stroke="#1d6fb8" stroke-width="1.8" marker-end="url(#ah1)"/>
-<rect x="16" y="148" width="308" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-<text x="28" y="168" font-size="13" font-weight="700" fill="#1d6fb8">3. 強化學習（RL → 思考模型）</text>
-<text x="28" y="186" font-size="12" fill="#2d3142">大量數學習題與程式練習 → 學會回溯與深度推理</text>
-
-</svg></div><figcaption>三階段訓練決定模型本質：預設像一個過時且模糊的 1 TB 網路壓縮檔，思考模型則額外花時間推理。</figcaption></figure>
-
+<h2>核心洞見</h2>
 
 <div class="pt">
-<h3>2. 把脈絡視窗當成「工作記憶」：換主題就開新對話，並看清自己在用哪個模型</h3>
-<p>你跟模型來回的對話泡泡，底層是一條不斷變長的詞元（token）串流，也就是模型的脈絡視窗（context window）（工作記憶（working memory））。如果同一個對話裡混雜無關話題，舊詞元不但會拖慢速度，還會讓模型分心、降低準確度——所以<strong>換話題就按「New chat」</strong>（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=982">16:22</a>）。同時務必檢查左上角的模型選單：免費版常自動降級成較笨的小模型，專業工作者投資付費主力模型，甚至組自己的「LLM 顧問團」交叉詢問，通常最划算（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1084">18:04</a>、<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1339">22:19</a>）。</p>
+<h3>1. 預設的 LLM 不是百科全書，而是一個「半年前拍下的 1 TB 有損壓縮檔」</h3>
+<p>預訓練（pre-training）把整個網際網路壓進約 1 兆個參數裡，本質上是機率性、略微模糊的靜態記憶；後訓練（post-training）只是替這顆壓縮檔貼上討喜的助手個性 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=483">08:03</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=727">12:07</a>。網路上反覆出現的常識（如美式咖啡的咖啡因含量）它記得牢，近期或冷門資訊它根本沒看過，硬問就會編造 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=793">13:13</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>傳統做法是把所有問題都直接丟給預設對話框、甚至期待模型自己知道上週的新聞；講者做法是先判斷答案是否在「半年前的常見網際網路知識」裡，只要涉及近期事件、冷門數據或關鍵決策，立刻主動打開聯網搜尋或親自上傳原文文件，把事實放進它的眼前 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=2030">33:50</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3061">51:01</a>。代價是每次發問前要多花兩秒判斷該不該開工具，不能無腦盲信第一段回覆。</p>
 </div>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 180" width="100%" role="img" aria-labelledby="t-lt2 d-lt2">
-<title id="t-lt2">脈絡視窗管理對照：開新對話與混雜舊話題</title>
-<desc id="d-lt2">左右對照圖比較換主題就開新對話與在同一對話塞入無關內容的差異</desc>
-<rect x="4" y="4" width="332" height="172" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<rect x="12" y="16" width="152" height="148" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
-<text x="88" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">建議：換題開新對話</text>
-<rect x="24" y="50" width="128" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="88" y="69" text-anchor="middle" font-size="12" fill="#2d3142">清空舊詞元歸零</text>
-<rect x="24" y="86" width="128" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="88" y="105" text-anchor="middle" font-size="12" fill="#2d3142">只放本題相關文件</text>
-<text x="88" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">回應更快、準度更高</text>
-<text x="88" y="155" text-anchor="middle" font-size="12" fill="#5b6b82">工作記憶不雜亂</text>
-
-<rect x="176" y="16" width="152" height="148" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.4"/>
-<text x="252" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#c0392b">避免：一窗聊到底</text>
-<rect x="188" y="50" width="128" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="252" y="69" text-anchor="middle" font-size="12" fill="#2d3142">舊話題詞元越積越多</text>
-<rect x="188" y="86" width="128" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="252" y="105" text-anchor="middle" font-size="12" fill="#2d3142">無關資訊干擾注意力</text>
-<text x="252" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">模型分心且變慢</text>
-<text x="252" y="155" text-anchor="middle" font-size="12" fill="#5b6b82">算力與準度雙損失</text>
-
-</svg></div><figcaption>脈絡視窗就像模型的工作記憶：精簡聚焦會更快更準，塞滿舊話題反而分心。</figcaption></figure>
-
 
 <div class="pt">
-<h3>3. 幫模型裝上工具：依任務挑對「思考、搜尋、寫程式」開關</h3>
-<p>純語言模型會過時、算不準大數乘法，但只要打開對應的工具使用（tool use），威力就會翻倍：問近期新聞或冷門變動資訊（如影集上線日、股市休市）用<strong>聯網搜尋</strong>（Perplexity 或 Search 按鈕，<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1859">30:59</a>）；要做跨論文研究或產品比較用<strong>深度研究（Deep Research）</strong>（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=2523">42:03</a>）；遇到困難數學或除錯切<strong>思考模型</strong>（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1583">26:23</a>）；要算精確數據與畫圖用 ChatGPT 的<strong>Python 直譯器／進階資料分析</strong>（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3544">59:04</a>、<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3875">1:04:35</a>）；要快速做單字卡 App 或章節概念圖用 <strong>Claude Artifacts</strong>（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=4143">1:09:03</a>）；真正開發專案則改用掌握整個資料夾脈絡的 <strong>Cursor</strong>（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=4441">1:14:01</a>）。</p>
+<h3>2. 脈絡視窗是珍貴的工作記憶：換主題就開新對話</h3>
+<p>對話越拉越長時，過去無關的詞元（token）會一直佔住脈絡視窗（context window），不只稍微拖慢計算，更會讓模型在生成後續回覆時分心、拉低準確度 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=982">16:22</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1020">17:00</a>。只要切換主題，一律按「New chat」把工作記憶清空歸零 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1057">17:37</a>。</p>
 </div>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 256" width="100%" role="img" aria-labelledby="t-lt3 d-lt3">
-<title id="t-lt3">依任務類型選擇合適的模型與工具</title>
-<desc id="d-lt3">四條路徑對照日常問答、困難推理、即時查證與程式互動四種任務該選用的模型工具</desc>
-<rect x="4" y="4" width="332" height="248" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="14" y="14" width="112" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="70" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">常見知識／寫作</text>
-<text x="70" y="49" text-anchor="middle" font-size="12" fill="#5b6b82">不需最新資料</text>
-<line x1="126" y1="36" x2="152" y2="36" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah3)"/>
-<rect x="154" y="14" width="172" height="44" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="240" y="33" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">主力非思考模型</text>
-<text x="240" y="49" text-anchor="middle" font-size="12" fill="#5b6b82">GPT-4o／Sonnet（最快）</text>
-
-<rect x="14" y="74" width="112" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="70" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">難題／除錯</text>
-<text x="70" y="109" text-anchor="middle" font-size="12" fill="#5b6b82">數學、邏輯、程式</text>
-<line x1="126" y1="96" x2="152" y2="96" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah3)"/>
-<rect x="154" y="74" width="172" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
-<text x="240" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">思考模型（Thinking）</text>
-<text x="240" y="109" text-anchor="middle" font-size="12" fill="#2d3142">o1 Pro／DeepSeek-R1</text>
-
-<rect x="14" y="134" width="112" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="70" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">最新／冷門資訊</text>
-<text x="70" y="169" text-anchor="middle" font-size="12" fill="#5b6b82">新聞、規格、研究</text>
-<line x1="126" y1="156" x2="152" y2="156" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah3)"/>
-<rect x="154" y="134" width="172" height="44" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="240" y="153" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">聯網搜尋／深度研究</text>
-<text x="240" y="169" text-anchor="middle" font-size="12" fill="#5b6b82">Perplexity／Deep Research</text>
-
-<rect x="14" y="194" width="112" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="70" y="213" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">計算／圖表／App</text>
-<text x="70" y="229" text-anchor="middle" font-size="12" fill="#5b6b82">數據分析與開發</text>
-<line x1="126" y1="216" x2="152" y2="216" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah3)"/>
-<rect x="154" y="194" width="172" height="44" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="240" y="213" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">程式執行環境</text>
-<text x="240" y="229" text-anchor="middle" font-size="12" fill="#5b6b82">Python／Artifacts／Cursor</text>
-
-</svg></div><figcaption>沒有單一萬能開關：依問題性質決定用一般模型、思考模型、搜尋工具還是程式工具。</figcaption></figure>
-
 
 <div class="pt">
-<h3>4. 別再獨自啃書與硬打字：善用「檔案脈絡」與「多模態」</h3>
-<p>讀艱深論文（如生物基因組論文）或古老經典（如 1776 年《國富論》）時，把 PDF 或章節原文直接放進脈絡視窗（context window），先請模型摘要再邊讀邊問，理解與記憶會大幅跳升（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3302">55:02</a>）。輸入方式也別只靠打字：Karpathy 一半以上的查詢都是用說的（手機按麥克風、電腦用 Superwhisper 快捷鍵，<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=5001">1:23:21</a>）；進階語音模式與即時鏡頭則屬於模型底層原生處理的「真音訊／多模態」，甚至還能用 Google NotebookLM 把冷門論文一鍵轉成散步時聽的雙人 Podcast（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=5257">1:27:37</a>、<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=5829">1:37:09</a>）。</p>
+<h3>3. 軟體典範翻轉：從「下載別人寫好的 App」變成「現場為你寫一個小應用」</h3>
+<p>透過 Python 直譯器（Python interpreter）與 Claude Artifacts，模型不再只吐純文字，而是能直接寫出程式碼並在瀏覽器裡跑成互動單字卡、概念樹狀圖或資料趨勢圖 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3875">1:04:35</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=4261">1:11:01</a>。雖然沒有資料庫和後端，但對學習、視覺化拆解與快速原型（prototype）而言，已經把過去需要工程師上架的門檻降到一句話 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=4405">1:13:25</a>。</p>
 </div>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 196" width="100%" role="img" aria-labelledby="t-lt4 d-lt4">
-<title id="t-lt4">假音訊與真音訊多模態處理架構對照</title>
-<desc id="d-lt4">上下對照圖說明外掛語音轉文字的假音訊架構，與原生以詞元處理聲音圖片的真多模態架構差異</desc>
-<rect x="4" y="4" width="332" height="188" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-
-<defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<text x="16" y="24" font-size="13" font-weight="700" fill="#5b6b82">外掛式「假音訊」（如 Superwhisper＋文字模型）</text>
-<rect x="16" y="34" width="84" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="58" y="58" text-anchor="middle" font-size="12" fill="#2d3142">語音轉文字</text>
-<line x1="100" y1="54" x2="122" y2="54" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah4)"/>
-<rect x="124" y="34" width="92" height="40" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="170" y="58" text-anchor="middle" font-size="12" fill="#2d3142">文字 LLM</text>
-<line x1="216" y1="54" x2="238" y2="54" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah4)"/>
-<rect x="240" y="34" width="84" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="282" y="58" text-anchor="middle" font-size="12" fill="#2d3142">文字轉語音</text>
-
-<text x="16" y="108" font-size="13" font-weight="700" fill="#1d6fb8">原生「真音訊／多模態」（全模態模型）</text>
-<rect x="14" y="118" width="110" height="58" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="69" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">聲音／圖片／文字</text>
-<text x="69" y="162" text-anchor="middle" font-size="12" fill="#5b6b82">量化成統一詞元</text>
-<line x1="124" y1="147" x2="144" y2="147" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah4)"/>
-<rect x="146" y="118" width="180" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-<text x="236" y="142" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">單一 Transformer 模型</text>
-<text x="236" y="162" text-anchor="middle" font-size="12" fill="#2d3142">直接聽語氣、開口與看畫面</text>
-
-</svg></div><figcaption>「假音訊」靠外掛轉文字再交給模型；「真音訊／多模態」把聲音與圖片直接切成詞元，讓模型原生理解。</figcaption></figure>
-
 
 <div class="pt">
-<h3>5. 善用記憶與少樣本範例，但「永遠把輸出當初稿」</h3>
-<p>重複性的工作（例如把韓文句子拆解成 Anki 單字卡、或把劇集截圖先做 OCR 再翻譯）最適合存成自訂 GPT（Custom GPTs），並在指令裡附上 3–4 個具體輸入輸出範例做成少樣本提示（few-shot prompt），準確度會明顯高於只用嘴講（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=7122">1:58:42</a>、<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=7429">2:03:49</a>）。更重要的是驗證習慣：看血檢或營養標示圖時，<strong>先讓它轉寫成文字表核對無誤，再請它解讀</strong>（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=6143">1:42:23</a>）；看深度研究報告一定要點引用來源；跑進階資料分析一定要瞄一眼程式碼——因為就算再強的模型，仍可能像心不在焉的初級分析師一樣偷偷假設數字或幻覺（<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=2901">48:21</a>、<a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3967">1:06:07</a>）。</p>
+<h3>4. 分清「假音訊」與「真音訊」，並留意跨裝置功能落差</h3>
+<p>普通的麥克風轉文字只是在模型前後外掛語音轉文字（speech-to-text）與文字轉語音（text-to-speech）的「假音訊」；真正的進階語音模式（Advanced Voice Mode）則是把聲音直接切成詞元送進模型原生處理，才能辨識語氣、節奏甚至搭配手機鏡頭指物對談 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=5257">1:27:37</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=6557">1:49:17</a>。同時各家網頁版與手機 App 的功能經常不同步，找不到的功能記得換裝置看 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=7830">2:10:30</a>。</p>
 </div>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 190" width="100%" role="img" aria-labelledby="t-lt5 d-lt5">
-<title id="t-lt5">與 LLM 協作的驗證迴圈</title>
-<desc id="d-lt5">四步流程圖展示給脈絡、產初稿、人工查核與追問修正的循環</desc>
-<rect x="4" y="4" width="332" height="182" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 278" role="img">
+  <title>LLM 三層包含架構（Nested）</title>
+  <desc>由內而外呈現大型語言模型的三層結構：核心是 1 TB 有損壓縮檔參數記憶，中層是脈絡視窗工作記憶，外層是聯網搜尋、Python 與原生多模態等工具殼層。</desc>
+  <g font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+    <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+    <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">LLM 三層作用域：從靜態記憶到工具殼層</text>
+    <!-- Outer layer: Tools & Multimodality -->
+    <rect x="14" y="38" width="312" height="226" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="28" y="58" font-size="12" font-weight="700" fill="#1d6fb8">外層：工具與多模態殼層（即時外界資訊）</text>
+    <text x="28" y="75" font-size="11.5" fill="#5b6b82">聯網搜尋、深度研究、Python、Artifacts、真音訊與影像</text>
+    <!-- Middle layer: Context Window -->
+    <rect x="28" y="88" width="284" height="162" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+    <text x="42" y="108" font-size="12" font-weight="700" fill="#1d6fb8">中層：脈絡視窗（工作記憶，珍貴資源）</text>
+    <text x="42" y="125" font-size="11.5" fill="#2d3142">目前對話、上傳檔案、工具回傳的網頁與程式結果</text>
+    <text x="42" y="142" font-size="11.5" fill="#5b6b82">換主題就開新對話清空，避免舊詞元讓模型分心</text>
+    <!-- Inner core: 1 TB Zip File -->
+    <rect x="44" y="156" width="252" height="80" rx="6" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+    <text x="170" y="178" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2d3142">核心：1 TB 有損壓縮檔（約 1 兆參數）</text>
+    <text x="170" y="198" text-anchor="middle" font-size="11.5" fill="#5b6b82">預訓練：約半年前的模糊網際網路記憶</text>
+    <text x="170" y="216" text-anchor="middle" font-size="11.5" fill="#5b6b82">後訓練：貼上人類標註員教出的助手個性</text>
+  </g>
+</svg></div>
+<figcaption>包含層級圖（Nested）：先看清三層作用域，就明白為何「換題清空脈絡」與「靠工具補即時事實」比背提示詞更有效。</figcaption>
+</figure>
 
-<defs><marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1d6fb8"/></marker></defs>
-<rect x="16" y="18" width="142" height="48" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="87" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">1. 給具體脈絡</text>
-<text x="87" y="56" text-anchor="middle" font-size="12" fill="#5b6b82">檔案／截圖／少樣本範例</text>
-<line x1="158" y1="42" x2="180" y2="42" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah5)"/>
-<rect x="182" y="18" width="142" height="48" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="253" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">2. 產出初稿</text>
-<text x="253" y="56" text-anchor="middle" font-size="12" fill="#5b6b82">報告／數據表／程式碼</text>
-<line x1="253" y1="66" x2="253" y2="92" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#ah5)"/>
-<rect x="182" y="94" width="142" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
-<text x="253" y="116" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">3. 人工查核驗證</text>
-<text x="253" y="135" text-anchor="middle" font-size="12" fill="#2d3142">對轉寫／點來源／看程式</text>
-<path d="M182 118 L87 118 L87 68" fill="none" stroke="#1d6fb8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ah5)"/>
-<text x="96" y="138" text-anchor="middle" font-size="12" fill="#5b6b82">發現誤差 → 追問修正</text>
-<text x="170" y="174" text-anchor="middle" font-size="12" fill="#7a8ba3">確認無誤後才做最終判斷（健康／數據仍需專業把關）</text>
+<h2>可套用的方法論／框架</h2>
+<p>面對五花八門的 AI 介面，Karpathy 在全片反覆演示一套<strong>「三問路由法（Task-to-Tool Routing）」</strong>，收到任何任務先依序檢查三件事，再決定交給誰處理：</p>
+<ol>
+<li><strong>先查底座（確認方案與模型）：</strong>動手前先看左上角下拉選單，確認不是被降級成未登入的小模型；需要高品質寫作或複雜理解時，務必確認在旗艦大模型（如當時的 GPT-4o）或合適方案上 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1084">18:04</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1159">19:19</a>。</li>
+<li><strong>再判資訊時效與來源（靜態記憶 vs 外掛閱讀）：</strong>常見且不變的基礎知識直接問；近期新聞、醫療保健成分（如 CaAKG 長壽補充品研究）或冷門資料，立刻切換聯網搜尋（Search／Perplexity）或深度研究（Deep Research），甚至直接上傳整份 PDF／書籍章節讓模型對照原文回答 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=2174">36:14</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=2788">46:28</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3302">55:02</a>。</li>
+<li><strong>最後配推理深度與執行工具：</strong>一般問答先用非思考模型；一旦卡在數學、演算法或難解程式除錯，切到經過強化學習（reinforcement learning）的思考模型（如 o1／o3／DeepSeek-R1）讓它多想一分鐘 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1583">26:23</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1624">27:04</a>；需要畫統計圖表用進階資料分析（Advanced Data Analysis），要概念圖或單字卡用 Claude Artifacts，正式寫程式專案則移師 Cursor 與 Composer <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3987">1:06:27</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=4441">1:14:01</a>。</li>
+</ol>
+<p class="eg"><strong>常見誤區與適用邊界／反例：</strong>第一，不要以為「開了工具就百分百正確」，Karpathy 明確提醒進階資料分析產出的統計擬合與程式碼若使用者完全看不懂、沒做第一手抽查，仍有誤判風險 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3987">1:06:27</a>；第二，這套多工具混用策略的前提是「使用者願意為核心任務切換平台（例如 ChatGPT 為主、Perplexity 查資料、Claude 畫圖、Cursor 寫程式）」 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=7614">2:06:54</a>。若任務涉及公司機密資料或醫療診斷，不得將未脫敏檔案直接上傳公開雲端模型，且任何關鍵結論都須回查原始文獻。</p>
 
-</svg></div><figcaption>把 AI 輸出永遠當成初稿：先確認轉寫與引用來源無誤，再進一步追問與決策。</figcaption></figure>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 348" role="img">
+  <title>任務對應模型與工具決策流程圖（Flowchart）</title>
+  <desc>依序判斷任務是否需要近期冷門資訊、深層邏輯推理或程式視覺化，對應到聯網搜尋、思考模型與專用工具。</desc>
+  <defs>
+    <marker id="k2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="k2-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#2e7d32"/>
+    </marker>
+  </defs>
+  <g font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+    <rect x="0" y="0" width="340" height="348" fill="#fff"/>
+    <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">收到任務時，怎麼挑對模型與工具？</text>
+    <!-- Start -->
+    <rect x="76" y="38" width="188" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+    <text x="170" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">開新對話並確認目前模型</text>
+    <line x1="170" y1="72" x2="170" y2="94" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#k2-arr)"/>
+    <!-- Decision 1 -->
+    <polygon points="100,96 174,120 100,144 26,120" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.3"/>
+    <text x="100" y="117" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">近期或冷門</text>
+    <text x="100" y="132" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">查證型問題？</text>
+    <!-- Yes 1 -->
+    <line x1="174" y1="120" x2="200" y2="120" stroke="#2e7d32" stroke-width="1.4" marker-end="url(#k2-arr-g)"/>
+    <text x="186" y="113" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">是</text>
+    <rect x="202" y="96" width="124" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+    <text x="264" y="117" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">聯網搜尋／深度研究</text>
+    <text x="264" y="134" text-anchor="middle" font-size="11" fill="#2d3142">或上傳原文 PDF</text>
+    <!-- No 1 -->
+    <line x1="100" y1="144" x2="100" y2="168" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#k2-arr)"/>
+    <text x="89" y="160" text-anchor="end" font-size="11" fill="#5b6b82">否</text>
+    <!-- Decision 2 -->
+    <polygon points="100,170 174,194 100,218 26,194" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.3"/>
+    <text x="100" y="191" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">數學、程式</text>
+    <text x="100" y="206" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">或難解邏輯？</text>
+    <!-- Yes 2 -->
+    <line x1="174" y1="194" x2="200" y2="194" stroke="#2e7d32" stroke-width="1.4" marker-end="url(#k2-arr-g)"/>
+    <text x="186" y="187" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">是</text>
+    <rect x="202" y="170" width="124" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+    <text x="264" y="191" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">切換思考模型</text>
+    <text x="264" y="208" text-anchor="middle" font-size="11" fill="#2d3142">o1 / o3 / DeepSeek</text>
+    <!-- No 2 -->
+    <line x1="100" y1="218" x2="100" y2="242" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#k2-arr)"/>
+    <text x="89" y="234" text-anchor="end" font-size="11" fill="#5b6b82">否</text>
+    <!-- Decision 3 -->
+    <polygon points="100,244 174,268 100,292 26,268" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.3"/>
+    <text x="100" y="265" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">要圖表、小應用</text>
+    <text x="100" y="280" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">或寫專案？</text>
+    <!-- Yes 3 -->
+    <line x1="174" y1="268" x2="200" y2="268" stroke="#2e7d32" stroke-width="1.4" marker-end="url(#k2-arr-g)"/>
+    <text x="186" y="261" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">是</text>
+    <rect x="202" y="244" width="124" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+    <text x="264" y="265" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">呼叫執行環境</text>
+    <text x="264" y="282" text-anchor="middle" font-size="11" fill="#2d3142">ADA / Artifacts / Cursor</text>
+    <!-- No 3 -> Default -->
+    <line x1="100" y1="292" x2="100" y2="306" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#k2-arr)"/>
+    <rect x="22" y="308" width="296" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="170" y="326" text-anchor="middle" font-size="11.5" fill="#2d3142">常規寫作與常識問答 → 用預設大模型直出</text>
+  </g>
+</svg></div>
+<figcaption>決策流程圖（Flowchart）：把「查證、深推理、動手寫程式／畫圖」拆開路由，避免拿預設聊天框硬扛所有任務。</figcaption>
+</figure>
 
-
-<h2>怎麼開始</h2>
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>核心推導骨架：</strong>前提是 LLM 的基礎能力來自「有損壓縮的靜態參數」加上「有限長度的工作記憶」→ 推論是單靠換提示詞無法突破知識過時與心算極限，必須靠強化學習推理鏈、工具呼叫特殊詞元（special tokens）與原生多模態逐層補齊 → 結論是<strong>整個生態系已演進成一座各有所長的「工具動物園」，把 ChatGPT 當預設底座、再按六層能力挑專用工具，才能發揮真正威力</strong> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=7654">2:07:34</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=7830">2:10:30</a>。</p>
 <ul>
-<li><strong>今天就能改的一個習慣</strong>：每次切換話題時，順手點一下「New chat」清空脈絡視窗（context window），並瞄一眼左上角確認你沒有不小心用到免費小模型。</li>
-<li><strong>試一次「圖片兩步法」</strong>：拍一張手邊保健食品、牙膏或檢驗報告的成分表，傳給 ChatGPT 先說「請把圖上的項目與數值轉成文字表」，核對數字完全正確後再問它每個成分的用途。</li>
-<li><strong>把常問的任務做成範本</strong>：挑一個你每週重複做的事（例如整理會議重點或學外語例句），在自訂指令（custom instructions）或自訂 GPT（Custom GPTs）裡寫下規則，並附上 2–3 組「我給的輸入 → 我要的輸出」範例，馬上就能感受到品質落差。</li>
+<li><strong>基礎問答邊界實測（講者親身示範）：</strong>用「一份濃縮美式咖啡約 63 毫克咖啡因」與「DayQuil／NyQuil 成分」展示高頻常識可直接靠參數回答，但仍須回查第一手資料確認；對照《白蓮花大飯店》第三季播映日這類新資訊，未開搜尋就會答錯 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=793">13:13</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=892">14:52</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=2030">33:50</a>。</li>
+<li><strong>思考模型除錯實測（講者親身案例）：</strong>同一個程式參數打包／拆包順序錯誤的難題，一般模型解不開，切換至 o1 Pro 經過約 1 分鐘推理步驟後成功揪出根因 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1624">27:04</a>。</li>
+<li><strong>深度研究與伴讀實測（講者親身案例）：</strong>用 Deep Research 生成附完整參考文獻的 CaAKG 研究報告 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=2788">46:28</a>；讀 1776 年《國富論》（The Wealth of Nations）時把章節直接丟進脈絡視窗伴讀，並用 Claude Artifacts 把亞當・斯密維基百科轉成 20 張互動單字卡與概念樹狀圖 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3302">55:02</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=4143">1:09:03</a> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=4405">1:13:25</a>。</li>
+<li><strong>日常提效工具實測（講者工作流）：</strong>在 Mac 桌面搭配 SuperWhisper 語音轉文字加速輸入 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=5066">1:24:26</a>，用 NotebookLM 把資料轉成雙人 Podcast 邊走邊聽 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=5829">1:37:09</a>，並自建「Korean Vocabulary Extractor」自訂 GPT 拆解韓文句子詞彙原形 <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=7122">1:58:42</a>。</li>
 </ul>
 
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 330" role="img">
+  <title>Karpathy 六層 LLM 生態能力堆疊圖（Layer stack）</title>
+  <desc>由底層到頂層呈現大型語言模型生態系的六個能力層級，從底層模型參數一路疊加到思考模型、工具使用、多模態、生活品質與跨平台介面。</desc>
+  <g font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+    <rect x="0" y="0" width="340" height="330" fill="#fff"/>
+    <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">從底層模型到應用：六層能力堆疊</text>
+    <!-- Layer 6 (top) -->
+    <rect x="14" y="38" width="312" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="26" y="55" font-size="11.5" font-weight="700" fill="#2d3142">L6 跨裝置介面｜網頁與手機 App 不同步</text>
+    <text x="26" y="71" font-size="11" fill="#7a8ba3">手機可鏡頭指物對談，桌面可搭語音轉文字</text>
+    <!-- Layer 5 -->
+    <rect x="14" y="84" width="312" height="40" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="26" y="101" font-size="11.5" font-weight="700" fill="#2d3142">L5 生活品質｜記憶、自訂指令、Custom GPTs</text>
+    <text x="26" y="117" font-size="11" fill="#7a8ba3">上傳檔案＋把高頻格式任務固化成一鍵入口</text>
+    <!-- Layer 4 -->
+    <rect x="14" y="130" width="312" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+    <text x="26" y="147" font-size="11.5" font-weight="700" fill="#1d6fb8">L4 多模態｜音訊、圖片 OCR、影片雙向互動</text>
+    <text x="26" y="163" font-size="11" fill="#5b6b82">分清「外掛轉文字」與「模型原生處理（真音訊）」</text>
+    <!-- Layer 3 -->
+    <rect x="14" y="176" width="312" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+    <text x="26" y="193" font-size="11.5" font-weight="700" fill="#1d6fb8">L3 工具使用｜搜尋、深度研究、Python、Artifacts</text>
+    <text x="26" y="209" font-size="11" fill="#5b6b82">吐特殊詞元暫停取樣，把外部結果寫回脈絡視窗</text>
+    <!-- Layer 2 -->
+    <rect x="14" y="222" width="312" height="40" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="26" y="239" font-size="11.5" font-weight="700" fill="#2d3142">L2 思考模型｜RL 練出推理鏈（o1 / o3 / R1）</text>
+    <text x="26" y="255" font-size="11" fill="#7a8ba3">以等待時間換取數學、程式與除錯的高準確度</text>
+    <!-- Layer 1 (base) -->
+    <rect x="14" y="268" width="312" height="46" rx="6" fill="#fff" stroke="#2d3142" stroke-width="1.4"/>
+    <text x="26" y="287" font-size="12" font-weight="700" fill="#2d3142">L1 基礎模型（付費方案決定模型大小）</text>
+    <text x="26" y="304" font-size="11" fill="#5b6b82">預訓練壓縮知識＋後訓練個性；小模型較易幻覺</text>
+  </g>
+</svg></div>
+<figcaption>分層堆疊圖（Layer stack）：Karpathy 總結的六層能力地圖，未來評估任何新 AI 產品都能直接對號入座。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+<blockquote>「嗨，我是 ChatGPT，我是一個 1 TB 的壓縮檔。我的知識來自網際網路，大概六個月前我把整個網路讀了一遍，但現在只記得個大概。至於我討喜的個性，則是 OpenAI 的人類標註員透過範例教出來的。」<br>
+<em>“Hi, I'm ChatGPT. I'm a one terabyte zip file. My knowledge comes from the internet, which I read in its entirety about six months ago...”</em> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=727">12:07</a></blockquote>
+<p class="note">適合引用：向完全沒技術背景的同事或家人，用 20 秒講清楚 LLM 為什麼會忘事、又為什麼講話很客氣。</p>
+
+<blockquote>「請把脈絡視窗（context window）裡的詞元（token）當成珍貴資源，把它當成模型的工作記憶（working memory），不要塞進一堆無關的資訊，盡量保持精簡，這樣模型跑起來會更快、表現也會稍微更好。」<br>
+<em>“Think of the tokens in the context window as a precious resource. Think of that as the working memory of the model and don't overload it with irrelevant information and keep it as short as you can.”</em> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=1057">17:37</a></blockquote>
+<p class="note">適合引用：提醒團隊不要同一個對話框聊上百則不相關的事，養成換主題就開新對話的習慣。</p>
+
+<blockquote>「我現在幾乎很少再自己一個人看書了，我總是會拉一個 LLM 來陪我一起讀書。」<br>
+<em>“It is rarely ever the case anymore that I read books just by myself. I always involve an LLM to help me read a book.”</em> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=3302">55:02</a></blockquote>
+<p class="note">適合引用：分享如何把 AI 從「代寫工具」升級成「深度閱讀與學習的隨身助教」。</p>
+
+<blockquote>「這是一種截然不同的典範：在這個典範裡，Claude 直接為你量身寫出整個應用程式，並立刻部署在你的瀏覽器裡執行。」<br>
+<em>“This is a very different paradigm because in this paradigm, Claude just writes the app just for you and deploys...”</em> <a class="tc" href="https://www.youtube.com/watch?v=EWvNQjAaOHw&amp;t=4261">1:11:01</a></blockquote>
+<p class="note">適合引用：解釋為何免後端、即時生成的個人小工具正在改寫一般人對軟體的想像。</p>
+
+<h2>怎麼開始</h2>
+<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 242" role="img">
+  <title>本週上手 LLM 工具箱三步路徑（Steps）</title>
+  <desc>分三個時間梯度逐步建立 Karpathy 的 LLM 使用習慣：今天 10 分鐘清脈絡核對模型，本週實戰伴讀與查證，下週打造專屬自訂 GPT 或語音工作流。</desc>
+  <defs>
+    <marker id="k4-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L9 5 L0 9 Z" fill="#1d6fb8"/>
+    </marker>
+  </defs>
+  <g font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+    <rect x="0" y="0" width="340" height="242" fill="#fff"/>
+    <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">上手 LLM 工具箱：三階段落地步驟</text>
+    <!-- Step 1 -->
+    <circle cx="34" cy="64" r="14" fill="#1d6fb8"/>
+    <text x="34" y="69" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">1</text>
+    <rect x="58" y="40" width="266" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+    <text x="72" y="60" font-size="12" font-weight="700" fill="#2d3142">今天 10 分鐘：核對模型＋建立清脈絡習慣</text>
+    <text x="72" y="78" font-size="11.5" fill="#5b6b82">點開模型選單確認版本，換主題一律開新對話</text>
+    <line x1="34" y1="78" x2="34" y2="108" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#k4-arr)"/>
+    <!-- Step 2 -->
+    <circle cx="34" cy="134" r="14" fill="#1d6fb8"/>
+    <text x="34" y="139" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">2</text>
+    <rect x="58" y="110" width="266" height="48" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+    <text x="72" y="130" font-size="12" font-weight="700" fill="#2d3142">這週一次：把真實文件或查證交給工具層</text>
+    <text x="72" y="148" font-size="11.5" fill="#5b6b82">上傳 1 份長文伴讀，或用聯網搜尋核對第一手來源</text>
+    <line x1="34" y1="148" x2="34" y2="178" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#k4-arr)"/>
+    <!-- Step 3 -->
+    <circle cx="34" cy="204" r="14" fill="#2e7d32"/>
+    <text x="34" y="209" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">3</text>
+    <rect x="58" y="180" width="266" height="48" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+    <text x="72" y="200" font-size="12" font-weight="700" fill="#2e7d32">下週進階：固化 1 個高頻個人工具</text>
+    <text x="72" y="218" font-size="11.5" fill="#2d3142">建自訂 GPT 處理重複格式，或開啟語音輸入提速</text>
+  </g>
+</svg></div>
+<figcaption>步驟圖（Steps）：不必一次學會全部工具，按三天到兩週的梯度把核心習慣接進日常。</figcaption>
+</figure>
+
+<ol>
+<li><strong>今天 10 分鐘最小動作：做一次「模型體檢＋新對話紀律」</strong><br>
+打開你最常用的 AI 介面，點開模型下拉選單確認目前帳號實際使用的是哪一款模型，並把以下 3 條二元檢查表貼在桌面備忘錄，今天開始每次發問前掃一眼：<br>
+<code>[ ] 這個問題跟上一個對話主題無關嗎？→ 若是，先開新對話（New chat）。</code><br>
+<code>[ ] 答案涉及近一年事件、價格、法規或冷門數據嗎？→ 若是，先打開聯網搜尋。</code><br>
+<code>[ ] 模型第一次解不開數學／邏輯／程式問題嗎？→ 若是，切到思考模型再問一次。</code><br>
+<em>驗收標準：</em>今天完成至少 3 次「換主題開新對話」，且正確辨識自己帳號裡的預設模型與思考模型入口。</li>
+<li><strong>這週放進流程的一步：用「原文伴讀＋視覺化」讀完 1 份長文件或書中一章</strong><br>
+挑一篇你一直沒空細看的長報告、論文或書本章節，直接複製文字或上傳 PDF，套用下面這段 Karpathy 式伴讀提示詞：<br>
+<code>請只根據我提供的這份原文回答，不要靠外部記憶猜測：1) 先用 3 句白話總結作者核心論點；2) 畫出一張結構化的概念樹狀圖（或在 Claude Artifacts 生成互動單字卡／圖解）呈現各段邏輯；3) 列出 3 個我可以追問的深入問題。</code><br>
+<em>驗收標準：</em>產出 1 份對應原文的摘要與概念圖（或單字卡），並針對其中 1 個不懂的段落完成追問。</li>
+<li><strong>下週進階一步：把 1 個每週重複的格式任務固化成「自訂 GPT（Custom GPT）」或開啟語音輸入</strong><br>
+仿照 Karpathy 的韓文詞彙提取器，挑出你每週固定重複做的小動作（例如英文句型拆解、會議記錄轉待辦清單、報表摘要），寫好固定輸出格式做成 1 個自訂指令／Custom GPT；同時在手機或電腦試用 1 次語音輸入（或 NotebookLM 把長報告轉成 10 分鐘 Podcast 通勤聽）。<br>
+<em>驗收標準：</em>成功建立 1 個可重複點擊使用的自訂工具，實測貼入新素材能直接照指定格式輸出。</li>
+</ol>
+<p class="note">〔譯者補充〕影片錄製於 2025 年 2 月，片中點名的模型版本（如 GPT-4o、o1 Pro、Veo 2、Gemini 早期版本）與定價額度隨各家改版持續更新，但「有損壓縮檔 vs 工作記憶、一般模型 vs 思考模型、靜態記憶 vs 工具呼叫」的底層判斷框架完全不隨型號過時。</p>
+
 </div>
+
 <footer>繁體中文翻譯，僅供個人閱讀。原片：Andrej Karpathy〈How I use LLMs〉。</footer>
 </main></body></html>

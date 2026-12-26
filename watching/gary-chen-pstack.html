@@ -311,156 +311,269 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">Gary_Chen 拆解 Lauren Tan（poteto）開源的 pstack，解釋她為什麼能一個月合併 2,500 張合併請求（PR）（講者與畫面的數字）。重點不是讓 AI 寫得更快，而是把「人要檢查的東西」變成 AI 自己交出來的證據，再把錯誤變成環境擋得住的規則；信任建立起來之後，才放手讓 AI 半夜自己合併。</p>
-<h2>整套流程</h2>
-<p>pstack 有將近六十個技能（skill），但平常只要記 <span class="nw"><code>/poteto-mode</code></span> 一個總管指令。它把工作分成規劃、實作、驗收三段，再加上一段修正環境。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 280" width="100%" role="img" aria-labelledby="t-ps1 d-ps1">
-<title id="t-ps1">pstack 的四段流程與對應技能</title>
-<desc id="d-ps1">前期規劃用 /how、/why、/sharpen；中期實作用 /architect、/arena、/tdd；後期驗收用 /create-verification-skill、/blast-radius、/interrogate；最後用 /correct 修正環境。後期驗收以藍色標示為最關鍵。</desc>
-<rect x="4" y="4" width="332" height="272" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">pstack 的四段流程</text>
-<rect x="16" y="34" width="308" height="52" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="52" text-anchor="start" font-size="11.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">1 前期規劃</text>
-<text x="312" y="52" text-anchor="end" font-size="9.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">先讀懂系統，再把需求做深</text>
-<text x="28" y="74" text-anchor="start" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">/how　/why　/sharpen</text>
-<path d="M170 86 V94" stroke="#1d6fb8" stroke-width="2"/>
-<rect x="16" y="94" width="308" height="52" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="112" text-anchor="start" font-size="11.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">2 中期實作</text>
-<text x="312" y="112" text-anchor="end" font-size="9.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">先定外框、比稿，再用測試鎖住</text>
-<text x="28" y="134" text-anchor="start" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">/architect　/arena　/tdd</text>
-<path d="M170 146 V154" stroke="#1d6fb8" stroke-width="2"/>
-<rect x="16" y="154" width="308" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="28" y="172" text-anchor="start" font-size="11.5" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">3 後期驗收</text>
-<text x="312" y="172" text-anchor="end" font-size="9.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">交件前自己證明三件事</text>
-<text x="28" y="194" text-anchor="start" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">/create-verification-skill　/blast-radius　/interrogate</text>
-<path d="M170 206 V214" stroke="#1d6fb8" stroke-width="2"/>
-<rect x="16" y="214" width="308" height="52" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="232" text-anchor="start" font-size="11.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">4 修正環境</text>
-<text x="312" y="232" text-anchor="end" font-size="9.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">讓同樣的錯「不可能發生」</text>
-<text x="28" y="254" text-anchor="start" font-size="9" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">/correct</text>
-</svg></div><figcaption>藍框是講者說「最關鍵」的一段：瓶頸不在寫，而在敢不敢讓 AI 寫的東西上線。</figcaption></figure>
+<p class="lead">Gary_Chen 拆解 SpaceX AI 團隊工程師 Lauren Tan（poteto）開源的 pstack 工作流，說明她為何能一個人單月合併 2,500 張合併請求（PR）、甚至睡覺時讓 AI 代理自動完成並合併 20 張合併請求（PR）。影片同時對比 pstack 與 Matt Pocock 的工作流，並整理一般人可按部就班採用的六步升級清單。</p>
 
-<h2>為什麼人不必一行一行看</h2>
-<p>審 AI 的成果時，人會擔心三件事：會不會動、會不會弄壞別的地方、寫得乾不乾淨。pstack 讓 AI 在交件前就把這三件事各自證明好，人只要看證據。過夜時，寫程式的 AI 不能核准自己，改由一群沒參與的驗收 AI 決定合併。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 256" width="100%" role="img" aria-labelledby="t-ps2 d-ps2">
-<title id="t-ps2">交件前的三道關卡</title>
-<desc id="d-ps2">第一關證明功能會動，第二關標出影響範圍，第三關讓不同模型交叉審查程式碼；三關都過，人只要看證據就能核准，過夜模式則改由一群獨立驗收 AI 決定合併。</desc>
-<rect x="4" y="4" width="332" height="248" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">合併請求（PR）送到人面前之前</text>
-<rect x="16" y="34" width="308" height="48" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="53" text-anchor="start" font-size="11" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">第 1 關：跑得通嗎？</text>
-<text x="28" y="71" text-anchor="start" font-size="9.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">AI 照標準作業程序（SOP）自己點</text>
-<text x="312" y="71" text-anchor="end" font-size="9.5" fill="#1d6fb8" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">附錄影截圖</text>
-<rect x="16" y="90" width="308" height="48" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="109" text-anchor="start" font-size="11" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">第 2 關：會炸到哪？</text>
-<text x="28" y="127" text-anchor="start" font-size="9.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">標出爆炸半徑（blast radius）</text>
-<text x="312" y="127" text-anchor="end" font-size="9.5" fill="#1d6fb8" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">小就掃一眼，大就細看</text>
-<rect x="16" y="146" width="308" height="48" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="165" text-anchor="start" font-size="11" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">第 3 關：寫得乾淨嗎？</text>
-<text x="28" y="183" text-anchor="start" font-size="9.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">不同家模型交叉審問</text>
-<text x="312" y="183" text-anchor="end" font-size="9.5" fill="#1d6fb8" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">兩家都說有問題就必修</text>
-<rect x="16" y="202" width="308" height="44" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="170" y="221" text-anchor="middle" font-size="10.5" fill="#2e7d32" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">人只要看一眼證據，十秒鐘決定核准</text>
-<text x="170" y="237" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">睡覺時：另派約十個沒寫程式的 AI 驗收後才合併</text>
-</svg></div><figcaption>三道關卡把「人要檢查的東西」先變成 AI 交出來的證據。</figcaption></figure>
+<h2>為什麼值得學</h2>
+<p>現在用 AI 寫程式已經很快，真正的瓶頸卡在「檢查與敢不敢上線」<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=486">08:06</a>。這套做法不只適用於寫程式：它示範了如何把 AI 代理從「需要人全程盯場的實習生」，一步步改造為「自己附證據、跨模型互審、出錯就修環境」的自動化流水線，讓你把時間從逐行救火移往高槓桿的系統設計。</p>
 
-<h2>錯誤要變成「不可能發生」</h2>
-<p>在提示詞（prompt）或 <span class="nw"><code>AGENTS.md</code></span> 裡寫「下次注意」是軟規則，AI 會忘，你也不知道它有沒有照做。Lauren 的做法是改環境：只留一種標準寫法讓 AI 照抄，把常見錯誤寫成程式碼檢查規則（Linter）接上持續整合（CI），讓錯誤一出現就被擋下。這也讓不寫程式的產品經理和設計師能自己送出合併請求（PR）。</p>
-<h2>信任是一階一階爬上來的</h2>
-<p>Lauren 剛起步時也是「人肉轉接頭」，在 AI 和軟體之間幫忙轉述。她把過程畫成信任曲線：信任越高，能同時放出去的 AI 越多。她先花了六百多張合併請求（PR）整理環境才爬到最上面；沒打好地基就開十個 AI，只會用十倍速度產出垃圾、燒掉詞元（token）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 226" width="100%" role="img" aria-labelledby="t-ps3 d-ps3">
-<title id="t-ps3">信任曲線的四個階段</title>
-<desc id="d-ps3">從全程緊盯、AI 自己驗收、AI 自己接單，到自動合併，四階越往右越高，代表信任度越高、能同時放出去的 AI 越多；Lauren 為此先花了六百多張合併請求打地基。</desc>
-<rect x="4" y="4" width="332" height="218" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="11.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">信任曲線：信任越高，能放手的 AI 越多</text>
-<rect x="18" y="126" width="74" height="64" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="55" y="142" text-anchor="middle" font-size="9.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">1 全程緊盯</text>
-<text x="55" y="159" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">AI 每寫一段</text>
-<text x="55" y="171" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">就看一次</text>
-<rect x="96" y="98" width="74" height="92" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="133" y="114" text-anchor="middle" font-size="9.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">2 AI 自己驗收</text>
-<text x="133" y="131" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">交件附截圖、</text>
-<text x="133" y="143" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">影片證據</text>
-<rect x="174" y="70" width="74" height="120" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<text x="211" y="86" text-anchor="middle" font-size="9.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">3 AI 自己接單</text>
-<text x="211" y="103" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">回報進來自己</text>
-<text x="211" y="115" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">重現、派工</text>
-<rect x="252" y="42" width="74" height="148" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="289" y="58" text-anchor="middle" font-size="9.5" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">4 自動合併</text>
-<text x="289" y="75" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">獨立驗收</text>
-<text x="289" y="87" text-anchor="middle" font-size="8.5" fill="#5b6b82" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">全過就合併</text>
-<text x="18" y="210" text-anchor="start" font-size="9" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">信任度（trust）→</text>
-<text x="322" y="210" text-anchor="end" font-size="9" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Lauren 打地基：600+ 張合併請求（PR）</text>
-</svg></div><figcaption>每一階都要先建好驗證和環境才能往上爬，沒有捷徑。</figcaption></figure>
+<h2>核心洞見</h2>
 
-<h2>一般人從哪裡開始</h2>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 272" width="100%" role="img" aria-labelledby="t-ps4 d-ps4">
-<title id="t-ps4">一般人的六步清單</title>
-<desc id="d-ps4">一、只用一個 AI 觀察失敗；二、把糾正寫成規則；三、交件附證據；四、同時開兩三個 AI 並分開寫與審；五、睡前交代任務但不合併；六、開自動合併並自動進單。第三步標示為最關鍵。</desc>
-<rect x="4" y="4" width="332" height="264" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">一般人的六步清單</text>
-<rect x="16" y="34" width="308" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="34" cy="49" r="10" fill="#5b6b82"/>
-<text x="34" y="53" text-anchor="middle" font-size="10" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">1</text>
-<text x="52" y="53" text-anchor="start" font-size="10" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">只用一個 AI，記下它最常犯的三種錯</text>
-<rect x="16" y="70" width="308" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="34" cy="85" r="10" fill="#5b6b82"/>
-<text x="34" y="89" text-anchor="middle" font-size="10" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">2</text>
-<text x="52" y="89" text-anchor="start" font-size="10" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">把糾正寫成規則；能用鉤子（hook）攔就別只寫文件</text>
-<rect x="16" y="106" width="308" height="30" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<circle cx="34" cy="121" r="10" fill="#1d6fb8"/>
-<text x="34" y="125" text-anchor="middle" font-size="10" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">3</text>
-<text x="52" y="125" text-anchor="start" font-size="10" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">交件一定附證據（最關鍵）</text>
-<rect x="16" y="142" width="308" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="34" cy="157" r="10" fill="#5b6b82"/>
-<text x="34" y="161" text-anchor="middle" font-size="10" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">4</text>
-<text x="52" y="161" text-anchor="start" font-size="10" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">同時開兩三個 AI，寫和審分開</text>
-<rect x="16" y="178" width="308" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="34" cy="193" r="10" fill="#5b6b82"/>
-<text x="34" y="197" text-anchor="middle" font-size="10" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">5</text>
-<text x="52" y="197" text-anchor="start" font-size="10" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">睡前交代長任務，但停在合併之前</text>
-<rect x="16" y="214" width="308" height="30" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<circle cx="34" cy="229" r="10" fill="#5b6b82"/>
-<text x="34" y="233" text-anchor="middle" font-size="10" fill="#fff" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">6</text>
-<text x="52" y="233" text-anchor="start" font-size="10" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">開自動合併，讓工作自己找上門</text>
-<text x="170" y="260" text-anchor="middle" font-size="9.5" fill="#7a8ba3" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">前四步最花時間，也最值得投資</text>
-</svg></div><figcaption>每一步都有過關標準，做到了再往下走。</figcaption></figure>
+<div class="pt">
+<h3>1. 產量不是裝工具換來的，而是「信任階梯」的結果</h3>
+<p>Lauren 剛進 Cursor 時也是「人肉轉接頭」：自己點畫面、截圖、貼錯誤訊息給 AI <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1077">17:57</a>。她指出，只要人類還卡在中間轉述，就不可能同時開多個 AI 代理 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1092">18:12</a>。一個月 2,500 張合併請求（PR）不是裝完套件的魔法，而是先把驗證與防呆地基打穩（她先花了 600 多張合併請求（PR）重整架構）後，才能逐階把人類往流程後面退 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1182">19:42</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>地基未穩就急著開十個 AI 代理平行跑，只會用十倍速度產出垃圾並白燒詞元（token）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1203">20:03</a>；Lauren 先花大量前期時間打防呆與驗證環境，換取後期高信任、高平行度，代價是前期投入高且跨模型驗收會消耗較多詞元（token）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=651">10:51</a>。</p>
+</div>
 
-<h2>和 Matt Pocock 那套怎麼選</h2>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 236" width="100%" role="img" aria-labelledby="t-ps5 d-ps5">
-<title id="t-ps5">Matt Pocock 的技能與 pstack 比較</title>
-<desc id="d-ps5">Matt 的做法讓人在動工前與合併前把關、用單一模型、用量低，適合從零開始的新功能；pstack 把人退到合併後抽查、多模型交叉驗收、用量高，適合大量舊程式碼；兩者可以互補。</desc>
-<rect x="4" y="4" width="332" height="228" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
-<text x="170" y="24" text-anchor="middle" font-size="12" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Matt 的技能（skill）vs. pstack</text>
-<rect x="16" y="36" width="150" height="150" rx="6" fill="#fff" stroke="#c5d0dc"/>
-<rect x="174" y="36" width="150" height="150" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="91" y="56" text-anchor="middle" font-size="11.5" fill="#2d3142" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Matt Pocock</text>
-<text x="249" y="56" text-anchor="middle" font-size="11.5" fill="#1d6fb8" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">pstack（Lauren）</text>
-<text x="91" y="80" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">人在動工前、合併前把關</text>
-<text x="249" y="80" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">人退到合併後抽查</text>
-<text x="91" y="102" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">/grill-me 問清楚需求</text>
-<text x="249" y="102" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">能查就不停下來問人</text>
-<text x="91" y="124" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">單一模型就能跑完</text>
-<text x="249" y="124" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">多模型比稿、交叉審問</text>
-<text x="91" y="146" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">詞元（token）用量低</text>
-<text x="249" y="146" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">詞元（token）用量高</text>
-<text x="91" y="168" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">適合 0→1、方向未定</text>
-<text x="249" y="168" text-anchor="middle" font-size="9.5" fill="#2d3142" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">適合大量舊程式碼</text>
-<rect x="16" y="196" width="308" height="30" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="170" y="215" text-anchor="middle" font-size="10" fill="#2e7d32" font-weight="700" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">新手先走 Matt；方向清楚、環境建好再交給 pstack</text>
-</svg></div><figcaption>兩套沒有誰比較好，看問題和你的工作模式；Lauren 也說兩套可以互補。</figcaption></figure>
+<div class="pt">
+<h3>2. 軟規則會被忘記，要改到「物理上寫不出錯」</h3>
+<p>看到 AI 犯錯時，多數人會在 <code>AGENTS.md</code> 或提示詞（prompt）多加一行「下次注意」，但文字屬於軟規則，聊幾句 AI 就會忘，而且違規你也不會立刻發現 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=809">13:29</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=878">14:38</a>。Lauren 每次都問：「怎麼改環境，讓這個錯物理上不可能發生？」例如把每件事統一成唯一標準寫法供 AI 照抄，並用程式碼檢查規則（Linter）＋持續整合（CI）直接亮紅燈擋下禁用寫法（如 React 的 <code>useEffect</code>）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=847">14:07</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=860">14:20</a>。</p>
+</div>
 
-<h2>可以帶走的做法</h2>
+<div class="pt">
+<h3>3. 球員絕不兼裁判：同模型換角色仍共享相同盲點</h3>
+<p>叫同一個模型「扮演資深專家來挑毛病」並不可靠，因為它的盲點完全相同 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=621">10:21</a>。pstack 在動工前用 <code>/arena</code> 讓不同家族模型比稿融合骨架，交件前用 <code>/interrogate</code> 跨模型交叉審問，全自動模式更設下鐵律：寫這張合併請求（PR）的 AI 永遠不能核准自己，必須交給沒參與寫程式的獨立驗收團 <code>/swarm</code> 實機測試 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=713">11:53</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=724">12:04</a>。</p>
+</div>
+
+<div class="pt">
+<h3>4. pstack 與 Matt 工作流沒有誰更好，差別在任務階段</h3>
+<p>Matt Pocock 的做法重心在「動工前人機對齊（<code>/grill-me</code>、<code>to-spec</code>）＋合併前人類把關」，單模型即可跑完、詞元（token）省；pstack 重心在「能自己查就不問人＋多模型自動驗收＋合併後抽查」<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1235">20:35</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1263">21:03</a>。從 0 到 1 方向模糊時適合 Matt，龐大歷史程式碼（legacy code）修錯與重構適合 pstack，兩者也可前 Matt 後 pstack 混搭 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1300">21:40</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1325">22:05</a>。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" aria-labelledby="p1-q-t p1-q-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="p1-q-t">四象限圖：Matt 工作流與 pstack 選型象限</title>
+  <desc id="p1-q-d">以防呆驗證環境成熟度為橫軸、任務規模與歷史複雜度為縱軸，區分四種 AI 開發情境與建議策略。</desc>
+  <rect width="340" height="278" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">什麼時候選 Matt，什麼時候選 pstack？</text>
+  <!-- Quadrant backgrounds -->
+  <rect x="44" y="34" width="136" height="96" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1"/>
+  <rect x="188" y="34" width="136" height="96" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <rect x="44" y="138" width="136" height="96" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <rect x="188" y="138" width="136" height="96" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <!-- Cross axes -->
+  <line x1="184" y1="30" x2="184" y2="238" stroke="#7a8ba3" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="40" y1="134" x2="328" y2="134" stroke="#7a8ba3" stroke-width="1" stroke-dasharray="3 3"/>
+  <!-- Q1 top-left: red danger -->
+  <text x="112" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">危險區：盲開多代理</text>
+  <text x="112" y="76" text-anchor="middle" font-size="11" fill="#2d3142">
+    <tspan x="112" dy="0">環境未防呆＋舊債多</tspan>
+    <tspan x="112" dy="16">開十個只會十倍產垃圾</tspan>
+    <tspan x="112" dy="16">先回頭補測試與 Linter</tspan>
+  </text>
+  <!-- Q2 top-right: blue highlight -->
+  <text x="256" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">pstack 主場</text>
+  <text x="256" y="76" text-anchor="middle" font-size="11" fill="#2d3142">
+    <tspan x="256" dy="0">龐大舊碼／高頻修錯</tspan>
+    <tspan x="256" dy="16">多模型驗收＋自動合併</tspan>
+    <tspan x="256" dy="16">人類退到隔天抽查</tspan>
+  </text>
+  <!-- Q3 bottom-left: green Matt -->
+  <text x="112" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">Matt 起步主場</text>
+  <text x="112" y="180" text-anchor="middle" font-size="11" fill="#2d3142">
+    <tspan x="112" dy="0">0→1 新功能／想法模糊</tspan>
+    <tspan x="112" dy="16">先用 /grill-me 對齊規格</tspan>
+    <tspan x="112" dy="16">單模型省詞元、人把關</tspan>
+  </text>
+  <!-- Q4 bottom-right: combo -->
+  <text x="256" y="160" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">雙套混搭區</text>
+  <text x="256" y="180" text-anchor="middle" font-size="11" fill="#5b6b82">
+    <tspan x="256" dy="0">前期 Matt 拷問定規格</tspan>
+    <tspan x="256" dy="16">後期 pstack 嚴格驗收</tspan>
+    <tspan x="256" dy="16">兼顧方向與交付品質</tspan>
+  </text>
+  <!-- Axis labels -->
+  <text x="184" y="256" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6b82">← 低　　防呆與驗證環境成熟度　　高 →</text>
+  <text x="16" y="134" text-anchor="middle" font-size="11" font-weight="600" fill="#5b6b82" transform="rotate(-90 16 134)">低 ← 任務規模與歷史複雜度 → 高</text>
+  <text x="170" y="272" text-anchor="middle" font-size="10" fill="#7a8ba3">依講者對比與 Lauren 提醒整理</text>
+</svg></div><figcaption>四象限圖：先看任務複雜度與環境成熟度再選工作流；地基未穩就盲開多代理最容易踩雷。</figcaption></figure>
+
+<h2>可套用的方法論／框架：pstack 四段閉環與外圍工廠</h2>
+<p><code>/poteto-mode</code> 內建 23 本作業手冊，把單一任務串成「規劃 → 實作 → 驗收 → 補強環境」閉環，外圍再加上平行派工與自動進單，構成完整的軟體工廠 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=173">02:53</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=931">15:31</a>：</p>
 <ol>
-<li>先讓 AI 讀懂現有系統和當初的設計理由，再開始規劃。</li>
-<li>交代任務前，把一句話的需求改寫成有專家步驟、資料來源和驗收條件的提示詞（prompt）。</li>
-<li>規定 AI 交件一定附證據：截圖、錄影或核對過哪幾筆。</li>
-<li>寫和審分開，最好讓不同家的模型來審。</li>
-<li>同樣的錯出現兩次，就想辦法用檢查規則或鉤子（hook）擋下來，而不是多寫一條提醒。</li>
-<li>過夜任務先停在合併之前，完成條件要非黑即白，卡住就停。</li>
+<li><strong>前期規劃（讀透再動手）：</strong><code>/setup-pstack</code> 先依強項分派模型（耗體力交 Grok、深度思考交 Opus）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=135">02:15</a>；動手前跑 <code>/how</code> 讀透相關模組、<code>/why</code> 翻 Git／工單／Notion／Slack 挖設計歷史避免舊錯復發，必要時用 <code>/sharpen</code> 把模糊一句話深化為含驗收條件的提示詞 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=244">04:04</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=310">05:10</a>。</li>
+<li><strong>中期實作（先格局後防作弊）：</strong><code>/architect</code> 先定外框且預設下一個 AI 只會照抄眼前檔案；背後用 <code>/arena</code> 讓多模型比稿融合骨架；動手寫碼強制跑 <code>/tdd</code>，先寫測試亮紅燈再寫程式變綠燈，防止 AI 造假測試過關 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=402">06:42</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=456">07:36</a>。</li>
+<li><strong>後期驗收（三關＋獨立裁判）：</strong>依序過三關——<code>/create-verification-skill</code> 讓 AI 照真人路徑點 App 並錄影截圖、<code>/blast-radius</code> 標出爆炸半徑風險、<code>/interrogate</code> 派跨模型抓漏（兩家都警告的必修）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=542">09:02</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=580">09:40</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=607">10:07</a>。全自動過夜模式則由約十個獨立驗收 AI（<code>/swarm</code>）全過才自動合併，並由 <code>/show-me-your-work</code> 產出決策表交他家模型標記風險供隔天抽查 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=724">12:04</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=760">12:40</a>。</li>
+<li><strong>補強環境與外圍進單：</strong>抽查發現重複犯錯就跑 <code>/correct</code>，把退件原因轉成標準範本與 Linter／CI 硬防呆 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=827">13:47</a>。外圍同時開十個專案由總管 AI 平行派工，對外用 Grok Bot 把模糊客訴重現後打包成標準任務單，對內用巡邏 AI 集中抓根因 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=953">15:53</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=974">16:14</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1022">17:02</a>。</li>
 </ol>
-<p class="note">本頁照影片口述與畫面整理；Lauren Tan 的數字與經歷照講者轉述，本頁未另查證；pstack 的技能數量與名稱已對照官方 README。</p>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 314" role="img" aria-labelledby="p1-sw-t p1-sw-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="p1-sw-t">泳道圖：pstack 三角色分工與球員不兼裁判閉環</title>
+  <desc id="p1-sw-d">跨執行 AI、獨立驗收 AI 與人類三條泳道，呈現從規劃、實作、三關驗收到隔天抽查與補強環境的責任交接。</desc>
+  <defs>
+    <marker id="p1-ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="p1-arg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#5b6b82"/>
+    </marker>
+  </defs>
+  <rect width="340" height="314" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">pstack 泳道分工：人類退到最後一步</text>
+  <rect x="8" y="32" width="104" height="24" rx="6" fill="#f3f8fc" stroke="#c5d0dc"/>
+  <text x="60" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">執行 AI（球員）</text>
+  <rect x="118" y="32" width="104" height="24" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+  <text x="170" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">獨立 AI（裁判）</text>
+  <rect x="228" y="32" width="104" height="24" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="280" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">人類（廠長）</text>
+  <rect x="8" y="60" width="104" height="242" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="0.8"/>
+  <rect x="118" y="60" width="104" height="242" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="0.8"/>
+  <rect x="228" y="60" width="104" height="242" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="0.8"/>
+  <rect x="14" y="70" width="92" height="52" rx="6" fill="#fff" stroke="#c5d0dc"/>
+  <text x="60" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">1. 規劃讀透</text>
+  <text x="60" y="103" text-anchor="middle" font-size="10.5" fill="#5b6b82">
+    <tspan x="60" dy="0">/how + /why</tspan>
+    <tspan x="60" dy="14">/sharpen 深化</tspan>
+  </text>
+  <line x1="60" y1="122" x2="60" y2="140" stroke="#5b6b82" stroke-width="1.4" marker-end="url(#p1-arg)"/>
+  <rect x="14" y="142" width="92" height="56" rx="6" fill="#fff" stroke="#c5d0dc"/>
+  <text x="60" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">2. 實作寫碼</text>
+  <text x="60" y="176" text-anchor="middle" font-size="10.5" fill="#5b6b82">
+    <tspan x="60" dy="0">架構比稿 /arena</tspan>
+    <tspan x="60" dy="14">/tdd 紅轉綠</tspan>
+  </text>
+  <line x1="106" y1="170" x2="122" y2="170" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#p1-ar)"/>
+  <rect x="124" y="142" width="92" height="56" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="160" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">3. 三關驗證</text>
+  <text x="170" y="176" text-anchor="middle" font-size="10.5" fill="#2d3142">
+    <tspan x="170" dy="0">實機錄影・風險</tspan>
+    <tspan x="170" dy="14">跨模型抓漏</tspan>
+  </text>
+  <line x1="170" y1="198" x2="170" y2="218" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#p1-ar)"/>
+  <rect x="124" y="220" width="92" height="60" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">4. 獨立驗收</text>
+  <text x="170" y="254" text-anchor="middle" font-size="10.5" fill="#2d3142">
+    <tspan x="170" dy="0">/swarm 全過</tspan>
+    <tspan x="170" dy="14">自合＋風險表</tspan>
+  </text>
+  <line x1="216" y1="250" x2="232" y2="250" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#p1-ar)"/>
+  <rect x="234" y="220" width="92" height="60" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="280" y="238" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">5. 隔天抽查</text>
+  <text x="280" y="254" text-anchor="middle" font-size="10.5" fill="#2d3142">
+    <tspan x="280" dy="0">看標記抽檢</tspan>
+    <tspan x="280" dy="14">10 秒判對錯</tspan>
+  </text>
+  <line x1="280" y1="220" x2="280" y2="124" stroke="#5b6b82" stroke-width="1.4" marker-end="url(#p1-arg)"/>
+  <rect x="234" y="70" width="92" height="52" rx="6" fill="#fff" stroke="#2e7d32"/>
+  <text x="280" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">6. 補強環境</text>
+  <text x="280" y="103" text-anchor="middle" font-size="10.5" fill="#5b6b82">
+    <tspan x="280" dy="0">/correct 硬規</tspan>
+    <tspan x="280" dy="14">Linter＋CI 擋</tspan>
+  </text>
+  <path d="M234,96 L108,96" fill="none" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#p1-ar)"/>
+  <rect x="130" y="85" width="80" height="20" rx="4" fill="#fff" stroke="#c5d0dc"/>
+  <text x="170" y="99" text-anchor="middle" font-size="10" fill="#1d6fb8">回饋防呆環境</text>
+</svg></div><figcaption>泳道圖：執行 AI 寫碼與獨立 AI 驗收完全隔離，人類只在最後抽查並把重複錯誤固化成環境防呆。</figcaption></figure>
+
+<p class="eg"><strong>適用邊界／反例：</strong>這套流水線建立在「有明確自動化驗證手段」與「詞元（token）預算充足」兩個前提上 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=651">10:51</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1338">22:18</a>。若你正在做探索期創意發想、需求尚未定案，或專案完全沒有測試與重現環境，硬套 pstack 全自動合併只會放大錯誤並浪費成本；同時像刪除資料、對外發訊息或發布上線等難以挽回的動作，在未建立高信任前都不應放手給 AI 自動執行 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1490">24:50</a>。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ul>
+<li><strong>核心前提（瓶頸轉移）：</strong>寫程式本身已不再是瓶頸，真正的瓶頸是「審核速度」與「敢不敢合併上線」<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=486">08:06</a>。</li>
+<li><strong>推論 1（加速審核）：</strong>把「會不會動、會炸到哪、寫得乾不乾淨」三件事外包給 AI 交件前自證，就能把人類審查壓縮到看證據十秒核准 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=517">08:37</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=667">11:07</a>。</li>
+<li><strong>推論 2（移出合併前）：</strong>一旦獨立驗收與防呆環境夠穩，就能撤掉合併前的人工卡點，改由多模型驗收團放行、人類退到合併後抽查並持續修環境 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=713">11:53</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=745">12:25</a>。</li>
+<li><strong>片中案例與數據（親身經驗／講者轉述 Lauren 演講）：</strong>Lauren 在 SpaceX AI 團隊創下單月 2,500 張合併請求（PR）、日均 80+ 張、過夜自動完成 20 張合併請求（PR）的紀錄 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=0">00:00</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=13">00:13</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=22">00:22</a>；背後前期投入超過 600 張合併請求（PR）打防呆地基 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1182">19:42</a>，環境成熟到連產品經理與設計師也能叫 AI 送出可直接核准的合併請求（PR）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=886">14:46</a>。</li>
+</ul>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 248" role="img" aria-labelledby="p1-ln-t p1-ln-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="p1-ln-t">折線圖：Lauren 的信任曲線與四階演進</title>
+  <desc id="p1-ln-d">呈現信任度從第一階全程緊盯到第四階自動合併，可平行調度的 AI 代理數量呈指數級躍升，並標註 600+ PR 打地基與月合 2,500 PR 成果。</desc>
+  <rect width="340" height="248" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">信任曲線：信任越深，能平行的 AI 越多</text>
+  <line x1="56" y1="42" x2="56" y2="188" stroke="#7a8ba3" stroke-width="1.2"/>
+  <line x1="56" y1="188" x2="322" y2="188" stroke="#7a8ba3" stroke-width="1.2"/>
+  <line x1="56" y1="152" x2="322" y2="152" stroke="#c5d0dc" stroke-width="0.7" stroke-dasharray="3 3"/>
+  <line x1="56" y1="116" x2="322" y2="116" stroke="#c5d0dc" stroke-width="0.7" stroke-dasharray="3 3"/>
+  <line x1="56" y1="80" x2="322" y2="80" stroke="#c5d0dc" stroke-width="0.7" stroke-dasharray="3 3"/>
+  <text x="50" y="191" text-anchor="end" font-size="10.5" fill="#5b6b82">1–5</text>
+  <text x="50" y="155" text-anchor="end" font-size="10.5" fill="#5b6b82">5–10</text>
+  <text x="50" y="119" text-anchor="end" font-size="10.5" fill="#5b6b82">10–20</text>
+  <text x="50" y="83" text-anchor="end" font-size="10.5" fill="#1d6fb8" font-weight="700">百級+</text>
+  <text x="16" y="116" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5b6b82" transform="rotate(-90 16 116)">平行 AI 數量</text>
+  <path d="M84,178 L154,152 L224,116 L294,64 L294,188 L84,188 Z" fill="#e8f2fa" opacity="0.65"/>
+  <path d="M84,178 L154,152 L224,116 L294,64" fill="none" stroke="#1d6fb8" stroke-width="2.4"/>
+  <circle cx="84" cy="178" r="4.5" fill="#fff" stroke="#5b6b82" stroke-width="2"/>
+  <circle cx="154" cy="152" r="4.5" fill="#fff" stroke="#1d6fb8" stroke-width="2"/>
+  <circle cx="224" cy="116" r="4.5" fill="#fff" stroke="#1d6fb8" stroke-width="2"/>
+  <circle cx="294" cy="64" r="5.5" fill="#1d6fb8" stroke="#fff" stroke-width="1.5"/>
+  <rect x="66" y="96" width="96" height="36" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <text x="114" y="111" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2d3142">前期 600+ PR</text>
+  <text x="114" y="125" text-anchor="middle" font-size="10" fill="#5b6b82">重整防呆地基</text>
+  <line x1="128" y1="132" x2="148" y2="147" stroke="#7a8ba3" stroke-width="1" stroke-dasharray="2 2"/>
+  <rect x="156" y="40" width="118" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+  <text x="215" y="56" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">月合 2,500 張 PR</text>
+  <text x="215" y="70" text-anchor="middle" font-size="10" fill="#2d3142">過夜自合 20 張</text>
+  <line x1="274" y1="59" x2="287" y2="63" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="84" y="205" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2d3142">1. 全程緊盯</text>
+  <text x="84" y="218" text-anchor="middle" font-size="9.5" fill="#7a8ba3">人肉轉接頭</text>
+  <text x="154" y="205" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2d3142">2. AI 驗收</text>
+  <text x="154" y="218" text-anchor="middle" font-size="9.5" fill="#7a8ba3">附截圖影片</text>
+  <text x="224" y="205" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2d3142">3. AI 接單</text>
+  <text x="224" y="218" text-anchor="middle" font-size="9.5" fill="#7a8ba3">自動重現派工</text>
+  <text x="294" y="205" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">4. 自動合併</text>
+  <text x="294" y="218" text-anchor="middle" font-size="9.5" fill="#1d6fb8">隔天抽查</text>
+  <text x="188" y="238" text-anchor="middle" font-size="10" fill="#7a8ba3">橫軸：信任度（Trust）逐步墊高，無捷徑</text>
+</svg></div><figcaption>折線圖：依 Lauren 信任曲線與片中數據整理，必須先墊高驗證地基才能放大平行 AI 數量。</figcaption></figure>
+
+<h2>原文金句</h2>
+<blockquote>「寫這張合併請求（PR）的 AI，永遠沒有權力核准自己的合併請求（PR）。道理就是球員不可以兼裁判。」 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=713">11:53</a></blockquote>
+<p class="note">適合引用：向團隊說明為何需要跨模型審查或獨立驗收流程時。</p>
+
+<blockquote>「她每看到 AI 犯一次錯，問自己的問題永遠是：要怎麼改系統環境，才能讓這個錯物理上就不可能發生？」 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=827">13:47</a></blockquote>
+<p class="note">適合引用：團隊總在提示詞裡不斷補「下次注意」、卻重複踩同一個坑時。</p>
+
+<blockquote>「在 AI 時代，驚人的產量是信任的結果，而這份信任，是靠著扎實的驗證與環境，一點一點換來的。」 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1546">25:46</a></blockquote>
+<p class="note">適合引用：潑冷水提醒別盲目同時開十個 AI 代理、應先投資驗證基礎建設時。</p>
+
+<h2>怎麼開始</h2>
+<p>先別急著安裝 60 個技能的大禮包，照講者整理的「新手六步過關清單」推進，前面四步是最值得投資的基本功 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1374">22:54</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1532">25:32</a>：</p>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 304" role="img" aria-labelledby="p1-st-t p1-st-d" xmlns="http://www.w3.org/2000/svg">
+  <title id="p1-st-t">步驟圖：一般人升級 AI 工作流的六步過關清單</title>
+  <desc id="p1-st-d">由上而下六個階段與各自過關門檻，前四步標註為核心基本功，後兩步為過夜與全自動進階。</desc>
+  <rect width="340" height="304" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">一般人六步升級清單（過關再往下）</text>
+  <rect x="10" y="32" width="320" height="174" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-dasharray="4 3"/>
+  <text x="320" y="48" text-anchor="end" font-size="10.5" font-weight="700" fill="#1d6fb8">前 4 步：核心基本功</text>
+  <circle cx="30" cy="70" r="11" fill="#1d6fb8"/><text x="30" y="74" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">1</text>
+  <rect x="48" y="56" width="272" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
+  <text x="58" y="74" font-size="11" fill="#2d3142"><tspan font-weight="700">單 AI 記錯</tspan><tspan fill="#5b6b82">｜說出最常犯的前三種錯</tspan></text>
+  <circle cx="30" cy="108" r="11" fill="#1d6fb8"/><text x="30" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">2</text>
+  <rect x="48" y="94" width="272" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
+  <text x="58" y="112" font-size="11" fill="#2d3142"><tspan font-weight="700">糾正變規則</tspan><tspan fill="#5b6b82">｜能寫鉤子或檢查就別只寫文件</tspan></text>
+  <circle cx="30" cy="146" r="11" fill="#1d6fb8"/><text x="30" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">3</text>
+  <rect x="48" y="132" width="272" height="28" rx="6" fill="#e8f2fa" stroke="#1d6fb8"/>
+  <text x="58" y="150" font-size="11" fill="#1d6fb8"><tspan font-weight="700">交件附證據</tspan><tspan fill="#2d3142">｜光看截圖與核對表就能判對錯</tspan></text>
+  <circle cx="30" cy="184" r="11" fill="#1d6fb8"/><text x="30" y="188" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">4</text>
+  <rect x="48" y="170" width="272" height="28" rx="6" fill="#fff" stroke="#c5d0dc"/>
+  <text x="58" y="188" font-size="11" fill="#2d3142"><tspan font-weight="700">多開＋分審</tspan><tspan fill="#5b6b82">｜同開 2–3 個，派別家先挑錯</tspan></text>
+  <circle cx="30" cy="230" r="11" fill="#5b6b82"/><text x="30" y="234" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">5</text>
+  <rect x="48" y="216" width="272" height="28" rx="6" fill="#f7fafc" stroke="#c5d0dc"/>
+  <text x="58" y="234" font-size="11" fill="#2d3142"><tspan font-weight="700">過夜停合併前</tspan><tspan fill="#5b6b82">｜非黑即白條件＋卡住就停</tspan></text>
+  <circle cx="30" cy="268" r="11" fill="#2e7d32"/><text x="30" y="272" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">6</text>
+  <rect x="48" y="254" width="272" height="28" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
+  <text x="58" y="272" font-size="11" fill="#2e7d32"><tspan font-weight="700">自動合併進單</tspan><tspan fill="#2d3142">｜獨立驗收全過，隔天抽查</tspan></text>
+  <text x="170" y="297" text-anchor="middle" font-size="10" fill="#7a8ba3">第 3 步「交件附證據」是脫離人肉轉接頭的關鍵轉折</text>
+</svg></div><figcaption>步驟圖：依序跨過六道門檻，先練穩單 AI 記錯、寫硬規則與交件附證據，再談平行與過夜。</figcaption></figure>
+
+<ol>
+<li><strong>今天 10 分鐘（第 1–2 步）：建一份「AI 糾正清單」並挑一條寫成硬檢查。</strong>開一頁筆記，每糾正 AI 一次就記一筆（例如：跳過測試、私自加套件、改到無關檔案）。湊出前三名後，選最常發生的一條放進 <code>CLAUDE.md</code> 或 Linter／鉤子（hook）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1374">22:54</a>、<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1395">23:15</a>。<strong>驗收標準：</strong>這週同一種錯不再出現第二次。</li>
+<li><strong>這週放進流程（第 3 步）：強制要求「交件附證據」。</strong>把下面這句話貼在你的任務指令尾端〔譯者補充〕：<code>完成後不要只說已改好。請列出你修改的檔案、實際執行過的檢查指令與結果；若有畫面或報表，請附上操作截圖或核對筆數清單，讓我不用打開檔案就能判斷對錯。</code> <strong>驗收標準：</strong>連續三次任務，你光看證據就能在 30 秒內決定通過或退件 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1411">23:31</a>。</li>
+<li><strong>兩週後進階（第 4–5 步）：建立跨模型把關與過夜停損清單。</strong>同時開 2–3 個獨立任務時，固定把 A 模型產出丟給 B 模型挑錯；要試跑過夜任務前，先逐條勾選以下二元檢查表〔譯者補充〕：
+  <ul>
+    <li>[ ] 完成條件是否非黑即白（例如「390px 無橫向捲動」，而非「改好看一點」）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1479">24:39</a>？</li>
+    <li>[ ] 是否已設卡住停損點（卡關即停下寫原因，不硬改）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1479">24:39</a>？</li>
+    <li>[ ] 是否鎖住不可逆動作（只開 PR／存草稿，合併、發布、刪資料留給明天的人類）<a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1490">24:50</a>？</li>
+  </ul>
+  <strong>驗收標準：</strong>連續幾個早上醒來，過夜產出不需收拾殘局，看證據就能直接核准 <a class="tc" href="https://www.bilibili.com/video/BV1RBxv6WEK9?t=1502">25:02</a>。
+</li>
+</ol>
+
+<p class="note">本頁照講者口述與畫面整理；Lauren Tan 的數字與經歷照講者轉述，本頁未另查證；pstack 的技能數量與名稱已對照官方 README。</p>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。</footer>
 </main></body></html>
