@@ -227,161 +227,300 @@ figcaption{font-size:12px;line-height:18px}
 </div>
 <div id="panel-takeaways" class="tk">
 <p class="note">以下為譯者整理，非原片內容。</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">這支影片說明 Loop Engineering 不是叫你從此不寫提示詞，而是把「執行、檢查、再改」這條本來由人推動的迴圈，改成由你先設計好，再讓 AI 代理自己跑。講者從 Peter Steinberger、Boris Cherny 和 Addy Osmani 的討論出發，釐清它和 Prompt、Context、Harness Engineering 的差別，拆解 trigger 與可驗證目標，並提醒：不是每個任務都值得做成 loop，也不是每個人都需要一套不眠不休的多代理系統。</p>
+<p class="lead">Loop Engineering 不是叫你從此不寫提示詞，而是把「執行、檢查、修正」這條原本由人盯著跑的迴圈，標準化成交給 AI 代理自行推動的系統。Gary_Chen 從 Peter Steinberger、Boris Cherny 與 Addy Osmani 的討論切入，釐清它和 Prompt、Context、Harness Engineering 的層次關係，並點出判斷任務值不值得做成迴圈的門檻與防失控守則。</p>
+
 <h2>為什麼值得學</h2>
-<p>很多人一看到高手同時開四、五個 agent，再加一個 manager 指揮一堆助手，整套像 24 小時不睡覺的小公司，就想照做。可是迴圈每走一步都要讀脈絡、呼叫工具、跑測試，token 會往上疊；標準一寫不清楚，它還可能停不下來、改到不該碰的地方，或用「看起來差不多了」這種主觀感覺當驗收。先學會判斷「這件事值不值得做成 loop」，比急著上線一套自動化更有用。</p>
-<h2>你可以帶走的重點</h2>
-<div class="pt"><h3>1. Loop 的精髓，是把本來就會發生的來回修改，提前交給 agent</h3>
-<p>和 AI 協作本來就很少一次到位：它寫一版，你看，覺得怪，再叫它改，品質往往是從 60 分慢慢修到 100 分。Loop Engineering 問的是：既然這條路本來就會走，為什麼每一輪都要人坐在螢幕前面按下一步？你先講清目標、可用工具、怎麼驗證、何時算完成、何時該停下來找人，然後讓 agent 自己改程式、跑測試、讀錯誤、再改。它不保證一次到 100 分，但第一次交到你手上的版本，有機會從 85 分開始。</p>
-<p class="eg">一句「做十張 YouTube 封面，用四個標準打分，沒過關就重做兩輪，最後交分數最高的三張」，看起來只是一則 prompt，其實已經包含觀察、執行、驗收、修正。以前這條 loop 由你推動；現在是你設計，agent 自己推動。</p></div>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 200" width="100%" role="img" aria-labelledby="t-21754303 d-14780826">
-<title id="t-21754303">以前的人工作迴圈與 Agentic Loop</title>
-<desc id="d-14780826">以前由人下指令、檢查再按下一步；Agentic Loop 讓 agent 自己改、測、讀錯、重試（retry），直到通過或沒進展再回報。</desc>
-<defs>
-<marker id="ar1" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#5b6b82"/></marker>
-</defs>
-<text x="170" y="20" text-anchor="middle" fill="#1a1a1a" font-size="13" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">以前由你推動，現在 agent 自己跑</text>
-<rect x="12" y="36" width="150" height="150" rx="6" fill="#f7f7f7" stroke="#c5d0dc"/>
-<text x="87" y="56" text-anchor="middle" fill="#5b6b82" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">以前</text>
-<text x="24" y="80" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">人下指令</text>
-<text x="24" y="98" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">AI 回覆</text>
-<text x="24" y="116" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">人檢查、給意見</text>
-<text x="24" y="134" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">再按下一步</text>
-<text x="24" y="164" fill="#5b6b82" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">你坐在螢幕前面推動</text>
-<rect x="178" y="36" width="150" height="150" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="253" y="56" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Agentic Loop</text>
-<text x="190" y="80" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">自己改程式、跑測試</text>
-<text x="190" y="98" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">自己讀錯誤、再改</text>
-<text x="190" y="116" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">通過或沒進展就停</text>
-<text x="190" y="134" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">回報：我做完了</text>
-<text x="190" y="164" fill="#1d6fb8" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">你設計，agent 推動</text>
+<p>看到高手展示四五個 AI 代理像 24 小時小公司一樣運轉，很容易忍不住想跟風照做，卻忽略背後每輪疊加的 token 帳單與偏題風險。學會分辨「哪種工作值得交給自動迴圈、哪種留給人機協作更省更準」，能幫你把時間與預算花在真正會重複出現的痛點上，而不是替失控的自動化繳昂貴學費。</p>
 
-</svg></div><figcaption>左邊是人在迴圈裡檢查、按下一步；右邊是你先設計目標與驗收，再讓 agent 自己迭代到回報完成。</figcaption></figure>
-<div class="pt"><h3>2. 四個名詞不是互搶位子；Loop 管的是「誰來迭代」</h3>
-<p>Prompt Engineering 是把話說清楚：要做什麼、語氣格式、限制和輸出長什麼樣。Context Engineering 是在對的時機給剛好足夠的資訊。Harness Engineering 是可靠的工作環境與權限（harness），像給員工辦公室、工具和流程，而不只是叫他努力。Loop Engineering 則把焦點放在：把過去「人審核後給 feedback」的邏輯寫清楚，讓 agent 自行 review 並迭代，也就是從 human in the loop 走向 agent in the loop。</p>
-<p class="eg">這些層是疊加的。有了 loop，不代表 prompt 或 harness 沒用了；你還是要把目標講清楚，也還是要給它能跑測試、讀錯誤的環境。</p></div>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 190" width="100%" role="img" aria-labelledby="t-3186406 d-72484459">
-<title id="t-3186406">Prompt、Context、Harness、Loop 的分工</title>
-<desc id="d-72484459">Prompt 把話說清楚，Context 在對的時機給對的資訊，Harness 提供可靠環境與權限，Loop 把人類回饋的邏輯講清楚，讓 agent 自行迭代。</desc>
-<text x="170" y="20" text-anchor="middle" fill="#1a1a1a" font-size="13" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">四個名詞，各管一件事</text>
-<rect x="12" y="36" width="150" height="52" rx="6" fill="#fff" stroke="#5b6b82"/>
-<text x="87" y="56" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Prompt</text>
-<text x="87" y="74" text-anchor="middle" fill="#5b6b82" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">把話說清楚</text>
-<rect x="178" y="36" width="150" height="52" rx="6" fill="#fff" stroke="#5b6b82"/>
-<text x="253" y="56" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Context</text>
-<text x="253" y="74" text-anchor="middle" fill="#5b6b82" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">對的時機給對的資訊</text>
-<rect x="12" y="100" width="150" height="52" rx="6" fill="#fff" stroke="#5b6b82"/>
-<text x="87" y="120" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Harness</text>
-<text x="87" y="138" text-anchor="middle" fill="#5b6b82" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">可靠環境與權限</text>
-<rect x="178" y="100" width="150" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="253" y="120" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Loop</text>
-<text x="253" y="138" text-anchor="middle" fill="#1d6fb8" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">讓 agent 自行迭代</text>
-<text x="170" y="174" text-anchor="middle" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">從 human in the loop 走向 agent in the loop</text>
+<h2>核心洞見</h2>
 
-</svg></div><figcaption>Prompt、Context、Harness 各管溝通、資訊與環境；Loop 則把回饋邏輯標準化，讓 agent 自己迭代。</figcaption></figure>
-<div class="pt"><h3>3. 一條能停下來的 loop，靠 trigger 和可驗證的目標</h3>
-<p>什麼時候開始、什麼時候停止，分別對應 trigger 和 verifiable goal。Trigger 可以是事件（例如 GitHub 上有人開了 PR，agent 自動開始檢查）、排程（每天早上整理資料、每 30 分鐘看一次任務狀態），或你手動按下去。停下來則要靠可驗證的目標：系統要能判斷「做到什麼程度算完成」，而不是靠感覺。</p>
-<p>寫程式時，測試通過、TypeScript 沒報錯、lint 沒違規、build 成功，機器就可以檢查。寫文章、改產品頁就沒那麼乾淨。這時可以把抽象品質寫成 rubric（例如風格人設、語法用詞、內容主題，每一級分數都有定義），或拆成 yes／no 檢查清單。兩種做法最後都要收斂成一句明確的完成條件，例如三個面向都達四分以上，或清單全部勾過。</p></div>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 168" width="100%" role="img" aria-labelledby="t-66913389 d-7497653">
-<title id="t-66913389">Trigger 與 Verifiable Goal</title>
-<desc id="d-7497653">Trigger 決定 loop 何時開始，可以是事件、排程或手動；Verifiable Goal 是系統能判斷「做完了」的可驗證目標，抽象任務要先寫成評分規準（rubric）或是非清單。</desc>
-<defs>
-<marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#5b6b82"/></marker>
-</defs>
-<text x="170" y="20" text-anchor="middle" fill="#1a1a1a" font-size="13" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">何時開始、何時停止</text>
-<rect x="8" y="36" width="100" height="70" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="58" y="58" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Trigger</text>
-<text x="58" y="76" text-anchor="middle" fill="#2d3142" font-size="10" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">事件／排程</text>
-<text x="58" y="92" text-anchor="middle" fill="#2d3142" font-size="10" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">或手動啟動</text>
-<path d="M108 71 H132" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ar2)"/>
-<rect x="132" y="44" width="76" height="54" rx="6" fill="#fff" stroke="#5b6b82"/>
-<text x="170" y="68" text-anchor="middle" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">執行／檢查</text>
-<text x="170" y="84" text-anchor="middle" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">／迭代</text>
-<path d="M208 71 H232" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#ar2)"/>
-<rect x="232" y="36" width="100" height="70" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="2"/>
-<text x="282" y="58" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Verifiable</text>
-<text x="282" y="76" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Goal</text>
-<text x="282" y="94" text-anchor="middle" fill="#2d3142" font-size="10" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">可驗證就停止</text>
-<text x="170" y="132" text-anchor="middle" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">抽象任務先變成 rubric 或 yes／no 清單</text>
-<text x="170" y="150" text-anchor="middle" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">再收斂成一句明確的完成條件</text>
-
-</svg></div><figcaption>Trigger 決定何時開始，Verifiable Goal 決定何時停止；抽象任務要先變成可檢查的標準。</figcaption></figure>
-<div class="pt"><h3>4. 不是每個任務都值得做成 loop；先看重複、標準和帳單</h3>
-<p>講者建議，面對新功能先弄懂它的底層邏輯，再問自己的工作流用不用得上。很多功能其實是為 OpenAI、Anthropic 那些幾乎有無上限 token 預算的工程師設計的，他們用得到的，我們不一定用得到。</p>
+<div class="pt">
+<h3>1. 工作重心從「操作提示詞」上移為「設計可收斂系統」</h3>
+<p>和 AI 協作本來就不是一次做到完美，品質都是在來回修改中從 60 分拉到 100 分（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=109">01:49</a>）。Loop Engineering 把前幾輪機械性的自查與重試（retry）交給系統，讓 AI 代理第一次交到你手上的成果就從 85 分起跳，人類只需接手最後的關鍵取捨。</p>
 <ul>
-<li><strong>會不會重複發生。</strong>臨時查一則錯誤訊息、改一小段文案，寫一則普通 prompt 就好，不必為一次性任務設計整套 loop。比較有價值的，是會反覆發生、流程差不多、但每次細節又不一樣的工作。</li>
-<li><strong>完成標準清不清楚。</strong>你要能講出什麼叫「做完了」，例如網站部署到指定網域且載入低於兩秒，或 CI 全綠。主觀任務就用 rubric 或是非清單來寫驗收。</li>
-<li><strong>token 成本扛不扛得住。</strong>每跑一輪都要讀資料、想下一步、呼叫工具，可能還要再請 reviewer。原本手動三次就能解決的事，做成 loop 跑了 20 輪還不停，那張帳單會很有教育意義。</li>
+<li><strong>傳統做法（Prompt 操作者）</strong>：每一輪都由人盯著螢幕看結果、手動給修改意見；優點是方向可控、花費透明，代價是重複性檢查耗掉大量人力時間。</li>
+<li><strong>講者做法（系統設計者）</strong>：事前寫死目標、驗收標準、不可動邊界與硬性停止上限，讓 AI 代理自跑幾輪再回報；代價是前期定義門檻高，每輪都會疊加 token 成本，標準一模糊就會偏離。</li>
 </ul>
-<p class="eg">若你只是想快速做一個 demo，核心功能的驗收很清楚，也可以先用 loop 把主功能跑出來，細節再由人接手。講者自己仍更喜歡 human in the loop：大多數人並不需要一個 AI 不眠不休跑 27 小時，人在迴圈裡往往更準、更有效率，也更便宜。</p></div>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 160" width="100%" role="img" aria-labelledby="t-95998468 d-8746463">
-<title id="t-95998468">判斷任務是否值得做成 loop</title>
-<desc id="d-8746463">先看三件事：任務會不會重複發生、完成標準清不清楚、token 成本扛不扛得住。一次性的小事用普通提示詞即可，不必為了跟風做一整套迴圈。</desc>
-<text x="170" y="20" text-anchor="middle" fill="#1a1a1a" font-size="13" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">值不值得做成 loop：先看三件事</text>
-<rect x="12" y="36" width="100" height="86" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="62" y="60" text-anchor="middle" fill="#1d6fb8" font-size="16" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">1</text>
-<text x="62" y="82" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">會重複發生</text>
-<text x="62" y="102" text-anchor="middle" fill="#5b6b82" font-size="10" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">一次性用普通 prompt</text>
-<rect x="120" y="36" width="100" height="86" rx="6" fill="#fff" stroke="#5b6b82"/>
-<text x="170" y="60" text-anchor="middle" fill="#2d3142" font-size="16" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">2</text>
-<text x="170" y="82" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">標準清楚</text>
-<text x="170" y="102" text-anchor="middle" fill="#5b6b82" font-size="10" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">講得出「做完了」</text>
-<rect x="228" y="36" width="100" height="86" rx="6" fill="#fff" stroke="#5b6b82"/>
-<text x="278" y="60" text-anchor="middle" fill="#2d3142" font-size="16" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">3</text>
-<text x="278" y="82" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">成本扛得住</text>
-<text x="278" y="102" text-anchor="middle" fill="#5b6b82" font-size="10" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">token 不是免費的</text>
-<text x="170" y="144" text-anchor="middle" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">不要只因為高手在展示 24 小時小公司就跟風</text>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" role="img" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+  <title>Agentic Loop 四步閉環與品質起跳</title>
+  <desc>由觸發條件進入觀察、執行、驗收、修正四步循環，中心累積品質從 60 分拉到 85 分起跳，達標或觸及硬性停止即回報人類。</desc>
+  <defs>
+    <marker id="lp1-ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="lp1-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2e7d32"/>
+    </marker>
+    <marker id="lp1-as" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#5b6b82"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="318" fill="#fff"/>
+  <text x="170" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2d3142">Agentic Loop 四步閉環與品質起跳</text>
 
-</svg></div><figcaption>先問會不會重複、標準清不清楚、帳單扛不扛得住，再決定要不要做成 loop。</figcaption></figure>
-<div class="pt"><h3>5. 標準一不清楚，loop 會跑出三種問題；用三條規則卡住它</h3>
-<p>人很難一次把所有偏好、細節和例外都講完。讓 agent 迭代一整晚，一個不小心就可能偏到十萬八千里遠。</p>
+  <!-- Entry: Trigger -->
+  <rect x="10" y="38" width="106" height="42" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="63" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">觸發 Trigger</text>
+  <text x="63" y="72" text-anchor="middle" font-size="11.5" fill="#5b6b82">事件、排程、手動</text>
+  <polyline points="116,59 132,59" fill="none" stroke="#5b6b82" stroke-width="1.5" marker-end="url(#lp1-as)"/>
+
+  <!-- Step 1 Top: 觀察 -->
+  <rect x="134" y="38" width="98" height="42" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="183" y="56" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">1. 觀察</text>
+  <text x="183" y="72" text-anchor="middle" font-size="11.5" fill="#2d3142">讀目標與現況</text>
+
+  <!-- Step 2 Right: 執行 -->
+  <rect x="236" y="128" width="94" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="283" y="150" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2d3142">2. 執行</text>
+  <text x="283" y="168" text-anchor="middle" font-size="11.5" fill="#5b6b82">改程式／初稿</text>
+
+  <!-- Step 3 Bottom: 驗收 (widened for generous padding) -->
+  <rect x="114" y="216" width="132" height="48" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="180" y="237" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">3. 驗收</text>
+  <text x="180" y="255" text-anchor="middle" font-size="11.5" fill="#2d3142">測試／Rubric／清單</text>
+
+  <!-- Step 4 Left: 修正 -->
+  <rect x="10" y="128" width="96" height="54" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="58" y="150" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2d3142">4. 修正</text>
+  <text x="58" y="168" text-anchor="middle" font-size="11.5" fill="#5b6b82">讀錯重試 retry</text>
+
+  <!-- Center Hub: State / Quality Accumulation -->
+  <rect x="120" y="118" width="102" height="74" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2" stroke-dasharray="3 2"/>
+  <text x="171" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">品質累積中心</text>
+  <text x="171" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">60 → 85 分</text>
+  <text x="171" y="177" text-anchor="middle" font-size="11.5" fill="#5b6b82">自動拉高起點</text>
+
+  <!-- Clockwise Orthogonal Connectors -->
+  <polyline points="232,59 283,59 283,126" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#lp1-ab)"/>
+  <polyline points="283,182 283,240 248,240" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#lp1-ab)"/>
+  <polyline points="114,240 58,240 58,184" fill="none" stroke="#1d6fb8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#lp1-ab)"/>
+  <text x="86" y="233" text-anchor="middle" font-size="11.5" fill="#1d6fb8">未達標</text>
+  <polyline points="58,128 58,100 166,100 166,82" fill="none" stroke="#1d6fb8" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#lp1-ab)"/>
+
+  <!-- Exit: Pass / Hard Stop -->
+  <polyline points="180,264 180,278" fill="none" stroke="#2e7d32" stroke-width="1.6" marker-end="url(#lp1-ag)"/>
+  <rect x="30" y="280" width="280" height="28" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="170" y="299" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">達標或硬性停止 → 交給人類收尾到 100 分</text>
+</svg>
+</div>
+<figcaption>Loop 結構圖：將原本逐輪由人推動的「觀察、執行、驗收、修正」收成閉環，把首次交付品質從 60 分先拉到 85 分起跳。</figcaption>
+</figure>
+</div>
+
+<div class="pt">
+<h3>2. Prompt、Context、Harness、Loop 是四層疊加，不是新詞淘汰舊詞</h3>
+<p>這四個概念各自處理不同層面的問題（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=158">02:38</a>–<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=220">03:40</a>）：Prompt 管單次指令清不清楚、Context 管當下背景給得精不精準、工作環境（harness）管工具、權限與測試機制，而 Loop 則把原本由人類把關的回饋邏輯標準化，讓系統能自行檢核迭代。</p>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 286" role="img" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+  <title>Prompt、Context、Harness、Loop 四層疊加關係</title>
+  <desc>由底層到頂層依序為 Prompt（說清楚）、Context（給對資訊）、Harness（給環境與權限）、Loop（標準化自動迭代），每層補上一層的盲點。</desc>
+  <rect x="0" y="0" width="340" height="286" fill="#fff"/>
+  <text x="170" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2d3142">四層工程疊加：每層補上一層的盲點</text>
+
+  <!-- L4 Top: Loop (Highlighted) -->
+  <rect x="16" y="40" width="308" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <rect x="26" y="54" width="34" height="24" rx="6" fill="#1d6fb8"/>
+  <text x="43" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">L4</text>
+  <text x="72" y="61" font-size="12.5" font-weight="700" fill="#1d6fb8">Loop Engineering</text>
+  <text x="72" y="80" font-size="12" fill="#2d3142">標準化回饋邏輯，讓 AI 代理自行檢核重試</text>
+
+  <!-- L3: Harness -->
+  <rect x="16" y="100" width="308" height="52" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="26" y="114" width="34" height="24" rx="6" fill="#5b6b82"/>
+  <text x="43" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">L3</text>
+  <text x="72" y="121" font-size="12.5" font-weight="700" fill="#2d3142">Harness Engineering</text>
+  <text x="72" y="140" font-size="12" fill="#5b6b82">搭建可靠環境：工具、權限、測試與規矩</text>
+
+  <!-- L2: Context -->
+  <rect x="16" y="160" width="308" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="26" y="174" width="34" height="24" rx="6" fill="#5b6b82"/>
+  <text x="43" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">L2</text>
+  <text x="72" y="181" font-size="12.5" font-weight="700" fill="#2d3142">Context Engineering</text>
+  <text x="72" y="200" font-size="12" fill="#5b6b82">在對的時機，給不多不少的必要背景資訊</text>
+
+  <!-- L1 Bottom: Prompt -->
+  <rect x="16" y="220" width="308" height="52" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="26" y="234" width="34" height="24" rx="6" fill="#7a8ba3"/>
+  <text x="43" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">L1</text>
+  <text x="72" y="241" font-size="12.5" font-weight="700" fill="#2d3142">Prompt Engineering</text>
+  <text x="72" y="260" font-size="12" fill="#5b6b82">把目標、語氣、格式與限制一次說清楚</text>
+</svg>
+</div>
+<figcaption>四層堆疊圖（Layer stack）：L4 的 Loop 並非取代底層，而是站在 Prompt、Context 與工作環境（harness）之上接手反覆檢核。</figcaption>
+</figure>
+</div>
+
+<div class="pt">
+<h3>3. 頂尖實驗室的需求不等於你的需求，多數人不需要連跑 27 小時</h3>
+<p>許多自動迴圈功能源自 OpenAI、Anthropic 等擁有近乎無上限 token 預算的頂尖團隊（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=355">05:55</a>、<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=456">07:36</a>）。對多數工作者而言，真正要的不是一個不眠不休跑 27 小時的系統，而是「AI 說做完時，你不用大改就能直接交給老闆」（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=738">12:18</a>）。在預算有限的現實下，保留人類審核（human in the loop）往往更準、更有效率也更便宜。</p>
+<p class="note">〔譯者補充〕這呼應軟體工程常說的「按問題規模選工具」：自動化省下的是重複人力，一旦設計、除錯與 token 成本高於手動處理，就淪為過度工程。</p>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+<p>想把一項任務做成可控迴圈，先釐清啟停條件、挑對驗收寫法，再通過三關門檻與三條防護鐵律：</p>
 <ul>
-<li><strong>停不下來。</strong>你只說「把這個 app 優化一下」，它就會改一點、再改一點，因為你沒定義優化是指視覺還是後端速度，最後變成 token 黑洞。規則是一定要有 hard stop：最多幾輪、多久、花多少 token；連續三輪沒進展就停下來回報。</li>
-<li><strong>亂改邊界。</strong>你說優化效能，它可能開始重構不該碰的架構；你說改善 UX，它可能把元件拆掉重做。規則是寫清邊界：不能只說測試要過，還要說不能刪測試、不能改公開 API、不能動資料庫 schema、不能碰某些核心檔案。</li>
-<li><strong>驗收失效。</strong>目標模糊到只能問「看起來是不是差不多了」，迴圈就不可控。規則是把驗收變成可檢查的東西：測試、效能數字、審稿清單都比「看起來不錯」具體。真的很主觀，也要拆成 rubric。</li>
+<li><strong>啟停兩大核心（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=222">03:42</a>）</strong>：<strong>觸發條件（Trigger）</strong>決定何時開始（事件如開 PR、排程如每日早上，或手動啟動）；<strong>可驗證目標（Verifiable Goal）</strong>決定何時停止，必須同時回答「什麼叫完成」與「系統怎麼自查」。</li>
+<li><strong>主觀任務的兩種驗收寫法（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=286">04:46</a>）</strong>：程式碼有測試、TypeScript 與 lint 可跑；寫文章或改頁面則改用<strong>評分標準（rubric）</strong>（為風格、語法、主題各寫清楚 1–5 分定義，達指定分數才過關），或更穩定的<strong>二元檢查清單（Yes / No checklist）</strong>（拆成一串是非題，全過才放行）。</li>
+<li><strong>防失控三條鐵律（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=518">08:38</a>）</strong>：① 設硬性停止上限（hard stop：最多幾輪、多久、多少 token、連續三輪沒進展即停）；② 明確畫出不可動邊界（禁刪測試、禁改公開 API、禁動資料庫結構與核心檔）；③ 產出與驗收分離（另派檢查角色，或在關鍵節點（node）留人把關，避免球員兼裁判）。</li>
 </ul>
-<p class="eg">有分數也不等於客觀。叫同一個 AI 又做又打分，就是球員兼裁判。比較好的做法是一個 agent 負責產出、另一個負責檢查，或在關鍵節點（node）保留 human in the loop。否則指標上測試過了，產品卻可能變得更糟。</p></div>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 196" width="100%" role="img" aria-labelledby="t-50611866 d-17156958">
-<title id="t-50611866">Loop 失控的三個問題與對應規則</title>
-<desc id="d-17156958">停不下來就要設硬性停止條件；亂改邊界就要寫清不能碰的範圍；驗收失效就要改成可檢查的標準，並把產出和檢查分開，必要時保留人工把關。</desc>
-<text x="170" y="20" text-anchor="middle" fill="#1a1a1a" font-size="13" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">三種失控，對上三條規則</text>
-<rect x="12" y="36" width="316" height="36" rx="6" fill="#f7f7f7" stroke="#c5d0dc"/>
-<text x="24" y="58" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">停不下來　→　定 hard stop：輪次、時間、預算、沒進展就停</text>
-<rect x="12" y="80" width="316" height="36" rx="6" fill="#f7f7f7" stroke="#c5d0dc"/>
-<text x="24" y="102" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">亂改邊界　→　寫清不能刪測試、改 API、動 schema</text>
-<rect x="12" y="124" width="316" height="36" rx="6" fill="#f7f7f7" stroke="#c5d0dc"/>
-<text x="24" y="146" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">驗收失效　→　改成可檢查的標準，產出與檢查分開</text>
-<text x="170" y="180" text-anchor="middle" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">AI 自己做、自己打分，就是球員兼裁判</text>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 344" role="img" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+  <title>三關決策流程圖：這項任務值不值得做成 Loop？</title>
+  <desc>依序檢查是否重複發生、完成標準是否明確、Token 成本是否扛得住；任一關卡未過則改用單次提示詞或人機協作。</desc>
+  <defs>
+    <marker id="lp3-ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="lp3-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#c0392b"/>
+    </marker>
+    <marker id="lp3-ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#2e7d32"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="344" fill="#fff"/>
+  <text x="170" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2d3142">三關決策：值不值得做成 Loop？</text>
 
-</svg></div><figcaption>三種失控各自對應一條規則：硬性停止、寫清邊界、把驗收改成可檢查的標準並分開產出與檢查。</figcaption></figure>
-<div class="pt"><h3>6. 核心不是讓 AI 自己跑，而是你能不能定義「這件事該怎麼被完成」</h3>
-<p>Loop 迷人的地方，是按一下按鈕後事情好像會自己往前走；但每自動走一步，背後都要讀 context、呼叫工具、跑測試、解讀錯誤、重試（retry）。再加 reviewer、子代理（sub agent）和多輪驗證，成本就會不斷疊加。連 Addy Osmani 都說，這件事還在早期，必須非常注意 token 成本；不是每個人都需要一整套 multi-agent 協作系統，也不是每個任務都值得用 loop 燒。</p>
-<p>若真的想試，先做一個範圍小、目標清楚、工具有限、停止條件明確的小 loop：例如每天整理固定資料夾、修某一項測試，或對一篇文章跑固定的品質檢查清單。這不會讓成本失控，卻能練到定義目標、設計驗收、控制權限，以及讓 AI 在正確的地方停下來。</p>
-<p class="eg">人的工作因此往上移：以前是 prompt 操作者，現在更像系統設計者。若再往更高階推，可能走向 software factory（軟體工廠），可是對現在的一般人來說還太遠。大多數人需要的不是一個跑 27 小時的 agent，而是當它說做完的時候，你不用再來回調整，可以直接把成果交給老闆。最新的方法不一定是最好的方法；能解決你問題的方法，才是好方法。</p></div>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 180" width="100%" role="img" aria-labelledby="t-86156118 d-35838493">
-<title id="t-86156118">從 prompt 操作者到系統設計者</title>
-<desc id="d-35838493">以前是一輪一輪跟 AI 對話、再決定下一步；現在要定義目標、設計驗收、設定邊界並控制成本。Loop Engineering 的重點不是 AI 能不能自己做事，而是你能不能定義這件事該怎麼被完成。</desc>
-<text x="170" y="20" text-anchor="middle" fill="#1a1a1a" font-size="13" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">用力的地方不一樣了</text>
-<rect x="12" y="36" width="150" height="130" rx="6" fill="#fff" stroke="#5b6b82"/>
-<text x="87" y="58" text-anchor="middle" fill="#2d3142" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">以前：操作 prompt</text>
-<text x="24" y="82" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">・一輪一輪對話</text>
-<text x="24" y="100" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">・看它做了什麼</text>
-<text x="24" y="118" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">・再決定下一步</text>
-<text x="24" y="148" fill="#5b6b82" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">人坐在迴圈裡面推</text>
-<rect x="178" y="36" width="150" height="130" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="2"/>
-<text x="253" y="58" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">現在：系統設計者</text>
-<text x="190" y="82" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">・定義目標與完成</text>
-<text x="190" y="100" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">・設計驗收與邊界</text>
-<text x="190" y="118" fill="#2d3142" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">・控制 token 成本</text>
-<text x="190" y="148" fill="#1d6fb8" font-size="11" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">重點不是 AI 自己跑</text>
+  <!-- Gate 1 -->
+  <rect x="16" y="42" width="166" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="99" y="63" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">關卡 1：會重複發生嗎？</text>
+  <text x="99" y="82" text-anchor="middle" font-size="11.5" fill="#2d3142">流程固定但細節每次不同</text>
 
-</svg></div><figcaption>用力的地方從「一輪一輪對話」改成定義完成、設計驗收、設定邊界與控制成本。</figcaption></figure>
+  <!-- Gate 1 No -->
+  <polyline points="182,68 210,68" fill="none" stroke="#c0392b" stroke-width="1.5" marker-end="url(#lp3-ar)"/>
+  <text x="196" y="61" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c0392b">否</text>
+  <rect x="212" y="42" width="112" height="52" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="268" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">寫單次 Prompt</text>
+  <text x="268" y="82" text-anchor="middle" font-size="11.5" fill="#2d3142">查錯／改小文案</text>
+
+  <!-- Gate 1 -> Gate 2 -->
+  <polyline points="99,94 99,116" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#lp3-ab)"/>
+  <text x="112" y="109" font-size="11.5" font-weight="700" fill="#1d6fb8">是</text>
+
+  <!-- Gate 2 -->
+  <rect x="16" y="118" width="166" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="99" y="139" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">關卡 2：完成標準清楚？</text>
+  <text x="99" y="158" text-anchor="middle" font-size="11.5" fill="#2d3142">能寫測試／Rubric／是非題</text>
+
+  <!-- Gate 2 No -->
+  <polyline points="182,144 210,144" fill="none" stroke="#c0392b" stroke-width="1.5" marker-end="url(#lp3-ar)"/>
+  <text x="196" y="137" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c0392b">否</text>
+  <rect x="212" y="118" width="112" height="52" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="268" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">先補齊標準</text>
+  <text x="268" y="158" text-anchor="middle" font-size="11.5" fill="#2d3142">勿讓 AI 盲跑</text>
+
+  <!-- Gate 2 -> Gate 3 -->
+  <polyline points="99,170 99,192" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#lp3-ab)"/>
+  <text x="112" y="185" font-size="11.5" font-weight="700" fill="#1d6fb8">是</text>
+
+  <!-- Gate 3 -->
+  <rect x="16" y="194" width="166" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="99" y="215" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">關卡 3：Token 扛得住？</text>
+  <text x="99" y="234" text-anchor="middle" font-size="11.5" fill="#2d3142">多輪讀檔＋重試＋驗收</text>
+
+  <!-- Gate 3 No -->
+  <polyline points="182,220 210,220" fill="none" stroke="#c0392b" stroke-width="1.5" marker-end="url(#lp3-ar)"/>
+  <text x="196" y="213" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c0392b">否</text>
+  <rect x="212" y="194" width="112" height="52" rx="6" fill="#f7fafc" stroke="#5b6b82" stroke-width="1.2"/>
+  <text x="268" y="215" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">人機協作更省</text>
+  <text x="268" y="234" text-anchor="middle" font-size="11.5" fill="#5b6b82">留人把關更準</text>
+
+  <!-- Gate 3 -> Yes -->
+  <polyline points="99,246 99,268" fill="none" stroke="#2e7d32" stroke-width="1.6" marker-end="url(#lp3-ag)"/>
+  <text x="112" y="261" font-size="11.5" font-weight="700" fill="#2e7d32">是</text>
+
+  <!-- Outcome -->
+  <rect x="16" y="270" width="308" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+  <text x="170" y="292" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2e7d32">啟動可控 Loop（含硬性停止與邊界）</text>
+  <text x="170" y="313" text-anchor="middle" font-size="11.5" fill="#2d3142">特例：核心功能明確的 Demo，先跑主幹再由人接手</text>
+</svg>
+</div>
+<figcaption>決策流程圖（Flowchart）：三關全過才值得架設自動迴圈；若任一條件不成立，單次提示詞或人機協作往往更划算。</figcaption>
+</figure>
+<p class="eg"><strong>適用邊界／反例</strong>：這套方法成立的前提是「失敗成本可承擔、且品質能拆解為客觀條件或清楚的是非題」。若面對方向未定的探索性創意工作，或涉及發信、刪資料、金流等不可逆外部操作且缺乏沙盒保護，切勿套用自動迴圈；先用單輪對話摸清標準再談自動化。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>核心推導骨架</strong>：<strong>前提</strong>是人類很難一次把所有偏好、細節與例外全講完（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=482">08:02</a>）→ <strong>推論</strong>是若直接把模糊指令丟進自動迴圈，就會觸發「停不下來、亂改邊界、驗收失效」三種系統性風險（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=491">08:11</a>–<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=590">09:50</a>）→ <strong>結論</strong>是 Loop Engineering 的重點從來不是讓 AI 自己跑，而是把模糊意圖翻譯成「可執行、可驗收、可停止、不鑽漏洞」的規則（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=612">10:12</a>）。</p>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" role="img" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">
+  <title>魚骨圖：Loop 失控三大根因與對應防線</title>
+  <desc>主骨指向 Loop 失控（偏離目標與 Token 黑洞），三條分支拆解停不下來、亂改邊界、驗收失效的根因與對應防護規則。</desc>
+  <defs>
+    <marker id="lp4-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#c0392b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="318" fill="#fff"/>
+  <text x="170" y="24" text-anchor="middle" font-size="13.5" font-weight="700" fill="#2d3142">魚骨拆解：為何自動迴圈會失控？</text>
+
+  <!-- Central Horizontal Spine -->
+  <line x1="16" y1="158" x2="232" y2="158" stroke="#c0392b" stroke-width="2" marker-end="url(#lp4-ar)"/>
+
+  <!-- Effect Box (Right Head) -->
+  <rect x="236" y="120" width="90" height="76" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.6"/>
+  <text x="281" y="146" text-anchor="middle" font-size="12.5" font-weight="700" fill="#c0392b">Loop 失控</text>
+  <text x="281" y="166" text-anchor="middle" font-size="11.5" fill="#2d3142">偏離目標</text>
+  <text x="281" y="183" text-anchor="middle" font-size="11.5" fill="#2d3142">燒光 Token</text>
+
+  <!-- Rib 1 (Top-Left): 停不下來 -->
+  <rect x="14" y="38" width="112" height="80" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="70" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">1. 停不下來</text>
+  <text x="70" y="76" text-anchor="middle" font-size="11.5" fill="#5b6b82">只說「優化一下」</text>
+  <text x="70" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">解：Hard Stop</text>
+  <text x="70" y="110" text-anchor="middle" font-size="11.5" fill="#2e7d32">輪數／費用上限</text>
+  <polyline points="70,118 70,158" fill="none" stroke="#5b6b82" stroke-width="1.4"/>
+
+  <!-- Rib 2 (Top-Right): 亂改邊界 -->
+  <rect x="134" y="38" width="112" height="80" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="190" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">2. 亂改邊界</text>
+  <text x="190" y="76" text-anchor="middle" font-size="11.5" fill="#5b6b82">為過關動核心檔</text>
+  <text x="190" y="94" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">解：畫死禁區</text>
+  <text x="190" y="110" text-anchor="middle" font-size="11.5" fill="#2e7d32">禁刪測試改 API</text>
+  <polyline points="190,118 190,158" fill="none" stroke="#5b6b82" stroke-width="1.4"/>
+
+  <!-- Rib 3 (Bottom): 驗收失效 (widened to 228px for generous padding) -->
+  <rect x="14" y="200" width="228" height="102" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="128" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">3. 驗收失效（最隱蔽）</text>
+  <text x="128" y="242" text-anchor="middle" font-size="11.5" fill="#5b6b82">主觀自評「差不多了」＝球員兼裁判</text>
+  <text x="128" y="264" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">解：可檢查標準＋產出驗收分離</text>
+  <text x="128" y="284" text-anchor="middle" font-size="11.5" fill="#2d3142">另派檢核角色，或關鍵節點留人</text>
+  <polyline points="128,200 128,158" fill="none" stroke="#1d6fb8" stroke-width="1.5"/>
+</svg>
+</div>
+<figcaption>根因魚骨圖（Fishbone）：三類失控皆源自把模糊意圖直接交給自動迴圈；每條根因都必須配上一條硬性防線。</figcaption>
+</figure>
+<ul>
+<li><strong>產業一線證據（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=0">00:00</a>、<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=662">11:02</a>）</strong>：引述 OpenClaw 創辦人 Peter Steinberger 與 Claude Code 負責人 Boris Cherny「改為設計迴圈」的趨勢，並同步引用 Google Engineering Lead Addy Osmani 的謹慎提醒——Loop Engineering 仍處早期，必須嚴控 token 成本。</li>
+<li><strong>實作示範案例（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=80">01:20</a>）</strong>：以「產出 10 張 YouTube 封面圖」為例，用四項評分標準（rubric）自動打分、挑出未過關者重做兩輪，最後交出分數最高的三張，示範一句完整提示詞即可驅動四步迴圈。</li>
+<li><strong>講者親身判斷（<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=456">07:36</a>、<a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=640">10:40</a>）</strong>：點出每跑一輪都要讀脈絡、呼叫工具、重試（retry），加上審核者後成本層層疊加；多數一般人目前並不需要整套多代理協作系統。</li>
+</ul>
+<p class="note">〔譯者補充〕把「產出」與「驗收」拆給不同角色（generator / verifier separation），正是軟體工程「開發與測試分離」的延伸，能有效減少模型替自己護航的盲點。</p>
+
+<h2>原文金句</h2>
+<blockquote><p><a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=126">02:06</a>「既然這種來回修改的過程本來就會發生，為什麼一定要每一輪都由人類坐在螢幕前面按下一步呢？」</p></blockquote>
+<p class="note">適合引用場合：向團隊解釋為何要把重複性的初稿自查交給自動化，而不是盲目追求一次生成 100 分。</p>
+
+<blockquote><p><a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=429">07:09</a>「你原本手動 prompt 三次就能解決的事，如果做成 loop，跑了 20 輪還沒有停，這個帳單會非常有教育意義——教育你下次不要這樣。」</p></blockquote>
+<p class="note">適合引用場合：替過度自動化的提案踩煞車，提醒團隊先估算每輪 token 成本再上線。</p>
+
+<blockquote><p><a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=612">10:12</a>「Loop Engineering 的核心不是讓 AI 自己跑，而是你能不能把一個模糊意圖，翻譯成 AI 可以執行、可以驗收、可以停止，而且不會鑽漏洞的條件。」</p></blockquote>
+<p class="note">適合引用場合：定義自動工作流程的成敗關鍵——先檢視驗收規格，再討論模型能力。</p>
+
+<blockquote><p><a class="tc" href="https://www.bilibili.com/video/BV1U1ha6SE8q?t=753">12:33</a>「到頭來，最新的方法不一定是最好的方法，能解決你問題的方法才是好方法。」</p></blockquote>
+<p class="note">適合引用場合：面對 AI 新名詞焦慮時收斂討論，回歸自身工作流是否真的需要。</p>
+
 <h2>怎麼開始</h2>
 <ol>
-<li>先挑一件你會反覆做、而且講得出「怎樣算做完」的小事，不要一開始就做 24 小時的多代理小公司。寫下目標、可用工具、驗收方式，以及最多跑幾輪、花多少 token、連續沒進展時要不要停。</li>
-<li>完成標準盡量寫成機器或另一個 agent 檢查得到的東西：測試是否通過、清單是否全勾、rubric 是否達到指定分數。不要只寫「優化一下」或「看起來不錯」。產出和評分不要讓同一個角色兼任。</li>
-<li>明確寫出不能碰的邊界：不能刪測試、不能改公開 API、不能動資料庫 schema、不能重構不相干的檔案。跑起來之後看帳單與結果，再決定要不要擴大範圍，或乾脆回到 human in the loop。</li>
+<li><strong>今天 10 分鐘｜先寫一份「5 題是非檢查清單」</strong>：挑一件你每週都會重複做、風險低的小任務（例如固定週報、文章初稿檢查或資料夾整理），先不架自動化，直接寫出 5 題只能答「是／否」的過關標準。可直接套用的起步清單：<code>[ ] 開頭三句點出結論</code>、<code>[ ] 專有名詞與數據與原檔一致</code>、<code>[ ] 無冗詞與未確認臆測</code>、<code>[ ] 不可動禁區完好</code>、<code>[ ] 符合字數與格式上限</code>。<br><strong>驗收標準</strong>：把同一份草稿交給同事或另一個對話視窗照表勾選，兩邊對「通過／不通過」的判定一致。</li>
+<li><strong>這週試跑｜用單一提示詞跑 2 輪可控小迴圈</strong>：把清單放進指令，加上硬性停止與禁區。可直接複製的起步範本：「<code>請完成［任務］。完成後逐題檢查上述 5 題是非清單；若有任一題為否，只修改該項後重檢。硬性停止：最多修正 2 輪，未全過立即停下並列出卡點。邊界：不得修改［不可動清單］。</code>」<br><strong>驗收標準</strong>：AI 代理能在 2 輪內交出全過版本，或在達上限時主動停止回報，且完全沒碰禁區。</li>
+<li><strong>兩週後檢視｜拆分「產出」與「檢查」決定留存或退場</strong>：跑滿三次後，改用兩個獨立對話視窗分別執行產出與照表驗收，比對「自動跑兩輪的花費與成品」和「你手動改兩次的花費與成品」。<br><strong>驗收標準</strong>：若重複修改時間至少減半、帳單在預算內、且首次交付接近可直接發出，就納入日常流程；否則果斷退回人類在迴圈中（human in the loop）。</li>
 </ol>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。逐字稿來源：自動字幕。原片連結可跳至對應秒數。</footer>

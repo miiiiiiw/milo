@@ -223,123 +223,282 @@ figcaption{font-size:12px;line-height:18px}
 <p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=703">11:43</a>如果你不想錯過下一期，記得訂閱我的頻道、打開小鈴鐺。我是子墨，專注各行業人工智慧（AI）落地。我們下期再見，掰掰。</p>
 </div>
 <div id="panel-takeaways" class="tk">
-<p class="lead">這期要說明的不是「用人工智慧（AI）隨便生成一段影片」，而是用 <span class="nw">Opus 5.5</span> 寫出可改的動畫程式碼，再交給 Remotion 渲染（<span class="nw">render</span>）。你留下的是一套能改文案、換品牌、批次出不同版本的動畫專案（<span class="nw">project</span>），而不是一個不能拆的成片檔。</p>
+<p class="note">以下為譯者整理，非原片內容。</p>
 
-<h2>先分清兩條路，再決定要不要上手</h2>
-<p>人工智慧（AI）剪輯通常要你先準備口播、螢幕錄影或其他素材，再讓工具把它們編成一條影片。這條路上的 Opus 加上 Remotion 不一樣：就算還沒拍任何素材，也可以先口述需求，讓模型寫動畫程式碼，再由 Remotion 把文字、圖形和介面渲染（<span class="nw">render</span>）出來。它比較接近動態圖形設計（<span class="nw">Motion Graphics</span>），也就是<span class="nw">MG 動畫（motion graphics）</span>，適合動態文字、產品展示、資訊圖表和科技視覺；真人電影鏡頭或複雜寫實場景，講者認為還是交給 <span class="nw">Seedance</span>、可靈（<span class="nw">Kling</span>） 這類影片生成模型（<span class="nw">video generation model</span>）更合適。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="人工智慧剪輯需要素材，Opus 加 Remotion 則留下可修改專案">
-<rect width="520" height="236" fill="#fafafa" rx="8"/>
-<text x="260" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">兩條路得到的東西不一樣</text>
-<rect x="16" y="40" width="232" height="118" rx="8" fill="#fdecea" stroke="#c0392b"/>
-<text x="132" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#c0392b">人工智慧（AI）剪輯</text>
-<text x="132" y="88" text-anchor="middle" font-size="11" fill="#2d3142">先有口播、螢幕錄影、素材</text>
-<text x="132" y="108" text-anchor="middle" font-size="11" fill="#5b6b82">再編成一條影片</text>
-<text x="132" y="132" text-anchor="middle" font-size="11" fill="#5b6b82">多半是固定的成片檔</text>
-<rect x="272" y="40" width="232" height="118" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="388" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">Opus 5.5 ＋ Remotion</text>
-<text x="388" y="88" text-anchor="middle" font-size="11" fill="#2d3142">口述需求，寫出動畫程式碼</text>
-<text x="388" y="108" text-anchor="middle" font-size="11" fill="#5b6b82">由 Remotion 渲染（render）</text>
-<text x="388" y="132" text-anchor="middle" font-size="11" fill="#5b6b82">留下可繼續改的專案（project）</text>
-<text x="260" y="182" text-anchor="middle" font-size="12" fill="#2d3142">不必先學會 After Effects（AE），也不必親手一行行寫動畫</text>
-<text x="260" y="204" text-anchor="middle" font-size="11" fill="#5b6b82">做完還能改文案、換品牌，甚至批次產生不同版本</text>
-<text x="260" y="224" text-anchor="middle" font-size="11" fill="#7a8ba3">寫實鏡頭可交給 Seedance、可靈（Kling）這類生成模型</text>
-</svg></div>
-<figcaption>先問自己要的是「編成片」還是「留下能改的動畫專案（<span class="nw">project</span>）」；本片走的是後者</figcaption></figure>
+<h2>這支影片在說什麼</h2>
+<p class="lead">講者子墨示範如何用 Claude Code 搭配 Opus 5.5 與開源框架 Remotion，免學 After Effects（AE）、免手寫動畫程式碼，就能做出三種商業級動態圖形設計（Motion Graphics）——動態文字、產品使用者介面（UI）展示與科技節點動畫，並整合成可持續修改的宣傳片專案（project）。影片後半段進一步拆解四種變現路徑、三個研究與獲客平台，以及為何多數炫技動效「有按讚沒訂單」的商業現實。</p>
 
-<h2>三種動效，組起來再檢查、再匯出</h2>
-<p>講者示範的流程是：用 Claude Code、<span class="nw">Node.js</span> 和 Remotion 搭好環境，安裝 Remotion 官方給 Claude Code 的外掛（<span class="nw">plugin</span>），輸入 <span class="nw">/model</span> 選 <span class="nw">Opus 5.5</span>，先初始化專案、打開預覽，確認能跑再繼續。不習慣終端機時，也可以在Claude 桌面版（<span class="nw">Claude Desktop</span>）的外掛（<span class="nw">plugin</span>）目錄搜 Remotion。本片沒有逐步拆解「第一種」動態文字片頭的製作過程，進入實作時是從第二類使用者介面動畫（<span class="nw">UI animation</span>）接上剛才的片頭：任務卡片變成工作流程（<span class="nw">workflow</span>），再變成資料圖表，再做科技概念動畫，最後把三段接成一條宣傳片。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三種動效組裝後檢查並匯出">
-<rect width="520" height="268" fill="#fafafa" rx="8"/>
-<rect x="16" y="16" width="156" height="78" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="94" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">動態文字</text>
-<text x="94" y="64" text-anchor="middle" font-size="11" fill="#5b6b82">片頭節奏與穿越轉場</text>
-<rect x="182" y="16" width="156" height="78" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="260" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">產品介面</text>
-<text x="260" y="64" text-anchor="middle" font-size="11" fill="#5b6b82">使用者介面（UI）動畫</text>
-<rect x="348" y="16" width="156" height="78" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="426" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">科技概念</text>
-<text x="426" y="64" text-anchor="middle" font-size="11" fill="#5b6b82">節點網路（node network）</text>
-<rect x="16" y="110" width="488" height="70" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="260" y="134" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">接成三段式宣傳片之後，先檢查再匯出</text>
-<text x="260" y="156" text-anchor="middle" font-size="11" fill="#5b6b82">黑屏閃爍、文字超出畫面、轉場突然斷掉；暫停到單幀才看得出的錯位</text>
-<rect x="16" y="196" width="488" height="56" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="260" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">在 Remotion Studio 點 Render，匯出 MP4</text>
-<text x="260" y="240" text-anchor="middle" font-size="11" fill="#5b6b82">影片檔可以播、可以傳，專案程式碼留下，以後還能改</text>
-</svg></div>
-<figcaption>第二段以虛構產品 <span class="nw">NOVA AI</span> 做 6 秒功能展示（任務管理、自動執行、結果分析），並讓鏡頭從字母 O 穿進工作臺。改一張卡片文案，是在測以後能不能換賣點、換語言，而不必重做整段動畫</figcaption></figure>
+<h2>為什麼值得學</h2>
+<p>多數人把 AI 做影片等同於「輸入提示詞吐出一段固定 MP4」，一旦客戶想改一句文案、換一個品牌色或出多語系版本，就只能整段重抽 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=79">01:19</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=297">04:57</a>。這支影片把焦點拉回真正能接商業訂單的「程式碼驅動動畫」：交付的不只是成片檔，而是一套可參數化複用的動畫專案（project），同時點破低門檻製作不等於低門檻賺錢，幫新手避開「生成十分鐘、返工兩天」的接案陷阱 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=652">10:52</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=686">11:26</a>。</p>
+
+<h2>核心洞見</h2>
+
 <div class="pt">
-<h3>實作時記得先記成本，也別替產品發明功能</h3>
-<p>使用 <span class="nw">Opus 5.5</span> 需要帳號或應用程式介面（<span class="nw">API</span>）對該模型的存取權限。費用會隨影片時長、動畫複雜度和返工次數而變；每次重開專案跟人工智慧（AI）從頭溝通，和複用已固定的流程，消耗也不一樣。講者建議把每一次真實製作成本記下來，再判斷適合哪種套餐。若要做真實產品宣傳，必須用客戶提供的真實產品資訊，不要為了畫面好看，讓模型幫軟體「生成」它沒有的功能。科技概念動畫也建議先把節點關係做清楚，再用圓形、線條、文字和簡單光效堆細節，不要一上來就上複雜的 3D、粒子和光照，以免渲染（<span class="nw">render</span>）與除錯把出片時間拉得很長。</p>
+<h3>1. 留住「可改的動畫專案」而非單次影片檔，才是商業複用的分水嶺</h3>
+<p>用 Opus 5.5 呼叫 Remotion，本質是讓模型編寫程式來控制文字、卡片、圖表的座標與時間軸，再由 Remotion 渲染（render）成影片 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=58">00:58</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=281">04:41</a>。這讓同一套視覺結構可以不改動畫架構，只抽換單張卡片文案、價格或語系就批次產出多版本 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=19">00:19</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=297">04:57</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>傳統做法是手學 After Effects（AE）逐幀調關鍵影格，或用一般 AI 剪輯工具仰賴既有實拍與口播素材、出片後難以結構化微調 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=11">00:11</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=39">00:39</a>；講者做法是用 Claude Code + Remotion 保留程式碼專案（project），前期需投資時間搭環境、把程式碼寫規範以免長短文案撐壞版面 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=297">04:57</a>，但換來品牌替換與多語系批次出片的長期複用紅利。</p>
 </div>
 
-<h2>四條變現路，三個平台各看一件事</h2>
-<p>學會動效之後，講者把變現拆成四條：幫應用程式（<span class="nw">App</span>）開發者和人工智慧（AI）產品團隊做功能介紹影片；把資料增長、關鍵詞強調、流程解釋做成可套用模板，提供給科技、財經、商業創作者；用同一套動畫替換賣點、價格和語言，產出電商廣告測試素材；以及把文字動畫、使用者介面（<span class="nw">UI</span>）展示和科技效果整理成可出售的模板。對應的觀察方式是：用 <span class="nw">Upwork</span> 看人工智慧（AI）影片動效服務怎麼賣，用 <span class="nw">VideoHive</span> 看模板怎麼賣，用 <span class="nw">Product Hunt</span> 找可能需要宣傳片的新產品和團隊。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四條變現路徑與三個平台">
-<rect width="520" height="268" fill="#fafafa" rx="8"/>
-<rect x="16" y="16" width="236" height="70" rx="8" fill="#e8f2fa" stroke="#c5d0dc"/>
-<text x="134" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">功能介紹影片</text>
-<text x="134" y="62" text-anchor="middle" font-size="11" fill="#5b6b82">給 App 與 AI 產品團隊</text>
-<rect x="268" y="16" width="236" height="70" rx="8" fill="#e8f2fa" stroke="#c5d0dc"/>
-<text x="386" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">創作者模板</text>
-<text x="386" y="62" text-anchor="middle" font-size="11" fill="#5b6b82">科技、財經、商業頻道</text>
-<rect x="16" y="98" width="236" height="70" rx="8" fill="#e8f2fa" stroke="#c5d0dc"/>
-<text x="134" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">電商廣告變體</text>
-<text x="134" y="144" text-anchor="middle" font-size="11" fill="#5b6b82">換賣點、價格、語言</text>
-<rect x="268" y="98" width="236" height="70" rx="8" fill="#e8f2fa" stroke="#c5d0dc"/>
-<text x="386" y="124" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">出售模板</text>
-<text x="386" y="144" text-anchor="middle" font-size="11" fill="#5b6b82">可反覆使用的動效素材</text>
-<rect x="16" y="182" width="156" height="68" rx="8" fill="#fff" stroke="#1d6fb8"/>
-<text x="94" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">Upwork</text>
-<text x="94" y="228" text-anchor="middle" font-size="10" fill="#5b6b82">研究服務怎麼賣</text>
-<rect x="182" y="182" width="156" height="68" rx="8" fill="#fff" stroke="#1d6fb8"/>
-<text x="260" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">VideoHive</text>
-<text x="260" y="228" text-anchor="middle" font-size="10" fill="#5b6b82">研究模板怎麼賣</text>
-<rect x="348" y="182" width="156" height="68" rx="8" fill="#fff" stroke="#1d6fb8"/>
-<text x="426" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">Product Hunt</text>
-<text x="426" y="228" text-anchor="middle" font-size="10" fill="#5b6b82">尋找需要宣傳片的團隊</text>
-</svg></div>
-<figcaption><span class="nw">Upwork</span> 上軟體即服務（<span class="nw">SaaS</span>）與應用程式（<span class="nw">App</span>）產品演示的標價多是幾十到幾百美元，那是公開的掛牌價格（<span class="nw">list price</span>），不是賣家實際收入。<span class="nw">VideoHive</span> 上的 <span class="nw">Videolancer's Transitions</span> 公開售價 59 美元、累計銷量（<span class="nw">cumulative sales</span>）超過 4.1 萬次（畫面為 41,551 次），但那是傳統 After Effects（<span class="nw">AE</span>） 模板、長期累積的銷量，同樣不能直接當成作者收入</figcaption></figure>
+<div class="pt">
+<h3>2. 選對戰場：MG 動畫交給程式碼，寫實電影鏡頭交給生成模型</h3>
+<p>Opus + Remotion 對應的是動態圖形設計（Motion Graphics，簡稱 MG 動畫），強項在動態文字、軟體介面演示、資訊圖表與抽象科技視覺 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=86">01:26</a>；若需求是真人電影鏡頭或複雜寫實場景，仍應交給 Seedance、可靈（Kling）等專門的影片生成模型（video generation model） <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=99">01:39</a>。分清工具邊界，才不會拿錯錘子硬敲。</p>
+</div>
 
-<h2>客戶買單的是功能被看懂，不是粒子很華麗</h2>
-<p>很多人工智慧（AI）動效在社交平台上很能得到互動和按讚，卻沒有客戶願意付錢。講者舉記帳軟體為例：漫天飛舞的粒子片頭可能很好看，使用者看完還是不知道軟體能解決什麼問題；一段 15 秒讓人看見帳單被自動整理好的影片，才開始具有明確的商業價值。客戶真正關心的是：畫面能不能準確展示產品、品牌是否一致、修改是否方便、能不能按時交付。人工智慧（AI）可以加快製作，這些交付問題卻不會自動消失；若產生只要十幾分鐘、返工卻要兩天，「低成本」就不成立了。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 268" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="華麗片頭對上十五秒功能展示，以及客戶最關心的四件事">
-<rect width="520" height="268" fill="#fafafa" rx="8"/>
-<rect x="16" y="16" width="236" height="86" rx="8" fill="#fdecea" stroke="#c0392b"/>
-<text x="134" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#c0392b">華麗但不賣帳</text>
-<text x="134" y="64" text-anchor="middle" font-size="11" fill="#2d3142">漫天粒子片頭很好看</text>
-<text x="134" y="82" text-anchor="middle" font-size="11" fill="#5b6b82">使用者仍不知道能解決什麼</text>
-<rect x="268" y="16" width="236" height="86" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="386" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">15 秒功能展示</text>
-<text x="386" y="64" text-anchor="middle" font-size="11" fill="#2d3142">看見帳單自動整理完成</text>
-<text x="386" y="82" text-anchor="middle" font-size="11" fill="#5b6b82">這才開始有明確商業價值</text>
-<rect x="16" y="116" width="117" height="70" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="74" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">準確展示</text>
-<text x="74" y="166" text-anchor="middle" font-size="10" fill="#5b6b82">產品功能</text>
-<rect x="140" y="116" width="117" height="70" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="198" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">品牌一致</text>
-<text x="198" y="166" text-anchor="middle" font-size="10" fill="#5b6b82">視覺不走樣</text>
-<rect x="264" y="116" width="117" height="70" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="322" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">修改方便</text>
-<text x="322" y="166" text-anchor="middle" font-size="10" fill="#5b6b82">能改、能換語言</text>
-<rect x="388" y="116" width="116" height="70" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="446" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">按時交付</text>
-<text x="446" y="166" text-anchor="middle" font-size="10" fill="#5b6b82">交期守得住</text>
-<rect x="16" y="200" width="488" height="52" rx="8" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="260" y="222" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">先做一條 15 秒功能展示，記下時間、模型費用、修改次數</text>
-<text x="260" y="240" text-anchor="middle" font-size="11" fill="#5b6b82">拿去給真正可能購買的人，而不是一上來就做影片產生平台</text>
-</svg></div>
-<figcaption>官方字幕在「才開始具有明確的商業價值」之後漏接了一句，本圖四件事依畫面標題與平台 AI 字幕補齊</figcaption></figure>
+<div class="pt">
+<h3>3. 客戶買單的不是炫技特效，而是「省去返工、準確說清產品」的交付能力</h3>
+<p>漫天飛舞的粒子片頭在社群能拿按讚，但若客戶是記帳軟體想宣傳自動分類功能，觀眾看完仍不知道產品能解決什麼問題，就不會有商業價值 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=612">10:12</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=623">10:23</a>。客戶真正付錢買的是四件事：準確展示產品、品牌一致、修改方便、按時交付 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=644">10:44</a>。</p>
+</div>
 
-<h2>可以帶走的做法</h2>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>AI 影片工具路線四象限定位圖</title>
+  <desc>以「專案可改性（低到高）」為橫軸、「畫面類型（寫實鏡頭到圖文介面）」為縱軸的四象限圖，比較影片生成模型、AI 剪輯工具、傳統 AE 手做與 Opus 加 Remotion 的定位。</desc>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">影片工具定位：寫實度 × 專案可改性</text>
+
+  <!-- Quadrant background highlight (top-right) -->
+  <rect x="170" y="44" width="150" height="104" rx="6" fill="#e8f2fa" opacity="0.75"/>
+  <rect x="20" y="44" width="150" height="104" rx="6" fill="#f7fafc"/>
+  <rect x="20" y="148" width="150" height="104" rx="6" fill="#f7fafc"/>
+  <rect x="170" y="148" width="150" height="104" rx="6" fill="#f7fafc"/>
+
+  <!-- Cross axes -->
+  <line x1="20" y1="148" x2="320" y2="148" stroke="#c5d0dc" stroke-width="1.2"/>
+  <line x1="170" y1="44" x2="170" y2="252" stroke="#c5d0dc" stroke-width="1.2"/>
+
+  <!-- Axis minimal labels -->
+  <text x="170" y="37" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b6b82">圖文介面／MG 動畫</text>
+  <text x="170" y="268" text-anchor="middle" font-size="10.5" font-weight="700" fill="#5b6b82">寫實實拍／電影鏡頭</text>
+  <text x="26" y="142" text-anchor="start" font-size="10" fill="#7a8ba3">單次成片</text>
+  <text x="314" y="142" text-anchor="end" font-size="10" font-weight="700" fill="#1d6fb8">程式可批次改</text>
+
+  <!-- Top-left: AI Editing -->
+  <rect x="30" y="58" width="128" height="58" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="94" y="81" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">一般 AI 剪輯工具</text>
+  <text x="94" y="100" text-anchor="middle" font-size="10.5" fill="#5b6b82">仰賴口播與錄影素材</text>
+
+  <!-- Top-right: Opus + Remotion -->
+  <rect x="182" y="54" width="128" height="68" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="246" y="75" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">Opus + Remotion</text>
+  <text x="246" y="93" text-anchor="middle" font-size="10.5" fill="#2d3142">零實拍、留專案碼</text>
+  <text x="246" y="109" text-anchor="middle" font-size="10.5" fill="#1d6fb8">可換品牌批次出片</text>
+
+  <!-- Bottom-left: Video Gen Models -->
+  <rect x="30" y="172" width="128" height="58" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="94" y="195" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">Seedance／可靈</text>
+  <text x="94" y="214" text-anchor="middle" font-size="10.5" fill="#5b6b82">強於真人與寫實鏡頭</text>
+
+  <!-- Bottom-right: Traditional AE / Post -->
+  <rect x="182" y="172" width="128" height="58" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="246" y="195" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">傳統 AE 模板手做</text>
+  <text x="246" y="214" text-anchor="middle" font-size="10.5" fill="#5b6b82">可控但學習門檻高</text>
+</svg>
+</div>
+<figcaption>先用畫面類型與專案可改性定位工具，再決定是否投入 Remotion 路線。</figcaption>
+</figure>
+
+<h2>可套用的方法論／框架</h2>
+<p>講者以虛構產品 NOVA AI 為例，走完一套「環境建置 → 三段式動效組裝 → 複用測試 → 逐幀品管」的標準作業流程：</p>
 <ol>
-<li>先分清自己要的是人工智慧（AI）剪輯（需要素材、編成片），還是 <span class="nw">Opus 5.5</span> 加 Remotion 這條動態圖形設計（<span class="nw">Motion Graphics</span>）路線（留下可改的動畫專案（<span class="nw">project</span>））。寫實鏡頭可交給 <span class="nw">Seedance</span>、可靈（<span class="nw">Kling</span>） 這類影片生成模型（<span class="nw">video generation model</span>）。</li>
-<li>環境上先裝 <span class="nw">Node.js</span> 的長期支援（<span class="nw">LTS</span>）版本（用 <span class="nw">node -v</span> 確認），再裝 Claude Code，並確保帳號或應用程式介面（<span class="nw">API</span>）能使用 <span class="nw">Opus 5.5</span>。接著安裝 Remotion 官方外掛（<span class="nw">plugin</span>），用 <span class="nw">/model</span> 選好模型，先初始化、先預覽，確認能跑再繼續。</li>
-<li>三種動效可以組成分段宣傳片：動態文字片頭、使用者介面動畫（<span class="nw">UI animation</span>）、科技概念動畫。組裝後先查黑屏、文字超出、轉場斷掉和單幀錯位，再在 <span class="nw">Remotion Studio</span> 匯出 <span class="nw">MP4</span>，把專案程式碼一併留下來。</li>
-<li>做真實宣傳時只用客戶的真實產品資訊；改一張卡片文案，是在測試以後能不能換賣點、換語言。科技概念動畫先把關係做清楚，避免一上來就上重 3D 與複雜粒子。</li>
-<li>變現可從功能介紹、創作者模板、電商廣告變體和出售模板四條路看起，並分別用 <span class="nw">Upwork</span>、<span class="nw">VideoHive</span>、<span class="nw">Product Hunt</span> 做功課。公開的掛牌價格（<span class="nw">list price</span>）和累計銷量（<span class="nw">cumulative sales</span>）都不等於實際收入。</li>
-<li>先做一條 15 秒、能讓人看懂功能的展示，記錄時間、模型費用和修改次數，拿去問真正可能購買的人；不要把「產生很快」當成「交付成本很低」，也不要一上來就做影片產生平台。</li>
+  <li><strong>安裝三件套並初始化預覽</strong>：安裝 Node.js 長期支援（LTS）版（終端機以 <code>node -v</code> 驗證）與 Claude Code，安裝 Remotion 官方外掛（plugin）取得技能規則（skills），切至 Opus 5.5 後先初始化空白專案並開通預覽，遇到報錯直接把完整錯誤訊息貼給 Claude 排解 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=113">01:53</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=172">02:52</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=211">03:31</a>。</li>
+  <li><strong>第一、二段：動態文字銜接產品 UI 動畫</strong>：設計片頭與 6 秒功能展示（如鏡頭穿過字母 O 進入產品工作台，卡片依序轉成工作流程與資料圖表）。生成後必查三項：卡片有無遮擋、數字與文案是否清晰、鏡頭速度會不會過快 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=237">03:57</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=281">04:41</a>。</li>
+  <li><strong>做一次「不改結構、只換文案」的複用壓力測試</strong>：動手替換其中一張卡片內容，確認版面不會被不同長度的文字撐壞；正式商案務必使用客戶真實產品資訊，禁止讓 AI 虛構不存在的功能 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=297">04:57</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=321">05:21</a>。</li>
+  <li><strong>第三段：科技概念動畫採「先核心動作、後光效」</strong>：用圓形、線條、文字與簡單光效表達 AI 節點調度，最後拉遠收攏成品牌標誌。新手切忌一上來就做複雜 3D 粒子與光照，避免除錯與渲染（render）時間暴增、磨光耐心 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=332">05:32</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=374">06:14</a>。</li>
+  <li><strong>組裝、逐幀檢查再匯出 MP4</strong>：把三段接成完整宣傳片後，不能只看流暢預覽，須<strong>暫停抽查單幀</strong>確認無黑屏閃爍、無文字超框、轉場未斷裂，必要時補上音樂與音效，最後在 Remotion Studio 執行 Render 輸出 MP4 並完整保留專案程式碼 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=399">06:39</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=426">07:06</a>。</li>
 </ol>
-<p class="note">講者提到，本片出現的完整指令會放在影片下方連結，供直接複製。示範產品 <span class="nw">NOVA AI</span> 為虛構案例。本頁只翻譯影片內容，不轉載那些指令全文。</p>
+<p class="note"><strong>〔譯者補充〕版本說明：</strong>Remotion 是以 React 撰寫影片的開源框架，官方外掛提供 AI 代理技能（Agent Skills）讓模型遵守正確的元件與時間軸寫法；此外片中畫面與口白稱模型為 Opus 5.5，實務上請直接選用當下 Claude Code 支援的最新高階推理模型即可。</p>
+<p class="eg"><strong>適用邊界／反例：</strong>這套框架成立的前提是「畫面能拆成文字、卡片、圖表、幾何線條等結構化元素」，且案子需要後續改文案或出多版本。若客戶要的是真人出鏡口播、實景商品拍攝或電影級光影特效，切勿硬套 Remotion，應改用實拍剪輯或影片生成模型；同時若每次接案都從零開新專案而不複用既有模板，Token 訂閱額度與溝通成本會迅速失控 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=155">02:35</a>。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 288" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Opus 加 Remotion 三段式商業宣傳片五步驟圖</title>
+  <desc>由上而下呈現編號 1 至 5 的步驟：環境與外掛初始化、產品 UI 動效與單卡複用測試、科技節點動畫先動作後光效、逐幀檢查排錯、Render 匯出 MP4 並保留可改專案。</desc>
+  <rect x="0" y="0" width="340" height="288" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">五步做出可複用的商業宣傳片</text>
+
+  <!-- Vertical connector spine -->
+  <line x1="34" y1="54" x2="34" y2="256" stroke="#c5d0dc" stroke-width="1.5"/>
+
+  <!-- Step 1 -->
+  <circle cx="34" cy="54" r="13" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="34" y="58" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">1</text>
+  <rect x="58" y="34" width="268" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="72" y="51" font-size="11.5" font-weight="700" fill="#2d3142">裝三工具並開通預覽</text>
+  <text x="72" y="66" font-size="10.5" fill="#5b6b82">Node.js＋Claude Code＋Remotion 外掛</text>
+
+  <!-- Step 2 -->
+  <circle cx="34" cy="104" r="13" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="34" y="108" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">2</text>
+  <rect x="58" y="84" width="268" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="72" y="101" font-size="11.5" font-weight="700" fill="#2d3142">動態文字＋UI 展示＋單卡複用測試</text>
+  <text x="72" y="116" font-size="10.5" fill="#5b6b82">查遮擋／清晰度，換文案驗證不撐壞版面</text>
+
+  <!-- Step 3 -->
+  <circle cx="34" cy="154" r="13" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="34" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">3</text>
+  <rect x="58" y="134" width="268" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="72" y="151" font-size="11.5" font-weight="700" fill="#2d3142">科技節點動畫（先核心動作後光效）</text>
+  <text x="72" y="166" font-size="10.5" fill="#5b6b82">避開複雜 3D 粒子，免除錯成本暴增</text>
+
+  <!-- Step 4 -->
+  <circle cx="34" cy="204" r="13" fill="#1d6fb8"/>
+  <text x="34" y="208" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">4</text>
+  <rect x="58" y="184" width="268" height="40" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="72" y="201" font-size="11.5" font-weight="700" fill="#1d6fb8">組裝後暫停抽查單幀</text>
+  <text x="72" y="216" font-size="10.5" fill="#2d3142">排查黑屏閃爍、文字超框、轉場斷裂</text>
+
+  <!-- Step 5 -->
+  <circle cx="34" cy="254" r="13" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+  <text x="34" y="258" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2e7d32">5</text>
+  <rect x="58" y="234" width="268" height="40" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="72" y="251" font-size="11.5" font-weight="700" fill="#2e7d32">Render MP4 並保留專案程式碼</text>
+  <text x="72" y="266" font-size="10.5" fill="#2d3142">未來換品牌、多語系版本直接複用</text>
+</svg>
+</div>
+<figcaption>步驟 4 的單幀檢查與步驟 5 保留專案碼，是從玩具走向商案的關鍵。</figcaption>
+</figure>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>講者對「這項技能能否真的賺錢」提出一條冷靜的商業驗證鏈：</p>
+<ul>
+  <li><strong>前提（供給門檻下降）</strong>：Opus + Remotion 讓不會 AE 的人也能在十幾分鐘內產出高質感 MG 動畫，對應四條變現路徑——SaaS／App 產品功能宣傳片、科技財經創作者動效模板、電商多賣點多語系廣告素材、出售可複用動效模板 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=451">07:31</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=507">08:27</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=524">08:44</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=545">09:05</a>。</li>
+  <li><strong>外部市場證據（非收入保證）</strong>：講者列出三個公開市場訊號（外部平台觀察）——Upwork 上 SaaS／App 產品演示影片掛牌價落在數十至數百美元，可用來研究需求與報價結構 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=474">07:54</a>；VideoHive 上傳統 AE 轉場模板 <em>Videolancer's Transitions</em> 定價 59 美元、累計銷量逾 4.1 萬次（畫面為 41,551 筆），證明市場願意為可複用動效付費，但屬長期累積銷量、不等於作者淨收入 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=545">09:05</a>；Product Hunt 上大量新發布軟體官網只有靜態截圖、缺宣傳片，是現成的潛在客戶名單 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=576">09:36</a>。</li>
+  <li><strong>推論與瓶頸（親身實務提醒）</strong>：多數創作者之所以「社群按讚高、客戶不買單」，根源在於把炫技當賣點、忽略商業交付四要件，或因前期沒控管架構與 3D 複雜度，導致「生成十幾分鐘、返工兩天」，低成本優勢徹底瓦解 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=612">10:12</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=652">10:52</a>。</li>
+  <li><strong>結論</strong>：別一上來就開發「影片生成平台」，而是先替真實產品做一條 15 秒功能展示、精算時間與模型費，直接拿給潛在買家用真實訂單驗證 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=665">11:05</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=686">11:26</a>。</li>
+</ul>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 246" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>AI 動效高互動卻無訂單的魚骨根因圖</title>
+  <desc>水平主骨向右指向「高按讚、零訂單」，上下四條支骨分別列出四大商業根因：炫技偏離產品問題、虛構功能或品牌失真、返工兩天吃掉低成本、未驗付費就先建平台。</desc>
+  <defs>
+    <marker id="arr-fb1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#c0392b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="246" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">根因拆解：為何高按讚卻沒訂單？</text>
+
+  <!-- Main spine -->
+  <line x1="18" y1="126" x2="238" y2="126" stroke="#c0392b" stroke-width="1.8" marker-end="url(#arr-fb1)"/>
+
+  <!-- Head box (Effect) -->
+  <rect x="242" y="96" width="86" height="60" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="285" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">高互動</text>
+  <text x="285" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">零訂單</text>
+
+  <!-- Top-left bone -->
+  <line x1="72" y1="88" x2="100" y2="126" stroke="#c5d0dc" stroke-width="1.3"/>
+  <rect x="14" y="38" width="106" height="50" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="67" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">炫技偏離賣點</text>
+  <text x="67" y="75" text-anchor="middle" font-size="10" fill="#5b6b82">粒子炫但沒講功能</text>
+
+  <!-- Top-right bone -->
+  <line x1="178" y1="88" x2="206" y2="126" stroke="#c5d0dc" stroke-width="1.3"/>
+  <rect x="128" y="38" width="108" height="50" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="182" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">資訊與品牌失真</text>
+  <text x="182" y="75" text-anchor="middle" font-size="10" fill="#5b6b82">AI 亂造不存在功能</text>
+
+  <!-- Bottom-left bone -->
+  <line x1="72" y1="164" x2="100" y2="126" stroke="#c5d0dc" stroke-width="1.3"/>
+  <rect x="14" y="164" width="106" height="50" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="67" y="183" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">返工吃掉低成本</text>
+  <text x="67" y="201" text-anchor="middle" font-size="10" fill="#5b6b82">生成10分、返工兩天</text>
+
+  <!-- Bottom-right bone -->
+  <line x1="178" y1="164" x2="206" y2="126" stroke="#c5d0dc" stroke-width="1.3"/>
+  <rect x="128" y="164" width="108" height="50" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="182" y="183" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">未驗證先建平台</text>
+  <text x="182" y="201" text-anchor="middle" font-size="10" fill="#5b6b82">未接觸買家測付費</text>
+
+  <!-- Bottom anchor note -->
+  <text x="170" y="234" text-anchor="middle" font-size="10" fill="#1d6fb8">對策：先用 15 秒真實產品樣片＋四項交付標準拿訂單</text>
+</svg>
+</div>
+<figcaption>把四條根因反過來，就是客戶真正肯付費的四項底線：準確展示、品牌一致、好修改、準時交付。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>「這意味著你得到的不只是一段固定的影片檔，還可以保留一套能夠繼續修改的動畫專案。」<a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=79">01:19</a></p>
+</blockquote>
+<p class="note">適合引用：向團隊或客戶解釋「程式碼驅動動畫」與一般 AI 影片工具的結構性差異。</p>
+
+<blockquote>
+<p>「如果做一條影片，產生只花了十幾分鐘，返工卻花了兩天時間，那所謂的低成本就不再成立了。」<a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=652">10:52</a></p>
+</blockquote>
+<p class="note">適合引用：評估 AI 接案報價與交付利潤時，提醒團隊別只算生成時間而漏算修改成本。</p>
+
+<blockquote>
+<p>「人工智慧（AI）已經開始降低動態影片的製作門檻，但它能不能降低普通人賺錢的門檻呢？還得靠一筆一筆的真實訂單來證明。」<a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=686">11:26</a></p>
+</blockquote>
+<p class="note">適合引用：在 AI 工具熱潮中潑冷水、把討論拉回商業驗證與付費意願時使用。</p>
+
+<h2>怎麼開始</h2>
+<ol>
+  <li><strong>今天 10 分鐘（跑通最小環境）</strong>：在終端機跑 <code>node -v</code> 確認 Node.js LTS 已就位，啟動 Claude Code 安裝 Remotion 官方外掛（plugin），輸入下方起步指令建立空白專案並打開預覽畫面。
+    <p class="eg"><strong>起步提示詞（可複製）：</strong><code>請幫我初始化一個最小可執行的 Remotion 專案，只需做 3 秒深色背景與一行置中標題動畫，確認本機預覽能正常開啟即可，先不要加複雜 3D 或粒子效果。</code><br><strong>驗收標準：</strong>瀏覽器成功顯示 Remotion Studio 預覽且無紅字報錯。</p>
+  </li>
+  <li><strong>第 1 天（做一支 15 秒真實產品樣片＋記成本帳）</strong>：到 Product Hunt 挑一款官網只有靜態截圖的新軟體，照其真實頁面做一條 15 秒功能演示動畫，完成後刻意替換一張功能卡片的文案測試版面彈性，並用下表做交付前二元檢查：
+    <ul>
+      <li>[ ] 暫停抽查至少 5 個時間幀，無黑屏閃爍、無文字超框、無元件遮擋</li>
+      <li>[ ] 畫面呈現的功能 100% 來自產品官網真實資訊，無 AI 虛構功能</li>
+      <li>[ ] 已記錄本支樣片的總耗時、模型費用／額度消耗與修改輪數</li>
+    </ul>
+    <p class="eg"><strong>驗收標準：</strong>匯出可播放的 15 秒 MP4，且保留專案資料夾與一份真實成本紀錄。</p>
+  </li>
+  <li><strong>第 1 週（對照市場報價做第一輪付費驗證）</strong>：上 Upwork 查 3–5 個 SaaS／App 產品演示影片的掛牌價與交付項目，把你做好的 15 秒概念樣片透過對方官網公開商務信箱寄出，確認真實買家對品質與報價的回饋 <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=474">07:54</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=576">09:36</a> <a class="tc" href="https://www.bilibili.com/video/BV18ynm6gEDy?t=665">11:05</a>。
+    <p class="eg"><strong>驗收標準：</strong>至少寄出 3 封附 15 秒樣片的商務詢問信，拿到至少 1 份關於品質、報價或修改需求的具體回應。</p>
+  </li>
+</ol>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 198" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>從零到第一輪付費驗證的起步時間軸</title>
+  <desc>水平時間軸依序標示三個里程碑：今天 10 分鐘完成環境與預覽、第 1 天產出 15 秒真實產品樣片與成本紀錄、第 1 週對照 Upwork 報價寄出樣片驗證付費意願。</desc>
+  <rect x="0" y="0" width="340" height="198" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">起步節奏：從開通預覽到付費驗證</text>
+
+  <!-- Baseline -->
+  <line x1="28" y1="62" x2="312" y2="62" stroke="#c5d0dc" stroke-width="1.6"/>
+
+  <!-- Milestone 1 -->
+  <circle cx="62" cy="62" r="7" fill="#1d6fb8"/>
+  <text x="62" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">今天 10 分鐘</text>
+  <line x1="62" y1="69" x2="62" y2="86" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="14" y="86" width="96" height="96" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="62" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">跑通預覽</text>
+  <text x="62" y="126" text-anchor="middle" font-size="10" fill="#5b6b82">驗 node -v</text>
+  <text x="62" y="143" text-anchor="middle" font-size="10" fill="#5b6b82">裝 Remotion</text>
+  <text x="62" y="160" text-anchor="middle" font-size="10" fill="#5b6b82">開 3 秒空白片</text>
+
+  <!-- Milestone 2 -->
+  <circle cx="170" cy="62" r="7" fill="#1d6fb8"/>
+  <text x="170" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">第 1 天</text>
+  <line x1="170" y1="69" x2="170" y2="86" stroke="#1d6fb8" stroke-width="1.2"/>
+  <rect x="122" y="86" width="96" height="96" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">15 秒樣片</text>
+  <text x="170" y="126" text-anchor="middle" font-size="10" fill="#2d3142">挑缺片新產品</text>
+  <text x="170" y="143" text-anchor="middle" font-size="10" fill="#2d3142">測單卡替換</text>
+  <text x="170" y="160" text-anchor="middle" font-size="10" fill="#2d3142">記耗時與費用</text>
+
+  <!-- Milestone 3 -->
+  <circle cx="278" cy="62" r="7" fill="#2e7d32"/>
+  <text x="278" y="46" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">第 1 週</text>
+  <line x1="278" y1="69" x2="278" y2="86" stroke="#2e7d32" stroke-width="1.2"/>
+  <rect x="230" y="86" width="96" height="96" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="278" y="106" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">真實驗證</text>
+  <text x="278" y="126" text-anchor="middle" font-size="10" fill="#2d3142">查 Upwork 價</text>
+  <text x="278" y="143" text-anchor="middle" font-size="10" fill="#2d3142">寄 3 封樣片信</text>
+  <text x="278" y="160" text-anchor="middle" font-size="10" fill="#2d3142">收真實買家回饋</text>
+</svg>
+</div>
+<figcaption>先用 15 秒真實樣片跑通成本與需求驗證，再決定是否投入模板庫或系統化開發。</figcaption>
+</figure>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。</footer>
 </main></body></html>
