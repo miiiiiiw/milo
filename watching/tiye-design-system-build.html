@@ -214,79 +214,338 @@ figcaption{font-size:12px;line-height:18px}
 <p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=704">11:44</a>回到開頭的矩陣：五個環節，從人的規律，到原則，到可執行的規則，再到令牌（design token）和元件（component），現在已經全部填滿。這就是一套設計規範（design system）的骨架：每一條規則都知道自己從哪裡來。當規則知道自己從哪裡來，也就知道什麼時候可以被打破：平台約定可以換，經驗原則要看場景，而有實驗證據的人的規律，最好不要去對抗。謝謝收看。</p>
 </div>
 <div id="panel-takeaways" class="tk">
-<p class="lead">上集推出「人的規律」與設計原則，這集把它們落成可執行的規則、令牌（design token）和元件（component）。每條規則都指回依據：顏色看明暗知覺，排版看閱讀與分組，動效（motion）看運動知覺與注意力，裝飾看加工流暢性（processing fluency）。最後再用治理（governance）、無障礙（accessibility）與檢驗，讓規範能長期運作。</p>
+<p class="note">以下為譯者整理，非原片內容。</p>
 
-<h2>顏色：按明度建色階，頁面只寫角色</h2>
-<p>人對明暗的感受不是線性的，所以色階（tonal palette）要在感知均勻的色彩空間（perceptually uniform color space）裡按明度（lightness）等距分檔，讓不同色相（hue）的同一檔看起來一樣重。好處是對比度（contrast ratio）可以先估算：Material 的經驗是差 40 約 3:1、差 50 約 4.5:1，但邊界要實測（50 配 100 只有 4.48，不達標）。頁面只引用語義角色（semantic role），暗色模式（dark mode）就是換一組檔位（主色 40→80、表面 98→6），檔位差不變。不能只靠顏色傳達資訊：約 8% 北歐血統男性有紅綠色覺缺陷（color vision deficiency），錯誤要加圖示與文字。最後用對比度矩陣（contrast matrix）讓工具跑完所有組合。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="色階差估算對比度，邊界要實測">
-<rect width="520" height="230" fill="#fafafa" rx="8"/>
-<text x="260" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">用色階差估算對比度（contrast ratio）</text>
-<rect x="16" y="40" width="114" height="80" rx="8" fill="#e8f5e9" stroke="#2e7d32"/><text x="73" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">40 配 100</text><text x="73" y="94" text-anchor="middle" font-size="11" fill="#2d3142">差 60：6.46:1</text>
-<rect x="138" y="40" width="114" height="80" rx="8" fill="#e8f5e9" stroke="#2e7d32"/><text x="195" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">30 配 90</text><text x="195" y="94" text-anchor="middle" font-size="11" fill="#2d3142">差 60：7.24:1</text>
-<rect x="260" y="40" width="114" height="80" rx="8" fill="#fdecea" stroke="#c0392b"/><text x="317" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">50 配 100</text><text x="317" y="94" text-anchor="middle" font-size="11" fill="#2d3142">差 50：4.48:1</text>
-<rect x="382" y="40" width="122" height="80" rx="8" fill="#fdecea" stroke="#c0392b"/><text x="443" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">60 配 100</text><text x="443" y="94" text-anchor="middle" font-size="11" fill="#2d3142">差 40：3.17:1</text>
-<rect x="16" y="136" width="488" height="76" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="260" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">先按檔位差排除，卡在邊界的再實測</text>
-<text x="260" y="186" text-anchor="middle" font-size="11" fill="#5b6b82">經驗規則：差 40 約 3:1、差 50 約 4.5:1（Material 顏色工具）</text>
-<text x="260" y="204" text-anchor="middle" font-size="11" fill="#7a8ba3">正文要求 4.5:1；50 配 100 只差一點，仍不達標</text>
-</svg></div>
-<figcaption>口白與畫面數字一致。簡介特別說明「差 50 約 4.5:1」只是經驗規則，所以影片刻意展示卡在邊界的 4.48</figcaption></figure>
+<h2>這支影片在說什麼</h2>
+<p class="lead">作為設計規範（design system）系列下集，題葉以會議室預約產品「青松」貫穿全片，示範如何把上集的心理學與知覺規律，落成可執行的六大模組：顏色、排版與空間、動效（motion）、著色器（shader）裝飾、設計令牌（design token）與元件治理（governance），以及無障礙（accessibility）與度量檢驗。整集的核心精神是：每一條設計規則都必須指回背後的依據，才能知道何時必須死守、何時可以打破。</p>
 
-<h2>排版與空間：階梯、節奏，再做視覺對齊</h2>
-<p>字號用字號階梯（type scale）（例如每級 ×1.25，再手調常用級距）。行高（line height）和字號反著走：中文正文 1.5 到 1.8，大標題約 1.1，字距（letter spacing）也收一點；表格數字用等寬數字（tabular figures）。中文要處理中西文間距與標點擠壓，可參考 W3C 中文排版需求（clreq）（Requirements for Chinese Text Layout）。間距用 4 的倍數做成令牌（design token），配合柵格（grid）；斷點（breakpoint）看內容何時變彆扭，而不是看某款手機寬度。同一套間距可派生不同密度（density），字號可用流式字號（fluid typography），元件（component）用容器查詢（container query）依所在容器調整。最後做光學修正（optical adjustment）：同心圓角、播放鍵按重心置中、圓形圖示略放大。</p>
+<h2>為什麼值得學</h2>
+<p>許多團隊做設計規範最後變成一本沒人翻的靜態色票文件，或在 AI 幾分鐘就能生成頁面與著色器（shader）背景的時代，產品越做越像拼湊品 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=382">06:22</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=587">09:47</a>。這支影片把「知覺科學 → 語義令牌 → 元件狀態矩陣 → 機器可讀規格」串成一條完整工程鏈，不只讓設計評審不再陷入「比誰更喜歡」的主觀口水戰 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=661">11:01</a>，也給出在 AI 生成介面時代管住一致性與無障礙底線的具體抓手。</p>
 
-<h2>動效與裝飾：先問為什麼動，再寫成令牌</h2>
-<p>動效（motion）只在有狀態變化時加，目的為回饋、說明關係、引導注意，偶爾表達品牌。時長、緩動（easing）、彈簧（spring）都要令牌（design token）化；示例自訂為 100／200／300／450 ms。動效（motion）要可打斷（interruptible）、要有編排（choreography），並守效能預算（performance budget）：60 Hz 每幀約 16.7 ms，只動能交給合成器（compositor）的位移、縮放、透明度。系統開啟減少動態（reduced motion）時，改成淡入淡出或直接跳到結果。AI 讓著色器（shader）背景變得便宜，規範要管的是它出現在哪、占多少。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="著色器裝飾的六條邊界">
-<rect width="520" height="250" fill="#fafafa" rx="8"/>
-<text x="260" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">著色器（shader）裝飾的六條邊界</text>
-<rect x="16" y="40" width="156" height="80" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/><text x="94" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">一・位置</text><text x="94" y="88" text-anchor="middle" font-size="11" fill="#2d3142">只放背景層</text><text x="94" y="106" text-anchor="middle" font-size="10" fill="#5b6b82">不放密集文字後</text>
-<rect x="182" y="40" width="156" height="80" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/><text x="260" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">二・參數</text><text x="260" y="88" text-anchor="middle" font-size="11" fill="#2d3142">配色速度取自令牌（token）</text><text x="260" y="106" text-anchor="middle" font-size="10" fill="#5b6b82">強度設上限</text>
-<rect x="348" y="40" width="156" height="80" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/><text x="426" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">三・可讀</text><text x="426" y="88" text-anchor="middle" font-size="11" fill="#2d3142">文字下加漸層遮罩</text><text x="426" y="106" text-anchor="middle" font-size="10" fill="#5b6b82">正文仍 4.5:1</text>
-<rect x="16" y="130" width="156" height="80" rx="8" fill="#fff" stroke="#c5d0dc"/><text x="94" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">四・漸層品質</text><text x="94" y="178" text-anchor="middle" font-size="11" fill="#2d3142">感知均勻空間插值</text><text x="94" y="196" text-anchor="middle" font-size="10" fill="#5b6b82">加抖動（dithering）消色帶</text>
-<rect x="182" y="130" width="156" height="80" rx="8" fill="#fff" stroke="#c5d0dc"/><text x="260" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">五・預算</text><text x="260" y="178" text-anchor="middle" font-size="11" fill="#2d3142">幀率上限、離開就停</text><text x="260" y="196" text-anchor="middle" font-size="10" fill="#5b6b82">低階裝置用靜態圖</text>
-<rect x="348" y="130" width="156" height="80" rx="8" fill="#e8f5e9" stroke="#2e7d32"/><text x="426" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">六・克制</text><text x="426" y="178" text-anchor="middle" font-size="11" fill="#2d3142">減少動態（reduced motion）時靜止</text><text x="426" y="196" text-anchor="middle" font-size="10" fill="#5b6b82">每秒閃光 ≤ 3 次</text>
-<text x="260" y="236" text-anchor="middle" font-size="11" fill="#7a8ba3">從「誰都能隨手加」變成有邊界、有參數、有降級方案的元件（component）</text>
-</svg></div>
-<figcaption>依據是上集兩條原理：運動搶注意力、裝飾不能損害加工流暢性（processing fluency）。畫面例：環境動效（motion）速度 0.04、強度 ≤ 0.6、30 幀／秒</figcaption></figure>
+<h2>核心洞見</h2>
 
-<h2>元件與治理：三層令牌、狀態矩陣、版本與 AI</h2>
-<p>令牌（design token）分三層：原始令牌（primitive token）回答有哪些值，語義令牌（semantic token）回答用在什麼意圖，元件令牌（component token）給個別元件。頁面和元件（component）只引用語義層，所以換品牌色或暗色模式（dark mode）只改原始值。每個元件（component）是一張狀態矩陣（state matrix）：橫軸是狀態（含鍵盤焦點（keyboard focus）、載入），縱軸是變體（variant）；評審先找空格，再用極端內容壓測。屬性只開放設計決定（變體（variant）、尺寸、語義色），不開放任意顏色與圓角。元件（component）文件寫解剖圖（anatomy）、何時用與不用、無障礙（accessibility）說明。治理（governance）可採集中式或聯邦式（federated model），配版本號、廢棄過渡期、自動標出令牌（design token）外取值與截圖對比（visual regression testing）。把規範寫成機器可讀的形式交給 AI，生成的介面才會落在同一套約定裡；設計令牌格式（Design Tokens Format）在 2025 年出了第一個穩定版。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三層令牌：原始、語義、元件">
-<rect width="520" height="220" fill="#fafafa" rx="8"/>
-<rect x="16" y="20" width="150" height="100" rx="8" fill="#fff" stroke="#c5d0dc"/><text x="91" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">原始令牌</text><text x="91" y="66" text-anchor="middle" font-size="10" fill="#5b6b82">（primitive token）</text><text x="91" y="90" text-anchor="middle" font-size="11" fill="#2d3142">blue.600、space.4</text><text x="91" y="108" text-anchor="middle" font-size="10" fill="#7a8ba3">有哪些值</text>
-<rect x="185" y="20" width="150" height="100" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/><text x="260" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">語義令牌</text><text x="260" y="66" text-anchor="middle" font-size="10" fill="#5b6b82">（semantic token）</text><text x="260" y="90" text-anchor="middle" font-size="11" fill="#2d3142">action.primary</text><text x="260" y="108" text-anchor="middle" font-size="10" fill="#7a8ba3">用在什麼意圖</text>
-<rect x="354" y="20" width="150" height="100" rx="8" fill="#fff" stroke="#c5d0dc"/><text x="429" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">元件令牌</text><text x="429" y="66" text-anchor="middle" font-size="10" fill="#5b6b82">（component token）</text><text x="429" y="90" text-anchor="middle" font-size="11" fill="#2d3142">button.primary.bg</text><text x="429" y="108" text-anchor="middle" font-size="10" fill="#7a8ba3">給個別元件（component）</text>
-<line x1="166" y1="70" x2="185" y2="70" stroke="#7a8ba3"/><line x1="335" y1="70" x2="354" y2="70" stroke="#7a8ba3"/>
-<rect x="16" y="136" width="488" height="66" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="260" y="162" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">頁面與元件（component）只引用語義層</text>
-<text x="260" y="186" text-anchor="middle" font-size="11" fill="#5b6b82">改一個原始值（例如 blue.600 換青色），整套介面跟著變</text>
-</svg></div>
-<figcaption>令牌（design token）名稱是示例產品自訂的值，重點在分層與引用關係</figcaption></figure>
+<h3>1. 每一條規則都知道自己從哪裡來，才知道什麼時候可以被打破</h3>
+<p>好的設計規範不是鐵板一塊的教條，而是有層級的依據系統：平台約定可以隨產品或系統替換，經驗原則要視場景調整，但有實驗證據支撐的人類知覺規律（例如明暗非線性、色覺缺陷、運動搶注意力）最好不要去對抗 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=704">11:44</a>。</p>
+<p><strong>傳統做法 vs 講者做法與代價：</strong>傳統做法是設計師憑感覺挑色號、定圓角、各寫各的 600 毫秒勻速動畫，甚至在元件（component）屬性裡開放任意顏色與圓角參數，代價是換品牌色或切暗色模式（dark mode）得全站硬改，且同一個需求讓三個人或 AI 生成三次就長出三種風格 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=354">05:54</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=508">08:28</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=587">09:47</a>；講者做法是先在感知均勻空間建色階、頁面只寫語義角色、元件只暴露設計決定而非任意數值，雖然前期建置較嚴謹，卻讓全域換膚、無障礙合規與 AI 協作的邊際成本大幅下降 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=81">01:21</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=608">10:08</a>。</p>
 
-<h2>無障礙與檢驗：按五個環節歸類，度量規範本身</h2>
-<p>無障礙（accessibility）不是附加題：把 WCAG（網頁內容無障礙指南）（Web Content Accessibility Guidelines） 條款按五個環節歸類（看見：對比度（contrast ratio）與控制項邊界；讀懂：標籤與可被程式讀出的結構；決定：一致命名；動手：目標尺寸與鍵盤；確認：狀態訊息與錯誤提示），動效（motion）與裝飾另有暫停、閃光、可關閉等條款。設計評審（design review）要先對齊目標再看方案；啟發式評估（heuristic evaluation）讓多位評審獨立檢查再合併；可用性測試（usability testing）依 Nielsen &amp; Landauer 1993 模型，五位相近使用者就能找出大部分問題（畫面：5 人約 84%，假設每人平均發現 31%），但要多輪迭代。規範本身也要度量：任務成功率、完成時間、錯誤率，以及令牌（design token）與元件（component）的採用率（adoption rate）、繞開規範的次數。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="規則能否被打破取決於證據強度">
-<rect width="520" height="210" fill="#fafafa" rx="8"/>
-<text x="260" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">規則知道自己從哪裡來，就知道何時能打破</text>
-<rect x="16" y="44" width="156" height="96" rx="8" fill="#f7fafc" stroke="#c5d0dc"/><text x="94" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">平台約定</text><text x="94" y="100" text-anchor="middle" font-size="11" fill="#5b6b82">可以換</text>
-<rect x="182" y="44" width="156" height="96" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/><text x="260" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">經驗原則</text><text x="260" y="100" text-anchor="middle" font-size="11" fill="#5b6b82">要看場景</text>
-<rect x="348" y="44" width="156" height="96" rx="8" fill="#e8f5e9" stroke="#2e7d32"/><text x="426" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">實驗證據</text><text x="426" y="100" text-anchor="middle" font-size="11" fill="#5b6b82">最好別對抗</text>
-<rect x="16" y="154" width="488" height="42" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="260" y="180" text-anchor="middle" font-size="11" fill="#5b6b82">數字下降的地方，就是下一版要改的地方</text>
-</svg></div>
-<figcaption>片尾矩陣全部填滿：人的規律、設計原則、可執行的規則、令牌（design token）與元件（component）。度量面板數字為示意</figcaption></figure>
+<h3>2. 規範的新讀者不只是人，還包括生成介面的 AI 模型</h3>
+<p>AI 讓寫著色器（shader）與產出頁面的門檻暴跌，裝飾與介面變體會大量湧現；規範要管的不是禁止使用，而是明確定義位置、參數上限、幀率預算與降級方案 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=382">06:22</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=438">07:18</a>。更重要的是，把設計令牌（design token）、元件（component）與規則寫成機器可讀格式（如 2025 年發布的 W3C Design Tokens Format）交給 AI 當上下文，生成的介面才會自動落在同一套約定裡 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=566">09:26</a>。</p>
 
-<h2>可以帶走的做法</h2>
+<h3>3. 數值對齊不等於視覺對齊，規範的最後一哩靠「光學修正」與「實測」</h3>
+<p>即便全套系統都令牌化，邊界處仍不能盲信公式：Material 色調差 50 約 4.5:1，但 50 配 100 實測只有 4.48 不達標 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=60">01:00</a>；同心圓角必須「外圓角＝內圓角＋內邊距」、播放三角形要按重心置中、圓形圖示需比方形略大 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=220">03:40</a>；小號按鈕外觀 36px 但可點區域仍要補到 44px <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=508">08:28</a>。公式負責先排除大半錯誤，邊界與視覺平衡則交給實測與光學修正。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 276" role="img" aria-labelledby="t-ds-pyr d-ds-pyr" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-ds-pyr">設計規則可打破層級金字塔</title>
+  <desc id="d-ds-pyr">由底到頂三層梯形金字塔：底層為有實驗證據的人的規律（最好別對抗）、中層為經驗原則（看場景微調）、頂層為平台約定（可隨品牌與平台替換）。</desc>
+  <rect x="0" y="0" width="340" height="276" rx="8" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">規則依據金字塔：哪些能破、哪些別碰</text>
+
+  <!-- Left axis -->
+  <line x1="22" y1="228" x2="22" y2="54" stroke="#7a8ba3" stroke-width="1.2"/>
+  <polygon points="22,48 18,56 26,56" fill="#7a8ba3"/>
+  <text x="14" y="64" text-anchor="middle" font-size="9.5" fill="#7a8ba3">
+    <tspan x="14" dy="0">易</tspan>
+    <tspan x="14" dy="12">替</tspan>
+    <tspan x="14" dy="12">換</tspan>
+  </text>
+  <text x="14" y="206" text-anchor="middle" font-size="9.5" fill="#c0392b">
+    <tspan x="14" dy="0">別</tspan>
+    <tspan x="14" dy="12">對</tspan>
+    <tspan x="14" dy="12">抗</tspan>
+  </text>
+
+  <!-- Top Apex: 平台約定 -->
+  <polygon points="170,44 228,104 112,104" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.3"/>
+  <text x="170" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">平台約定</text>
+  <text x="170" y="98" text-anchor="middle" font-size="9.5" fill="#5b6b82">可隨品牌替換</text>
+
+  <!-- Middle Layer: 經驗原則 -->
+  <polygon points="112,108 228,108 268,168 72,168" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="170" y="131" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">經驗原則（看場景微調）</text>
+  <text x="170" y="148" text-anchor="middle" font-size="9.5" fill="#2d3142">
+    <tspan x="170" dy="0">色調差 50、動效 100–500ms</tspan>
+    <tspan x="170" dy="13">4px 間距、5 人多輪測試</tspan>
+  </text>
+
+  <!-- Base Layer: 人的規律 (focal foundation) -->
+  <polygon points="72,172 268,172 308,236 32,236" fill="#fdecea" stroke="#c0392b" stroke-width="1.4"/>
+  <text x="170" y="195" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c0392b">人的規律（有實驗證據，最好別對抗）</text>
+  <text x="170" y="212" text-anchor="middle" font-size="9.5" fill="#2d3142">
+    <tspan x="170" dy="0">明暗知覺非線性、8% 紅綠色覺缺陷</tspan>
+    <tspan x="170" dy="13">運動搶注意力、格式塔接近與共同命運</tspan>
+  </text>
+
+  <text x="170" y="260" text-anchor="middle" font-size="9.5" fill="#7a8ba3">知道每條規則的來源層級，評審時就不必靠「我喜歡」吵架</text>
+</svg>
+</div>
+<figcaption>規範的彈性取決於依據層級：愈靠底層的知覺與生理規律愈不可妥協，愈靠頂層的約定愈可依情境調整。</figcaption>
+</figure>
+
+<h2>可套用的方法論／框架：從三層令牌到六大模組的落地架構</h2>
+<p>這套規範將視覺與互動收斂成「三層設計令牌（design token）＋六大執行模組＋無障礙五環節」：</p>
 <ol>
-<li>在感知均勻的色彩空間（perceptually uniform color space）裡按明度（lightness）建色階（tonal palette），先用檔位差估對比度（contrast ratio），邊界值一律實測；頁面只寫語義角色（semantic role）。</li>
-<li>不只靠顏色；用對比度矩陣（contrast matrix）讓工具檢查所有前景／背景組合。</li>
-<li>字號階梯（type scale）、行高（line height）、間距令牌（design token）都系統化，再做光學修正（optical adjustment）；中文排版參考 中文排版需求（clreq）（Requirements for Chinese Text Layout）。</li>
-<li>動效（motion）先問為什麼動，時長與緩動（easing）寫成令牌（design token），守住效能預算（performance budget）並支援減少動態（reduced motion）。</li>
-<li>著色器（shader）裝飾寫成有邊界、參數與降級方案的元件（component）；令牌（design token）分三層，元件（component）以狀態矩陣（state matrix）評審。</li>
-<li>用治理（governance）、無障礙（accessibility）條款、可用性測試（usability testing）與採用率（adoption rate）持續檢驗規範本身。</li>
+  <li><strong>顏色系統：</strong>在感知均勻色彩空間（CIELAB／OKLab）按明度（lightness）0–100 等距分檔，再映射成語義角色（主色、表面、錯誤）；暗色模式（dark mode）只換檔位（如表面 98→6、主色 40→80）且維持檔位差，最後用對比度矩陣與色覺模擬全掃一遍 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=30">00:30</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=81">01:21</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=123">02:03</a>。</li>
+  <li><strong>排版與空間：</strong>用字號階梯（如 ×1.25 再手調）配反比行高（中文正文 1.5–1.8、大標題約 1.1）與等寬數字（tabular figures），間距取 4 的倍數並依容器查詢（container query）與密度（緊湊／寬鬆）調整，最後補光學修正 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=139">02:19</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=187">03:07</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=220">03:40</a>。</li>
+  <li><strong>動效（motion）與著色器（shader）約束：</strong>無狀態變化不加動效；多數介面時長落在 100–500ms、緩動（easing）與彈簧（spring）令牌化且必須可打斷（interruptible）；僅動位移、縮放、透明度以守住 60Hz（16.7ms）／120Hz（8.3ms）幀預算 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=262">04:22</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=316">05:16</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=336">05:36</a>。著色器裝飾遵守六條邊界：只放背景層、參數取自令牌、加漸層遮罩保 4.5:1、OKLab 插值加抖動消色帶、上限 30fps 且滾出視口暫停、減少動態（reduced motion）時靜止 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=402">06:42</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=438">07:18</a>。</li>
+  <li><strong>三層令牌與元件狀態矩陣：</strong>第一層原始令牌（primitive token，如 <code>blue.600</code>）、第二層語義令牌（semantic token，如主操作色）、第三層元件令牌（component token）；頁面只引用語義層 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=466">07:46</a>。每個元件以「變體 × 六種狀態（預設／懸停／按下／焦點／不可用／載入）」建狀態矩陣，文件必寫解剖圖、正反例與無障礙說明 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=489">08:09</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=529">08:49</a>。</li>
+  <li><strong>治理與無障礙整合：</strong>依團隊規模選集中維護或聯邦式（federated model）貢獻審核，搭版本號、廢棄過渡期與視覺回歸截圖對比 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=546">09:06</a>；將 WCAG 條款直接嵌進「看見／讀懂／決定／動手／確認」五個使用環節 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=620">10:20</a>。</li>
 </ol>
-<p class="note">影片由 AI 生成；令牌（design token）名、動效（motion）時長與度量數字多為示例自訂或示意。本頁只翻譯影片口述與畫面可見內容。</p>
+<p><strong>適用邊界／反例：</strong>這套完整分層與聯邦治理的前提是「多頁面、多協作者（或頻繁以 AI 生成介面）且需要長期迭代的產品」。若是只有兩頁的一次性活動行銷頁或早期驗證概念的拋棄式原型，切忌一開始就硬搭三層令牌、元件文件與視覺回歸管線——過度設計會拖垮驗證速度，先守住底層對比度與 44px 點擊區即可，等產品跨出驗證期再逐步抽離語義令牌〔譯者補充〕。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 284" role="img" aria-labelledby="t-ds-nest d-ds-nest" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-ds-nest">三層設計令牌與元件包覆結構圖</title>
+  <desc id="d-ds-nest">四層同心圓角矩形由內而外呈現原始令牌、語義令牌、元件令牌與介面元件及 AI 機器可讀規格，說明改動最內層原始值即可連動整套產品，並封鎖任意數值漏洞。</desc>
+  <rect x="0" y="0" width="340" height="284" rx="8" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">令牌包覆結構：頁面只碰語義，封死任意取值</text>
+
+  <!-- Outer Layer 4: 頁面與 AI 生成介面 -->
+  <rect x="16" y="40" width="308" height="218" rx="8" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="26" y="33" width="164" height="15" rx="3" fill="#fff"/>
+  <text x="30" y="44" font-size="10" font-weight="700" fill="#5b6b82">L4 介面產品與 AI 機器可讀脈絡</text>
+
+  <!-- Layer 3: 元件層 -->
+  <rect x="30" y="62" width="280" height="182" rx="8" fill="#f3f8fc" stroke="#7a8ba3" stroke-width="1.2"/>
+  <rect x="40" y="55" width="150" height="15" rx="3" fill="#f7fafc"/>
+  <text x="44" y="66" font-size="10" font-weight="700" fill="#2d3142">L3 元件令牌（Component）</text>
+
+  <!-- Layer 2: 語義令牌 -->
+  <rect x="46" y="88" width="248" height="136" rx="8" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <rect x="56" y="81" width="154" height="15" rx="3" fill="#f3f8fc"/>
+  <text x="60" y="92" font-size="10" font-weight="700" fill="#1d6fb8">L2 語義令牌（Semantic）</text>
+  <text x="60" y="109" font-size="9.5" fill="#2d3142">回答「意圖」：主操作色、表面、內邊距</text>
+
+  <!-- Innermost Layer 1: 原始令牌 -->
+  <rect x="64" y="120" width="212" height="72" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.6"/>
+  <rect x="74" y="113" width="144" height="15" rx="3" fill="#e8f2fa"/>
+  <text x="78" y="124" font-size="10" font-weight="700" fill="#1d6fb8">L1 原始令牌（Primitive）</text>
+  <text x="170" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2d3142">blue.600 ／ space.4 ／ 200ms</text>
+  <text x="170" y="161" text-anchor="middle" font-size="9.5" fill="#5b6b82">改一處原始值→暗色模式與換膚全域連動</text>
+  <text x="170" y="177" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">禁止頁面直接寫死色號或開任意圓角參數</text>
+
+  <text x="170" y="214" text-anchor="middle" font-size="9.5" fill="#2d3142">元件只暴露變體、尺寸、語義色與狀態</text>
+  <text x="170" y="236" text-anchor="middle" font-size="9.5" fill="#5b6b82">輸出 W3C Design Tokens JSON 供工程與 AI 共讀</text>
+  <text x="170" y="274" text-anchor="middle" font-size="9.5" fill="#7a8ba3">由內向外單向引用，把變動影響控制在單一來源</text>
+</svg>
+</div>
+<figcaption>頁面與元件只引用語義層，不直連原始色號；最內層一改，整套介面與暗色模式同步更新。</figcaption>
+</figure>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ul>
+  <li><strong>核心論證骨架（為什麼設計規範必須從「人的規律」一路貫穿到「可度量元件」）：</strong>
+    <ul>
+      <li><strong>前提：</strong>人類視覺與運動知覺存在硬性生理限制（明暗非線性、色覺缺陷、60Hz 掉幀敏感、閃爍風險），單靠肉眼調色或讓設計師與 AI 各自發揮，必然產出不一致且傷害無障礙體驗的拼湊介面 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=30">00:30</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=587">09:47</a>。</li>
+      <li><strong>推論：</strong>把這些限制轉譯為「感知均勻色階 → 語義令牌 → 元件狀態矩陣 → 機器可讀規格」，再用工具掃描對比度、視覺回歸與五人可用性測試，就能把主觀品味爭論轉成客觀檢查表 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=123">02:03</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=661">11:01</a>。</li>
+      <li><strong>結論：</strong>規範本身也必須被度量（使用者端看成功率／完成時間／錯誤率；規範端看採用率與繞開次數），數字下降處即下一版迭代起點，讓設計規範成為活系統而非死文件 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=688">11:28</a>。</li>
+    </ul>
+  </li>
+  <li><strong>片中六項具體數據與外部標準依據：</strong>
+    <ul>
+      <li><strong>外部標準與實測（CIELAB 1976／OKLab 2020 與 Material）：</strong>色調差 40 約 3:1、差 50 約 4.5:1，但邊界值 50 配 100 實測僅 4.48 不達標，證明經驗規則後仍須工具實測 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=30">00:30</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=60">01:00</a>。</li>
+      <li><strong>生理統計與無障礙標準（WCAG）：</strong>北歐血統男性約 8% 有紅綠色覺缺陷，故 WCAG 1.4.1 禁止只靠顏色傳達資訊；另規範自動播放超 5 秒可暫停（2.2.2）、每秒閃光不超過 3 次（2.3.1）、互動動效可關閉（2.3.3 AAA） <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=103">01:43</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=644">10:44</a>。</li>
+      <li><strong>互動與硬體預算（NN/g 與螢幕更新率）：</strong>尼爾森諾曼集團建議多數介面動效落在 100–500ms；60Hz 螢幕單幀僅 16.7ms、120Hz 僅 8.3ms，故僅能動合成器屬性（位移／縮放／透明度） <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=276">04:36</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=336">05:36</a>。</li>
+      <li><strong>產業治理與格式標準（Nathan Curtis 2015 與 W3C 2025.10）：</strong>引用集中式與聯邦式（federated model）治理模型，並點出 W3C 設計令牌社群小組於 2025 年 10 月發布 Design Tokens Format 首個穩定版，奠定 AI 機器可讀基礎 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=546">09:06</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=566">09:26</a>。</li>
+      <li><strong>可用性研究（Nielsen &amp; Landauer, 1993）：</strong>相近使用者群下，5 位受測者即可發現大部分問題，但須多輪迭代而非測完一次就停 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=674">11:14</a>。</li>
+    </ul>
+  </li>
+</ul>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" aria-labelledby="t-ds-heat d-ds-heat" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-ds-heat">元件狀態矩陣與無障礙風險檢核熱圖</title>
+  <desc id="d-ds-heat">以三種按鈕變體（主要、次要、危險）加無障礙列對照六種狀態（預設、懸停、按下、焦點、禁用、載入）的檢核熱圖，標出已定義、邊界實測高風險與常見漏填空格。</desc>
+  <rect x="0" y="0" width="340" height="278" rx="8" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">狀態矩陣熱圖：評審元件先抓漏填與邊界</text>
+
+  <!-- Column headers (6 cols, x starts at 74, width 40, gap 2) -->
+  <text x="94" y="48" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6b82">預設</text>
+  <text x="136" y="48" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6b82">懸停</text>
+  <text x="178" y="48" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b6b82">按下</text>
+  <text x="220" y="48" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d6fb8">焦點</text>
+  <text x="262" y="48" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">禁用</text>
+  <text x="304" y="48" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">載入</text>
+
+  <!-- Row 1: 主要 -->
+  <text x="68" y="76" text-anchor="end" font-size="10" font-weight="700" fill="#2d3142">主要按鈕</text>
+  <rect x="74" y="56" width="40" height="32" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="94" y="76" text-anchor="middle" font-size="9.5" fill="#2e7d32">達標</text>
+  <rect x="116" y="56" width="40" height="32" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="136" y="76" text-anchor="middle" font-size="9.5" fill="#2e7d32">達標</text>
+  <rect x="158" y="56" width="40" height="32" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="178" y="76" text-anchor="middle" font-size="9.5" fill="#2e7d32">回彈</text>
+  <rect x="200" y="56" width="40" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="220" y="76" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d6fb8">外框</text>
+  <rect x="242" y="56" width="40" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="262" y="76" text-anchor="middle" font-size="9.5" fill="#1d6fb8">實測</text>
+  <rect x="284" y="56" width="40" height="32" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="304" y="76" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">常漏</text>
+
+  <!-- Row 2: 次要 -->
+  <text x="68" y="112" text-anchor="end" font-size="10" font-weight="700" fill="#2d3142">次要按鈕</text>
+  <rect x="74" y="92" width="40" height="32" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="94" y="112" text-anchor="middle" font-size="9.5" fill="#2e7d32">達標</text>
+  <rect x="116" y="92" width="40" height="32" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="136" y="112" text-anchor="middle" font-size="9.5" fill="#2e7d32">達標</text>
+  <rect x="158" y="92" width="40" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="178" y="112" text-anchor="middle" font-size="9.5" fill="#1d6fb8">確認</text>
+  <rect x="200" y="92" width="40" height="32" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="220" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">常漏</text>
+  <rect x="242" y="92" width="40" height="32" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="262" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">過淡</text>
+  <rect x="284" y="92" width="40" height="32" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="304" y="112" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">常漏</text>
+
+  <!-- Row 3: 危險 -->
+  <text x="68" y="148" text-anchor="end" font-size="10" font-weight="700" fill="#2d3142">危險操作</text>
+  <rect x="74" y="128" width="40" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="94" y="148" text-anchor="middle" font-size="9.5" fill="#1d6fb8">加圖示</text>
+  <rect x="116" y="128" width="40" height="32" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="136" y="148" text-anchor="middle" font-size="9.5" fill="#2e7d32">達標</text>
+  <rect x="158" y="128" width="40" height="32" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="178" y="148" text-anchor="middle" font-size="9.5" fill="#2e7d32">達標</text>
+  <rect x="200" y="128" width="40" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="220" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d6fb8">外框</text>
+  <rect x="242" y="128" width="40" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="262" y="148" text-anchor="middle" font-size="9.5" fill="#1d6fb8">實測</text>
+  <rect x="284" y="128" width="40" height="32" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="304" y="148" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">防連點</text>
+
+  <!-- Row 4: 無障礙壓測 -->
+  <text x="68" y="184" text-anchor="end" font-size="10" font-weight="700" fill="#1d6fb8">壓測檢核</text>
+  <rect x="74" y="164" width="82" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="115" y="184" text-anchor="middle" font-size="9.5" fill="#1d6fb8">點擊區 ≥44px</text>
+  <rect x="158" y="164" width="82" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="199" y="184" text-anchor="middle" font-size="9.5" fill="#1d6fb8">鍵盤焦點順序</text>
+  <rect x="242" y="164" width="82" height="32" rx="4" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="283" y="184" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">長文案＋讀屏</text>
+
+  <!-- Legend -->
+  <rect x="34" y="216" width="14" height="14" rx="3" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="53" y="227" font-size="9.5" fill="#2d3142">已定義達標</text>
+  <rect x="122" y="216" width="14" height="14" rx="3" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="141" y="227" font-size="9.5" fill="#2d3142">邊界須實測</text>
+  <rect x="210" y="216" width="14" height="14" rx="3" fill="#fdecea" stroke="#c0392b" stroke-width="1"/>
+  <text x="229" y="227" font-size="9.5" fill="#2d3142">常漏填／高風險</text>
+
+  <text x="170" y="260" text-anchor="middle" font-size="9.5" fill="#7a8ba3">矩陣說明：評審先掃空格，再用極端文案與色覺模擬壓測〔譯者整理示意〕</text>
+</svg>
+</div>
+<figcaption>一個元件本質上是一張「變體 × 狀態」矩陣，鍵盤焦點、禁用對比與載入防連點是最常漏填的破口。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+<blockquote>「頁面裡只寫角色，不寫色號。暗色模式也就不是簡單的反相，而是換一組檔位。」<a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=81">01:21</a></blockquote>
+<p class="note">適合引用：說服團隊從硬編碼色碼轉向語義令牌（semantic token）與暗色模式架構時。</p>
+
+<blockquote>「不要開放顏色、圓角這類能填任意值的參數，那就是規範的漏洞。」<a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=508">08:28</a></blockquote>
+<p class="note">適合引用：審查元件庫 API 設計、防止各業務線隨手寫出走樣介面時。</p>
+
+<blockquote>「設計評審先對齊目標，再看方案，按原則逐條討論，而不是比誰更喜歡。」<a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=661">11:01</a></blockquote>
+<p class="note">適合引用：建立設計評審（design review）會議規範、化解主觀美感拉鋸時。</p>
+
+<blockquote>「當規則知道自己從哪裡來，也就知道什麼時候可以被打破：平台約定可以換，經驗原則要看場景，而有實驗證據的人的規律，最好不要去對抗。」<a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=704">11:44</a></blockquote>
+<p class="note">適合引用：說明設計規範不是僵化官僚，而是有層級依據的決策骨架時。</p>
+
+<h2>怎麼開始</h2>
+<ol>
+  <li><strong>今天 10 分鐘最小動作（把頁面上最常見的 1 組硬編碼色號抽成語義令牌）：</strong>檢查你目前產品的首頁或主表單，把背景、表面、主操作色、錯誤色改寫成語義變數，並用免費對比度工具與色覺模擬跑過所有前景／背景組合 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=81">01:21</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=123">02:03</a>。<br>
+  <strong>驗收標準：</strong>正文對比度全數 ≥ 4.5:1（邊界 4.48 直接修正）、錯誤提示不只靠紅字還附帶圖示與文字。</li>
+  <li><strong>本週放進流程的一步（為 1 個核心元件補齊狀態矩陣與 60Hz 動效約束）：</strong>挑出使用率最高的元件（例如按鈕或對話框），依以下二元檢查表逐項勾選補齊 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=489">08:09</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=529">08:49</a>：<br>
+  <strong>元件驗收二元檢查表：</strong>
+  <ul>
+    <li>[ ] 預設／懸停／按下／鍵盤焦點／不可用／載入六種狀態都已補齊無空格？</li>
+    <li>[ ] 最小尺寸按鈕的可點區域是否已補滿 ≥ 44px，且超長文案有明確截斷或換行規則？</li>
+    <li>[ ] 動效是否僅操作 <code>transform</code> 與 <code>opacity</code>，且有對應 <code>prefers-reduced-motion</code> 降級？</li>
+    <li>[ ] 元件 API 是否只接受變體／尺寸／語義色，封鎖了任意色號與任意圓角傳入？</li>
+  </ul>
+  <strong>驗收標準：</strong>產出 1 份含解剖圖、正反例與無障礙說明的元件頁，設計稿與程式碼命名 100% 一致。</li>
+  <li><strong>本月升級治理與 AI 協作（輸出機器可讀令牌＋啟動 5 人測試與採用率追蹤）：</strong>將現有設計令牌整理成一份結構化 JSON（參考 W3C Design Tokens Format）放進專案根目錄當 AI 生成介面的固定上下文 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=566">09:26</a>；同時找 5 位目標使用者做一輪可用性測試，並開始記錄「令牌採用率」與「繞開規範次數」 <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=674">11:14</a> <a class="tc" href="https://www.bilibili.com/video/BV1sxHN6jEf1?t=688">11:28</a>。<br>
+  <strong>驗收標準：</strong>讓 AI 讀這份令牌檔連續生成 3 個新畫面，按鈕、圓角、間距與語義色不需人工重調即落在同一套規範內。</li>
+</ol>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 296" role="img" aria-labelledby="t-ds-proc d-ds-proc" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-ds-proc">設計規範跨角色導入與度量四階交付流</title>
+  <desc id="d-ds-proc">依序展示設計師、工程師、評審測試與產品治理四個角色階段的執行動作與交接產物，從語義令牌 JSON 到狀態矩陣、五人測試報告，最後以採用率與繞開次數回饋迭代。</desc>
+  <rect x="0" y="0" width="340" height="296" rx="8" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">規範落地交付流：角色分工與交接產物</text>
+
+  <!-- Stage 1 -->
+  <rect x="16" y="38" width="66" height="46" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="49" y="58" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">
+    <tspan x="49" dy="0">01 設計</tspan>
+    <tspan x="49" dy="14" font-size="9.5" font-weight="400" fill="#5b6b82">定令牌</tspan>
+  </text>
+  <rect x="92" y="38" width="144" height="46" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="102" y="56" font-size="10.5" font-weight="700" fill="#2d3142">建感知色階與語義角色</text>
+  <text x="102" y="72" font-size="9.5" fill="#5b6b82">對比矩陣＋色覺模擬全掃</text>
+  <rect x="244" y="45" width="80" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="284" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="#1d6fb8">
+    <tspan x="284" dy="0">OUT 產物</tspan>
+    <tspan x="284" dy="12" font-weight="400" fill="#2d3142">Tokens JSON</tspan>
+  </text>
+
+  <!-- Connector 1->2 -->
+  <line x1="164" y1="84" x2="164" y2="98" stroke="#1d6fb8" stroke-width="1.2"/>
+  <polygon points="164,102 160,95 168,95" fill="#1d6fb8"/>
+
+  <!-- Stage 2 -->
+  <rect x="16" y="102" width="66" height="46" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="49" y="122" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">
+    <tspan x="49" dy="0">02 工程</tspan>
+    <tspan x="49" dy="14" font-size="9.5" font-weight="400" fill="#5b6b82">做元件</tspan>
+  </text>
+  <rect x="92" y="102" width="144" height="46" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="102" y="120" font-size="10.5" font-weight="700" fill="#2d3142">補齊六態矩陣與合成動效</text>
+  <text x="102" y="136" font-size="9.5" fill="#5b6b82">鎖住任意值＋接 AI 上下文</text>
+  <rect x="244" y="109" width="80" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="284" y="123" text-anchor="middle" font-size="9" font-weight="700" fill="#1d6fb8">
+    <tspan x="284" dy="0">OUT 產物</tspan>
+    <tspan x="284" dy="12" font-weight="400" fill="#2d3142">元件庫＋文件</tspan>
+  </text>
+
+  <!-- Connector 2->3 -->
+  <line x1="164" y1="148" x2="164" y2="162" stroke="#1d6fb8" stroke-width="1.2"/>
+  <polygon points="164,166 160,159 168,159" fill="#1d6fb8"/>
+
+  <!-- Stage 3 -->
+  <rect x="16" y="166" width="66" height="46" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="49" y="186" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">
+    <tspan x="49" dy="0">03 檢驗</tspan>
+    <tspan x="49" dy="14" font-size="9.5" font-weight="400" fill="#5b6b82">找缺口</tspan>
+  </text>
+  <rect x="92" y="166" width="144" height="46" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="102" y="184" font-size="10.5" font-weight="700" fill="#2d3142">啟發評估＋5 人可用性測</text>
+  <text x="102" y="200" font-size="9.5" fill="#5b6b82">截圖回歸抓意外視覺變動</text>
+  <rect x="244" y="173" width="80" height="32" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <text x="284" y="187" text-anchor="middle" font-size="9" font-weight="700" fill="#1d6fb8">
+    <tspan x="284" dy="0">OUT 產物</tspan>
+    <tspan x="284" dy="12" font-weight="400" fill="#2d3142">問題清單</tspan>
+  </text>
+
+  <!-- Connector 3->4 -->
+  <line x1="164" y1="212" x2="164" y2="226" stroke="#2e7d32" stroke-width="1.2"/>
+  <polygon points="164,230 160,223 168,223" fill="#2e7d32"/>
+
+  <!-- Stage 4 -->
+  <rect x="16" y="230" width="66" height="46" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="49" y="250" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2e7d32">
+    <tspan x="49" dy="0">04 治理</tspan>
+    <tspan x="49" dy="14" font-size="9.5" font-weight="400" fill="#2d3142">看度量</tspan>
+  </text>
+  <rect x="92" y="230" width="232" height="46" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="102" y="248" font-size="10.5" font-weight="700" fill="#2e7d32">追蹤採用率、繞開次數與任務成功率</text>
+  <text x="102" y="264" font-size="9.5" fill="#2d3142">數字下降處＝下一版規範修訂起點（持續迭代）</text>
+</svg>
+</div>
+<figcaption>規範不是一次性文件：每一階都有明確交接產物，最後用採用率與繞開次數驅動下一版修訂。</figcaption>
+</figure>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。</footer>
 </main></body></html>

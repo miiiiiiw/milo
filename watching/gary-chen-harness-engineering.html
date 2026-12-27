@@ -226,121 +226,265 @@ figcaption{font-size:12px;line-height:18px}
 <p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=848">14:08</a>如果你覺得今天的影片讓你有所收穫，我不求你給我錢，我也沒接業配，只希望可以幫我訂閱頻道、按個讚、留個言。如果你對 Harness Engineering 有任何想法或問題，歡迎在底下留言。我們下次見。</p>
 </div>
 <div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
 
 <h2>這支影片在說什麼</h2>
-<p class="lead">今年二月，OpenAI 技術人員 Ryan Lopopolo 在部落格〈Harness Engineering: Leveraging Codex in an Agent-First World〉寫了一個內部實驗：一個小團隊用五個月做出有真實使用者的軟體，過程中工程師沒有手寫任何一行程式碼；一百萬行程式碼、一千五百個 Pull Request，全部由 AI 代理（agent）完成。重點不是「模型變聰明了」，而是他們把<span class="nw">工作環境（harness）</span>設計好：知識放哪、權限怎麼開、做錯了系統怎麼自己擋住。講者把這種作法叫做 Harness Engineering（工作環境與權限配置），並用五個問題和一張架構圖，說明為什麼很多人口中很聰明的 AI，實際做事卻一直出包。</p>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AI 代理等於大型語言模型加上工作環境">
-<rect x="0" y="0" width="520" height="168" fill="#fafafa" rx="8"/>
-<text x="260" y="28" text-anchor="middle" font-size="13" fill="#555">一個 AI 代理可以想成</text>
-<rect x="16" y="48" width="150" height="72" rx="10" fill="#e8f2fa" stroke="#1d9bf0"/>
-<text x="91" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">大型語言模型</text>
-<text x="91" y="100" text-anchor="middle" font-size="12" fill="#555">（LLM）</text>
-<text x="186" y="90" text-anchor="middle" font-size="22" font-weight="700" fill="#1d9bf0">+</text>
-<rect x="212" y="48" width="168" height="72" rx="10" fill="#e8f2fa" stroke="#1d9bf0"/>
-<text x="296" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">工作環境</text>
-<text x="296" y="100" text-anchor="middle" font-size="12" fill="#555">（harness）</text>
-<text x="400" y="90" text-anchor="middle" font-size="22" font-weight="700" fill="#1d9bf0">=</text>
-<rect x="420" y="48" width="84" height="72" rx="10" fill="#1d9bf0"/>
-<text x="462" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">AI 代理</text>
-<text x="462" y="100" text-anchor="middle" font-size="11" fill="#e8f2fa">agent</text>
-<text x="260" y="148" text-anchor="middle" font-size="12" fill="#555">模型負責思考；工作環境決定它看得到什麼、做得到什麼、不能做什麼</text>
-</svg></div>
-<figcaption>公式：AI 代理 = 大型語言模型（LLM）＋ 工作環境（harness）</figcaption></figure>
-
+<p class="lead">講者 Gary_Chen 以 OpenAI「5 個月、100 萬行程式碼、0 行人工手寫」的內部實驗為引子，拆解為什麼 AI 模型明明已經很聰明，真正拿來做事卻老是出包。答案不在模型引擎不夠猛，而在你沒有幫它造好引擎之外的方向盤、煞車與導航——也就是工作環境（harness）。影片釐清了 Harness、Context Engineering、Tools、MCP 與 Skills 的階層關係，並給出從個人到企業都能起步的三層落地法。</p>
 
 <h2>為什麼值得學</h2>
+<p>不論你是寫程式的工程師、導入 AI 的產品經理，還是每天靠 AI 整理資料的工作者，只要遇過「明明講過規矩、AI 下次還是照錯」或「丟一句需求就期待 AI 通靈」的挫敗，核心瓶頸通常都不是模型參數不夠大，而是環境沒搭好 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=50">00:50</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=602">10:02</a>。學會用工作環境（harness）的視角看 AI 協作，就能把一次性的口頭糾錯，轉成讓系統越用越穩的長期資產 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=122">02:02</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=802">13:22</a>。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 「Humans steer, agents execute」：AI 代理 = 大型語言模型 + 工作環境</h3>
+<p>單純的大型語言模型（LLM）只是一顆很會聊天的大腦，本身不會開終端機、不會讀公司文件、也不會自己驗收 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=215">03:35</a>。只有當你替它補上工具、脈絡、記憶、防護欄與回饋迴圈，它才從「給建議的聊天機器人」變成「真的能交付結果的 AI 代理」 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=244">04:04</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=250">04:10</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>傳統做法是把 AI 當成黑盒聊天視窗，出錯了就由人類跳下去手改結果、或換個更貴的模型重試，看似立刻止血，代價是同一個錯下次照犯、人類永遠在救火 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=86">01:26</a>；講者做法是「不修結果，修產生結果的系統」——每次出包先查是缺文件、缺工具還是缺自動檢查，把標準寫進系統防線，前期多花一次設計環境的工夫，換來長期穩定交付 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=104">01:44</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=122">02:02</a>。</p>
+</div>
+
+<div class="pt">
+<h3>2. 看不到的就等於不存在：脈絡是稀缺資源，寫索引勝過塞百科全書</h3>
+<p>Slack 討論、前輩腦中的默契、沒寫進儲存庫（repo）的口頭規矩，對 AI 代理來說全等於零 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=126">02:06</a>。但把所有規範硬塞進一份超長提示詞或說明檔同樣會失敗，因為脈絡（context）一多模型就會分心；正確做法是把 <code>AGENTS.md</code> 精簡在約 100 行當「地圖索引」，詳細架構與規範收在 <code>docs/</code> 讓 AI 按需自取 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=145">02:25</a>。</p>
+</div>
+
+<div class="pt">
+<h3>3. 廚房比喻一次理清名詞：Harness 包含一切，MCP 與 Skills 是橫切層</h3>
+<p>Context Engineering 並不是與 Harness Engineering 平行的名詞，而是它的子集合：脈絡（context）管「它知道什麼」，工具（tools）管「它做得到什麼」 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=445">07:25</a>。而常讓人搞混的 MCP 與 Skills 屬於橫切整合層——用廚房比喻，工作環境（harness）是整間廚房，脈絡是食材與指示，工具是鍋具與爐火，MCP 是接通設備與食材的標準介面，Skills 則是把知識與工具順序包在一起的食譜 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=477">07:57</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=503">08:23</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=552">09:12</a>。</p>
+</div>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 286" role="img" aria-labelledby="t0-1 d0-1" xmlns="http://www.w3.org/2000/svg">
+  <title id="t0-1">Harness Engineering 名詞階層與橫切關係（Nested）</title>
+  <desc id="d0-1">最外層為 Harness Engineering（工作環境），內含脈絡工程、工具、記憶、防護欄與回饋迴圈，MCP 與 Skills 橫跨脈絡與工具層。</desc>
+  <rect x="0" y="0" width="340" height="286" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">Harness 名詞包含與橫切關係</text>
+
+  <!-- Outer containment: Harness -->
+  <rect x="14" y="34" width="312" height="238" rx="6" fill="#f7fafc" stroke="#1d6fb8" stroke-width="1.6"/>
+  <rect x="24" y="27" width="176" height="16" rx="3" fill="#fff"/>
+  <text x="30" y="39" font-size="11.5" font-weight="700" fill="#1d6fb8">Harness 工作環境（整間廚房）</text>
+
+  <!-- Core pair container -->
+  <rect x="26" y="54" width="288" height="148" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="36" y="47" width="138" height="15" rx="3" fill="#f7fafc"/>
+  <text x="42" y="58" font-size="11" font-weight="600" fill="#5b6b82">核心兩大支柱＋橫切層</text>
+
+  <!-- Left box: Context Engineering -->
+  <rect x="38" y="70" width="126" height="60" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="101" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Context 脈絡</text>
+  <text x="101" y="107" text-anchor="middle" font-size="11" fill="#5b6b82">管它知道什麼</text>
+  <text x="101" y="122" text-anchor="middle" font-size="10.5" fill="#7a8ba3">文件・記憶・壓縮</text>
+
+  <!-- Right box: Tools -->
+  <rect x="176" y="70" width="126" height="60" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="239" y="90" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Tools 工具</text>
+  <text x="239" y="107" text-anchor="middle" font-size="11" fill="#5b6b82">管它做得到什麼</text>
+  <text x="239" y="122" text-anchor="middle" font-size="10.5" fill="#7a8ba3">Bash・API・瀏覽器</text>
+
+  <!-- Cross-cutting bands: MCP & Skills -->
+  <rect x="38" y="140" width="264" height="24" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="170" y="156" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">MCP：橫切標準協定（統一接入工具與資料）</text>
+
+  <rect x="38" y="170" width="264" height="24" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="170" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">Skills：橫切任務食譜（封裝知識＋工具步驟）</text>
+
+  <!-- Bottom 3 peer subsystems inside Harness -->
+  <rect x="26" y="212" width="90" height="48" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="71" y="233" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Memory</text>
+  <text x="71" y="250" text-anchor="middle" font-size="10.5" fill="#5b6b82">長期記憶延續</text>
+
+  <rect x="125" y="212" width="90" height="48" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="233" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Guardrails</text>
+  <text x="170" y="250" text-anchor="middle" font-size="10.5" fill="#5b6b82">權限與防護欄</text>
+
+  <rect x="224" y="212" width="90" height="48" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="269" y="233" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Feedback</text>
+  <text x="269" y="250" text-anchor="middle" font-size="10.5" fill="#5b6b82">測試回饋迴圈</text>
+</svg>
+</div>
+<figcaption>Harness 是最外層容器；脈絡與工具各司其職，MCP 與 Skills 則橫跨兩者做標準化與流程封裝。</figcaption>
+</figure>
+
+<h2>可套用的方法論／框架</h2>
+<p>檢驗自己做的是「真 AI 代理」還是「只會講漂亮話的聊天機器人」，先用五個問題體檢工作環境（harness），再依能力由下而上逐層建置 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=247">04:07</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=432">07:12</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=581">09:41</a>：</p>
 <ul>
-<li>只把大型語言模型當聊天視窗用，等於只有引擎、沒有方向盤。模型再強，沒有<span class="nw">工作環境（harness）</span>，還是做不好事。</li>
-<li>AI 代理寫出不合格的程式碼時，不要只改那一次的結果，而要回頭修會產生那個結果的系統：補文件、補測試、補<span class="nw">防護欄（guardrails）</span>，讓同樣的錯下次被自動擋下來。</li>
-<li>這不只是工程師的功課。產品經理、創業者、正在幫企業導入 AI 的人，都可以從「把知識寫成 AI 讀得到的檔」開始。</li>
+  <li><strong>五問體檢清單（答不出來就是缺環節）</strong>：① <strong>做得到什麼</strong>（Bash、程式碼執行、瀏覽器、檔案系統）<a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=250">04:10</a>；② <strong>看得到什麼</strong>（網頁搜尋、檢索增強生成 RAG、資料庫、API）<a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=256">04:16</a>；③ <strong>記得什麼</strong>（脈絡篩選、壓縮 compaction、長期記憶 memory）<a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=321">05:21</a>；④ <strong>不能做什麼</strong>（沙箱 sandbox、允許清單 allowlist、核准流程 approval flow）<a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=331">05:31</a>；⑤ <strong>怎麼知道做對了</strong>（自審、跑測試、讀紀錄 logs、前端截圖驗證）<a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=377">06:17</a>。</li>
+  <li><strong>第一層（所有人適用）：讓知識對 AI 可讀</strong>——開發者在儲存庫建立約 100 行的 <code>AGENTS.md</code>／<code>CLAUDE.md</code> 指向 <code>docs/</code>；非開發者把工作流程、決策標準寫成結構化文件放進 AI 讀得到的位置，讓它像共事多年的夥伴而非天天失憶的新人 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=602">10:02</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=624">10:24</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=646">10:46</a>。</li>
+  <li><strong>第二層（有技術底子）：讓系統對 AI 友善（AI-friendly）</strong>——把資料庫、CRM、內部知識庫透過 MCP 或 API 開放清楚介面，從「預設人是唯一使用者」轉成「介面也為 AI 設計」 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=671">11:11</a>。</li>
+  <li><strong>第三層（團隊與企業）：回饋迴圈與安全邊界</strong>——把程式碼風格與架構規則變成 Linter、測試、CI；設背景排程定期清理 AI 產生的冗餘與過期文件（「技術債天天倒」）；開工前就劃清唯讀、寫入、刪除與人類審核的權限邊界 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=713">11:53</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=742">12:22</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=758">12:38</a>。</li>
+</ul>
+<p class="note"><strong>〔譯者補充〕最小權限原則（Principle of Least Privilege）：</strong>在落實第三層權限邊界時，實務上常先預設「全部唯讀（read-only）」，只有被驗證必要且可逆的動作才逐步放開寫入權限，刪除、對外發訊與金流操作則永遠保留人類確認（human-in-the-loop）。</p>
+<p class="eg"><strong>適用邊界／反例：</strong>這套三層工程投入適合「重複執行、會累積程式碼或知識庫、出錯有真實代價」的工作流。若是只問一次的腦力激盪、一次性文案草稿或個人隨手查資料，直接對話即可，不必過度設計 MCP 伺服器與 CI 管線；另外，在還沒建立測試與權限沙箱前，絕不可直接開放刪除或正式環境寫入權限給 AI 代理 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=331">05:31</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=758">12:38</a>。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 248" role="img" aria-labelledby="t0-2 d0-2" xmlns="http://www.w3.org/2000/svg">
+  <title id="t0-2">Harness 三層落地堆疊（Layer stack）</title>
+  <desc id="d0-2">由下而上分為三層：L1 知識對 AI 可讀、L2 系統對 AI 友善、L3 回饋迴圈與安全邊界，並標示對應的五問。</desc>
+  <rect x="0" y="0" width="340" height="248" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">Harness 三層落地堆疊</text>
+
+  <!-- Left direction indicator -->
+  <line x1="20" y1="224" x2="20" y2="48" stroke="#1d6fb8" stroke-width="1.4"/>
+  <polygon points="20,42 16,51 24,51" fill="#1d6fb8"/>
+  <text x="20" y="238" text-anchor="middle" font-size="10.5" fill="#5b6b82">成熟度</text>
+
+  <!-- L3 top -->
+  <rect x="38" y="40" width="288" height="58" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="48" y="50" width="34" height="20" rx="4" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="65" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b82">L3</text>
+  <text x="92" y="64" font-size="12.5" font-weight="700" fill="#2d3142">守得住：回饋迴圈與安全邊界</text>
+  <text x="92" y="84" font-size="11" fill="#5b6b82">Linter・測試・CI・權限分級・定期清理</text>
+
+  <!-- L2 middle -->
+  <rect x="38" y="106" width="288" height="58" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="48" y="116" width="34" height="20" rx="4" fill="#fff" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="65" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b82">L2</text>
+  <text x="92" y="130" font-size="12.5" font-weight="700" fill="#2d3142">做得到：系統對 AI 友善</text>
+  <text x="92" y="150" font-size="11" fill="#5b6b82">MCP／API 開放資料、CRM 與工具操作</text>
+
+  <!-- L1 bottom (focal: highest ROI starting point) -->
+  <rect x="38" y="172" width="288" height="62" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <rect x="48" y="182" width="34" height="20" rx="4" fill="#1d6fb8"/>
+  <text x="65" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">L1</text>
+  <text x="92" y="196" font-size="12.5" font-weight="700" fill="#1d6fb8">看得到：知識對 AI 可讀（起點）</text>
+  <text x="92" y="216" font-size="11" fill="#2d3142">100 行 AGENTS.md 索引＋docs/ 詳規</text>
+</svg>
+</div>
+<figcaption>先打好最底層「知識可讀」回報最高，再依需求往上疊加工具接線與自動化防線。</figcaption>
+</figure>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>講者以公開產業案例加上自身日常協作經驗，串起「模型已夠強、差距在工作環境」的完整推論：</p>
+<ul>
+  <li><strong>前提／問題（產業普遍誤區）</strong>：過去業界比參數、比基準測試（benchmark），預設 AI 做不好就等下一代模型；但實務上模型已足以幫企業產出實質成效，卻常在真實任務裡反覆犯錯 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=50">00:50</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=802">13:22</a>。</li>
+  <li><strong>外部案例證據（OpenAI 部落格〈Harness engineering: leveraging Codex in an agent-first world〉，作者 Ryan Lopopolo）</strong>：小團隊 5 個月交付有真實使用者的軟體產品，產出 100 萬行程式碼、1,500 個 Pull Request、人工手寫 0 行；關鍵不是神祕模型，而是把儲存庫打造成單一真實來源（single source of truth），並讓 AI 代理在「寫碼 → 自審 → 跑測試 → 讀紀錄 logs → 看指標 metrics → 重現並修復」的閉環裡自我修正 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=0">00:00</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=21">00:21</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=126">02:06</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=173">02:53</a>。</li>
+  <li><strong>親身實作佐證</strong>：講者每天與 AI 代理共事、反覆踩坑調校系統與工作流程（workflow）後確認，缺乏回饋迴圈（feedback loop）的 AI 會「一本正經地一直犯錯」，唯有加上自動驗證與記憶系統，才能越錯越少 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=403">06:43</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=835">13:55</a>。</li>
+  <li><strong>結論</strong>：AI 的天花板不在模型引擎，而在你如何替它設計方向盤、煞車與導航——現在比的不是誰的引擎強，是誰先把車造好 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=787">13:07</a> <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=835">13:55</a>。</li>
 </ul>
 
-<h2>你可以帶走的重點</h2>
-<ol>
-<li>一個 AI 代理（agent）＝ 大型語言模型（LLM）＋ <span class="nw">工作環境（harness）</span>。兩年前的 ChatGPT 很會聊，但做不了事；後來變得能做事，靠的是後面那一套環境，而不只是大腦更聰明。</li>
-<li>設計<span class="nw">工作環境（harness）</span>可以先問五件事：它做得到什麼、看得到什麼、記得什麼、不能做什麼、怎麼知道自己做對了。五題答不出來，你可能只是做了一個聊天機器人，使用者還不如直接去用網頁版的 ChatGPT。</li>
-<li>Context Engineering（脈絡工程）是 Harness Engineering 的一部分，不是平行概念。它管的是模型腦袋裡現在裝什麼：<span class="nw">系統提示詞（system prompt）</span>、背景資料、<span class="nw">記憶（memory）</span>提取、<span class="nw">壓縮（compaction）</span>；<span class="nw">工具（tools）</span>管它做得到什麼。兩者平行，不是誰包誰。</li>
-<li>MCP 是標準化對接協定，主要處理工具怎麼接進來，也涉及資料存取。Skills 不是單純的工具，而是把知識、指令、工具邏輯和<span class="nw">編排（orchestration）</span>封裝成可複用的任務模組。工作環境還包含<span class="nw">記憶（memory）</span>、<span class="nw">防護欄（guardrails）</span>和<span class="nw">回饋迴圈（feedback loop）</span>。</li>
-<li>用廚房來記：<span class="nw">工作環境（harness）</span>是整間廚房，<span class="nw">脈絡（context）</span>是食材跟指示，<span class="nw">工具（tools）</span>是刀子鍋子爐子，MCP 是標準介面，Skills 是料理方法（像食譜）。</li>
-<li>口號是「Humans steer, agents execute.」人類負責掌舵：系統設計、規則制定、環境配置、協調 AI 代理；AI 代理負責執行。模型是引擎，<span class="nw">工作環境（harness）</span>是方向盤、煞車和導航。</li>
-</ol>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" aria-labelledby="t0-3 d0-3" xmlns="http://www.w3.org/2000/svg">
+  <title id="t0-3">OpenAI 自我修正回饋迴圈（Loop）</title>
+  <desc id="d0-3">AI 代理寫碼、自審、跑測試、讀紀錄，遇到錯誤時虛線回寫進中央 Harness 防線庫，讓系統下次自動攔截。</desc>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">不修結果，修產生結果的系統</text>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 292" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="設計工作環境的五個問題">
-<rect x="0" y="0" width="520" height="292" fill="#fafafa" rx="8"/>
-<text x="260" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a1a">設計工作環境（harness）的五個問題</text>
-<g font-size="13" font-family="sans-serif">
-<rect x="16" y="42" width="488" height="42" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="68" font-weight="700" fill="#1d9bf0">Q1</text>
-<text x="62" y="68" fill="#1a1a1a">它做得到什麼？　工具、終端機、瀏覽器、檔案系統</text>
-<rect x="16" y="90" width="488" height="42" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="116" font-weight="700" fill="#1d9bf0">Q2</text>
-<text x="62" y="116" fill="#1a1a1a">它看得到什麼？　搜尋、API、資料庫，而不只是預訓練知識</text>
-<rect x="16" y="138" width="488" height="42" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="164" font-weight="700" fill="#1d9bf0">Q3</text>
-<text x="62" y="164" fill="#1a1a1a">它記得什麼？　脈絡視窗、長期記憶、隨選提取、壓縮</text>
-<rect x="16" y="186" width="488" height="42" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="212" font-weight="700" fill="#1d9bf0">Q4</text>
-<text x="62" y="212" fill="#1a1a1a">它不能做什麼？　沙箱、權限、允許清單、需核准的操作</text>
-<rect x="16" y="234" width="488" height="42" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="260" font-weight="700" fill="#1d9bf0">Q5</text>
-<text x="62" y="260" fill="#1a1a1a">它怎麼知道做對了？　測試、紀錄、可自我修正的回饋迴圈</text>
-</g>
-</svg></div>
-<figcaption>先能答這五題，才算把工作環境（harness）設計起來，而不只是做一個聊天機器人</figcaption></figure>
+  <!-- Orthogonal clockwise ring behind nodes -->
+  <polyline points="224,62 280,62 280,108" fill="none" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="280,113 276,104 284,104" fill="#1d6fb8"/>
+  <polyline points="280,164 280,224 232,224" fill="none" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="227,224 236,220 236,228" fill="#1d6fb8"/>
+  <polyline points="116,224 60,224 60,168" fill="none" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="60,163 56,172 64,172" fill="#1d6fb8"/>
+  <polyline points="60,114 60,62 110,62" fill="none" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polygon points="115,62 106,58 106,66" fill="#1d6fb8"/>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Harness Engineering 架構：脈絡工程與工具平行，MCP 與 Skills 橫跨">
-<rect x="0" y="0" width="520" height="300" fill="#fafafa" rx="8"/>
-<rect x="10" y="10" width="500" height="280" rx="10" fill="#fff" stroke="#1d9bf0" stroke-width="1.6"/>
-<text x="260" y="32" text-anchor="middle" font-size="14" font-weight="700" fill="#1d9bf0">Harness Engineering（外框＝整份工作環境）</text>
-<rect x="22" y="46" width="230" height="118" rx="8" fill="#e8f2fa" stroke="#1d9bf0"/>
-<text x="137" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">Context Engineering</text>
-<text x="137" y="86" text-anchor="middle" font-size="11" fill="#555">脈絡工程：模型腦袋裡裝什麼</text>
-<text x="137" y="108" text-anchor="middle" font-size="11" fill="#2d3142">系統提示詞 · 背景資料</text>
-<text x="137" y="124" text-anchor="middle" font-size="11" fill="#2d3142">記憶提取 · 壓縮</text>
-<text x="137" y="148" text-anchor="middle" font-size="11" font-weight="600" fill="#1d6fb8">What it KNOWS</text>
-<rect x="268" y="46" width="230" height="118" rx="8" fill="#e8f2fa" stroke="#1d9bf0"/>
-<text x="383" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">Tools（工具）</text>
-<text x="383" y="86" text-anchor="middle" font-size="11" fill="#555">模型做得到什麼</text>
-<text x="383" y="108" text-anchor="middle" font-size="11" fill="#2d3142">Bash · 瀏覽器 · 檔案系統</text>
-<text x="383" y="124" text-anchor="middle" font-size="11" fill="#2d3142">API · 網頁搜尋</text>
-<text x="383" y="148" text-anchor="middle" font-size="11" font-weight="600" fill="#1d6fb8">What it can DO</text>
-<text x="260" y="180" text-anchor="middle" font-size="11" fill="#777">兩者平行，不是誰包誰；脈絡工程是工作環境的一部分</text>
-<rect x="22" y="192" width="476" height="36" rx="8" fill="#f3f8fc" stroke="#1d9bf0"/>
-<text x="260" y="214" text-anchor="middle" font-size="12" fill="#1a1a1a">MCP　標準化對接協定（工具接入，也涉及資料存取）</text>
-<rect x="22" y="236" width="476" height="42" rx="8" fill="#f3f8fc" stroke="#1d9bf0"/>
-<text x="260" y="254" text-anchor="middle" font-size="12" fill="#1a1a1a">Skills　可複用的任務模組</text>
-<text x="260" y="270" text-anchor="middle" font-size="11" fill="#555">知識、指令、工具邏輯、編排（orchestration）</text>
-</svg></div>
-<figcaption>畫面架構：Context Engineering 與工具（tools）平行；MCP、Skills 是橫切的整合層。工作環境還包含記憶（memory）、防護欄（guardrails）與回饋迴圈（feedback loop）</figcaption></figure>
+  <!-- Dashed write-back spokes to center hub -->
+  <line x1="108" y1="139" x2="122" y2="139" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <line x1="170" y1="198" x2="170" y2="174" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="3 2"/>
+  <polygon points="170,170 166,177 174,177" fill="#1d6fb8"/>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="用廚房比喻工作環境、脈絡、工具、MCP 與 Skills">
-<rect x="0" y="0" width="520" height="220" fill="#fafafa" rx="8"/>
-<rect x="10" y="10" width="500" height="200" rx="10" fill="#fff" stroke="#1d9bf0"/>
-<text x="260" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#1d9bf0">廚房比喻</text>
-<text x="260" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">工作環境（harness）＝整間廚房</text>
-<g font-size="12" fill="#2d3142">
-<text x="40" y="92">脈絡（context）</text>
-<text x="200" y="92">＝ 拿給廚師的食材跟指示</text>
-<text x="40" y="116">工具（tools）</text>
-<text x="200" y="116">＝ 刀子、鍋子、瓦斯爐</text>
-<text x="40" y="140">MCP</text>
-<text x="200" y="140">＝ 設備跟食材接進來的標準介面</text>
-<text x="40" y="164">Skills</text>
-<text x="200" y="164">＝ 煮飯時遵循的料理方法（像食譜）</text>
-</g>
-<text x="260" y="192" text-anchor="middle" font-size="11" fill="#777">食譜不是鍋子，但它告訴你何時用鍋、用多久、順序是什麼</text>
-</svg></div>
-<figcaption>講者自己的理解框架：不同公司用詞可能不同，但關心的都是「路有沒有鋪好」</figcaption></figure>
+  <!-- Center Hub (widened to 96px) -->
+  <rect x="122" y="112" width="96" height="58" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="170" y="133" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">Harness</text>
+  <text x="170" y="149" text-anchor="middle" font-size="11" fill="#2d3142">防線持續累積</text>
+  <text x="170" y="163" text-anchor="middle" font-size="10" fill="#5b6b82">Linter・CI・Docs</text>
 
+  <!-- Station 1: Top -->
+  <rect x="116" y="40" width="108" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">1. 寫碼與自審</text>
+  <text x="170" y="75" text-anchor="middle" font-size="10.5" fill="#5b6b82">依索引讀 docs/</text>
+
+  <!-- Station 2: Right -->
+  <rect x="232" y="114" width="96" height="50" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="280" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">2. 跑測試</text>
+  <text x="280" y="152" text-anchor="middle" font-size="10.5" fill="#5b6b82">驗證行為與畫面</text>
+
+  <!-- Station 3: Bottom -->
+  <rect x="116" y="198" width="110" height="52" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="171" y="219" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">3. 讀紀錄找根因</text>
+  <text x="171" y="236" text-anchor="middle" font-size="10.5" fill="#5b6b82">寫入規則檔防再犯</text>
+
+  <!-- Station 4: Left -->
+  <rect x="12" y="114" width="96" height="50" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="60" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">4. 修正重跑</text>
+  <text x="60" y="152" text-anchor="middle" font-size="10.5" fill="#5b6b82">過關才交付 PR</text>
+
+  <text x="170" y="268" text-anchor="middle" font-size="10.5" fill="#7a8ba3">虛線：失敗不靠人手補丁，改寫入中央規則庫自動攔截</text>
+</svg>
+</div>
+<figcaption>讓錯誤回饋進中央防線庫（Linter、測試、CI、文件），系統就會隨每次迭代越變越穩。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>「你不修結果，你修的是產生這個結果的系統。」 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=122">02:02</a></p>
+</blockquote>
+<p class="note">適合引用場合：團隊檢討 AI 產出出包、討論該把時間花在人工修稿還是補齊流程規則時。</p>
+
+<blockquote>
+<p>「模型是引擎，工作環境（harness）是引擎之外的方向盤、煞車、導航。引擎再猛，沒有方向盤、沒有煞車、沒有導航，你哪裡也去不了。現在比的不是誰的引擎強，是誰先把車造好。」 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=787">13:07</a></p>
+</blockquote>
+<p class="note">適合引用場合：向主管或非技術夥伴解釋為什麼導入 AI 不能只比模型跑分，必須投資流程與環境建設。</p>
+
+<blockquote>
+<p>「AI 的天花板不在模型，在你怎麼用它，在你怎麼設計它的工作環境（harness）。」 <a class="tc" href="https://www.bilibili.com/video/BV11iRWB7EXY?t=835">13:55</a></p>
+</blockquote>
+<p class="note">適合引用場合：分享 AI 團隊轉型或個人工作流升級心得時的收尾觀點。</p>
 
 <h2>怎麼開始</h2>
+<p>不要等到整套自動化系統到位才動工，按下面三個梯度把第一步先落地：</p>
 <ol>
-<li><strong>任何人都可以做的第一步：</strong>讓知識對 AI 可讀。把腦中的知識、團隊規則、專案的<span class="nw">脈絡（context）</span>寫下來，放到 AI 看得到的地方。開發者可用大約一百行的 AGENTS.md 或 CLAUDE.md 當索引，細節放進 docs/；不是開發者也一樣，把工作流程和判斷標準寫成結構化文件。AI 看不到的東西，就等於不存在。</li>
-<li><strong>有技術底子的下一步：</strong>讓系統是 <span class="nw">AI-friendly</span>（對 AI 友善）的，也就是讓 AI 做得到。透過 MCP 或 API，把資料庫、CRM、內部知識庫開放給 AI 代理存取，而不只是聊天。同時要想：這個系統 AI 用得了嗎？介面對它夠清楚嗎？權限怎麼由人來控管？</li>
-<li><strong>團隊與企業層：</strong>建立<span class="nw">回饋迴圈（feedback loop）</span>和安全邊界。把品質標準、程式碼風格、架構規範寫成 Linter、測試和 CI，讓它們成為 AI 代理的<span class="nw">防護欄（guardrails）</span>。設定定期清理，把技術債當成垃圾天天倒；並先想清楚哪些東西是<span class="nw">唯讀（read-only）</span>、哪些可寫入或刪除、哪些必須人類審核。不必一步到位，從把知識寫下來開始，你就已經在做 Harness Engineering 了。</li>
+  <li><strong>今天 10 分鐘（最小動作）——幫一個常用專案寫一份 100 行內的索引檔</strong>：不論你是開發者（建 <code>AGENTS.md</code>／<code>CLAUDE.md</code>）或非技術工作者（建一份工作規則 <code>README.md</code>），照以下四格模板填完並放進 AI 讀得到的資料夾：<br>
+  <code>① 專案目標與對象（3 句內）｜② 詳細資料放在哪（列出路徑與用途）｜③ 三條必守品質標準｜④ 三條絕對禁區（哪些事不可擅自做）</code><br>
+  <strong>驗收標準</strong>：新開一個對話視窗交派同一項任務，AI 第一次就能引用對的文件且不踩禁區，不用你重頭口頭交代背景。</li>
+  <li><strong>這週放進流程（進階一步）——用「五問檢查表」體檢一個你最常叫 AI 做的重複任務</strong>：逐項打勾，找出最少的那一欄優先補齊：<br>
+  <code>[ ] 看得到最新內部資料？ [ ] 接了最小必要唯讀工具？ [ ] 規則精簡不塞爆脈絡？ [ ] 寫明唯讀／寫入／須確認邊界？ [ ] 交卷前有自動或清單自檢？</code><br>
+  <strong>驗收標準</strong>：至少把一個原本要靠你手動複製貼上的步驟，改成 AI 可直接讀取或自動驗證的環節。</li>
+  <li><strong>下次出錯時（團隊防線習慣）——建立「錯一次就補一條規則」機制</strong>：下次 AI 產出不合規時，先忍住直接幫它改稿，改問「要補哪一條 Linter、測試或索引說明，才能讓這個錯以後自動被擋下？」<br>
+  <strong>驗收標準</strong>：連續兩週內，同一類型的低級錯誤沒有再次出現在交付物中。</li>
 </ol>
-<p>講者也提醒：不要只靠<span class="nw">氛圍編程（vibe coding）</span>把小工具做出來就算了；真正拉開差距的，是誰先幫 AI 把車造好，讓它穩定、安全、持續地交付結果。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 232" role="img" aria-labelledby="t0-4 d0-4" xmlns="http://www.w3.org/2000/svg">
+  <title id="t0-4">Harness 三步驟起步路線（Steps）</title>
+  <desc id="d0-4">從今天 10 分鐘建立索引檔、這週接通一個唯讀工具，到下階段補上測試與權限邊界的三步軌道。</desc>
+  <rect x="0" y="0" width="340" height="232" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">不必一步到位：三階段起步軌道</text>
+
+  <!-- Vertical rail -->
+  <line x1="36" y1="64" x2="36" y2="196" stroke="#c5d0dc" stroke-width="2"/>
+
+  <!-- Step 01 (focal) -->
+  <circle cx="36" cy="64" r="14" fill="#1d6fb8"/>
+  <text x="36" y="68" text-anchor="middle" font-size="11.5" font-weight="700" fill="#fff">01</text>
+  <rect x="62" y="38" width="264" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="76" y="59" font-size="12" font-weight="700" fill="#1d6fb8">今天 10 分鐘：寫 100 行索引檔</text>
+  <text x="76" y="78" font-size="11" fill="#2d3142">專案定位、文件位置、禁區一次寫給 AI 看</text>
+
+  <!-- Step 02 -->
+  <circle cx="36" cy="130" r="14" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="36" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">02</text>
+  <rect x="62" y="104" width="264" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="76" y="125" font-size="12" font-weight="700" fill="#2d3142">這週：接通一個唯讀外部資料源</text>
+  <text x="76" y="144" font-size="11" fill="#5b6b82">用 MCP／API 讓 AI 查實況，不再靠猜</text>
+
+  <!-- Step 03 -->
+  <circle cx="36" cy="196" r="14" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.4"/>
+  <text x="36" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b6b82">03</text>
+  <rect x="62" y="170" width="264" height="52" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="76" y="191" font-size="12" font-weight="700" fill="#2d3142">進階：把踩過的坑寫成自動檢查</text>
+  <text x="76" y="210" font-size="11" fill="#5b6b82">每次出錯補一條 Linter／測試＋明確權限表</text>
+</svg>
+</div>
+<figcaption>先讓知識可讀，再接工具、最後補防線，三步就能啟動屬於自己的 Harness Engineering。</figcaption>
+</figure>
+
+</div>
 
 <footer>繁體中文翻譯，僅供個人閱讀。原片見頁首連結。</footer>
 </div>

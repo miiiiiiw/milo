@@ -221,102 +221,293 @@ figcaption{font-size:12px;line-height:18px}
 <p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=945">15:45</a>那以上就是今天的內容，希望對你們有所幫助。各位喜歡的話，記得幫我按讚、追蹤加分享，這是我持續創作下去的動力。我們下次見。</p>
 </div>
 <div id="panel-takeaways" class="tk">
+<p class="note">以下為譯者整理，非原片內容。</p>
 
 <h2>這支影片在說什麼</h2>
-<p class="lead">用 AI 改舊專案，最常見的災難是「改 A 壞 B」：商品頁修好了，訂單頁卻掛了。講者說，問題通常不是模型不夠強，而是你把它當成在<span class="nw">綠地（greenfield）</span>蓋新房——但其實你面對的是<span class="nw">棕地（brownfield）</span>：一棟已經有人住、不能停水停電的房子。正確順序是先看懂再動手。影片把流程拆成五步：定位畫面、梳理<span class="nw">資料流（data flow）</span>、把既有規矩寫成<span class="nw">防護欄（guardrails）</span>、小步<span class="nw">審查（review）</span>，最後用測試、錯誤紀錄和<span class="nw">回歸測試（regression）</span>證明你沒有弄壞別人的功能。</p>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="綠地專案與棕地專案的對比">
-<rect width="520" height="210" fill="#fafafa" rx="8"/>
-<rect x="14" y="36" width="236" height="154" rx="10" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="132" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#1d6fb8">綠地（greenfield）</text>
-<text x="132" y="88" text-anchor="middle" font-size="12" fill="#2d3142">什麼都沒有的空地</text>
-<text x="132" y="110" text-anchor="middle" font-size="12" fill="#5b6b82">全新專案，沒有歷史包袱</text>
-<text x="132" y="132" text-anchor="middle" font-size="12" fill="#5b6b82">架構、命名、模式都由你決定</text>
-<text x="132" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">AI 最好發揮的場景</text>
-<rect x="270" y="36" width="236" height="154" rx="10" fill="#fdecea" stroke="#c0392b"/>
-<text x="388" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#c0392b">棕地（brownfield）</text>
-<text x="388" y="88" text-anchor="middle" font-size="12" fill="#2d3142">已蓋滿、而且有人住的房子</text>
-<text x="388" y="110" text-anchor="middle" font-size="12" fill="#5b6b82">既有程式碼、模式、未解的錯誤</text>
-<text x="388" y="132" text-anchor="middle" font-size="12" fill="#5b6b82">牽一髮動全身的水管電線</text>
-<text x="388" y="162" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142">不能停水停電，還得改廚房</text>
-<text x="260" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">綠地不會永遠是綠地：狂寫一個月，它就變成棕地</text>
-</svg></div>
-<figcaption>網路教學多半在空地上蓋新房；真實工作卻是在別人住的房子裡拆牆改管</figcaption></figure>
-
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 168" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="先看懂再動手，順序不能反">
-<rect width="520" height="168" fill="#fafafa" rx="8"/>
-<text x="260" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a1a">棕地裡用 AI 的順序，絕對不能反</text>
-<rect x="24" y="46" width="200" height="70" rx="10" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="124" y="76" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">① 先看懂</text>
-<text x="124" y="96" text-anchor="middle" font-size="11" fill="#5b6b82">把 AI 當資深同事，一起讀專案</text>
-<text x="248" y="86" text-anchor="middle" font-size="22" font-weight="700" fill="#1d9bf0">→</text>
-<rect x="276" y="46" width="220" height="70" rx="10" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="386" y="76" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">② 再動手</text>
-<text x="386" y="96" text-anchor="middle" font-size="11" fill="#5b6b82">再當師傅，照這棟房子的規矩施工</text>
-<text x="260" y="144" text-anchor="middle" font-size="12" fill="#555">大多數人一上來就要 AI 動手，它只能憑空臆測，然後把整棟樓打穿</text>
-</svg></div>
-<figcaption>AI 很會蓋房子，但沒看過你這棟房子。不先帶它看過，一錘子下去都可能出事</figcaption></figure>
-
+<p class="lead">講者 Gary_Chen 針對「用 AI 寫程式一碰到既有大型專案就改 A 壞 B」的痛點，先釐清綠地（greenfield）與棕地（brownfield）的本質差異，再提出一套「先看懂、再安全動手」的兩階段五步驟交接法。影片同時對照「AI 輔助開發」與「純指揮 AI 代理（agent）」兩條走法，點出前兩步與第五步是可外包的勞力活，中間寫防護欄（guardrails）與審查（review）則是人類絕不能外包的決策活。</p>
 
 <h2>為什麼值得學</h2>
+<p>不論你是進公司接手幾千行陌生程式碼庫（codebase）的工程師，還是自己用氛圍編程（vibe coding）狂寫三週後第四週開始「改一處、掛一頁」的創作者，本質上都在面對「已經住人、不能停水停電」的棕地（brownfield）專案 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=16">00:16</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=101">01:41</a>。這支影片不賣空泛口號，直接給出每一步可複製的提問句、架構藍圖招式、自訂錯誤紀錄（custom error logging）翻譯法與回歸測試（regression）清單，幫你與「改 A 壞 B」正式和解 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=811">13:31</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=850">14:10</a>。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 綠地不會永遠是綠地：沒維持架構的氛圍編程，一個月後就是棕地</h3>
+<p>網路上「30 分鐘用 AI 做 App」教的全是綠地（greenfield）——空地上沒規矩，AI 怎麼蓋都順 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=77">01:17</a>。但只要狂寫幾週且沒讀過大多數程式碼，你自己的個人專案（side project）就成了棕地（brownfield）：牆裡埋滿看不見的承重牆與跨頁共用管線，再拿綠地的「空需求」叫 AI 直接動手，就會一錘子打穿別人的頁面 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=101">01:41</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=216">03:36</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>傳統做法是把需求一句話丟給 AI（如「幫我加庫存篩選與編輯」），AI 不認識既有 React Query 模式與共用 <code>useProducts</code> hook，便自行造輪子或偷改共用資料格式，看似省時實則埋雷、害訂單頁掛掉 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=157">02:37</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=187">03:07</a>；講者做法是嚴守「先看懂、再動手」順序，先花時間讓 AI 當資深同事把檔案與共用相依關係摸清，再把既有規矩寫成防護欄（guardrails）讓它分小步施工，前期多花探索與審查時間，卻換來不踩雷、可驗證的安全交付 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=239">03:59</a>。</p>
+</div>
+
+<div class="pt">
+<h3>2. 棕地裡的 Clean Code 不是「寫得漂亮」，而是「跟前人一致」</h3>
+<p>許多工程師或 AI 進入舊專案時會忍不住重寫成自己覺得更優雅的模式，但在棕地（brownfield）裡，防護欄（guardrails）的第一條永遠是「照著這個專案原本的樣子寫」——命名習慣、資料夾結構、狀態管理與錯誤紀錄格式一律沿用前人，才能避免程式碼庫分裂成兩套風格 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=605">10:05</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=653">10:53</a>。</p>
+</div>
+
+<div class="pt">
+<h3>3. 勞力活可以依信任度外包，但決策活永遠沒有外包版</h3>
+<p>讀程式碼、找檔案、追資料流（data flow）與跑測試都是勞力活，對 AI 代理越熟就可以外包越多；但「決定什麼絕對不准動」與「決定這段改動夠不夠格進程式碼庫」是決策活——AI 可以當初審防線，終審拍板必須是人，因為上線出事被 QA 找上門的是你，不是模型 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=526">08:46</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=653">10:53</a>。</p>
+</div>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 248" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>棕地專案共用相依導致改 A 壞 B 的相依關係圖</title>
+  <desc>呈現商品頁與訂單頁兩條路徑同時匯流依賴共用的 useProducts hook 與共用 Table 元件；未先探勘相依就直接改 hook 會連帶弄壞訂單頁。</desc>
+  <defs>
+    <marker id="arr-dp3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#5b6b82"/>
+    </marker>
+    <marker id="arr-dp3-red" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#c0392b"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="248" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">為何改 A 會壞 B？共用元件的匯流依賴</text>
+
+  <!-- Top layer: Two pages -->
+  <rect x="20" y="36" width="132" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="86" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">商品頁（目標修改）</text>
+  <text x="86" y="71" text-anchor="middle" font-size="10" fill="#2d3142">新增庫存篩選與編輯</text>
+
+  <rect x="188" y="36" width="132" height="44" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.4"/>
+  <text x="254" y="55" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c0392b">訂單頁（無辜受害）</text>
+  <text x="254" y="71" text-anchor="middle" font-size="10" fill="#2d3142">隔天 QA 回報直接掛掉</text>
+
+  <!-- Middle layer: Shared fan-in nodes -->
+  <rect x="20" y="114" width="166" height="50" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.5"/>
+  <text x="103" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="#c0392b">共用 useProducts hook</text>
+  <text x="103" y="151" text-anchor="middle" font-size="10" fill="#2d3142">兩頁匯流依賴，改格式就爆</text>
+
+  <rect x="200" y="114" width="120" height="50" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="260" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">共用 Table 元件</text>
+  <text x="260" y="151" text-anchor="middle" font-size="10" fill="#5b6b82">可重用、禁亂改</text>
+
+  <!-- Bottom layer: Shared infrastructure -->
+  <rect x="20" y="194" width="144" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="92" y="211" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">React Query + API</text>
+  <text x="92" y="226" text-anchor="middle" font-size="9.5" fill="#5b6b82">專案既有資料管理模式</text>
+
+  <rect x="176" y="194" width="144" height="40" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="248" y="211" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">自訂錯誤紀錄系統</text>
+  <text x="248" y="226" text-anchor="middle" font-size="9.5" fill="#5b6b82">勿隨手寫 console.error</text>
+
+  <!-- Fan-in edges -->
+  <path d="M72,80 L72,111" fill="none" stroke="#c0392b" stroke-width="1.4" marker-end="url(#arr-dp3-red)"/>
+  <path d="M224,80 L224,96 L138,96 L138,111" fill="none" stroke="#c0392b" stroke-width="1.4" marker-end="url(#arr-dp3-red)"/>
+  <path d="M116,80 L116,102 L236,102 L236,111" fill="none" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#arr-dp3)"/>
+  <path d="M280,80 L280,111" fill="none" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#arr-dp3)"/>
+
+  <!-- Mid to bottom edges -->
+  <line x1="92" y1="164" x2="92" y2="191" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#arr-dp3)"/>
+  <path d="M148,164 L148,178 L248,178 L248,191" fill="none" stroke="#5b6b82" stroke-width="1.2" marker-end="url(#arr-dp3)"/>
+</svg>
+</div>
+<figcaption>多個頁面匯流依賴同一個共用 hook，正是棕地最常見的隱藏承重牆。</figcaption>
+</figure>
+
+<h2>可套用的方法論／框架</h2>
+<p>整套棕地交接法分為「看懂它（步驟 1–2）」與「安全地動它（步驟 3–5）」兩大階段；開工前先依熟練度與工具選擇走法：用網頁版 AI 走「AI 輔助開發」，用 Claude Code／Cursor 則可走「純指揮 AI 代理」 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=266">04:26</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=309">05:09</a>：</p>
+<ol>
+  <li><strong>第一步：定位畫面（只分析、不准改）</strong>：AI 輔助用瀏覽器開發者工具右鍵檢查獨特 class 或文字再全域搜尋；純指揮直接叫 AI 代理找出渲染檔案、拆解元件結構並標出全站共用元件，明確禁止修改任何程式碼 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=321">05:21</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=365">06:05</a>。</li>
+  <li><strong>第二步：追清資料流＋畫單頁 HTML 藍圖</strong>：查 <code>package.json</code> 確認狀態管理工具（Redux／Zustand／React Query），追蹤資料從 API 到畫面再回伺服器的函式鏈，並必查「這個 hook 還有誰在用」；進階招式是請 AI 代理把探勘結果做成<strong>一頁 HTML 架構導覽圖</strong>，把共用元件與危險管線一次攤平在瀏覽器裡 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=416">06:56</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=469">07:49</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=512">08:32</a>。</li>
+  <li><strong>第三步（兩路匯合）：給帶規則的需求與「絕對不要動」防護欄</strong>：把前兩步學到的規矩寫進任務規格——先讀哪些檔案、沿用哪套模式、重用哪些現成元件，並明列「絕對不要動全域路由、權限與跨頁共用 hook」 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=551">09:11</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=572">09:32</a>。</li>
+  <li><strong>第四步（兩路匯合）：拆成小步，每步 AI 初審＋人類終審</strong>：先審規劃再動碼，依序拆成「改 hook 參數 → 做篩選畫面 → 做編輯視窗」。審查重點不是只找錯誤（bug），而是核對是否偏離既有寫法、有無偷改共用檔、有無重造輪子、有無漏掉 loading 與 error 狀態 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=626">10:26</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=653">10:53</a>。</li>
+  <li><strong>第五步（再度分岔）：三項客觀驗證，證明沒弄壞別人的功能</strong>：① 動手前後都跑專案既有測試（沒有測試就趁機補幾條關鍵測試）；② 請 AI 讀懂專案自訂錯誤紀錄（custom error logging）——錯誤送去哪、格式長怎樣、必帶哪些欄位——讓新程式碼說專案原本的語言；③ 明確執行回歸測試（regression），逐一核對共用 hook 的所有呼叫端回傳型別、參數與預設值有無改變 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=711">11:51</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=747">12:27</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=811">13:31</a>。</li>
+</ol>
+<p class="note"><strong>〔譯者補充〕工作環境（harness）與脈絡（context）管理：</strong>片尾提到若專案已有完善的工作環境（harness，如自動化測試、Linter、CI 檢查與權限邊界）和脈絡（context，如清楚的 <code>CLAUDE.md</code>／架構文件），AI 代理就能承擔更多探索與檢查工作；這也是為何建立「單頁 HTML 藍圖」或專案規則檔能長期回本的原因 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=905">15:05</a>。</p>
+<p class="eg"><strong>適用邊界／反例：</strong>本框架專為「已有一定規模、多頁共用元件或狀態、改壞有實質代價」的棕地專案設計。若是從零發想的一次性原型（prototype）或只存在半小時的實驗腳本，不必走完五步與畫藍圖，直接綠地快做即可；反之，在正式環境（production）且缺乏測試與工作環境（harness）保護的舊系統裡，切忌因為信任模型就把第三、四步的決策拍板交給 AI <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=653">10:53</a>。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>棕地五步驟雙路徑分合流程圖</title>
+  <desc>流程圖呈現前兩步勞力活依信任度分岔為 AI 輔助與純指揮 AI 代理，進入步驟三防護欄與步驟四小步審查時匯合由人類拍板，步驟五驗證與回歸測試時再依勞力活分岔。</desc>
+  <defs>
+    <marker id="arr-fc3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#1d6fb8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="318" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">五步流程：勞力活分岔、決策活匯合</text>
+
+  <!-- Decision diamond / pill -->
+  <rect x="92" y="32" width="156" height="28" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="170" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">依熟練度與信任度選路</text>
+
+  <!-- Split lines -->
+  <path d="M130,60 L130,70 L88,70 L88,80" fill="none" stroke="#1d6fb8" stroke-width="1.2" marker-end="url(#arr-fc3)"/>
+  <path d="M210,60 L210,70 L252,70 L252,80" fill="none" stroke="#1d6fb8" stroke-width="1.2" marker-end="url(#arr-fc3)"/>
+
+  <!-- Phase 1: Two branches (Step 1-2) -->
+  <rect x="16" y="83" width="144" height="62" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="88" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">AI 輔助（勞力活）</text>
+  <text x="88" y="119" text-anchor="middle" font-size="10" fill="#5b6b82">Step 1 開發者工具找檔</text>
+  <text x="88" y="134" text-anchor="middle" font-size="10" fill="#5b6b82">Step 2 全域搜 hook</text>
+
+  <rect x="180" y="83" width="144" height="62" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="252" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">純指揮代理（勞力活）</text>
+  <text x="252" y="119" text-anchor="middle" font-size="10" fill="#5b6b82">Step 1–2 全專案探勘</text>
+  <text x="252" y="134" text-anchor="middle" font-size="10" fill="#1d6fb8">＋產單頁 HTML 藍圖</text>
+
+  <!-- Merge into Decision Phase -->
+  <path d="M88,145 L88,158 L170,158 L170,167" fill="none" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#arr-fc3)"/>
+  <path d="M252,145 L252,158 L170,158" fill="none" stroke="#1d6fb8" stroke-width="1.3"/>
+
+  <!-- Step 3 & 4 (Merged, Human Decision) -->
+  <rect x="24" y="170" width="292" height="72" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.6"/>
+  <text x="170" y="189" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d6fb8">兩路匯合：決策活（人類不可外包）</text>
+  <text x="170" y="208" text-anchor="middle" font-size="10.5" fill="#2d3142">Step 3 寫防護欄（沿用前人風格＋絕對不要動清單）</text>
+  <text x="170" y="226" text-anchor="middle" font-size="10.5" fill="#2d3142">Step 4 拆小步施工：AI 當初審、人類當終審</text>
+
+  <!-- Split again into Step 5 -->
+  <path d="M170,242 L170,256" fill="none" stroke="#1d6fb8" stroke-width="1.3" marker-end="url(#arr-fc3)"/>
+
+  <!-- Step 5 -->
+  <rect x="24" y="259" width="292" height="46" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+  <text x="170" y="277" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">Step 5 客觀驗證（勞力活可再度分流）</text>
+  <text x="170" y="294" text-anchor="middle" font-size="10" fill="#2d3142">跑既有測試 ＋ 沿用自訂錯誤紀錄 ＋ 共用 hook 回歸檢查</text>
+</svg>
+</div>
+<figcaption>先看懂再動手，並把「勞力活」與「決策活」的邊界劃清，就能安全指揮 AI 改舊系統。</figcaption>
+</figure>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>講者用一個貫穿全片的具體案例（在既有的電商後台商品頁新增「庫存狀態篩選與編輯」），推導出為何「同一個需求、同一個 AI」會走出截然不同的結果：</p>
 <ul>
-<li>網路教學多半在空地上蓋新房；真實工作、甚至你自己<span class="nw">氛圍編程（vibe coding）</span>一個月後的個人專案，都已經是<span class="nw">棕地（brownfield）</span>。</li>
-<li>AI 很會寫程式，但不認識你這棟房子的管線。不先帶它看過，它只能憑感覺做事，在共用的 hook 裡埋地雷。</li>
-<li>這套方法同時適用於剛進公司接手別人的<span class="nw">程式碼庫（codebase）</span>，也適用於自己用 AI 堆了一個月、開始改 A 壞 B 的產品。</li>
+  <li><strong>前提／問題（產業常見現象）</strong>：氛圍編程者（vibe coder）與科班工程師在面對陌生程式碼庫時，常以為「改 A 壞 B」是因為 AI 模型還不夠強 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=35">00:35</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=59">00:59</a>。</li>
+  <li><strong>案例證據（具體故障機制）</strong>：AI 在缺乏上下文時為商品頁直接修改 <code>useProducts</code> hook 資料格式、忽略既有 React Query 與共用 Table 元件，導致隔天 QA 回報訂單頁掛掉；此外，舊專案與 AI 曾生成的專案往往藏有「部落知識（tribal knowledge）」式的自訂錯誤紀錄器，隨手寫 <code>console.error</code> 會讓線上錯誤完全消失在監控外 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=187">03:07</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=747">12:27</a>。</li>
+  <li><strong>推論</strong>：問題根源不在手藝（模型寫 React 的能力），而在「沒先帶師傅看過房子管線、沒給防護欄、沒做回歸驗證」 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=216">03:36</a> <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=854">14:14</a>。</li>
+  <li><strong>結論</strong>：透過五層防線（畫面定位 → 資料流與依賴 → 防護欄與一致風格 → 小步終審 → 測試、錯誤紀錄與回歸），即使面對陌生棕地也能客觀證明沒弄壞別人的功能；長期來看，建立良好工作環境（harness）與脈絡（context）管理，是氛圍編程者邁向 Agentic Engineer 的關鍵里程碑 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=905">15:05</a>。</li>
 </ul>
 
-<h2>你可以帶走的重點</h2>
-<ol>
-<li><span class="nw">綠地（greenfield）</span>是空地，<span class="nw">棕地（brownfield）</span>是已有人住的房子。綠地不會永遠是綠地：沒有意識地維持架構，狂寫一個月就變成棕地。</li>
-<li>先看懂，再動手。先把 AI 當資深同事一起讀專案，再讓它依照這棟房子的規矩施工。順序不能反。</li>
-<li>同一套流程有兩條路：AI 輔助（你拿放大鏡，自己找檔、自己貼）或純指揮 Claude Code、Cursor 這類編程 AI 代理。前兩步是勞力活，信任多就外包多；從第三步起是決策活，沒有外包版——起草可以，拍板是你。</li>
-<li>五步：① 定位「畫面上這一塊」長在哪個檔；② 搞清楚<span class="nw">資料流（data flow）</span>，並標出共用 hook；③ 不要給空需求，把規矩寫成<span class="nw">防護欄（guardrails）</span>（第一條永遠是照著專案原本的樣子寫——這才是棕地裡的 Clean Code）；④ 拆成小步，每一步親自<span class="nw">審查（review）</span>（看的不是有沒有錯誤，而是有沒有偏離既有寫法、動到共用檔、重複造輪子）；⑤ 跑既有測試、看懂別人的錯誤紀錄、做<span class="nw">回歸測試（regression）</span>。</li>
-<li>AI 的<span class="nw">審查（review）</span>只是初審，終審永遠是你。除非這套<span class="nw">程式碼庫（codebase）</span>已經有很好的<span class="nw">工作環境（harness）</span>跟<span class="nw">脈絡（context）</span>管理，否則重要決策先不要外包給 AI 代理。</li>
-</ol>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 264" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>棕地安全修改五層防線堆疊圖</title>
+  <desc>由上而下五層水平層帶：L1 畫面定位層、L2 資料流與共用依賴層、L3 防護欄與一致風格層、L4 小步初審與人類終審層、L5 測試錯誤紀錄與回歸層。</desc>
+  <rect x="0" y="0" width="340" height="264" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">五層防線：把恐懼換成客觀證據</text>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 292" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="安全接手舊專案的五個步驟">
-<rect width="520" height="292" fill="#fafafa" rx="8"/>
-<text x="260" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a1a">五個步驟：前半看懂它，後半安全地動它</text>
-<rect x="16" y="38" width="488" height="96" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="28" y="58" font-size="12" font-weight="700" fill="#1d6fb8">看懂它</text>
-<text x="28" y="82" font-size="13" fill="#2d3142"><tspan font-weight="700" fill="#1d9bf0">STEP 1</tspan> 　畫面上這一塊——定位元件長在哪個檔案</text>
-<text x="28" y="108" font-size="13" fill="#2d3142"><tspan font-weight="700" fill="#1d9bf0">STEP 2</tspan> 　搞清楚資料流（data flow）——資料從哪來、流到哪</text>
-<rect x="16" y="146" width="488" height="130" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="28" y="166" font-size="12" font-weight="700" fill="#1d6fb8">安全的動它（決策活，沒有外包版）</text>
-<text x="28" y="190" font-size="13" fill="#2d3142"><tspan font-weight="700" fill="#1d9bf0">STEP 3</tspan> 　不要給空需求——把既有規矩寫成防護欄（guardrails）</text>
-<text x="28" y="216" font-size="13" fill="#2d3142"><tspan font-weight="700" fill="#1d9bf0">STEP 4</tspan> 　拆成小步，每一步親自審查（review）</text>
-<text x="28" y="242" font-size="13" fill="#2d3142"><tspan font-weight="700" fill="#1d9bf0">STEP 5</tspan> 　我改的東西，有沒有弄壞別人的功能？</text>
-<text x="28" y="264" font-size="11" fill="#7a8ba3">既有測試 · 看懂別人的錯誤紀錄 · 回歸測試（regression）</text>
-</svg></div>
-<figcaption>同一套流程有兩種走法：AI 輔助（你拿放大鏡）或純指揮 AI 代理；前兩步是勞力活可以外包，後段決策必須你拍板</figcaption></figure>
+  <!-- L1 -->
+  <rect x="14" y="34" width="312" height="38" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="20" y="41" width="34" height="24" rx="4" fill="#f3f8fc"/>
+  <text x="37" y="57" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">L1</text>
+  <text x="64" y="50" font-size="11" font-weight="700" fill="#2d3142">畫面定位層</text>
+  <text x="64" y="64" font-size="10" fill="#5b6b82">標出目標檔案與全站共用元件（只分析不改）</text>
 
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="勞力活可以外包，決策活沒有外包版">
-<rect width="520" height="180" fill="#fafafa" rx="8"/>
-<rect x="14" y="40" width="226" height="122" rx="10" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="127" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#1d6fb8">前兩步：勞力活</text>
-<text x="127" y="90" text-anchor="middle" font-size="12" fill="#2d3142">讀程式碼、找檔案、追資料流</text>
-<text x="127" y="112" text-anchor="middle" font-size="12" fill="#5b6b82">可以外包</text>
-<text x="127" y="134" text-anchor="middle" font-size="12" fill="#5b6b82">信任多一點，就外包多一點</text>
-<rect x="280" y="40" width="226" height="122" rx="10" fill="#fdecea" stroke="#c0392b"/>
-<text x="393" y="66" text-anchor="middle" font-size="14" font-weight="700" fill="#c0392b">後段：決策活</text>
-<text x="393" y="90" text-anchor="middle" font-size="12" fill="#2d3142">什麼絕對不准動</text>
-<text x="393" y="112" text-anchor="middle" font-size="12" fill="#2d3142">這段改動夠不夠格進程式碼庫</text>
-<text x="393" y="134" text-anchor="middle" font-size="12" fill="#5b6b82">沒有外包版：起草可以，拍板是你</text>
-<text x="260" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">改壞了被找上門的是你，不是 AI</text>
-</svg></div>
-<figcaption>從第三步起，兩條路先合併：規格與審查必須由人拍板。第五步勞力活回來，兩條路再分開</figcaption></figure>
+  <!-- L2 -->
+  <rect x="14" y="78" width="312" height="38" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="20" y="85" width="34" height="24" rx="4" fill="#f3f8fc"/>
+  <text x="37" y="101" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">L2</text>
+  <text x="64" y="94" font-size="11" font-weight="700" fill="#2d3142">資料流與共用依賴層</text>
+  <text x="64" y="108" font-size="10" fill="#5b6b82">追 API／hook 呼叫端，產單頁 HTML 藍圖</text>
 
+  <!-- L3 -->
+  <rect x="14" y="122" width="312" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <rect x="20" y="129" width="34" height="24" rx="4" fill="#1d6fb8"/>
+  <text x="37" y="145" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L3</text>
+  <text x="64" y="138" font-size="11" font-weight="700" fill="#1d6fb8">防護欄與一致風格層</text>
+  <text x="64" y="152" font-size="10" fill="#2d3142">寫死「絕對不要動」與沿用前人程式碼風格</text>
+
+  <!-- L4 -->
+  <rect x="14" y="166" width="312" height="38" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <rect x="20" y="173" width="34" height="24" rx="4" fill="#1d6fb8"/>
+  <text x="37" y="189" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L4</text>
+  <text x="64" y="182" font-size="11" font-weight="700" fill="#1d6fb8">小步初審與人類終審層</text>
+  <text x="64" y="196" font-size="10" fill="#2d3142">查偏離風格、偷改共用、重造輪子與狀態漏接</text>
+
+  <!-- L5 -->
+  <rect x="14" y="210" width="312" height="42" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+  <rect x="20" y="219" width="34" height="24" rx="4" fill="#2e7d32"/>
+  <text x="37" y="235" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">L5</text>
+  <text x="64" y="227" font-size="11" font-weight="700" fill="#2e7d32">客觀驗證層（和解改 A 壞 B）</text>
+  <text x="64" y="242" font-size="10" fill="#2d3142">既有測試綠燈 ＋ 自訂錯誤紀錄 ＋ 回歸檢查</text>
+</svg>
+</div>
+<figcaption>每一層都把「憑感覺猜測」替換成可核對的檔案清單、邊界規則或測試結果。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+<blockquote>
+<p>「問題從來都不是 AI 不夠強，而是你用它的方法錯了。」<a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=59">00:59</a></p>
+</blockquote>
+<p class="note">適合引用：團隊抱怨 AI 寫舊專案一直出錯、想把 AI 打回冷宮時用來切換討論焦點。</p>
+
+<blockquote>
+<p>「在棕地（brownfield）裡，所謂的 Clean Code 不是你自己覺得很漂亮的寫法，而是跟前人一致的寫法。」<a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=605">10:05</a></p>
+</blockquote>
+<p class="note">適合引用：Code Review 或撰寫專案 <code>CLAUDE.md</code> 規範時，提醒人與 AI 優先遵守既有風格。</p>
+
+<blockquote>
+<p>「決策活沒有外包版。不是 AI 代理做不到——它可以幫你起草，但起草跟拍板是兩回事。」<a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=526">08:46</a></p>
+</blockquote>
+<p class="note">適合引用：界定工程師與 AI 代理的責任分工，強調終審權與上線責任歸屬。</p>
 
 <h2>怎麼開始</h2>
 <ol>
-<li>先承認這是<span class="nw">棕地（brownfield）</span>，不要拿「幫我加個庫存篩選」這種空需求直接開工。</li>
-<li>選一條路。對網頁版 AI 還不放心，就自己用開發者工具定位畫面、搜尋特徵、把檔案貼給它，並寫明「只分析，不要改」；若用得了 Claude Code 或 Cursor，可以出一張嘴讓它探勘，甚至請它產出一頁架構導覽圖。</li>
-<li>把前半場看懂的規矩寫進需求：沿用 React Query（或專案既有工具）、重用現成元件、絕對不要動共用 hook 和全域路由權限。這就是<span class="nw">防護欄（guardrails）</span>。</li>
-<li>一次只改一小塊，方向對了再寫程式；每一步你都看過，再用既有測試、錯誤紀錄格式和「還有誰在用這個 hook」的清單做回歸。</li>
+  <li><strong>今天 10 分鐘（只分析不改碼，畫出你的第一張 HTML 藍圖）</strong>：挑一個你手邊最不敢動的舊專案或寫到一半的個人專案，打開 Claude Code／Cursor，丟進下方提示詞產出一頁瀏覽器可開的架構地圖 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=512">08:32</a>。
+    <p class="eg"><strong>起步提示詞（可複製）：</strong><code>請幫我探勘【填入頁面或功能名】：找出渲染它的檔案、共用元件清單與資料流（從 API 到畫面再回伺服器），並特別標出相關 hook 還被哪些其他頁面用到。只分析不要改任何程式碼，最後做成一頁 HTML 架構導覽圖讓我用瀏覽器打開查看。</code><br><strong>驗收標準：</strong>瀏覽器能開啟這頁 HTML，且你一眼看出至少 1 個「不能隨便改的共用元件或 hook」。</p>
+  </li>
+  <li><strong>本週第一個小改動（先寫防護欄再分小步施工）</strong>：下次要加小功能前，先跑一次既有測試確認綠燈，接著把「必讀檔案＋沿用模式＋絕對不要動清單」寫進需求，拆成「先審規劃 → 改資料層 → 改畫面」三小步，每步完成後用以下二元檢查表終審：
+    <ul>
+      <li>[ ] 沒偏離專案既有的命名習慣、資料夾結構與狀態管理寫法</li>
+      <li>[ ] 沒偷改全站共用檔案，也沒重複造已經存在的共用元件</li>
+      <li>[ ] loading 與 error 狀態已接好，且沿用專案的自訂錯誤紀錄器（沒隨手寫 <code>console.error</code>）</li>
+    </ul>
+    <p class="eg"><strong>驗收標準：</strong>每個小步的 diff 都短到你能 2 分鐘內看完，且三項檢查全勾。</p>
+  </li>
+  <li><strong>提交 Pull Request 前（執行共用依賴回歸檢查）</strong>：凡動到任何被多處引用的 hook 或元件，最後必跑一次回歸檢查提示詞並補跑既有測試 <a class="tc" href="https://www.bilibili.com/video/BV1pnhs69EaJ?t=811">13:31</a>。
+    <p class="eg"><strong>回歸提示詞（可複製）：</strong><code>我這次動了【填入 hook 或共用模組名】，請列出專案裡所有用到它的地方，逐一確認回傳型別、參數與預設值有沒有改變，並告訴我既有測試該跑哪幾個。</code><br><strong>驗收標準：</strong>既有測試全數綠燈，且所有受影響的呼叫端皆已逐一確認無破壞。</p>
+  </li>
 </ol>
-<p>講者也提醒：若你在開新專案時就先把<span class="nw">工作環境（harness）</span>和<span class="nw">脈絡（context）</span>管理做好，後面這些問題其實會少很多；那是氛圍編程者（vibe coder）走向 Agentic Engineer 的關鍵里程碑之一。</p>
 
-<footer>繁體中文翻譯，僅供個人閱讀。原片見頁首連結。</footer>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 246" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>棕地交接三步實作歷程與信心曲線圖</title>
+  <desc>使用者歷程圖呈現三個起步階段（今天 10 分鐘畫 HTML 藍圖、本週第一個小改動寫防護欄、提交前跑回歸與錯誤紀錄檢查），下方信心曲線從「怕改 A 壞 B 的焦慮」一路攀升至「有客觀證據的底氣」。</desc>
+  <rect x="0" y="0" width="340" height="246" fill="#fff"/>
+  <text x="170" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">起步歷程：從怕改壞到敢上線</text>
+
+  <!-- Stage cards -->
+  <rect x="12" y="34" width="98" height="74" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="61" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">1. 今天 10 分</text>
+  <text x="61" y="70" text-anchor="middle" font-size="10" fill="#2d3142">只分析不改碼</text>
+  <text x="61" y="86" text-anchor="middle" font-size="10" fill="#5b6b82">產 HTML 藍圖</text>
+  <text x="61" y="100" text-anchor="middle" font-size="9.5" fill="#7a8ba3">標出共用管線</text>
+
+  <rect x="121" y="34" width="98" height="74" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1d6fb8">2. 本週小改</text>
+  <text x="170" y="70" text-anchor="middle" font-size="10" fill="#2d3142">寫死防護欄</text>
+  <text x="170" y="86" text-anchor="middle" font-size="10" fill="#2d3142">拆小步終審</text>
+  <text x="170" y="100" text-anchor="middle" font-size="9.5" fill="#1d6fb8">沿用前人風格</text>
+
+  <rect x="230" y="34" width="98" height="74" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.3"/>
+  <text x="279" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2e7d32">3. 提交前夕</text>
+  <text x="279" y="70" text-anchor="middle" font-size="10" fill="#2d3142">查錯誤紀錄器</text>
+  <text x="279" y="86" text-anchor="middle" font-size="10" fill="#2d3142">跑回歸清單</text>
+  <text x="279" y="100" text-anchor="middle" font-size="9.5" fill="#2e7d32">測試全綠上線</text>
+
+  <!-- Sentiment / Confidence Curve Zone -->
+  <rect x="12" y="122" width="316" height="112" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="22" y="139" font-size="10" font-weight="700" fill="#5b6b82">開發者信心曲線</text>
+  <line x1="22" y1="176" x2="318" y2="176" stroke="#e5e5e5" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- Curve path -->
+  <path d="M61,202 C115,202 125,172 170,168 C215,164 235,146 279,144" fill="none" stroke="#1d6fb8" stroke-width="2.2"/>
+
+  <!-- Dots & feeling labels -->
+  <circle cx="61" cy="202" r="5" fill="#c0392b"/>
+  <text x="61" y="218" text-anchor="middle" font-size="9.5" font-weight="700" fill="#c0392b">盲改恐懼下降</text>
+
+  <circle cx="170" cy="168" r="5" fill="#1d6fb8"/>
+  <text x="170" y="189" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d6fb8">邊界清楚可控</text>
+
+  <circle cx="279" cy="144" r="5" fill="#2e7d32"/>
+  <text x="279" y="164" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2e7d32">有證據的底氣</text>
+</svg>
+</div>
+<figcaption>跟著三步歷程推進，心理狀態會從「不敢動舊碼」轉為「靠測試與回歸確認安全」。</figcaption>
+</figure>
 </div>
 </main>
 </body>

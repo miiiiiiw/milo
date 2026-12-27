@@ -241,177 +241,251 @@ figcaption{font-size:12px;line-height:18px}
 
 <div class="tk">
 <p class="note">以下為譯者整理，非原片內容</p>
+
 <h2>這支影片在說什麼</h2>
-<p class="lead">講者用自己做 Remotion 動畫的完整過程說明：這不是「一個 Skill、一段提示詞（prompt）就能出片」的速成術。Remotion 是用程式碼定義動畫、再逐幀算繪的工具；和可靈（Kling）這類影片模型比，畫面可能比較生硬，但音畫能精準同步，做完還留下可複用的專案。影片從模型怎麼選、工作環境（harness）怎麼踩坑，講到如何安裝官方 Skill、建立長期「動效庫」，再用音符跳躍、手繪和地圖動畫把流程走一遍。</p>
+<p class="lead">言說新事完整還原自己從探索到製作 50 多個 Remotion 動畫的真實流程：先拆解影片生成模型與 Remotion 的本質差異、大模型梯隊與工作環境（harness）為何比提示詞（prompt）更決定成敗，再示範如何維護長期「動效庫」、用參考影片復刻、以 Remotion Studio 手動調參，以及手繪風格與高德地圖動畫的實作選型。</p>
 
 <h2>為什麼值得學</h2>
-<p>如果你也想用 AI 代理做可反覆修改、可複用的動畫，卻卡在「提示詞（prompt）該怎麼寫、會燒多少 token」，這支影片把那些問題拆回實際工作環節：需求怎麼講、參考怎麼給、模板怎麼做、環境出問題時怎麼檢查。它不神化某一個模型或某一段提示詞（prompt），而是把可複製的方法攤開來。</p>
+<p>許多人四處抄「神級提示詞（prompt）」，結果光做一支簡單動畫就燒光整週額度。這支教學直接替 AI 做動畫「去魅」：教你看清什麼該交給影片模型、什麼該用 Remotion、翻車時先查工作環境（harness）而非怪模型，並把每一次製作沉澱成日後低成本複用的動畫資產。</p>
 
-<h2>你可以帶走的重點</h2>
+<h2>核心洞見</h2>
 
 <div class="pt">
-<h3>1. Remotion 和影片模型不是同一條路</h3>
-<p>影片模型用神經網路「生成」畫面，質感往往更好，但像音符跟著樂譜跳這種必須精準對齊的效果，很難穩定做到。Remotion 則是程式化動畫：元素、軌跡、時間軸都寫在程式裡，再逐幀算繪。代價是看起來可能比較生硬，好處是做完不只留下一支影片，還留下可以替換素材、調整參數的專案。成本也不能直接比：前者多按時長和次數計費，後者更接近氛圍編程（vibe coding），主要消耗 token 或額度，反覆修改也會燒用量。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 214" width="100%" role="img" aria-labelledby="t-59181685 d-59181702">
-<title id="t-59181685">影片模型與 Remotion 的差異</title>
-<desc id="d-59181702">左邊是影片模型：神經網路生成畫面，質感好但難以精準對齊音畫，按時長與次數計費。右邊是 Remotion：程式碼定義元素、軌跡與時間軸再逐幀算繪，可複用、可調參數，主要消耗 token 或額度。</desc>
-<rect x="8" y="8" width="324" height="28" rx="6" fill="#1d6fb8"/>
-<text x="170" y="27" text-anchor="middle" fill="#fff" font-size="13" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:13px">兩種做動畫的路</text>
-<rect x="10" y="48" width="150" height="156" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
-<text x="85" y="70" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">影片模型</text>
-<text x="85" y="90" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">生成式 AI</text>
-<text x="85" y="112" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">質感較自然</text>
-<text x="85" y="134" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">音畫難精準同步</text>
-<text x="85" y="156" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">按時長、次數計費</text>
-<text x="85" y="178" text-anchor="middle" fill="#555" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">如可靈（Kling）</text>
-<rect x="180" y="48" width="150" height="156" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
-<text x="255" y="70" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Remotion</text>
-<text x="255" y="90" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">程式化動畫</text>
-<text x="255" y="112" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">可複用、可調參</text>
-<text x="255" y="134" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">音畫可精準綁定</text>
-<text x="255" y="156" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">消耗 token／額度</text>
-<text x="255" y="178" text-anchor="middle" fill="#555" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">留下的是專案</text>
-</svg></div><figcaption>同一題材，兩種路：要質感可以用影片模型；要精準同步、還能複用，用 Remotion。</figcaption></figure>
+<h3>1. 影片模型勝在有機質感，Remotion 勝在精準同步與資產複用</h3>
+<p>可靈（Kling）這類影片模型靠神經網路生成畫面，花朵隨風搖曳的光影最自然；但遇到「兩顆光球隨鋼琴左右手聲部精準落在音符上」這類音畫高度同步的需求，影片模型幾乎做不到，必須靠 Remotion 用程式碼參數逐幀算繪（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=44">00:44</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=92">01:32</a>）。更重要的是，Remotion 做完留下的是可換素材、可調參數的專案模板，同類動畫不必從零再燒一次額度（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=106">01:46</a>）。</p>
+</div>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>影片模型與 Remotion 選型四象限</title>
+  <desc>以橫軸「同步精準度」與縱軸「有機光影質感」構成四象限，定位影片模型、Remotion、混合路線與高耗損硬寫區。</desc>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">影片模型 vs Remotion 選型象限</text>
+
+  <rect x="38" y="50" width="132" height="92" fill="#f7fafc"/>
+  <rect x="170" y="50" width="132" height="92" fill="#e8f5e9"/>
+  <rect x="38" y="142" width="132" height="92" fill="#fdecea"/>
+  <rect x="170" y="142" width="132" height="92" fill="#e8f2fa"/>
+
+  <line x1="170" y1="46" x2="170" y2="238" stroke="#5b6b82" stroke-width="1.3"/>
+  <line x1="34" y1="142" x2="306" y2="142" stroke="#5b6b82" stroke-width="1.3"/>
+
+  <text x="170" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b6b82">有機質感</text>
+  <text x="170" y="256" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b6b82">程式可控</text>
+  <text x="20" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b6b82">即興</text>
+  <text x="322" y="146" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b6b82">同步</text>
+
+  <circle cx="104" cy="84" r="4.5" fill="#5b6b82"/>
+  <text x="104" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">影片模型（可靈）</text>
+  <text x="104" y="106" text-anchor="middle" font-size="11.5" fill="#5b6b82">花朵綻放、自然光影</text>
+
+  <circle cx="236" cy="84" r="4.5" fill="#2e7d32"/>
+  <text x="236" y="72" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">生圖＋Remotion</text>
+  <text x="236" y="106" text-anchor="middle" font-size="11.5" fill="#2e7d32">靜態圖＋透明 PNG</text>
+
+  <circle cx="104" cy="184" r="4.5" fill="#c0392b"/>
+  <text x="104" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b">高耗損硬寫區</text>
+  <text x="104" y="206" text-anchor="middle" font-size="11.5" fill="#c0392b">高約束又缺參考</text>
+
+  <circle cx="236" cy="184" r="4.5" fill="#1d6fb8"/>
+  <text x="236" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">純 Remotion</text>
+  <text x="236" y="206" text-anchor="middle" font-size="11.5" fill="#1d6fb8">音符同步、可複用模板</text>
+</svg>
+</div>
+<figcaption>圖解（Quadrant）：依題材需求選對工具；結合生圖工具產出透明底 PNG 再交給 Remotion，能同時拉高畫面質感與精準度。</figcaption>
+</figure>
+
+<div class="pt">
+<h3>2. 模型梯隊差在「審美與導演感」，翻車常是「工作環境（harness）」的鍋</h3>
+<p>主流大模型寫 Remotion 的差距不只在程式能力，更在審美、運動設計與鏡頭連貫性：Opus 5.5 導演感最強，GPT-6 Astra 適合做模板，DeepSeek-v4 從零做會翻車，但給它現成運動模板卻能穩定複用同類效果（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=131">02:11</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=168">02:48</a>）。而同樣用 DeepSeek 跑同一個專案，在 WorkBuddy 跑兩小時失敗、換到 Claude Code 卻順利完成，證明很多失敗是工作環境（harness）不友善，加上 Runtime Rules 就能大幅降低摩擦（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=194">03:14</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=240">04:00</a>）。</p>
 </div>
 
 <div class="pt">
-<h3>2. 先用強模型做模板，再用 DeepSeek 複用</h3>
-<p>講者把模型看成有明顯梯隊。Opus 5.5 像一名審美在線的導演，給個參考影片或風格就常能抓住感覺；Astra（講者常用 GPT-6 Astra）更像老實執行你想法的工匠，推理和開發更快，審美相對克制。DeepSeek-v4 適合當日常產量主力，但從零做複雜動畫，效果經常「像被雷劈了一樣」；若把 Astra 做好的運動模板（軌跡、視覺、鏡頭、Composition）交給它做同類樂曲，就常常一次能看。省額度的關鍵不是逼弱模型從零創造，而是讓它複用已經驗證過的模板。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 210" width="100%" role="img" aria-labelledby="t-12860131 d-12860148">
-<title id="t-12860131">先做模板再複用的模型分工</title>
-<desc id="d-12860148">用 Opus 5.5 或 Astra 這類較強的模型從零做出動畫模板，再把運動軌跡、視覺設計、鏡頭參數與 Composition 交給 DeepSeek 複用，製作同類動畫。從零開始讓 DeepSeek 做，效果會差很多。</desc>
-<rect x="12" y="20" width="140" height="70" rx="6" fill="#1d6fb8"/>
-<text x="82" y="48" text-anchor="middle" fill="#fff" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Opus 5.5／Astra</text>
-<text x="82" y="68" text-anchor="middle" fill="#fff" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">主力做模板</text>
-<polygon points="160,55 186,55 186,48 214,62 186,76 186,69 160,69" fill="#1d6fb8"/>
-<rect x="222" y="20" width="106" height="70" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
-<text x="275" y="48" text-anchor="middle" fill="#1d6fb8" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">動畫模板</text>
-<text x="275" y="68" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">軌跡與參數</text>
-<polygon points="160,145 186,145 186,138 214,152 186,166 186,159 160,159" fill="#1d6fb8" transform="translate(0,0)"/>
-<line x1="275" y1="90" x2="275" y2="118" stroke="#1d6fb8" stroke-width="2"/>
-<polygon points="275,128 269,118 281,118" fill="#1d6fb8"/>
-<rect x="12" y="128" width="140" height="70" rx="6" fill="#eee" stroke="#888"/>
-<text x="82" y="156" text-anchor="middle" fill="#555" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">DeepSeek 從零做</text>
-<text x="82" y="176" text-anchor="middle" fill="#555" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">效果像被雷劈</text>
-<rect x="222" y="128" width="106" height="70" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="275" y="156" text-anchor="middle" fill="#2e7d32" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">DeepSeek 複用</text>
-<text x="275" y="176" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">同類一次能看</text>
-</svg></div><figcaption>先用較強的模型做出模板，再讓 DeepSeek 複用同類動畫；不要一開始就讓它從零寫。</figcaption></figure>
+<h3>3. 難度不看片長，看「需求約束有多刁鑽」</h3>
+<p>開放式需求（只給風格與主題，細節讓 AI 代理自由發揮）就算長達 40 秒或兩分半，也常一兩版定稿；反而是短短幾秒的地圖轉場，只要對傾斜角度、彈出透明度、鏡頭速度有精細要求，就得反覆調參好幾回合（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=586">09:46</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=625">10:25</a>）。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法：</strong>傳統做法是每做一支動畫就開新專案、到處抄萬能提示詞（prompt），遇到細節不滿意就一直用文字跟 AI 對話硬磨；講者做法是先在 ChatGPT 聊清需求並找參考影片（省 Codex 額度），統一在單一「動效庫」專案開發，細部參數交給 Remotion Studio 手動拉滑桿。代價是動手調參前必須先用 Git 存檔保底，且需養成累積參考素材的習慣。</p>
 </div>
 
-<div class="pt">
-<h3>3. 同樣的模型，換工作環境（harness）就可能翻車</h3>
-<p>講者習慣用 Codex 做模板，再用 WorkBuddy 叫 DeepSeek 復刻，以節省 Codex 額度（WorkBuddy 每天可領 100 積分）。但不少人回饋：同一專案、同一套提示詞（prompt），在 WorkBuddy 裡做 Remotion 可能跑一兩個小時、耗掉幾百積分還失敗；切到 Claude Code 就順利完成。原因是 WorkBuddy 的執行環境對 Remotion 不友善，代理（講者暱稱為「大胖魚」）會不停掉進換路徑、寫 workaround、繞限制的坑裡。標語是：「很多時候，飯是大胖魚吃的，但鍋是 WorkBuddy 的。」補上針對 Remotion 的 Runtime Rules，能少踩一些坑。講者自己的參考數字：DeepSeek 做幾秒的簡單動畫只需幾個積分，一分鐘的音符跳躍大約 30 積分。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 190" width="100%" role="img" aria-labelledby="t-10345698 d-10345715">
-<title id="t-10345698">同一模型，工作環境（harness）不同，成功率差很多</title>
-<desc id="d-10345715">同樣使用 DeepSeek 和同一套提示詞（prompt），在 WorkBuddy 的環境裡做 Remotion，容易跑很久還失敗；換到 Claude Code 則較順利。問題往往在工作環境與權限配置（harness），而不是模型本身。</desc>
-<rect x="8" y="8" width="324" height="36" rx="6" fill="#1d6fb8"/>
-<text x="170" y="24" text-anchor="middle" fill="#fff" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">同一模型 DeepSeek</text>
-<text x="170" y="38" text-anchor="middle" fill="#fff" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">同一套提示詞（prompt）</text>
-<rect x="10" y="56" width="150" height="100" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="85" y="80" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">WorkBuddy</text>
-<text x="85" y="102" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">環境不太友善</text>
-<text x="85" y="122" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">換路徑、繞限制</text>
-<text x="85" y="142" text-anchor="middle" fill="#c0392b" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">易耗時、易失敗</text>
-<rect x="180" y="56" width="150" height="100" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="255" y="80" text-anchor="middle" fill="#2e7d32" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Claude Code</text>
-<text x="255" y="102" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">同一專案</text>
-<text x="255" y="122" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">同樣的模型</text>
-<text x="255" y="142" text-anchor="middle" fill="#2e7d32" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">較順利完成</text>
-<text x="170" y="178" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">差在工作環境（harness），不在模型</text>
-</svg></div><figcaption>「飯是大胖魚吃的，鍋是 WorkBuddy 的」：活兒是代理幹的，翻車卻常出在環境。</figcaption></figure>
-</div>
+<h2>可套用的方法論／框架</h2>
 
-<div class="pt">
-<h3>4. 先裝官方 Skill，專案做成長期「動效庫」</h3>
-<p>開工前先讓 Agent 安裝 Remotion 官方 Skill（這是一套合集，其中最常用的是 remotion-best-practices），並檢查電腦的基礎執行環境。Remotion Studio 可以讓 Agent 打開操作台即時預覽，你也能自己調位置、角度、顏色，不必每個小細節都來回對話；Codex 也可在外掛裡安裝。專案不要每支動畫新建一個：Remotion 本質上是基於 React 的前端專案，反覆初始化又裝依賴，額度先燒掉，硬碟也被占滿。講者的做法是建一個叫「動效庫」的長期專案，根目錄統一管理依賴，每個動畫放在 <code style="white-space:nowrap">effects/</code> 下的獨立子資料夾，需要時直接在對應對話裡繼續提需求，或換一個 Agent 打開同一個專案。等流程穩定了，再考慮搭什麼工作台。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 198" width="100%" role="img" aria-labelledby="t-88562576 d-88562593">
-<title id="t-88562576">長期維護一個動效庫專案</title>
-<desc id="d-88562593">建議只維護一個 Remotion 專案當動效庫：根目錄統一安裝依賴，每個動畫放在 effects 資料夾下的獨立子資料夾。不要每做一支動畫就新建專案，否則 Agent 會反覆初始化，既燒額度又占硬碟。</desc>
-<rect x="70" y="10" width="200" height="36" rx="6" fill="#1d6fb8"/>
-<text x="170" y="33" text-anchor="middle" fill="#fff" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">動效庫（長期專案）</text>
-<rect x="70" y="58" width="200" height="28" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
-<text x="170" y="77" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">根目錄：統一管理依賴</text>
-<rect x="20" y="108" width="90" height="52" rx="6" fill="#fff" stroke="#1d6fb8"/>
-<text x="65" y="130" text-anchor="middle" fill="#1d6fb8" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">effects/</text>
-<text x="65" y="148" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">音符跳躍</text>
-<rect x="125" y="108" width="90" height="52" rx="6" fill="#fff" stroke="#1d6fb8"/>
-<text x="170" y="130" text-anchor="middle" fill="#1d6fb8" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">effects/</text>
-<text x="170" y="148" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">地圖轉場</text>
-<rect x="230" y="108" width="90" height="52" rx="6" fill="#fff" stroke="#1d6fb8"/>
-<text x="275" y="130" text-anchor="middle" fill="#1d6fb8" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">effects/</text>
-<text x="275" y="148" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">新手繪……</text>
-<line x1="170" y1="86" x2="65" y2="108" stroke="#1d6fb8" stroke-width="1.5"/>
-<line x1="170" y1="86" x2="170" y2="108" stroke="#1d6fb8" stroke-width="1.5"/>
-<line x1="170" y1="86" x2="275" y2="108" stroke="#1d6fb8" stroke-width="1.5"/>
-<text x="170" y="184" text-anchor="middle" fill="#555" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">新動畫直接複用環境，不必從頭裝</text>
-</svg></div><figcaption>一個長期專案勝過每次新建：新動畫只在 effects/ 底下開子資料夾。</figcaption></figure>
-</div>
+<p>講者把零散經驗收斂成四套可長期複用的工程習慣：</p>
 
-<div class="pt">
-<h3>5. 說清楚需求、給參考，比鑽研提示詞（prompt）重要</h3>
-<p>Remotion 是前端專案，AI 通常比你更懂技術語言和實作方案。提示詞（prompt）可以交給 AI 寫；你要做的是讓它理解需求，並盡量提供參考動畫。音符跳躍案例裡，講者把範例影片發給 GPT，問能不能用 Remotion 而不是只能用 Blender；再請它列出要準備的音訊、曲譜、MIDI、<code>MusicXML</code>，連曲目都讓它選（巴赫《C 大調前奏曲》，BWV 846）。發給 Codex 的那一段「又專業又囉哩八嗦」的提示詞（prompt），就是 GPT 寫的。模型用 Astra、思考強度中等，約 18 分鐘出第一版，再調亮度和跳躍幅度。從零做模板很難一次定稿，但模板做好後，復刻同類效果大多一次就能收。</p>
-<p>難度也不跟時長成正比。剪紙風格的 40 秒休閒 Vlog、兩分半的諾貝爾醫學獎科普，因為只限定風格和主題，AI 發揮空間大，常常一版定稿。短短幾秒的地圖轉場，如果對大小、傾角、透明度、鏡頭時機要求很刁鑽，就算已經很好看，一個細節不對也得繼續改。這種時候不要只靠對話死磕，調出 Remotion Studio，讓 Agent 把要調的地方做成可編輯參數，自己在視覺化介面裡改。動手前先讓 Agent 用 Git 保存當前版本，因為 Studio 會把參數直接寫回程式碼；不滿意再還原。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 174" width="100%" role="img" aria-labelledby="t-31522422 d-31522439">
-<title id="t-31522422">需求越開放越好做，約束越精細越難做</title>
-<desc id="d-31522439">製作 Remotion 動畫的難度，不一定和時長或畫面複雜度成正比。剪紙風格 Vlog、諾貝爾科普這類只限定風格與主題的開放需求，常常一版定稿；地圖轉場雖然只有幾秒，但對大小、角度、透明度與鏡頭時機要求很細，就要反覆調參，並交給 Remotion Studio。</desc>
-<rect x="10" y="12" width="150" height="150" rx="6" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="85" y="36" text-anchor="middle" fill="#2e7d32" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">開放需求</text>
-<text x="85" y="60" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">只定風格與主題</text>
-<text x="85" y="80" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">細節讓 AI 發揮</text>
-<text x="85" y="108" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">剪紙 Vlog 40 秒</text>
-<text x="85" y="128" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">諾貝爾科普 2 分半</text>
-<text x="85" y="148" text-anchor="middle" fill="#2e7d32" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">容易一版定稿</text>
-<rect x="180" y="12" width="150" height="150" rx="6" fill="#fdecea" stroke="#c0392b"/>
-<text x="255" y="36" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">精細約束</text>
-<text x="255" y="60" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">大小、角度、時機</text>
-<text x="255" y="80" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">差一點就要重調</text>
-<text x="255" y="108" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">地圖轉場短短幾秒</text>
-<text x="255" y="128" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">用 Studio 調參數</text>
-<text x="255" y="148" text-anchor="middle" fill="#c0392b" font-size="12" font-weight="600" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">反而更難做</text>
-</svg></div><figcaption>時長不是難度的主因；你把參數盯得越死，AI 越難一次做對。</figcaption></figure>
-</div>
+<ul>
+<li><strong>長期「動效庫」專案結構</strong>：先裝 Remotion 官方 Skill（最常用 <code>remotion-best-practices</code>），建立單一「動效庫」根目錄統一管理依賴，新動畫只在 <code>effects/</code> 下建子資料夾，跨 Codex 與其他 AI 代理共用，省下反覆初始化的額度與硬碟空間；工作流程穩定前別急著折騰自製工作台（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=260">04:20</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=362">06:02</a>）。</li>
+<li><strong>模型梯隊接力＋配圖補齊</strong>：前期調研與寫技術提示詞（prompt）放在 ChatGPT 聊；用 Opus 5.5 或 GPT-6 Astra（中等思考強度即足夠）從零建模板；同類效果交給 DeepSeek-v4 複用。需要精美圖像時，善用內建生圖工具（Codex Image Gen、WorkBuddy 混元，或幫 Claude Code 掛 <code>codex-image</code> Skill），或先產關鍵靜態圖與透明底 PNG 對齊畫面再開工（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=380">06:20</a>、<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=672">11:12</a>）。</li>
+<li><strong>Git 保底＋Studio 調參</strong>：高約束轉場要改位置、角度或速度時，先請 AI 代理 <code>git commit</code> 保存當前版本，再把參數暴露進 Remotion Studio 視覺化手動微調；不滿意一鍵還原，不怕寫壞原始碼（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=646">10:46</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=660">11:00</a>）。</li>
+<li><strong>手繪、地圖與透明素材選型</strong>：簡單線稿走 SVG 路徑逐筆繪製；複雜手繪改用畫筆／遮罩顯現，或用 <code>srt-whiteboard-animation</code>（較吃 token）。真實地圖接高德開放平台 Web 服務（免費額度個人夠用，<strong>金鑰只填 <code>.env</code>，絕不用對話發給 AI</strong>）。需疊圖的素材一開始就指定透明背景（注意帶陰影或半透明的影片進 PPT 播放可能出現黑邊鋸齒）（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=731">12:11</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=941">15:41</a>）。</li>
+</ul>
 
-<div class="pt">
-<h3>6. 先準備畫面，再進動畫；複雜手繪別硬走路徑</h3>
-<p>正式做動畫前，先讓 GPT 把關鍵靜態畫面做出來，對錯一眼能看出來，偏差也可以先改。再把人物和素材做成透明底 PNG 給 Codex 用。Codex 自己也有生圖能力，必要時能補全或重做；給它的提示詞（prompt）同樣可以讓 GPT 寫。大語言模型本身不會生圖：簡單元素可用 CSS 等程式碼畫，精美素材則靠各環境的生圖工具——Codex 內建 Image Gen（可呼叫 OpenAI 的 Image 2.5），WorkBuddy 可呼叫混元，Claude Code 沒有內建生圖，講者為此加了 <code style="white-space:nowrap">codex-image</code> Skill，需要時再把 Codex 叫起來。</p>
-<p>手繪可分兩種。簡單、路徑清楚的線稿，做成 SVG，讓 Remotion 沿著路徑逐筆顯現即可。畫面一複雜，路徑又多又亂，硬走 SVG 路徑很容易翻車；GPT 更建議用畫筆或遮罩掃過，做出「像是在畫出來」的效果。講者不服氣試過真路徑，最後還是聽勸。若要更接近真實手繪，可以試 <code style="white-space:nowrap">srt-whiteboard-animation</code>（SRT 白板動畫 Skill），不過比較吃 token。找不到參考範本時，用語音像嘮嗑一樣把需求講清楚，或把旁白直接丟給 AI，再補上資料夾、Obsidian 截圖，也可以做出直觀好懂、不一定酷炫的動畫。</p>
-</div>
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>三層大模型梯隊與底層工作環境金字塔</title>
+  <desc>以四層金字塔呈現模型與環境分工：頂層 Opus 5.5 負責審美與複雜原創、中層 Astra 負責建立動畫模板、下層 DeepSeek-v4 負責套模板低成本複用，最底層由 Harness 與 Runtime Rules 支撐。</desc>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">模型梯隊分工與 Harness 底座</text>
 
-<div class="pt">
-<h3>7. 地圖動畫用高德 Web 服務，金鑰不要貼進對話</h3>
-<p>需要真實地圖資料時，可到高德開放平台申請 API 金鑰：應用類型選「出行」，添加 Key 時選 Web 服務，不要選 JSAPI。Web 服務用來取得地理資料和靜態地圖圖片，就夠 Remotion 使用；JSAPI 更適合在網頁裡放互動地圖。個人有免費呼叫額度。讓 Agent 幫忙接入專案時，不要把金鑰用對話發給 AI，改讓它先設好 <code style="white-space:nowrap">.env</code>，你自己填 <code style="white-space:nowrap">AMAP_KEY</code>，或等它彈窗再填。若要當疊圖素材，一開始就要求透明背景。這些動畫可以放進 PPT，但有陰影或半透明時，播放可能出現黑邊或鋸齒。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 340 164" width="100%" role="img" aria-labelledby="t-56429589 d-56429606">
-<title id="t-56429589">建議的實作流程</title>
-<desc id="d-56429606">先跟 AI 把需求講清楚並提供參考或靜態圖，讓 AI 撰寫提示詞（prompt）；用較強的模型做出模板後再複用；在 Remotion Studio 調參前先用 Git 保存；地圖類動畫用高德 Web 服務，金鑰放在 .env，不要貼進對話。</desc>
-<rect x="10" y="12" width="100" height="44" rx="6" fill="#1d6fb8"/>
-<text x="60" y="30" text-anchor="middle" fill="#fff" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">聊需求</text>
-<text x="60" y="46" text-anchor="middle" fill="#fff" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">給參考／靜態圖</text>
-<polygon points="118,34 138,24 138,44" fill="#1d6fb8"/>
-<rect x="146" y="12" width="100" height="44" rx="6" fill="#1d6fb8"/>
-<text x="196" y="30" text-anchor="middle" fill="#fff" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">提示詞（prompt）</text>
-<text x="196" y="46" text-anchor="middle" fill="#fff" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">交給 AI 寫</text>
-<polygon points="254,34 274,24 274,44" fill="#1d6fb8"/>
-<rect x="282" y="12" width="50" height="44" rx="6" fill="#1d6fb8"/>
-<text x="307" y="38" text-anchor="middle" fill="#fff" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">做模板</text>
-<rect x="10" y="78" width="150" height="44" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
-<text x="85" y="96" text-anchor="middle" fill="#1d6fb8" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">Git 先保存</text>
-<text x="85" y="112" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">再進 Studio 調參</text>
-<rect x="180" y="78" width="150" height="44" rx="6" fill="#f3f8fc" stroke="#1d6fb8"/>
-<text x="255" y="96" text-anchor="middle" fill="#1d6fb8" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">高德 Web 服務</text>
-<text x="255" y="112" text-anchor="middle" fill="#2d3142" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">金鑰放進 .env</text>
-<text x="170" y="148" text-anchor="middle" fill="#555" font-size="12" style="font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;font-size:12px">先裝官方 Skill，專案做成「動效庫」</text>
-</svg></div><figcaption>需求與參考在前，提示詞（prompt）交給 AI；調參前先 Git，金鑰不要貼進對話。</figcaption></figure>
+  <polygon points="130,42 210,42 232,94 108,94" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">Opus 5.5</text>
+  <text x="170" y="83" text-anchor="middle" font-size="11.5" fill="#2d3142">審美導演</text>
+
+  <polygon points="92,100 248,100 270,150 70,150" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">GPT-6 Astra（中強度）</text>
+  <text x="170" y="140" text-anchor="middle" font-size="11.5" fill="#5b6b82">從零打造可複用模板</text>
+
+  <polygon points="64,156 276,156 298,206 42,206" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="179" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">DeepSeek-v4 低成本複用</text>
+  <text x="170" y="196" text-anchor="middle" font-size="11.5" fill="#5b6b82">套既有模板批次產出同類動畫</text>
+
+  <polygon points="36,212 304,212 326,262 14,262" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+  <text x="170" y="235" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">Harness ＋ Runtime Rules</text>
+  <text x="170" y="252" text-anchor="middle" font-size="11.5" fill="#2e7d32">決定成功率與額度消耗的共同底座</text>
+</svg>
 </div>
+<figcaption>圖解（Pyramid）：越往上審美與導演力越強、成本越高；越往下越適合批次複用，但全層都受底層工作環境（harness）制約。</figcaption>
+</figure>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 272" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>手繪、地圖與疊圖素材技術選型樹</title>
+  <desc>以正交分支樹整理特殊動畫題材的實作選型：簡單線稿走 SVG 路徑、複雜手繪走遮罩或專用 Skill、真實地圖接高德 Web 服務配 .env、疊圖素材指定透明底。</desc>
+  <rect x="0" y="0" width="340" height="272" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">特殊動畫題材技術選型樹</text>
+
+  <rect x="94" y="36" width="152" height="34" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="170" y="57" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">特殊題材實作選型</text>
+
+  <path d="M170,70 V92 M58,92 H282 M58,92 V108 M170,92 V108 M282,92 V108" fill="none" stroke="#5b6b82" stroke-width="1.3"/>
+
+  <rect x="12" y="108" width="92" height="36" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="58" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">手繪風格</text>
+
+  <rect x="124" y="108" width="92" height="36" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">真實地圖</text>
+
+  <rect x="236" y="108" width="92" height="36" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="282" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">疊圖素材</text>
+
+  <path d="M58,144 V166 M170,144 V166 M282,144 V166" fill="none" stroke="#5b6b82" stroke-width="1.3"/>
+
+  <rect x="12" y="166" width="96" height="44" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="60" y="185" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">簡單線稿</text>
+  <text x="60" y="201" text-anchor="middle" font-size="11.5" fill="#5b6b82">SVG 逐筆繪</text>
+
+  <path d="M60,210 V220" fill="none" stroke="#5b6b82" stroke-width="1.2"/>
+  <rect x="12" y="220" width="96" height="42" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="60" y="238" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2d3142">複雜插畫</text>
+  <text x="60" y="254" text-anchor="middle" font-size="11.5" fill="#5b6b82">遮罩／白板技</text>
+
+  <rect x="120" y="166" width="100" height="96" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="170" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">高德 Web 服務</text>
+  <text x="170" y="210" text-anchor="middle" font-size="11.5" fill="#2d3142">免用 JSAPI</text>
+  <text x="170" y="228" text-anchor="middle" font-size="11.5" fill="#2d3142">金鑰只填 .env</text>
+  <text x="170" y="246" text-anchor="middle" font-size="11.5" fill="#c0392b">勿貼進對話</text>
+
+  <rect x="232" y="166" width="96" height="96" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="280" y="190" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">透明底輸出</text>
+  <text x="280" y="210" text-anchor="middle" font-size="11.5" fill="#5b6b82">起手先講明</text>
+  <text x="280" y="228" text-anchor="middle" font-size="11.5" fill="#5b6b82">進 PPT 留心</text>
+  <text x="280" y="246" text-anchor="middle" font-size="11.5" fill="#c0392b">半透明黑邊</text>
+</svg>
+</div>
+<figcaption>圖解（Tree）：不同視覺題材的實作分流；「白板技」指 <code>srt-whiteboard-animation</code> Skill。</figcaption>
+</figure>
+
+<p class="note"><strong>適用邊界與反例：</strong>單一「動效庫」與「強弱模型接力」適合打算長期產出系列動畫的創作者。若只是一次性做 5 秒自然光影空鏡，直接用影片模型更快；若某支動畫必須使用互相衝突的套件版本，硬塞同一個動效庫會造成依賴打架，應另開獨立專案。〔譯者補充〕把 API 金鑰隔離在 <code>.env</code> 並列入 <code>.gitignore</code>，是本機開發專案的通用資安底線，能避免金鑰殘留在對話紀錄或被誤推上公開倉庫。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ul>
+<li><strong>前提／問題</strong>：為何同樣做 Remotion 動畫，有人一週額度產出 50 多個動畫，有人光做一個音符跳躍就耗盡一週額度？（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=13">00:13</a>）</li>
+<li><strong>推論</strong>：消耗差距並非來自「有沒有抄到神祕提示詞（prompt）」，而是取決於三大槓桿：① 工作環境（harness）是否少踩坑 ② 是否用強模型建模板、弱模型複用 ③ 是否對高約束細節改用 Studio 手動調參。</li>
+<li><strong>實作證據（講者親身實測對照）</strong>：
+  <ul>
+  <li><strong>控制變因驗證工作環境（harness）</strong>：同專案、同提示詞（prompt）、同 DeepSeek 模型，在 WorkBuddy 跑 1–2 小時耗費數百積分仍失敗，切到 Claude Code 卻順利完成；替 WorkBuddy 加上 Runtime Rules 後，簡單動畫降為數積分，約 1 分鐘音符跳躍僅花 30 積分（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=202">03:22</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=248">04:08</a>）。</li>
+  <li><strong>實作時間與難度反例</strong>：巴赫《C 大調前奏曲》音符跳躍用 GPT-6 Astra 中等強度約 18 分鐘出第一版（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=490">08:10</a>）；開放式 40 秒剪紙 Vlog 與兩分半諾貝爾獎科普幾乎一版定稿，而幾秒的高約束地圖轉場反須多回合調參（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=586">09:46</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=625">10:25</a>）。</li>
+  <li><strong>手繪技術試錯</strong>：複雜手繪插畫不聽勸硬走 SVG 路徑失敗，改用遮罩或 <code>srt-whiteboard-animation</code> 才過關（<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=785">13:05</a>–<a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=816">13:36</a>）。</li>
+  </ul>
+</li>
+</ul>
+
+<h2>原文金句</h2>
+<blockquote>
+<p><a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=240">04:00</a> 「很多時候，飯是大胖魚吃的，但鍋是 WorkBuddy 的。」</p>
+</blockquote>
+<p class="note">適合在排查 AI 代理翻車原因時引用，提醒先檢查工作環境（harness）與權限設定，別急著怪模型。</p>
+
+<blockquote>
+<p><a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=418">06:58</a> 「說清楚需求，比研究提示詞（prompt）更重要；提供參考動畫，比文字描述更有效。」</p>
+</blockquote>
+<p class="note">適合教新手和 AI 協作視覺與動畫需求時引用。</p>
+
+<blockquote>
+<p><a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=526">08:46</a> 「把真實的探索過程講出來，一下子就去魅了，也就那麼回事。」</p>
+</blockquote>
+<p class="note">適合拿來對抗社群上「一句話出神片」包裝帶來的工具焦慮。</p>
+
+<blockquote>
+<p><a class="tc" href="https://www.bilibili.com/video/BV1wvJB6aEp5?t=552">09:12</a> 「純粹追求好看的設計是沒有盡頭的，你會收穫短暫的虛假成就感，攢一堆好看但用不上的模板，最後沒啥用。」</p>
+</blockquote>
+<p class="note">適合在無止盡折騰特效與囤積模板前提醒自己回歸實際用途。</p>
 
 <h2>怎麼開始</h2>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 286" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>長期複用的動效庫迭代閉環</title>
+  <desc>四個順時針站點圍繞中央「動效庫」核心運作：低耗聊需求找參考、強模型建模板、Git 保底進 Studio 調參、低價模型批次複用，各站透過虛線回寫沉澱至中央動效庫。</desc>
+  <defs>
+    <marker id="arr-yr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="arr-yr1d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0,1 L9,5 L0,9 z" fill="#2e7d32"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="286" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">長期複用的「動效庫」飛輪</text>
+
+  <rect x="94" y="38" width="152" height="46" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">1. 低耗聊需求找參考</text>
+  <text x="170" y="75" text-anchor="middle" font-size="11.5" fill="#5b6b82">ChatGPT 調研＋生靜態圖</text>
+
+  <rect x="224" y="130" width="106" height="54" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="277" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">2. 強模型建模板</text>
+  <text x="277" y="170" text-anchor="middle" font-size="11.5" fill="#5b6b82">進 effects/ 子夾</text>
+
+  <rect x="94" y="224" width="152" height="46" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="244" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">3. Git 保底＋Studio 調</text>
+  <text x="170" y="261" text-anchor="middle" font-size="11.5" fill="#5b6b82">視覺化微調角度與速度</text>
+
+  <rect x="10" y="130" width="106" height="54" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="63" y="152" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">4. 低價模型複用</text>
+  <text x="63" y="170" text-anchor="middle" font-size="11.5" fill="#5b6b82">換素材批次出片</text>
+
+  <circle cx="170" cy="157" r="36" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="170" y="154" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2e7d32">動效庫</text>
+  <text x="170" y="170" text-anchor="middle" font-size="11.5" fill="#2e7d32">累積資產</text>
+
+  <path d="M246,61 H277 V128" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#arr-yr1)"/>
+  <path d="M277,184 V247 H248" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#arr-yr1)"/>
+  <path d="M94,247 H63 V186" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#arr-yr1)"/>
+  <path d="M63,130 V61 H92" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#arr-yr1)"/>
+
+  <path d="M170,84 V119" fill="none" stroke="#2e7d32" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arr-yr1d)"/>
+  <path d="M224,157 H208" fill="none" stroke="#2e7d32" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arr-yr1d)"/>
+  <path d="M170,224 V195" fill="none" stroke="#2e7d32" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arr-yr1d)"/>
+  <path d="M116,157 H132" fill="none" stroke="#2e7d32" stroke-width="1.2" stroke-dasharray="3,3" marker-end="url(#arr-yr1d)"/>
+</svg>
+</div>
+<figcaption>圖解（Loop）：實線順時針推進單支動畫製作，虛線將每次的模板、參數與參考持續沉澱回中央「動效庫」。</figcaption>
+</figure>
+
 <ol>
-<li>跟你的 Agent 安裝 Remotion 官方 Skill（常用 remotion-best-practices），並檢查本機執行環境。</li>
-<li>建一個長期「動效庫」專案，根目錄統一安裝依賴，新動畫放在 <code style="white-space:nowrap">effects/</code> 子資料夾，不要每支新建專案。</li>
-<li>找一支你喜歡的參考影片（可在 GitHub、社群媒體搜 Motion、Vibe Motion、MG、Opus 5.5 動畫，或到 Pinterest 找靈感），先復刻，不要一開始就追求全新設計。</li>
-<li>先跟 GPT 或 ChatGPT 把需求、素材清單和提示詞（prompt）聊清楚（也較不燒 Codex 額度），再用 Astra 這類較強的模型做模板；同類效果再交給 DeepSeek 複用。</li>
-<li>若所在環境對 Remotion 不友善，先檢查工作環境（harness）和 Runtime Rules，不要只換模型。</li>
-<li>要精調參數時，先 Git 保存，再打開 Remotion Studio；地圖類需求用高德 Web 服務，金鑰只放在 <code style="white-space:nowrap">.env</code>。</li>
+<li><strong>今天 10 分鐘（搭好長期「動效庫」底座）</strong>：建立單一資料夾 <code>motion-lib/</code>，安裝 Remotion 官方 Skill（含 <code>remotion-best-practices</code>），貼上初始化指令：「請檢查我的本機執行環境，在 <code>motion-lib/</code> 初始化一個長期維護的 Remotion 專案，根目錄統一管理依賴，並在 <code>effects/</code> 下建第一個示範子資料夾，同時打開 Remotion Studio。」<br><strong>二元驗收表</strong>：□ Remotion Studio 可正常預覽示範動畫　□ 已完成第一次 <code>git commit</code> 保底。</li>
+<li><strong>這週放進流程（跑通「參考復刻 → Studio 調參 → 模板複用」閉環）</strong>：挑一支你實際影片會用到的 10 秒參考動畫，先在一般對話模型裡聊清需求、請它寫出素材清單與技術提示詞（prompt），再交給主力模型在 <code>motion-lib/effects/</code> 產出第一版；要細調參數前貼上：「先 <code>git commit</code> 保存當前版本，再把鏡頭速度與元件位置做成 Remotion Studio 可編輯參數。」<br><strong>驗收標準</strong>：在 Studio 親手調整至少 1 個參數並確認可透過 Git 還原，接著把這份模板交給較低成本模型換一組新文字或素材，成功產出第二支同類動畫。</li>
 </ol>
 </div>
 

@@ -202,102 +202,331 @@ figcaption{font-size:12px;line-height:18px}
 <p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=526">08:46</a>OK，以上就是本期影片的全部內容。我是子墨，謝謝收看。你們的支持就是我更新的動力，後面還有更多自動化教學，我們下期見。</p>
 </div>
 <div id="panel-takeaways" class="tk">
-<p class="lead">這期實測的是：在 <span class="nw">Grok Bot</span> 的桌面端（<span class="nw">desktop</span>）裡養一個「社媒小編」Bot，用 <span class="nw">Higgsfield</span> 做素材、用 <span class="nw">Zernio</span> 發到各個平台。系統一旦接好，你只要告訴它你是做什麼的，或再給一個主題，它就能出圖、出影片、寫文案，並同時或定時發到 14 個社交媒體（<span class="nw">social media</span>）平台。示範產品是 <span class="nw">Dame Hombro AI</span>，講者實際把六張輪播圖（<span class="nw">carousel</span>）發到了 <span class="nw">Facebook</span> 與 <span class="nw">LinkedIn</span>。</p>
+<p class="note">以下為譯者整理，非原片內容。</p>
 
-<h2>先看懂三個角色，再動手接線</h2>
-<p><span class="nw">Grok Bot</span> 負責調度：你把它想成一個專門的員工，取名、寫清楚它負責什麼，這段描述就是工作說明書。它還有一台自己的雲端電腦（<span class="nw">cloud computer</span>），圖、文案、檔案和影片會集中放在裡面。素材交給 <span class="nw">Higgsfield</span>，它把各種影片與圖片模型集成在一起，也提供模型上下文協定（<span class="nw">MCP</span>）服務，配音、音訊相關需求也可以走同一套工具。發布交給 <span class="nw">Zernio</span>：這是給開發者用的應用程式介面（<span class="nw">API</span>）工具，後台偏技術，但 <span class="nw">Grok Bot</span> 裡有現成的連接器（<span class="nw">connector</span>），前兩個帳號完全免費。兩個工具都是靠模型上下文協定（<span class="nw">MCP</span>）接上，讓流程自己跑。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grok Bot 調度 Higgsfield 做素材、Zernio 做發布">
-<rect width="520" height="248" fill="#fafafa" rx="8"/>
-<text x="260" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">一句話之前，先接好這三件事</text>
-<rect x="16" y="40" width="156" height="100" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="94" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">Grok Bot</text>
-<text x="94" y="90" text-anchor="middle" font-size="11" fill="#2d3142">調度、對話、雲端電腦</text>
-<text x="94" y="110" text-anchor="middle" font-size="11" fill="#5b6b82">桌面端裡建立 Bot</text>
-<rect x="182" y="40" width="156" height="100" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="260" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">Higgsfield</text>
-<text x="260" y="90" text-anchor="middle" font-size="11" fill="#2d3142">圖、影片、音訊素材</text>
-<text x="260" y="110" text-anchor="middle" font-size="11" fill="#5b6b82">模型上下文協定（MCP）</text>
-<rect x="348" y="40" width="156" height="100" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="426" y="68" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">Zernio</text>
-<text x="426" y="90" text-anchor="middle" font-size="11" fill="#2d3142">發布、留言、私信</text>
-<text x="426" y="110" text-anchor="middle" font-size="11" fill="#5b6b82">前兩帳號免費</text>
-<rect x="16" y="156" width="488" height="72" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="260" y="184" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">你告訴它「你是做什麼的」或給一個主題</text>
-<text x="260" y="206" text-anchor="middle" font-size="11" fill="#5b6b82">它研究領域裡什麼內容表現好，再同時或定時發到 14 個平台</text>
-</svg></div>
-<figcaption>不必先會寫程式碼。對 Grok Bot 說「幫我連接 Higgsfield／Zernio」，依卡片授權即可；若要貼應用程式介面金鑰（API key），會出現遮罩輸入框，不會進聊天紀錄</figcaption></figure>
+<h2>這支影片在說什麼</h2>
+<p class="lead">講者子墨實測如何用 Grok Bot 桌面端，搭配兩個模型上下文協定（MCP）連接器——負責生圖、生片與配音的 Higgsfield，以及負責多平台排程與私信自動化的 Zernio——搭建一套免寫程式的社群媒體全自動營運系統。只要先餵入「品牌語料（brand corpus）」與對應技能（skill），日後給一個主題或設定定時任務（scheduled task），就能自動產出差異化文案與輪播圖（carousel），同步發布到 Facebook、LinkedIn 等最多 14 個平台。</p>
 
-<h2>先給品牌語料，再讓它做圖，才不會一股 AI 味</h2>
-<p>只會下單做輪播圖（<span class="nw">carousel</span>）還不夠。講者認為，很多人沒處理的一步，是把業務背景和品牌語料（<span class="nw">brand corpus</span>）交給 Bot：你是誰、做什麼領域、平時怎麼說話、哪些詞絕對不用。他另外準備了一份「社媒多平台內容技能（品牌專屬版）」的 <span class="nw">Markdown</span>技能（<span class="nw">skill</span>）檔，裡面是一套很長的提示詞（<span class="nw">prompt</span>），會讓 <span class="nw">Grok Bot</span> 先反過來問你問題，再依品牌做圖、做影片。存成技能（<span class="nw">skill</span>）之後，你其他 Bot 也能用，不必每個重新教一次。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 232" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="先給品牌語料再做素材，否則容易有 AI 味">
-<rect width="520" height="232" fill="#fafafa" rx="8"/>
-<rect x="16" y="16" width="232" height="100" rx="8" fill="#fdecea" stroke="#c0392b"/>
-<text x="132" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#c0392b">先做圖、不給背景</text>
-<text x="132" y="72" text-anchor="middle" font-size="11" fill="#2d3142">容易一股人工智慧（AI）味</text>
-<text x="132" y="94" text-anchor="middle" font-size="11" fill="#5b6b82">素材不像你，只像模板</text>
-<rect x="272" y="16" width="232" height="100" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="388" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">先交品牌語料（brand corpus）</text>
-<text x="388" y="72" text-anchor="middle" font-size="11" fill="#2d3142">再讓技能檔帶著提問</text>
-<text x="388" y="94" text-anchor="middle" font-size="11" fill="#5b6b82">做圖做影片才會像你的品牌</text>
-<rect x="16" y="132" width="488" height="80" rx="8" fill="#f3f8fc" stroke="#c5d0dc"/>
-<text x="260" y="158" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">示範主題：Dame Hombro AI，用 AI 把自拍變成熱舞影片</text>
-<text x="260" y="180" text-anchor="middle" font-size="11" fill="#5b6b82">Instagram 風的輪播圖（carousel）也能改語氣；同一套流程可做短影片與配音</text>
-<text x="260" y="200" text-anchor="middle" font-size="11" fill="#7a8ba3">做真實宣傳時，用你自己的產品資訊，不要讓模型發明沒有的功能</text>
-</svg></div>
-<figcaption>技能檔裡也寫了各平台規範。講者示範可指定「我要十頁」或「文字少一點、圖案多一點」，但先不發布，等發布工具接好再說</figcaption></figure>
+<h2>為什麼值得學</h2>
+<p>多數人一做社群自動化，不是卡在寫 API 串接程式，就是跑出一堆「充滿 AI 味、每個平台貼同一段文字」的低品質貼文 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=146">02:26</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=248">04:08</a>。這支影片示範了 AI 代理（agent）時代的新工作法：把開發者取向的 API 工具交由 Grok Bot 透過連接器代勞，同時用「品牌語料＋分平台技能檔＋發前審核門檻」守住品牌語氣與營運安全，讓個人或小團隊每週只需複盤微調即可穩定日更 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=355">05:55</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=499">08:19</a>。</p>
 
-<h2>發布前先確認，文案也要依平台分開寫</h2>
-<p><span class="nw">Zernio</span> 支援很多主流平台，例如 <span class="nw">Instagram</span>、<span class="nw">YouTube</span>、<span class="nw">Facebook</span>、<span class="nw">LinkedIn</span>。<span class="nw">Instagram</span> 帳號一般要商業帳號或創作者帳號，個人帳號需先在設定裡改成專業帳戶。講者這次只發 <span class="nw">Facebook</span> 與 <span class="nw">LinkedIn</span>：技能檔規定不同平台要分開寫文案，所以 <span class="nw">LinkedIn</span> 用較長的完整文案，<span class="nw">Facebook</span> 用較短的。他實際核對了兩邊帖子，內容與 <span class="nw">Grok Bot</span> 裡的版本一致，用來證明不是事先手動發的。若怕它直接發出去，請在提示詞（<span class="nw">prompt</span>）裡寫明：發之前先截圖給你確認。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="發布前確認、分平台文案，再核對真實貼文">
-<rect width="520" height="236" fill="#fafafa" rx="8"/>
-<rect x="16" y="16" width="156" height="86" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="94" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">先確認再發</text>
-<text x="94" y="66" text-anchor="middle" font-size="11" fill="#2d3142">提示詞寫明要截圖</text>
-<text x="94" y="84" text-anchor="middle" font-size="11" fill="#5b6b82">沒問題才允許發布</text>
-<rect x="182" y="16" width="156" height="86" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="260" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">分平台寫文案</text>
-<text x="260" y="66" text-anchor="middle" font-size="11" fill="#2d3142">LinkedIn 較長</text>
-<text x="260" y="84" text-anchor="middle" font-size="11" fill="#5b6b82">Facebook 較短</text>
-<rect x="348" y="16" width="156" height="86" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="426" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">發完對真實頁面</text>
-<text x="426" y="66" text-anchor="middle" font-size="11" fill="#2d3142">六張圖依序發出</text>
-<text x="426" y="84" text-anchor="middle" font-size="11" fill="#5b6b82">點結果連結可跳轉</text>
-<rect x="16" y="118" width="488" height="96" rx="8" fill="#fff" stroke="#c5d0dc"/>
-<text x="260" y="144" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">Zernio 另有私信自動化（DM automation）</text>
-<text x="260" y="166" text-anchor="middle" font-size="11" fill="#5b6b82">有人在 Facebook 留言「怎麼使用」，可自動回一句並把教學私訊給對方</text>
-<text x="260" y="188" text-anchor="middle" font-size="11" fill="#5b6b82">畫面價目表：前兩個帳號、外寄私信每月前 1 萬條含在方案內</text>
-<text x="260" y="208" text-anchor="middle" font-size="11" fill="#7a8ba3">後台偏技術沒關係，讓 Grok Bot 去操作，你不用寫程式碼</text>
-</svg></div>
-<figcaption>口白與內嵌字幕都說發出全部六張圖；對話紀錄裡曾出現「7 張／7 頁」，本頁以口白與簡介的六張為準，並在此註明畫面差異</figcaption></figure>
+<h2>核心洞見</h2>
 
-<h2>設好定時任務，人只要每週末看成果</h2>
-<p>系統設定好之後，之後只需給一個主題。<span class="nw">Grok Bot</span> 的定時任務（<span class="nw">scheduled task</span>）可以讓它早上九點發圖、晚上十點發影片，人不在電腦前也會跑。講者自己的示範帳號，是每天定時讓它發兩條影片。流程一旦轉起來，你主要要做的是每週末看成果，哪裡要調整，就補更多背景給它，其餘交給這套系統，也就是交給AI 代理（<span class="nw">agent</span>）。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="定時任務跑起來後，每週末復盤並補背景">
-<rect width="520" height="200" fill="#fafafa" rx="8"/>
-<rect x="16" y="16" width="150" height="88" rx="8" fill="#e8f2fa" stroke="#c5d0dc"/>
-<text x="91" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">給一個主題</text>
-<text x="91" y="72" text-anchor="middle" font-size="11" fill="#5b6b82">不必每次重設流程</text>
-<rect x="178" y="16" width="164" height="88" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/>
-<text x="260" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">定時任務</text>
-<text x="260" y="72" text-anchor="middle" font-size="11" fill="#5b6b82">例如早九發圖、晚十發影片</text>
-<rect x="354" y="16" width="150" height="88" rx="8" fill="#e8f5e9" stroke="#2e7d32"/>
-<text x="429" y="48" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">每週末看成果</text>
-<text x="429" y="72" text-anchor="middle" font-size="11" fill="#5b6b82">要調整就補更多背景</text>
-<text x="260" y="132" text-anchor="middle" font-size="12" fill="#2d3142">剩下的交給 AI 代理（agent），你不用在電腦前盯著</text>
-<text x="260" y="156" text-anchor="middle" font-size="11" fill="#5b6b82">講者示範還加了「發之前必須回覆確認發布」的規矩</text>
-<text x="260" y="176" text-anchor="middle" font-size="11" fill="#7a8ba3">完整指令與技能檔，講者說另有整理，本頁只翻譯影片內容，不轉載全文</text>
-</svg></div>
-<figcaption>定時任務是讓系統自己按時跑；人工要留在確認發布、補品牌背景，以及每週末看結果</figcaption></figure>
+<h3>1. 決定自動化成品像不像「你」的關鍵不是模型，而是先餵「品牌語料」</h3>
+<p>很多人連好工具就急著叫 AI 產圖發文，結果做出來滿滿制式 AI 味 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=146">02:26</a>。講者在正式出圖前必做一步：先把「品牌語料（brand corpus）」——你是誰、主攻領域、平常說話風格、絕對不用的禁用詞——交給 Bot 記住，並搭配反問式技能（skill）檔，讓 AI 先搞懂品牌再動手 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=159">02:39</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=204">03:24</a>。</p>
+<p><strong>傳統做法 vs 講者做法與代價：</strong>傳統做法是人肉切換多個設計工具與社群後台，或用一般排程工具把同一篇文案硬轉貼到所有平台，代價是耗時費力，且各平台語境水土不服 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=457">07:37</a>；講者做法是用 Grok Bot 的雲端電腦（cloud computer）統一收攏素材，透過品牌語料＋技能檔依平台規格分別撰稿（例如 Facebook 短文案、LinkedIn 完整長文），前期需花一次時間整理品牌語料與連接授權，但後續跨 Bot 都能直接複用，長期邊際時間成本大幅下降 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=47">00:47</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=191">03:11</a>。</p>
 
-<h2>可以帶走的做法</h2>
+<h3>2. 把技術取向的 API 工具交給 AI 代理操作，普通人也能享受開發者級能力</h3>
+<p>Zernio 本身是面向開發者的 API 發布工具，後台介面偏技術 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=248">04:08</a>；但在 Grok Bot 裡只要說一句「幫我連接 Zernio」並透過 OAuth 或遮罩輸入框貼上金鑰，就完全不用自己寫程式，且金鑰不會外洩到聊天紀錄裡 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=289">04:49</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=314">05:14</a>。這種「人講意圖、代理呼叫 MCP」的分層，直接拆掉了非技術營運者的串接門檻。</p>
+
+<h3>3. 自動化不等於放飛：發前確認與週末複盤是帳號安全線</h3>
+<p>真正營運品牌帳號不能賭 AI 永遠不出錯。講者強烈建議在提示詞裡明寫「發之前先截圖給我確認，沒問題再發」，並善用 Grok Bot 的發布授權申請作為安全閥 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=355">05:55</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=415">06:55</a>；等到品質穩定開跑定時任務（scheduled task）後，人仍要保留每週末看數據、補背景語料的複盤節奏 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=499">08:19</a>。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 248" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>Grok Bot 多平台社群自動化系統架構圖</title>
+  <desc>呈現以 Grok Bot 與雲端電腦為核心中樞，內載品牌語料與技能檔，向右透過直角連線分別串接 Higgsfield MCP 生素材與 Zernio MCP 分發至 14 個平台與私信自動化。</desc>
+  <defs>
+    <marker id="arr-a3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#1d6fb8"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="248" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">多平台自動化架構：中樞＋雙 MCP</text>
+
+  <!-- Left Trust Zone: Grok Bot Core -->
+  <rect x="12" y="38" width="144" height="196" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="5 3"/>
+  <rect x="24" y="30" width="120" height="16" rx="4" fill="#fff"/>
+  <text x="84" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">Grok Bot 桌面中樞</text>
+
+  <rect x="24" y="54" width="120" height="44" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="84" y="73" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">社媒小編 Bot</text>
+  <text x="84" y="90" text-anchor="middle" font-size="11" fill="#2d3142">定時任務＋排程</text>
+
+  <rect x="24" y="108" width="120" height="50" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="84" y="128" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">品牌語料＋Skill</text>
+  <text x="84" y="146" text-anchor="middle" font-size="11" fill="#5b6b82">語氣禁用詞／跨Bot</text>
+
+  <rect x="24" y="168" width="120" height="52" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="84" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">雲端電腦空間</text>
+  <text x="84" y="206" text-anchor="middle" font-size="11" fill="#5b6b82">集中存圖文影片檔</text>
+
+  <!-- Orthogonal Connectors -->
+  <path d="M156,76 L174,76 L174,76 L190,76" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#arr-a3)"/>
+  <path d="M156,174 L174,174 L174,174 L190,174" fill="none" stroke="#1d6fb8" stroke-width="1.6" marker-end="url(#arr-a3)"/>
+
+  <!-- Right Zone 1: Higgsfield MCP -->
+  <rect x="194" y="42" width="134" height="72" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.3"/>
+  <text x="261" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142">Higgsfield MCP</text>
+  <text x="261" y="80" text-anchor="middle" font-size="11" fill="#5b6b82">一站式生素材平台</text>
+  <text x="261" y="98" text-anchor="middle" font-size="11" fill="#1d6fb8">輪播圖／短片／配音</text>
+
+  <!-- Right Zone 2: Zernio MCP -->
+  <rect x="194" y="128" width="134" height="106" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+  <text x="261" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">Zernio MCP</text>
+  <text x="261" y="166" text-anchor="middle" font-size="11" fill="#2d3142">差異化分發 14 平台</text>
+  <text x="261" y="184" text-anchor="middle" font-size="11" fill="#5b6b82">FB／IG／LI／YT／X</text>
+  <rect x="206" y="196" width="110" height="26" rx="4" fill="#fff" stroke="#2e7d32" stroke-width="1"/>
+  <text x="261" y="213" text-anchor="middle" font-size="11" font-weight="600" fill="#2e7d32">私信自動化 1萬/月免</text>
+</svg>
+</div>
+<figcaption>系統架構圖：Grok Bot 整合品牌語料、技能與雲端電腦，左接決策、右接雙 MCP 工具完成素材生成與多平台分發。</figcaption>
+</figure>
+
+<h2>可套用的方法論／框架：4 步搭建「品牌專屬」社群自動營運管線</h2>
+<p>整套系統照「中樞 → 素材 → 靈魂 → 分發」四步組裝，最後靠定時任務與私信自動化把流量接起來：</p>
 <ol>
-<li>在 <span class="nw">Grok Bot</span>桌面端（<span class="nw">desktop</span>）建立一個 Bot，把它當專職員工：取名（示範是「社媒小編」），用一兩句話寫清職責，並知道成品會進它的雲端電腦（<span class="nw">cloud computer</span>）。</li>
-<li>用模型上下文協定（<span class="nw">MCP</span>）接上 <span class="nw">Higgsfield</span> 做圖、影片與音訊素材，再接上 <span class="nw">Zernio</span> 做發布。對 Bot 說「幫我連接……」即可；若要提供應用程式介面金鑰（<span class="nw">API key</span>），用遮罩輸入框，不要把金鑰貼進聊天。</li>
-<li>先把品牌語料（<span class="nw">brand corpus</span>）和技能（<span class="nw">skill</span>）檔交給它，讓它先提問、再做素材，避免一股人工智慧（AI）味。同一套流程可做輪播圖（<span class="nw">carousel</span>），也可做短影片與配音。</li>
-<li><span class="nw">Instagram</span> 若仍是個人帳號，先改成專業帳戶（創作者或商家）。發布提示詞（<span class="nw">prompt</span>）建議加上「先截圖確認再發」，並依平台分開寫文案。</li>
-<li>用定時任務（<span class="nw">scheduled task</span>）把日常發布排好，人只要每週末看成果、補背景。<span class="nw">Zernio</span> 的私信自動化（<span class="nw">DM automation</span>）可用來自動回覆留言並補上教學；前兩帳號與每月前 1 萬條私信，是講者選它的重要原因。</li>
+  <li><strong>建立專職 Bot 與工作說明書：</strong>在 Grok Bot 桌面端建立新 Bot（如「社媒小編」），用一兩句寫明職責；所有產出的圖、文、影片都會自動集中存在它的雲端電腦裡 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=32">00:32</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=47">00:47</a>。</li>
+  <li><strong>串接 Higgsfield MCP（素材生成引擎）：</strong>先在瀏覽器註冊登入 Higgsfield，再回 Grok Bot 說「幫我連接 Higgsfield」點卡片授權，即可一站呼叫多款圖片、短片與音訊模型產出輪播圖（carousel）或短影片 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=99">01:39</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=121">02:01</a>。</li>
+  <li><strong>注入品牌語料＋載入跨平台技能檔：</strong>把品牌定位、語氣、禁用詞寫成品牌語料（brand corpus）餵給 Bot，並存成 Markdown 技能（skill）檔規定不同平台的文案長度與結構（存成技能後所有 Bot 共用） <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=159">02:39</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=170">02:50</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=415">06:55</a>。</li>
+  <li><strong>串接 Zernio MCP（多平台發布＋私信自動化）：</strong>註冊 Zernio（前 2 個帳號免費）並綁定 Facebook、LinkedIn、Instagram 等帳號（注意 IG 需先切換為商業或創作者專業帳戶），再於 Grok Bot 說「幫我連接 Zernio」完成授權或於遮罩框貼入 API Key；視需求開啟留言觸發私信自動化（每月前 1 萬條免費）與定時任務（scheduled task） <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=248">04:08</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=289">04:49</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=379">06:19</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=481">08:01</a>。</li>
 </ol>
-<p class="note">講者提到另有整理輪播圖（<span class="nw">carousel</span>）技能檔與操作說明，本頁只翻譯影片口述內容，不轉載那些檔案全文。示範品牌 <span class="nw">Dame Hombro AI</span>（getdamehombro.com）僅供理解流程。</p>
+<p class="note"><strong>適用邊界／反例：</strong>這套架構適合需要穩定產出教學輪播圖、產品功能展示與標準化社群貼文的個人品牌、電商與中小團隊。若你的帳號主打高度即時的突發時事評論、極度講究真人出鏡與原創攝影質感，或受限於醫療／金融等高合規審查產業，就不宜開啟全自動無人值守定時發布——應停留在「AI 生初稿＋人工審核手動發」模式。〔譯者補充〕多平台同步自動化也應留意各平台對 API 貼文與私信頻率的防洗版規範，初期先從 1–2 個主力平台低頻實測。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 248" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>多平台社群自動化三泳道協作流程</title>
+  <desc>以人工把關、Grok Bot、外部 MCP 工具三條水平泳道，呈現從輸入品牌語料、生成素材、發前截圖審核、差異化發布到週末複盤的跨角色交接。</desc>
+  <defs>
+    <marker id="arr-sw3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="arr-swg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#7a8ba3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="248" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">三角色協作泳道：把關與自動化分工</text>
+
+  <!-- Lane Backgrounds & Dividers -->
+  <rect x="10" y="34" width="320" height="66" rx="4" fill="#f7fafc"/>
+  <rect x="10" y="104" width="320" height="66" rx="4" fill="#f3f8fc"/>
+  <rect x="10" y="174" width="320" height="64" rx="4" fill="#f7fafc"/>
+
+  <line x1="60" y1="34" x2="60" y2="238" stroke="#c5d0dc" stroke-width="1"/>
+  <line x1="10" y1="102" x2="330" y2="102" stroke="#c5d0dc" stroke-width="1"/>
+  <line x1="10" y1="172" x2="330" y2="172" stroke="#c5d0dc" stroke-width="1"/>
+
+  <!-- Lane Labels -->
+  <text x="35" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">人工</text>
+  <text x="35" y="80" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">把關</text>
+
+  <text x="35" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">Grok</text>
+  <text x="35" y="150" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">Bot</text>
+
+  <text x="35" y="202" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b82">外部</text>
+  <text x="35" y="218" text-anchor="middle" font-size="11" font-weight="700" fill="#5b6b82">MCP</text>
+
+  <!-- Orthogonal Handoff Arrows (drawn before boxes) -->
+  <path d="M104,88 L104,114" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#arr-sw3)"/>
+  <path d="M104,160 L104,184" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#arr-sw3)"/>
+  <path d="M144,206 L160,206 L160,138 L170,138" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#arr-sw3)"/>
+  <path d="M206,116 L206,90" fill="none" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#arr-sw3)"/>
+  <path d="M242,68 L254,68 L254,206 L258,206" fill="none" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#arr-sw3)"/>
+  <path d="M292,184 L292,90" fill="none" stroke="#7a8ba3" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arr-swg)"/>
+
+  <!-- Lane 1 Boxes: Human -->
+  <rect x="68" y="46" width="72" height="42" rx="6" fill="#fff" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="104" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">給主題與</text>
+  <text x="104" y="79" text-anchor="middle" font-size="11" fill="#5b6b82">品牌語料</text>
+
+  <rect x="170" y="46" width="72" height="42" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="206" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">發前確認</text>
+  <text x="206" y="79" text-anchor="middle" font-size="11" fill="#2d3142">截圖授權</text>
+
+  <rect x="260" y="46" width="64" height="42" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="292" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">週末複盤</text>
+  <text x="292" y="79" text-anchor="middle" font-size="11" fill="#5b6b82">補背景</text>
+
+  <!-- Lane 2 Boxes: Grok Bot -->
+  <rect x="68" y="116" width="72" height="42" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="104" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">拆需求</text>
+  <text x="104" y="149" text-anchor="middle" font-size="11" fill="#2d3142">套技能檔</text>
+
+  <rect x="170" y="116" width="72" height="42" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="206" y="134" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">分平台寫</text>
+  <text x="206" y="149" text-anchor="middle" font-size="11" fill="#2d3142">FB短/LI長</text>
+
+  <!-- Lane 3 Boxes: MCP -->
+  <rect x="68" y="186" width="76" height="42" rx="6" fill="#fff" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="106" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">Higgsfield</text>
+  <text x="106" y="219" text-anchor="middle" font-size="11" fill="#5b6b82">產出輪播圖</text>
+
+  <rect x="260" y="186" width="64" height="42" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="292" y="204" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">Zernio</text>
+  <text x="292" y="219" text-anchor="middle" font-size="11" fill="#5b6b82">多平台發</text>
+</svg>
+</div>
+<figcaption>三泳道協作圖：人工只介入開頭定調、發前授權與週末複盤，中間繁瑣的跨平台生圖、寫稿與發布全由代理與 MCP 承接。</figcaption>
+</figure>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>這支影片的核心說服力來自<strong>「端到端現場實測＋真實貼文雙平台驗證」</strong>，而非概念簡報：</p>
+<ul>
+  <li><strong>系統串接實證（片中實測）：</strong>講者現場以示範品牌 Dame Hombro AI（AI 熱舞影片工具）實跑全流程，從「建立 Bot → 授權 Higgsfield → 載入品牌語料與技能檔 → 授權 Zernio 並展示 API Key 遮罩保護」，全程零程式碼完成 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=191">03:11</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=314">05:14</a>。</li>
+  <li><strong>雙平台真實貼文核對（片中實測）：</strong>Grok Bot 申請發布授權並送出 6 張輪播圖後，講者直接打開 Facebook 主頁與 LinkedIn 貼文與對話內容逐一比對：Facebook 顯示 1 分鐘前透過 Social Media Connector 發布且採精簡短文案，LinkedIn 則自動配發完整長文案，證實系統確實即時執行且遵守分平台寫作規則 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=415">06:55</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=447">07:27</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=457">07:37</a>。</li>
+  <li><strong>持續運轉經驗（講者親身經驗）：</strong>講者展示另一組設定為「每天定時發兩條影片」的帳號，已無人值守自動選題、產片、發布一個多星期並累積自然瀏覽；並補充 Zernio 免費額度（前 2 個社媒帳號免費、私信自動化每月前 1 萬條免費）作為低成本驗證基礎 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=248">04:08</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=379">06:19</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=402">06:42</a>。</li>
+</ul>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 282" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>一句話發布並驗證的端到端時序圖</title>
+  <desc>呈現使用者、Grok Bot、Higgsfield、Zernio 四個角色從生圖請求、遮罩授權、發前確認到 FB 與 LinkedIn 差異化發布驗證的時序互動。</desc>
+  <defs>
+    <marker id="arr-sq3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#1d6fb8"/>
+    </marker>
+    <marker id="arr-sqr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#5b6b82"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="340" height="282" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">一句話發布與驗證：四方互動時序</text>
+
+  <!-- Actors -->
+  <rect x="12" y="34" width="66" height="26" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="45" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">使用者</text>
+
+  <rect x="94" y="34" width="70" height="26" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.3"/>
+  <text x="129" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">Grok Bot</text>
+
+  <rect x="180" y="34" width="72" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="216" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">Higgsfield</text>
+
+  <rect x="268" y="34" width="60" height="26" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="298" y="51" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">Zernio</text>
+
+  <!-- Lifelines -->
+  <line x1="45" y1="60" x2="45" y2="268" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="129" y1="60" x2="129" y2="268" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="216" y1="60" x2="216" y2="268" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="298" y1="60" x2="298" y2="268" stroke="#c5d0dc" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- Activation Bars -->
+  <rect x="125" y="74" width="8" height="178" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1"/>
+  <rect x="212" y="102" width="8" height="32" fill="#f3f8fc" stroke="#5b6b82" stroke-width="1"/>
+  <rect x="294" y="196" width="8" height="44" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+
+  <!-- Msg 1 -->
+  <line x1="45" y1="84" x2="123" y2="84" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#arr-sq3)"/>
+  <text x="84" y="79" text-anchor="middle" font-size="10" fill="#2d3142">主題＋語料</text>
+
+  <!-- Msg 2 -->
+  <line x1="133" y1="106" x2="210" y2="106" stroke="#1d6fb8" stroke-width="1.4" marker-end="url(#arr-sq3)"/>
+  <text x="172" y="101" text-anchor="middle" font-size="10" fill="#2d3142">呼叫生 6 張圖</text>
+
+  <!-- Msg 3 (Return) -->
+  <line x1="210" y1="132" x2="135" y2="132" stroke="#5b6b82" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-sqr)"/>
+  <text x="172" y="127" text-anchor="middle" font-size="10" fill="#5b6b82">回傳輪播圖</text>
+
+  <!-- Msg 4: Approval Gate -->
+  <line x1="123" y1="158" x2="47" y2="158" stroke="#1d6fb8" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#arr-sq3)"/>
+  <text x="85" y="153" text-anchor="middle" font-size="10" font-weight="700" fill="#1d6fb8">申請發布授權</text>
+
+  <!-- Msg 5: Approve + Masked Key -->
+  <line x1="45" y1="184" x2="123" y2="184" stroke="#2e7d32" stroke-width="1.5" marker-end="url(#arr-sq3)"/>
+  <text x="84" y="179" text-anchor="middle" font-size="10" font-weight="700" fill="#2e7d32">核准(Key遮罩)</text>
+
+  <!-- Msg 6: Publish -->
+  <line x1="133" y1="208" x2="292" y2="208" stroke="#1d6fb8" stroke-width="1.5" marker-end="url(#arr-sq3)"/>
+  <text x="212" y="203" text-anchor="middle" font-size="10" fill="#2d3142">FB短文＋LinkedIn長文</text>
+
+  <!-- Msg 7: Verify Link -->
+  <line x1="292" y1="236" x2="135" y2="236" stroke="#5b6b82" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-sqr)"/>
+  <text x="212" y="231" text-anchor="middle" font-size="10" fill="#2e7d32">回傳真實貼文連結</text>
+
+  <!-- Msg 8: Final check -->
+  <line x1="123" y1="256" x2="47" y2="256" stroke="#5b6b82" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arr-sqr)"/>
+  <text x="85" y="251" text-anchor="middle" font-size="10" fill="#5b6b82">點連結實地核對</text>
+</svg>
+</div>
+<figcaption>端到端時序圖：API 金鑰透過遮罩保護、發布前必經授權確認，最後回傳真實貼文連結供人工抽核。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+<blockquote>「先把你的業務背景，還有你的『品牌語料（brand corpus）』交給它……做出來的素材才會像你，而不是像人工智慧（AI）。」 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=159">02:39</a></blockquote>
+<p class="note">適合引用：團隊抱怨 AI 產出的社群圖文「太假、沒有靈魂」時，點出缺的不是更貴的模型而是品牌語料。</p>
+
+<blockquote>「如果你怕它直接發出去，可以在提示詞（prompt）裡寫明：發之前截圖給你確認，沒問題再發。對營運帳號的人來說，這一步我很建議加進去。」 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=355">05:55</a></blockquote>
+<p class="note">適合引用：導入任何自動發文或外部操作型 AI 代理前，用來建立「人在迴圈內（human-in-the-loop）」安全原則。</p>
+
+<blockquote>「流程跑起來之後，你主要要做的，就是每週末看一下成果，哪裡要調整，就補更多背景給它，其他的只管交給這套系統。」 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=499">08:19</a></blockquote>
+<p class="note">適合引用：向老闆或團隊說明自動化後的營運角色轉型——從天天手動發文，轉為每週校準語料與策略。</p>
+
+<h2>怎麼開始</h2>
+<ol>
+  <li><strong>今天 10 分鐘最小動作（寫完你的 1 頁「品牌語料」卡）：</strong>先別急著連工具，開一份純文字筆記填完下方四欄，這就是讓 Bot 說話像你的核心燃料 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=204">03:24</a>：
+    <ul>
+      <li><code>我是誰／產品是什麼：[一句話定位＋目標受眾]</code></li>
+      <li><code>主攻主題（3 個）：[例如：產品教學、用戶痛點拆解、幕後實測]</code></li>
+      <li><code>說話風格：[例如：直接講重點、少形容詞、繁體中文台灣用語]</code></li>
+      <li><code>絕對禁用詞：[例如：賦能、顛覆、重磅、過度誇張驚嘆號]</code></li>
+    </ul>
+    驗收標準：存成一份可隨時貼進對話或存成 Skill 的 Markdown 檔，字數控制在 300–600 字內。</li>
+  <li><strong>這週放進流程的一步（先接 1 個免費帳號跑通「生圖 → 發前確認 → 實測驗證」）：</strong>在 Grok Bot 建「社媒小編」Bot、餵入品牌語料，依序說「幫我連接 Higgsfield」與「幫我連接 Zernio」（善用 Zernio 前 2 個帳號免費額度；若綁 IG 先切為商業／創作者帳戶），先用下方安全提示詞跑通單篇發布 <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=121">02:01</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=289">04:49</a> <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=355">05:55</a>：
+    <ul>
+      <li><code>安全發布提示詞：依我的品牌語料，為主題［填入主題］用 Higgsfield 做一組 6 頁輪播圖，並分別撰寫 Facebook（精簡短文）與 LinkedIn（完整長文）兩個版本文案。先截圖與貼出文案讓我確認，未獲我明確核准前不要透過 Zernio 發布。</code></li>
+    </ul>
+    驗收標準：成功在 1–2 個測試平台發出第一篇具品牌語氣的輪播貼文，並點開真實貼文連結確認排版、圖片順序與平台文案長度皆符合預期。</li>
+  <li><strong>開啟定時任務前的 4 題安全檢查表（是／否）：</strong>
+    <ul>
+      <li>□ API 金鑰是否皆透過 Grok Bot 遮罩框輸入，沒有明文留在聊天紀錄裡？ <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=314">05:14</a></li>
+      <li>□ 技能檔裡是否已寫明不同平台的文案字數與格式差異規則？ <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=415">06:55</a></li>
+      <li>□ 初期發布是否已保留「發前截圖授權」卡點，確認連續 3 次無誤才開自動排程？ <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=355">05:55</a></li>
+      <li>□ 行事曆是否已排入「每週末 15 分鐘複盤成果＋更新品牌語料」的固定時段？ <a class="tc" href="https://www.bilibili.com/video/BV1T3Ws6LEU4?t=499">08:19</a></li>
+    </ul>
+    驗收標準：四題全勾「是」，再開啟每日定時任務（scheduled task）與私信自動化。</li>
+</ol>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 210" role="img" xmlns="http://www.w3.org/2000/svg">
+  <title>從零搭建到自動運轉的四階段上線時程</title>
+  <desc>以水平時間軸呈現 Day 0 寫品牌語料、Day 1 接 Higgsfield 試做輪播圖、Day 2 接 Zernio 發前確認實測、Week 1 開定時任務與週末複盤的四個里程碑。</desc>
+  <rect x="0" y="0" width="340" height="210" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">四階段上線時程：先穩品質再開排程</text>
+
+  <!-- Baseline -->
+  <line x1="22" y1="112" x2="318" y2="112" stroke="#c5d0dc" stroke-width="1.6"/>
+
+  <!-- Milestone 1: Day 0 (Above) -->
+  <line x1="52" y1="88" x2="52" y2="112" stroke="#5b6b82" stroke-width="1.2"/>
+  <circle cx="52" cy="112" r="5" fill="#1d6fb8"/>
+  <text x="52" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">Day 0</text>
+  <rect x="12" y="42" width="84" height="46" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="54" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">建 Bot＋語料</text>
+  <text x="54" y="78" text-anchor="middle" font-size="10" fill="#5b6b82">寫定位禁用詞</text>
+
+  <!-- Milestone 2: Day 1 (Below) -->
+  <line x1="130" y1="112" x2="130" y2="146" stroke="#5b6b82" stroke-width="1.2"/>
+  <circle cx="130" cy="112" r="5" fill="#1d6fb8"/>
+  <text x="130" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">Day 1</text>
+  <rect x="86" y="146" width="90" height="46" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="131" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">接 Higgsfield</text>
+  <text x="131" y="182" text-anchor="middle" font-size="10" fill="#5b6b82">試產輪播圖</text>
+
+  <!-- Milestone 3: Day 2 (Above, Focal) -->
+  <line x1="210" y1="88" x2="210" y2="112" stroke="#1d6fb8" stroke-width="1.4"/>
+  <circle cx="210" cy="112" r="6" fill="#1d6fb8"/>
+  <text x="210" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">Day 2</text>
+  <rect x="164" y="42" width="92" height="46" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.4"/>
+  <text x="210" y="61" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">接 Zernio 實測</text>
+  <text x="210" y="78" text-anchor="middle" font-size="10" fill="#2d3142">發前確認＋核對</text>
+
+  <!-- Milestone 4: Week 1 (Below, Green) -->
+  <line x1="286" y1="112" x2="286" y2="146" stroke="#2e7d32" stroke-width="1.4"/>
+  <circle cx="286" cy="112" r="6" fill="#2e7d32"/>
+  <text x="286" y="98" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">Week 1</text>
+  <rect x="238" y="146" width="92" height="46" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.4"/>
+  <text x="284" y="165" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">定時＋週末複盤</text>
+  <text x="284" y="182" text-anchor="middle" font-size="10" fill="#2d3142">開排程＋私信</text>
+</svg>
+</div>
+<figcaption>四階段上線時程：先花兩天跑通品牌語料與發前確認實測，穩定後再於第一週切入定時任務與私信自動化。</figcaption>
+</figure>
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。</footer>
 </main></body></html>

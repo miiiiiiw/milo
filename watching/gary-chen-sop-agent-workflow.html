@@ -263,77 +263,298 @@ figcaption{font-size:12px;line-height:18px}
 <p class="seg"><a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1283">21:23</a>在 模型上下文協定（MCP）、AI 代理工作流程（agentic workflow）、多 AI 代理（multi-agent）系統越來越普及的世界，能把流程拆好、設計成 AI 代理真的能執行的工作流程，這個能力的價值只會越來越高。那以上就是今天的內容，各位喜歡的話，記得幫我按讚、追蹤、加分享，這是我持續創作下去的動力。</p>
 </div>
 <div id="panel-takeaways" class="tk">
-<p class="lead">模型夠強，失敗多半是因為任務沒拆好。與其把整包丟給巨型 AI 代理（mega agent），不如把人類 SOP（Human SOP）拆成一串有明確輸入（input）、輸出（output）與成功標準的小步驟，用產物（artifacts）串起來，跟 AI 代理一起迭代（iterate），最後接上工具與人類把關（human-in-the-loop）檢查點（checkpoint）。</p>
+<p class="note">以下為譯者整理，非原片內容。</p>
 
-<h2>先分清三個層級</h2>
-<p>人類 SOP（Human SOP）是給人看的流程，靠讀者腦補脈絡（context）（例如 200 元與 5000 元的簽核差別）；技能（skill）是交給 AI 代理的單一任務執行單位（SKILL.md＋參考資料（references）＋腳本（scripts）），範圍不能太大也不能太小；AI 代理工作流程（agentic workflow）則是把多個技能（skills）、工具與資料源串成生產線。就算到了通用人工智慧（AGI），沒說出口的偏好仍得靠磨合補上。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="人類 SOP（Human SOP）、技能（skill）、AI 代理工作流程（agentic workflow）三個層級">
-<rect x="0" y="0" width="520" height="200" rx="10" fill="#f7fafc"/>
-<rect x="14" y="24" width="156" height="120" rx="8" fill="#fff" stroke="#c5d0dc"/><text x="92" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142">人類 SOP</text><text x="92" y="70" text-anchor="middle" font-size="10" fill="#7a8ba3">（Human SOP）</text><text x="92" y="100" text-anchor="middle" font-size="11" fill="#5b6b82">給人看的紙本流程</text><text x="92" y="120" text-anchor="middle" font-size="11" fill="#5b6b82">靠腦補脈絡（context）</text>
-<rect x="182" y="24" width="156" height="120" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/><text x="260" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">技能</text><text x="260" y="70" text-anchor="middle" font-size="10" fill="#1d6fb8">（skill）</text><text x="260" y="100" text-anchor="middle" font-size="11" fill="#2d3142">單一任務執行單位</text><text x="260" y="120" text-anchor="middle" font-size="11" fill="#2d3142">SKILL.md＋附屬資料夾</text>
-<rect x="350" y="24" width="156" height="120" rx="8" fill="#e8f5e9" stroke="#2e7d32"/><text x="428" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#2e7d32">AI 代理工作流程</text><text x="428" y="70" text-anchor="middle" font-size="10" fill="#2e7d32">（agentic workflow）</text><text x="428" y="100" text-anchor="middle" font-size="11" fill="#2d3142">多個技能（skills）＋工具</text><text x="428" y="120" text-anchor="middle" font-size="11" fill="#2d3142">一條完整生產線</text>
-<path d="M170 84 H180 M338 84 H348" stroke="#7a8ba3" stroke-width="2"/>
-<text x="260" y="176" text-anchor="middle" font-size="12" fill="#5b6b82">本片要做的事：把左邊轉成右邊</text>
-</svg></div>
-<figcaption>人類 SOP（Human SOP） → 技能（skill） → AI 代理工作流程（agentic workflow）：從靠人腦補，到 AI 代理能穩定執行</figcaption></figure>
+<h2>這支影片在說什麼</h2>
+<p class="lead">Gary_Chen 拆解 AI 代理工作流程（agentic workflow）最常被忽略的基本功——任務拆解（task decomposition）。他先釐清人類 SOP（Human SOP）、技能（skill）與 AI 代理工作流程三者層級，再以洗衣服與公司內部請求分類為例，示範一套四步轉換法，把仰賴人腦補白的傳統 SOP 改造成可預測、可除錯、能上正式環境（production）的生產線。</p>
 
-<h2>拆小勝過找更強的模型</h2>
-<p>巨型 AI 代理（mega agent）「整坨進、整坨出」，看不到哪段推理對、哪段工具錯，也無從審查（review）。拆成分類、查資料、寫草稿、品質檢查（QC）等小 AI 代理後，每個都笨但明確，出錯看日誌（log）只改那一段。企業要的是穩定性、可觀測性、可修復性；分而治之（divide and conquer）在 AI 代理時代更重要。</p>
+<h2>為什麼值得學</h2>
+<p>前沿模型能力早已足夠強，但多數人把一整份流程文件直接丟給 AI 代理，結果卻是忘東忘西、出錯無從修起 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=14">00:14</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=114">01:54</a>。學會這套拆解與標準化思維，不論你會不會寫程式，都能把日常最煩人的重複工作委派給 AI 穩定跑完；學怎麼操作單一工具半年就會過時，但把流程設計成 AI 讀得懂的工作流程只會越來越值錢 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1267">21:07</a>。</p>
 
-<h2>四步把 SOP 變成工作流程</h2>
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 人類 SOP 靠腦補，AI 代理靠明確規格，不能直接整包餵</h3>
+<p>寫給人看的 SOP 是散文，裡頭藏了大量口頭傳承與經驗判斷——例如「送主管簽核」，人腦自動知道兩百元以下別煩主管、五千元以上務必照規矩 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=76">01:16</a>。對沒有讀心術的 AI 來說，沒寫明的偏好就是不存在，就算未來出現通用人工智慧（AGI），沒經過磨合與明文化，它對「乾淨」或「洗衣服」的定義仍會跟你南轅北轍 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=250">04:10</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=293">04:53</a>。</p>
+<p class="eg"><strong>傳統做法 vs 講者做法與代價：</strong>直覺做法是找最強模型當「巨型 AI 代理（mega agent）」，把大任務塞進單一提示詞（prompt）從頭跑到尾，結果變成黑箱，只要一段判斷出錯就得整包重寫 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=320">05:20</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=665">11:05</a>。講者做法是「分而治之（divide and conquer）」：把任務拆成「人類 SOP → 技能（skill）→ AI 代理工作流程（agentic workflow）」三層生產線，每一節有固定輸入輸出、壞哪裡修哪裡 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=213">03:33</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=425">07:05</a>。代價是前期得多花力氣切分介面與補齊規則，但換來正式環境必備的穩定性、可觀測性與可修復性 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=404">06:44</a>。</p>
+</div>
+
+<div class="pt">
+<h3>2. 寫出來的 SOP 只占 10%，剩下 90% 是撞牆才會浮現的默會知識</h3>
+<p>任何老手或產品經理關在房間裡寫的第一版 SOP 都一定會出包，因為多數判斷標準屬於存在大腦與習慣裡的「默會知識（tacit knowledge）」——你自己根本察覺不到漏寫了什麼，直到 AI 代理實際跑出去把 T-shirt 丟進高溫烘乾縮水，你才驚覺忘了補「含棉超過 80% 不可高溫烘」<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=757">12:37</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=806">13:26</a>。</p>
+</div>
+
+<div class="pt">
+<h3>3. 真正的自動化不是無人駕駛，而是「95% 穩定執行＋5% 人類把關」</h3>
+<p>流程迭代幾輪後可覆蓋絕大多數常見情境，但永遠會剩下約 5% 無法靠規則窮舉的邊緣案例（edge case）<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=824">13:44</a>。成熟系統的標誌不是硬逼 AI 猜答案，而是在高風險決策或大規模變更前設下人類把關（human-in-the-loop）檢查點（checkpoint），讓 AI 跑重複工作、人類握方向盤拍板 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=954">15:54</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=971">16:11</a>。</p>
+</div>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" aria-labelledby="t-sop-layers d-sop-layers" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-sop-layers">三層抽象分層：人類 SOP、技能與 AI 代理工作流程</title>
+  <desc id="d-sop-layers">由下而上三層疊加，說明人類 SOP 是給人腦補的散文，技能是單一執行單位，最上層才是串接多技能與工具的 AI 代理工作流程生產線。</desc>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">三層結構：別把散文 SOP 直接丟給 AI</text>
+
+  <!-- Layer 3 (Top): Agentic Workflow -->
+  <rect x="16" y="38" width="308" height="66" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <rect x="28" y="50" width="54" height="20" rx="4" fill="#1d6fb8"/>
+  <text x="55" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">生產線</text>
+  <text x="92" y="65" font-size="12.5" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">AI 代理工作流程（Workflow）</text>
+  <text x="28" y="88" font-size="12" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">串接多個技能、工具與檢查點，可修可觀測</text>
+
+  <!-- Upward arrow -->
+  <line x1="170" y1="118" x2="170" y2="106" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="170,104 166,111 174,111" fill="#1d6fb8"/>
+
+  <!-- Layer 2 (Middle): Skill -->
+  <rect x="16" y="120" width="308" height="66" rx="6" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <rect x="28" y="132" width="54" height="20" rx="4" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="55" y="146" text-anchor="middle" font-size="11" font-weight="600" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">執行單位</text>
+  <text x="92" y="147" font-size="12.5" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">技能（Skill）</text>
+  <text x="28" y="170" font-size="12" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">單一職責＋固定輸入／輸出，可獨立除錯</text>
+
+  <!-- Upward arrow -->
+  <line x1="170" y1="200" x2="170" y2="188" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="170,186 166,193 174,193" fill="#1d6fb8"/>
+
+  <!-- Layer 1 (Bottom): Human SOP -->
+  <rect x="16" y="202" width="308" height="62" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <rect x="28" y="214" width="54" height="20" rx="4" fill="#fff" stroke="#c0392b" stroke-width="1"/>
+  <text x="55" y="228" text-anchor="middle" font-size="11" font-weight="600" fill="#c0392b" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">原始散文</text>
+  <text x="92" y="229" font-size="12.5" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">人類 SOP（Human SOP）</text>
+  <text x="28" y="250" font-size="12" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">仰賴經驗與口頭腦補，直餵 AI 必消化不良</text>
+</svg></div><figcaption>分層堆疊圖：先釐清人類 SOP、技能（skill）與 AI 代理工作流程三層角色，才能避免把散文直接餵給單一巨型代理。</figcaption></figure>
+
+<h2>可套用的方法論／框架：SOP 轉 AI 代理工作流程四步法</h2>
+<p>把任何一份重複性人類 SOP 變成能跑在正式環境的工作流程，依序走完四步 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=495">08:15</a>：</p>
 <ol>
-<li><strong>格式標準化：</strong>參數化（parameterization）讓 SOP 變範本（template）；用 RFC 2119（Request for Comments 2119） 的 <span class="nw">MUST</span>／<span class="nw">SHOULD</span>／<span class="nw">MAY</span> 標出規則強度；用 <span class="nw">Markdown</span> 分出參數（parameters）、步驟、錯誤處理（error handling）區塊。</li>
-<li><strong>任務拆解與連結：</strong>拆成管線步驟（pipeline steps），每節有自己的輸入（input）與輸出（output），可獨立除錯（debug）、替換；節點之間用 <span class="nw">JSON</span> 等產物（artifacts）串接。</li>
-<li><strong>雙向開發：</strong>默會知識（tacit knowledge）只有撞牆才會浮現，所以先寫粗糙版、跟 AI 代理一起跑、每次出包就補一條規則；剩下的邊緣案例（edge case）交給人類把關（human-in-the-loop）。</li>
-<li><strong>整合與執行環境：</strong>接上真實工具（模型上下文協定（MCP） 讓一次寫好的整合可跨宿主（host）使用），並在高風險決策與大規模變更前設人類把關（human-in-the-loop）檢查點（checkpoint）。</li>
+<li><strong>Step 1 格式標準化（讓 AI 讀得懂）：</strong>做三件事——① <strong>參數化（parameterization）</strong>：把寫死的選項（如 <code>mode: normal</code>）改成變數範本（template）方便重用 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=517">08:37</a>；② <strong>導入 RFC 2119 規則強度</strong>：用 <code>MUST</code>（硬性必做）、<code>SHOULD</code>（建議，例外需說明理由）、<code>MAY</code>（選用）消除模糊地帶 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=559">09:19</a>；③ <strong>Markdown 結構化</strong>：明確切出 <code>Parameters</code>、<code>Steps</code>、<code>Error Handling</code> 三大區塊 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=608">10:08</a>。</li>
+<li><strong>Step 2 任務拆解與連結（切出獨立節點）：</strong>把流程拆成多個單一職責的管線步驟（pipeline steps）或小技能（skills），例如洗衣服拆成「分類 → 檢查口袋 → 設定機器 → 決定晾或烘」；節點間不靠心電感應，而是靠明確格式的<strong>產物（artifacts，如 JSON）</strong>把上一段輸出接成下一段輸入 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=638">10:38</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=705">11:45</a>。</li>
+<li><strong>Step 3 雙向開發（與 AI 一起除錯迭代）：</strong>先用自然語言讓 AI 產出粗糙 v1，立刻拿真實案例跑一遍；每撞到一個沒寫明的坑就回頭補一條規則升版，用高頻小步迭代逼出腦中默會知識 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=788">13:08</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=839">13:59</a>。</li>
+<li><strong>Step 4 整合與執行環境（接工具＋設閘門）：</strong>透過 <strong>模型上下文協定（MCP，AI 世界的 USB-C）</strong>把工作流程接到真實資料庫、工單（ticket）系統或內部應用程式介面（API），讓不同 AI 代理宿主（ChatGPT、Claude、Cursor）共用同一套工具整合；最後在關鍵節點加上人類把關（human-in-the-loop）檢查點 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=904">15:04</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=922">15:22</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=954">15:54</a>。</li>
 </ol>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四步：格式標準化、任務拆解與連結、雙向開發、整合與執行環境">
-<rect x="0" y="0" width="520" height="230" rx="10" fill="#f7fafc"/>
-<rect x="14" y="20" width="114" height="150" rx="8" fill="#fff" stroke="#1d6fb8"/><text x="71" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">01 標準化</text><text x="71" y="70" text-anchor="middle" font-size="10" fill="#2d3142">參數化</text><text x="71" y="83" text-anchor="middle" font-size="8" fill="#7a8ba3">（parameterization）</text><text x="71" y="96" text-anchor="middle" font-size="10" fill="#2d3142">MUST／SHOULD／MAY</text><text x="71" y="116" text-anchor="middle" font-size="10" fill="#2d3142">結構化格式</text><text x="71" y="134" text-anchor="middle" font-size="9" fill="#7a8ba3">（structured format）</text>
-<rect x="140" y="20" width="114" height="150" rx="8" fill="#fff" stroke="#1d6fb8"/><text x="197" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">02 拆解與連結</text><text x="197" y="76" text-anchor="middle" font-size="10" fill="#2d3142">管線步驟</text><text x="197" y="92" text-anchor="middle" font-size="9" fill="#7a8ba3">（pipeline steps）</text><text x="197" y="116" text-anchor="middle" font-size="10" fill="#2d3142">產物串接</text><text x="197" y="132" text-anchor="middle" font-size="9" fill="#7a8ba3">（artifacts）</text>
-<rect x="266" y="20" width="114" height="150" rx="8" fill="#e8f5e9" stroke="#2e7d32"/><text x="323" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32">03 雙向開發</text><text x="323" y="76" text-anchor="middle" font-size="10" fill="#2d3142">跑 → 出包 → 補規則</text><text x="323" y="100" text-anchor="middle" font-size="10" fill="#2d3142">挖出默會知識</text><text x="323" y="116" text-anchor="middle" font-size="9" fill="#7a8ba3">（tacit knowledge）</text><text x="323" y="140" text-anchor="middle" font-size="10" fill="#2e7d32">最重要</text>
-<rect x="392" y="20" width="114" height="150" rx="8" fill="#fff" stroke="#1d6fb8"/><text x="449" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">04 整合</text><text x="449" y="76" text-anchor="middle" font-size="10" fill="#2d3142">接真實工具</text><text x="449" y="96" text-anchor="middle" font-size="10" fill="#2d3142">模型上下文協定</text><text x="449" y="110" text-anchor="middle" font-size="9" fill="#7a8ba3">（MCP）</text><text x="449" y="132" text-anchor="middle" font-size="10" fill="#2d3142">人類把關檢查點</text><text x="449" y="146" text-anchor="middle" font-size="9" fill="#7a8ba3">（HITL checkpoint）</text>
-<path d="M128 95 H138 M254 95 H264 M380 95 H390" stroke="#7a8ba3" stroke-width="2"/>
-<path d="M323 170 C323 205 197 205 197 172" fill="none" stroke="#2e7d32" stroke-width="1.5" stroke-dasharray="4 3"/>
-<text x="260" y="222" text-anchor="middle" font-size="10" fill="#5b6b82">第三步會一直回頭修改 SOP</text>
-</svg></div>
-<figcaption>四步方法；第三步雙向開發是持續迭代（iteration），講者認為最重要</figcaption></figure>
 
-<h2>MUST／SHOULD／MAY 讓規則有強度</h2>
-<p><span class="nw">MUST</span> 是硬性規定、不能跳過；<span class="nw">SHOULD</span> 是建議，有強烈理由可不做但要說明；<span class="nw">MAY</span> 是可選。AI 代理看到就知道哪些不能討價還價、哪些能依脈絡（context）判斷。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MUST、SHOULD、MAY 三種規則強度與洗衣範例">
-<rect x="0" y="0" width="520" height="190" rx="10" fill="#f7fafc"/>
-<rect x="14" y="20" width="156" height="150" rx="8" fill="#fdecea" stroke="#c0392b"/><text x="92" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#c0392b">MUST</text><text x="92" y="72" text-anchor="middle" font-size="11" fill="#2d3142">硬性規定，不能跳過</text><text x="92" y="104" text-anchor="middle" font-size="10" fill="#5b6b82">先檢查洗標</text><text x="92" y="122" text-anchor="middle" font-size="10" fill="#5b6b82">白色／深色分開</text><text x="92" y="140" text-anchor="middle" font-size="10" fill="#5b6b82">等待完成</text>
-<rect x="182" y="20" width="156" height="150" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/><text x="260" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#1d6fb8">SHOULD</text><text x="260" y="72" text-anchor="middle" font-size="11" fill="#2d3142">建議；不做要說明原因</text><text x="260" y="104" text-anchor="middle" font-size="10" fill="#5b6b82">依材質選洗衣模式</text><text x="260" y="122" text-anchor="middle" font-size="10" fill="#5b6b82">看天氣決定烘乾</text>
-<rect x="350" y="20" width="156" height="150" rx="8" fill="#fff" stroke="#c5d0dc"/><text x="428" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="#5b6b82">MAY</text><text x="428" y="72" text-anchor="middle" font-size="11" fill="#2d3142">可選，做不做都行</text><text x="428" y="104" text-anchor="middle" font-size="10" fill="#5b6b82">濕度 &gt;70% 用烘乾機</text>
-</svg></div>
-<figcaption>RFC 2119（Request for Comments 2119） 的關鍵字套用在 AI 代理 SOP；洗衣規則照講者口述</figcaption></figure>
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 318" role="img" aria-labelledby="t-sop-steps d-sop-steps" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-sop-steps">四步 SOP 轉換法步驟圖</title>
+  <desc id="d-sop-steps">四個有序步驟：01 格式標準化、02 任務拆解與連結、03 雙向開發迭代、04 整合執行環境與人類把關檢查點。</desc>
+  <rect x="0" y="0" width="340" height="318" fill="#fff"/>
+  <text x="170" y="24" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">四步把人類 SOP 轉成 AI 代理工作流程</text>
 
-<h2>案例：內部請求分類</h2>
-<p>兩百人公司的內部請求（權限、報帳、新人到職（onboarding））從各管道湧入。Step 1 寫成 INTERNAL REQUEST TRIAGE SOP；Step 2 拆成分類（triage）與回覆草稿兩個技能（skills），用 <span class="nw">JSON</span> 產物（artifact）串接；Step 3 修正「都分成 Other」「優先級（priority）永遠 Medium」「推薦已離職者」等問題，三五輪後趨穩；Step 4 寫回追蹤表（tracking sheet），超過五千元或管理員（admin）權限變更時等人確認。</p>
-<figure class="dgf"><div class="dg-wrap"><svg class="dg" viewBox="0 0 520 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="內部請求分類流程：讀工單（ticket）、分類、回覆草稿、寫回追蹤表（tracking sheet），高風險經人類把關（human-in-the-loop）">
-<rect x="0" y="0" width="520" height="210" rx="10" fill="#f7fafc"/>
-<rect x="10" y="40" width="92" height="56" rx="8" fill="#fff" stroke="#c5d0dc"/><text x="56" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#2d3142">讀工單</text><text x="56" y="82" text-anchor="middle" font-size="9" fill="#7a8ba3">（ticket）</text>
-<rect x="114" y="40" width="92" height="56" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/><text x="160" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">分類</text><text x="160" y="82" text-anchor="middle" font-size="9" fill="#1d6fb8">（triage）</text>
-<rect x="218" y="40" width="92" height="56" rx="8" fill="#e8f2fa" stroke="#1d6fb8"/><text x="264" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#1d6fb8">回覆草稿</text><text x="264" y="82" text-anchor="middle" font-size="9" fill="#1d6fb8">（reply drafting）</text>
-<rect x="322" y="40" width="92" height="56" rx="8" fill="#fdecea" stroke="#c0392b"/><text x="368" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#c0392b">人類把關</text><text x="368" y="82" text-anchor="middle" font-size="9" fill="#c0392b">（human-in-the-loop）</text>
-<rect x="426" y="40" width="84" height="56" rx="8" fill="#e8f5e9" stroke="#2e7d32"/><text x="468" y="64" text-anchor="middle" font-size="11" font-weight="700" fill="#2e7d32">寫回追蹤表</text><text x="468" y="82" text-anchor="middle" font-size="9" fill="#2e7d32">（tracking sheet）</text>
-<path d="M102 68 H112 M206 68 H216 M310 68 H320 M414 68 H424" stroke="#7a8ba3" stroke-width="2"/>
-<text x="210" y="124" text-anchor="middle" font-size="10" fill="#5b6b82">JSON 產物（artifact）：category／priority／assignee／needs_clarification</text>
-<text x="368" y="150" text-anchor="middle" font-size="10" fill="#c0392b">財務超過 5000、管理員（admin）權限變更</text>
-<text x="260" y="186" text-anchor="middle" font-size="12" fill="#2d3142">每天自動跑，出錯時知道改哪一段</text>
-</svg></div>
-<figcaption>分類與回覆草稿是兩個獨立技能（skills）；高風險請求在寫回前經過人類把關（human-in-the-loop）檢查點（checkpoint）</figcaption></figure>
+  <!-- Step 1 -->
+  <rect x="16" y="38" width="308" height="56" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <circle cx="42" cy="66" r="14" fill="#1d6fb8"/>
+  <text x="42" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">01</text>
+  <text x="68" y="60" font-size="12.5" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">格式標準化</text>
+  <text x="68" y="80" font-size="12" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">參數化＋MUST／SHOULD／MAY＋Markdown</text>
 
-<h2>可以帶走的做法</h2>
+  <line x1="42" y1="94" x2="42" y2="106" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="42,108 38,101 46,101" fill="#1d6fb8"/>
+
+  <!-- Step 2 -->
+  <rect x="16" y="108" width="308" height="56" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <circle cx="42" cy="136" r="14" fill="#1d6fb8"/>
+  <text x="42" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">02</text>
+  <text x="68" y="130" font-size="12.5" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">任務拆解與連結</text>
+  <text x="68" y="150" font-size="12" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">切出獨立管線節點，靠 JSON 產物串接</text>
+
+  <line x1="42" y1="164" x2="42" y2="176" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="42,178 38,171 46,171" fill="#1d6fb8"/>
+
+  <!-- Step 3 (Highlight: most critical) -->
+  <rect x="16" y="178" width="308" height="56" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <circle cx="42" cy="206" r="14" fill="#1d6fb8"/>
+  <text x="42" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">03</text>
+  <text x="68" y="200" font-size="12.5" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">雙向開發（核心關鍵）</text>
+  <text x="68" y="220" font-size="12" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">邊跑邊撞出 90% 默會知識，快速修訂 SOP</text>
+
+  <line x1="42" y1="234" x2="42" y2="246" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="42,248 38,241 46,241" fill="#1d6fb8"/>
+
+  <!-- Step 4 -->
+  <rect x="16" y="248" width="308" height="56" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <circle cx="42" cy="276" r="14" fill="#2e7d32"/>
+  <text x="42" y="280" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">04</text>
+  <text x="68" y="270" font-size="12.5" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">整合與執行環境</text>
+  <text x="68" y="290" font-size="12" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">透過 MCP 接工具，高風險前設 HITL 檢查點</text>
+</svg></div><figcaption>四步流程圖：從格式標準化、節點拆解到雙向迭代與 MCP 工具整合，逐步把紙本規則變成可上線生產線。</figcaption></figure>
+
+<p class="eg"><strong>常見誤區與適用邊界／反例：</strong>① 別把所有公司流程一次全改造成 AI 代理工作流程，也別追求「第一版就 100% 全自動」，那只會把自己搞垮 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1247">20:47</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1267">21:07</a>；② 若任務是一次性探索、高度創意發想、或規則本身還沒定型，先手動跑通再來寫 SOP，硬套四步法反而過度工程化〔譯者補充〕；③ 技能（skill）若把單一環境參數寫死，換團隊或換場景就會直接報錯，務必保留參數欄位 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=543">09:03</a>。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<ul>
+<li><strong>核心論證（為何「拆解＋快速迭代」勝過「巨型代理＋完美規格」）：</strong>
+  <ul>
+    <li><strong>前提：</strong>人類 SOP 僅記錄約 10% 顯性步驟，90% 判斷仰賴默會知識；同時單一巨型 AI 代理缺乏可觀測性，出錯無法局部修復 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=404">06:44</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=757">12:37</a>。</li>
+    <li><strong>推論：</strong>把流程拆成以 JSON 產物串接的獨立小技能（skills），並在真實資料上高頻試跑，才能把隱性規則轉成明確的 <code>MUST／SHOULD／MAY</code>，且壞哪節只修哪節 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=665">11:05</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=824">13:44</a>。</li>
+    <li><strong>結論：</strong>決定 AI 代理能否上正式環境（production）的關鍵不是模型多像超人，而是流程拆得夠乾淨、迭代夠快、且高風險邊界有人類把關 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=425">07:05</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=848">14:08</a>。</li>
+  </ul>
+</li>
+<li><strong>片中案例與產業證據：</strong>
+  <ul>
+    <li><strong>諮詢客戶對照（講者親身經驗）：</strong>某客戶花兩個月關門寫出「完美 AI 代理 SOP」，涵蓋的全是想像情境，實際一跑就垮；改採敏捷開發（Scrum）小步快跑——兩天寫粗糙版、一週跑 50 次迭代（iteration），兩週即成功上線 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=848">14:08</a>。</li>
+    <li><strong>公司內部請求分類實戰（講者示範案例）：</strong>200 人公司的 IT／HR／財務工單（ticket）拆成 <code>internal request triage</code>（輸出含類別、優先級、負責人與是否需澄清的 JSON）與 <code>internal request reply drafting</code>（產生回覆草稿）兩個技能（skills），寫回追蹤表，並在財務超 5,000 元或管理員（admin）權限變更前設人類把關閘門 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=995">16:35</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1090">18:10</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1151">19:11</a>。</li>
+    <li><strong>產業標準與企業落地（產業動態）：</strong>Anthropic 已於 2025 年初將模型上下文協定（MCP）捐贈給 Linux Foundation 旗下的 Agentic AI Foundation，成為跨 ChatGPT、Claude、Cursor 的開放標準；IBM、AWS、ServiceNow 也已在 IT 工單、HR 請求等內部服務以 AI 代理工作流程取代傳統規則引擎（rules engine）<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1197">19:57</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1219">20:19</a>。</li>
+  </ul>
+</li>
+</ul>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 310" role="img" aria-labelledby="t-sop-swim d-sop-swim" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-sop-swim">公司內部請求分類三泳道交接圖</title>
+  <desc id="d-sop-swim">三條泳道分別為外部系統、AI 代理與人類，展示工單如何依序經分類技能、回覆草稿技能、寫回追蹤表，並在超過五千元或管理員權限時交由人類把關拍板。</desc>
+  <rect x="0" y="0" width="340" height="310" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">實戰泳道圖：內部請求分類與人類把關</text>
+
+  <!-- Column headers -->
+  <rect x="12" y="34" width="96" height="26" rx="4" fill="#f3f8fc" stroke="#c5d0dc" stroke-width="1"/>
+  <text x="60" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">外部系統</text>
+
+  <rect x="114" y="34" width="112" height="26" rx="4" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="170" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">AI 代理管線</text>
+
+  <rect x="232" y="34" width="96" height="26" rx="4" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1"/>
+  <text x="280" y="51" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">人類把關</text>
+
+  <!-- Lane dividers -->
+  <line x1="111" y1="62" x2="111" y2="298" stroke="#c5d0dc" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="229" y1="62" x2="229" y2="298" stroke="#c5d0dc" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- Node 1: Ticket in (System) -->
+  <rect x="16" y="72" width="88" height="44" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="60" y="91" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">收到工單</text>
+  <text x="60" y="107" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">表單／Slack</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="104" y1="94" x2="116" y2="94" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="118,94 112,90 112,98" fill="#1d6fb8"/>
+
+  <!-- Node 2: Skill 1 Triage (AI) -->
+  <rect x="118" y="72" width="104" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="170" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">技能 #1 分類</text>
+  <text x="170" y="110" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">判類別與優先級</text>
+
+  <!-- Arrow 2->3 with JSON label -->
+  <line x1="170" y1="124" x2="170" y2="146" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="170,148 166,141 174,141" fill="#1d6fb8"/>
+  <text x="176" y="139" font-size="10.5" font-weight="600" fill="#1d6fb8" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">JSON 產物</text>
+
+  <!-- Node 3: Skill 2 Reply Drafting (AI) -->
+  <rect x="118" y="148" width="104" height="52" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.2"/>
+  <text x="170" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">技能 #2 草稿</text>
+  <text x="170" y="186" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">產出回覆與 SLA</text>
+
+  <!-- Arrow 3->4 (left to System) -->
+  <line x1="118" y1="174" x2="106" y2="174" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="104,174 110,170 110,178" fill="#1d6fb8"/>
+
+  <!-- Node 4: Write back (System) -->
+  <rect x="16" y="152" width="88" height="48" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="60" y="172" text-anchor="middle" font-size="12" font-weight="600" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">寫回追蹤表</text>
+  <text x="60" y="189" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">Jira／Notion</text>
+
+  <!-- Arrow 3->5 (down to Risk Gate) -->
+  <line x1="170" y1="200" x2="170" y2="226" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="170,228 166,221 174,221" fill="#1d6fb8"/>
+
+  <!-- Node 5: Risk Gate (AI) -->
+  <rect x="118" y="228" width="104" height="58" rx="6" fill="#fdecea" stroke="#c0392b" stroke-width="1.2"/>
+  <text x="170" y="248" text-anchor="middle" font-size="12" font-weight="700" fill="#c0392b" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">高風險閘門</text>
+  <text x="170" y="266" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">&gt;$5,000 或管理</text>
+  <text x="170" y="280" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">員權限 MUST 停</text>
+
+  <!-- Arrow 5->6 (right to Human) -->
+  <line x1="222" y1="257" x2="234" y2="257" stroke="#2e7d32" stroke-width="1.5"/>
+  <polygon points="236,257 230,253 230,261" fill="#2e7d32"/>
+
+  <!-- Node 6: Human Approval -->
+  <rect x="236" y="228" width="88" height="58" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.5"/>
+  <text x="280" y="250" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">人類拍板</text>
+  <text x="280" y="268" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">按 OK 才執行</text>
+</svg></div><figcaption>泳道圖：200 人公司內部請求分類工作流程，示範兩個技能如何以 JSON 產物交接，並在超過五千元或管理員權限前交回人類拍板。</figcaption></figure>
+
+<h2>原文金句</h2>
+<blockquote>「你不是在訓練一個超人 AI 代理，而是在設計一條生產線。一條真的能上線的生產線，乍看之下非常無聊，但它可預測、有邊界、出錯可以修，而這些才是最關鍵的。」 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=425">07:05</a></blockquote>
+<p class="note">適合引用：團隊迷信單一萬能提示詞或超人模型，忽略流程穩定性與除錯機制時。</p>
+
+<blockquote>「SOP 的本質，是把腦中的默會知識（tacit knowledge）轉成文字明示規則。而默會知識的特性就是：你自己不會發現它的存在，直到它出錯。」 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=757">12:37</a></blockquote>
+<p class="note">適合引用：解釋為何文件寫不完、必須透過真實試跑來迭代流程時。</p>
+
+<blockquote>「速度的關鍵不是寫得多完美，而是迭代（iterate）得有多快。」 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=848">14:08</a></blockquote>
+<p class="note">適合引用：推動團隊放棄長達數月的規格書完美主義、改跑兩天粗糙原型時。</p>
+
+<blockquote>「你不是在學怎麼用 AI，而是在學怎麼設計給 AI 用的工作流程。前者半年就會過時，後者越來越值錢。」 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1267">21:07</a></blockquote>
+<p class="note">適合引用：規劃個人或團隊在 AI 時代的長期能力投資方向時。</p>
+
+<h2>怎麼開始</h2>
 <ol>
-<li>挑一份最無聊、最常重複的人類 SOP（Human SOP）（週報、發布（release）前檢查清單（checklist）、新人到職（onboarding）流程），只做這一份。</li>
-<li>先寫參數化（parameterization）、標好 <span class="nw">MUST</span>／<span class="nw">SHOULD</span>／<span class="nw">MAY</span> 的 <span class="nw">Markdown</span> 版 SOP。</li>
-<li>拆成有輸入（input）、輸出（output）、成功標準的步驟，用 <span class="nw">JSON</span> 產物（artifacts）串接。</li>
-<li>兩天做出粗糙版，跟 AI 代理一起跑、出包就補規則；目標是先省 30% 時間。</li>
-<li>接上真實工具，高風險與大規模變更前加人類把關（human-in-the-loop）檢查點（checkpoint）。</li>
+<li><strong>今天 10 分鐘最小動作（挑 1 份最煩的 SOP 寫出 v1）：</strong>從週報整理、發布（release）前檢查清單或新人到職（onboarding）流程裡，只挑「最重複、你最不想做」的那 1 份 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1247">20:47</a>。複製下方提示詞給 AI 產出標準化 v1：
+<p class="eg">「請把我口述的日常流程轉成一份 Markdown SOP，分成 <code>## Parameters</code>、<code>## Steps</code>、<code>## Error Handling</code> 三區。所有硬性條件改寫成 <code>MUST</code>、建議做法改寫成 <code>SHOULD</code>、選用動作改寫成 <code>MAY</code>，並把所有寫死的日期／對象／門檻抽成變數參數。接著建議我該把這份流程拆成哪 2–3 個獨立步驟，以及步驟間該傳什麼 JSON 欄位。」〔譯者補充〕</p>
+<p class="eg"><strong>驗收標準：</strong>產出的 <code>.md</code> 檔至少抽出 3 個參數、區分出 <code>MUST</code> 與 <code>SHOULD</code>，且你能說清楚每一步的輸入與輸出格式。</p>
+</li>
+<li><strong>本週放進流程的一步（跑 5 輪雙向開發並加 1 道 HITL 閘門）：</strong>拿 5 筆真實歷史任務（例如上個月的 5 封工單或週報素材）照 v1 實際跑一遍，每踩到 1 個漏寫偏好（默會知識）就立刻補進 <code>Steps</code> 或 <code>Error Handling</code>，並在任何對外發送、金流超額或權限異動前加上「<code>MUST</code> 停下來等我確認」檢查點 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=824">13:44</a>、<a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1151">19:11</a>。
+<p class="eg"><strong>二元檢查表（上線前逐項勾選）：</strong><br>
+□ 每個步驟都能單獨重跑，修這一段不會弄壞下一段？<br>
+□ 步驟之間有明確的產物格式（如 JSON／表格欄位），沒靠口頭腦補？<br>
+□ 5 筆真實資料跑完，至少省下 30% 手動處理時間？<br>
+□ 高風險動作前已寫死 <code>MUST</code> 暫停等人拍板？</p>
+<p class="eg"><strong>驗收標準：</strong>連續 3 次真實任務可直接沿用這份流程、至少節省 30% 時間，且不再需要整包重寫提示詞 <a class="tc" href="https://www.bilibili.com/video/BV1DXbA6vEnZ?t=1267">21:07</a>。</p>
+</li>
 </ol>
-<p class="note">本頁照影片口述與畫面整理；洗衣與請求分類的參數、檔名、<span class="nw">JSON</span> 欄位都是講者的示意。</p>
+
+<figure class="dgf"><div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 278" role="img" aria-labelledby="t-sop-loop d-sop-loop" xmlns="http://www.w3.org/2000/svg">
+  <title id="t-sop-loop">雙向開發起步迭代迴圈圖</title>
+  <desc id="d-sop-loop">四個節點順時針形成增強迴圈：挑一份重複 SOP 寫 v1、實際跑一次撞出默會知識、補一條明確規則、再測至省三成時間，中央累積可重複使用的穩定流程。</desc>
+  <rect x="0" y="0" width="340" height="278" fill="#fff"/>
+  <text x="170" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">雙向開發迴圈：兩天粗糙版勝過兩個月空想</text>
+
+  <!-- Center hub -->
+  <rect x="116" y="114" width="108" height="56" rx="6" fill="#e8f2fa" stroke="#1d6fb8" stroke-width="1.5"/>
+  <text x="170" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">核心累積</text>
+  <text x="170" y="156" text-anchor="middle" font-size="11" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">省 30% 時間</text>
+
+  <!-- Top node (1) -->
+  <rect x="78" y="36" width="184" height="46" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">1. 挑一份最煩的重複 SOP</text>
+  <text x="170" y="73" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">自然語言請 AI 寫出 v1</text>
+
+  <!-- Right node (2) -->
+  <rect x="234" y="114" width="94" height="56" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="281" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">2. 真實跑</text>
+  <text x="281" y="154" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">撞出默會坑</text>
+
+  <!-- Bottom node (3) -->
+  <rect x="78" y="204" width="184" height="46" rx="6" fill="#f7fafc" stroke="#c5d0dc" stroke-width="1.2"/>
+  <text x="170" y="224" text-anchor="middle" font-size="12" font-weight="700" fill="#2d3142" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">3. 補一條明確規則</text>
+  <text x="170" y="241" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">寫進 MUST／SHOULD 升 v2</text>
+
+  <!-- Left node (4) -->
+  <rect x="12" y="114" width="94" height="56" rx="6" fill="#e8f5e9" stroke="#2e7d32" stroke-width="1.2"/>
+  <text x="59" y="136" text-anchor="middle" font-size="12" font-weight="700" fill="#2e7d32" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">4. 再迭代</text>
+  <text x="59" y="154" text-anchor="middle" font-size="11" fill="#5b6b82" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">餘 5% 交人</text>
+
+  <!-- Orthogonal clockwise connectors -->
+  <!-- 1 -> 2 -->
+  <polyline points="262,59 281,59 281,111" fill="none" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="281,113 277,106 285,106" fill="#1d6fb8"/>
+
+  <!-- 2 -> 3 -->
+  <polyline points="281,170 281,227 265,227" fill="none" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="263,227 270,223 270,231" fill="#1d6fb8"/>
+
+  <!-- 3 -> 4 -->
+  <polyline points="78,227 59,227 59,173" fill="none" stroke="#1d6fb8" stroke-width="1.5"/>
+  <polygon points="59,171 55,178 63,178" fill="#1d6fb8"/>
+
+  <!-- 4 -> 1 (dashed feedback return) -->
+  <polyline points="59,114 59,59 75,59" fill="none" stroke="#1d6fb8" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <polygon points="77,59 70,55 70,63" fill="#1d6fb8"/>
+
+  <text x="170" y="269" text-anchor="middle" font-size="11" fill="#7a8ba3" font-family="'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif">虛線代表持續迴圈：每輪只修一個真實踩到的坑</text>
+</svg></div><figcaption>迴圈圖：從挑一份最煩的 SOP 寫 v1 開始，透過真實試跑逼出默會知識、逐條補規則，快速滾出省 30% 時間的穩定工作流程。</figcaption></figure>
+
 </div>
 <footer>繁體中文翻譯，僅供個人閱讀。</footer>
 </main></body></html>
