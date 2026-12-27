@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>心智模型謬誤（The Mental Model Fallacy）</title><meta name="date" content="2026-12-27"><meta name="category" content="mind">
+<meta name="description" content="Cedric Chin 指出心智模型謬誤：讀非實務者整理的心智模型，學不到高手靠實作累積的默會知識。">
+<meta name="keywords" content="原文學習, 心智模型, 默會知識, 學習方法, Cedric Chin">
+<meta name="kicker" content="Cedric Chin">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}.meta p{margin:2px 0}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}h2 .en{display:block;font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}h3 .en{display:block;font-size:14.5px;color:#777;font-weight:500}
+figure{margin:22px 0}figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:6px}
+a{color:#1d6fb8}li{margin:6px 0}
+pre,code{font-family:'SFMono-Regular',Menlo,Consolas,monospace}pre{background:#0f1720;color:#e6edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.6}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}#r-tk:checked~#panel-takeaways{display:block}#r-tk:checked~#panel-translation{display:none}
+.meta a[href*="/status/"]{word-break:break-all}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+blockquote{margin:16px 0;padding:8px 14px;border-left:3px solid #1d9bf0;background:#f3f8fc;color:#1a1a1a}
+blockquote p{margin:6px 0}
+blockquote .src{font-size:14px;color:#666}
+.cta{background:#f3f8fc;border-left:3px solid #1d9bf0;padding:12px 14px;margin:22px 0;font-size:16px}
+.code{margin:16px 0}.code-lab{font-size:12.5px;color:#5a6580;margin:0 0 4px;font-weight:600}.code pre{margin:0;white-space:pre-wrap;word-break:break-word}
+p code,li code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.88em}
+h4{font-size:17px;margin:22px 0 8px}h4 .en{display:block;font-size:13.5px;color:#777;font-weight:500}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}.tbl{table-layout:fixed}.tbl th:nth-child(1){width:26%}.tbl th:nth-child(2){width:37%}.tbl td{overflow-wrap:anywhere}
+.tbl th,.tbl td{border:1px solid #e3e6ea;padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{background:#f3f8fc;font-weight:600}
+.tbl tr:nth-child(even) td{background:#fafbfc}
+.flow{background:#f3f8fc;border-radius:6px;padding:10px 12px;font-size:15px;line-height:1.7;color:#1d3a5c}
+figure img.img-sm{width:auto;max-width:100%;margin:0 auto}
+.zh-note{background:#f3f8fc;border-radius:6px;padding:8px 12px;margin:12px 0;font-size:15px}.zh-note summary{cursor:pointer;font-weight:600;color:#1d3a5c}
+.tn{font-size:14.5px;color:#5a6580;background:#fafbfc;border-left:3px solid #c9d3de;padding:6px 10px;margin:12px 0}
+.fit{font-size:15px;color:#3a4a5c;margin:4px 0 8px}
+.orig{display:block;font-size:14.5px;color:#666;margin-top:4px;font-style:italic}
+.tbl.t4{min-width:600px;table-layout:auto}.tbl.t4 th{width:auto!important}
+.lead{font-size:18px}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（原文學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) h4 .en,:root:not([data-theme="light"]) blockquote .src,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) hr{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .cta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root:not([data-theme="light"]) .fit{color:#a9a291}:root:not([data-theme="light"]) .orig{color:#8a8373}:root:not([data-theme="light"]) .qa-sub{color:#a9a291}:root:not([data-theme="light"]) .tweet .emb-note,:root:not([data-theme="light"]) .emb-note{color:#8a8373}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) th,:root:not([data-theme="light"]) td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th,:root:not([data-theme="light"]) .tbl td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .tbl tr:nth-child(even) td{background:#26231c}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note summary{color:#cfe0f2}:root:not([data-theme="light"]) th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .xpost{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .xpost .who{color:#a9a291}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [fill="#f5f8fb" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#e4e7ec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#9aa8bd" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#b9b2a6" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#d5d9e0" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8d99ae" i]{fill:#7a7466}:root:not([data-theme="light"]) svg [stroke="#8d99ae" i]{stroke:#7a7466}:root:not([data-theme="light"]) svg [fill="#f3f5f8" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#e6ebf1" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e6e9ee" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6e9ee" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f4f7fa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f4f7fa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#eef4fb" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="#eef4fb" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#eef0f4" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#eef0f4" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#e9ebef" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e9ebef" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e6e9ef" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6e9ef" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#dcdee5" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#dcdee5" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8a94a8" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a94a8" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#e6ebf2" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e3e6ea" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="#9aa6b8" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ab" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ab" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#eceff3" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#eceff3" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#d5dbe3" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#b9c3d3" i]{fill:#4a4d55}:root:not([data-theme="light"]) svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root:not([data-theme="light"]) svg [fill="#9fb0c8" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#8a93a6" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a93a6" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ad" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ad" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#6b7790" i]{fill:#9a9384}:root:not([data-theme="light"]) svg [stroke="#6b7790" i]{stroke:#9a9384}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#fafbfc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafbfc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#e8f2fc" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root:not([data-theme="light"]) svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root:not([data-theme="light"]) svg [fill="#7da9d6" i]{fill:#7db4e6}:root:not([data-theme="light"]) svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root:not([data-theme="light"]) svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root:not([data-theme="light"]) svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root:not([data-theme="light"]) svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [fill="#5b88a9" i]{fill:#8db4d4}:root:not([data-theme="light"]) svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root:not([data-theme="light"]) svg [fill="#ffb86b" i]{fill:#d9a066}:root:not([data-theme="light"]) svg [stroke="#ffb86b" i]{stroke:#d9a066}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#9ec3e6" i]{fill:#3d5a75}:root:not([data-theme="light"]) svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root:not([data-theme="light"]) svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [fill="#c9d3de" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#c9d3de" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#2e7d4f" i]{fill:#5fbf80}:root:not([data-theme="light"]) svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root:not([data-theme="light"]) svg [fill="#b23b3b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#b23b3b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) [style*="background:#ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="color:#1a1a1a" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #1a1a1a" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#222222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #222222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#333333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #333333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#2d3142" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #2d3142" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#555555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #555555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#5a6580" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #5a6580" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#5b6b82" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #5b6b82" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#666666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #666666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#777" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color: #777" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color:#888" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color: #888" i]{color:#8a8373!important}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] h4 .en,:root[data-theme="dark"] blockquote .src,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer,:root[data-theme="dark"] hr{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta,:root[data-theme="dark"] .cta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root[data-theme="dark"] .fit{color:#a9a291}:root[data-theme="dark"] .orig{color:#8a8373}:root[data-theme="dark"] .qa-sub{color:#a9a291}:root[data-theme="dark"] .tweet .emb-note,:root[data-theme="dark"] .emb-note{color:#8a8373}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th,:root[data-theme="dark"] .tbl td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .tbl tr:nth-child(even) td{background:#26231c}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note summary{color:#cfe0f2}:root[data-theme="dark"] th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .xpost{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .xpost .who{color:#a9a291}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [fill="#f5f8fb" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#e4e7ec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#9aa8bd" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#b9b2a6" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#d5d9e0" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8d99ae" i]{fill:#7a7466}:root[data-theme="dark"] svg [stroke="#8d99ae" i]{stroke:#7a7466}:root[data-theme="dark"] svg [fill="#f3f5f8" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#e6ebf1" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e6e9ee" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6e9ee" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f4f7fa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f4f7fa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#eef4fb" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="#eef4fb" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#eef0f4" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#eef0f4" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#e9ebef" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e9ebef" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e6e9ef" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6e9ef" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#dcdee5" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#dcdee5" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8a94a8" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a94a8" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#e6ebf2" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e3e6ea" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="#9aa6b8" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ab" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ab" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#eceff3" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#eceff3" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#d5dbe3" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#b9c3d3" i]{fill:#4a4d55}:root[data-theme="dark"] svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root[data-theme="dark"] svg [fill="#9fb0c8" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#8a93a6" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a93a6" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ad" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ad" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#6b7790" i]{fill:#9a9384}:root[data-theme="dark"] svg [stroke="#6b7790" i]{stroke:#9a9384}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#fafbfc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafbfc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#e8f2fc" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root[data-theme="dark"] svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root[data-theme="dark"] svg [fill="#7da9d6" i]{fill:#7db4e6}:root[data-theme="dark"] svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root[data-theme="dark"] svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root[data-theme="dark"] svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root[data-theme="dark"] svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [fill="#5b88a9" i]{fill:#8db4d4}:root[data-theme="dark"] svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root[data-theme="dark"] svg [fill="#ffb86b" i]{fill:#d9a066}:root[data-theme="dark"] svg [stroke="#ffb86b" i]{stroke:#d9a066}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#9ec3e6" i]{fill:#3d5a75}:root[data-theme="dark"] svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root[data-theme="dark"] svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [fill="#c9d3de" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#c9d3de" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#2e7d4f" i]{fill:#5fbf80}:root[data-theme="dark"] svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root[data-theme="dark"] svg [fill="#b23b3b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#b23b3b" i]{stroke:#ff7a63}:root[data-theme="dark"] [style*="background:#ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="color:#1a1a1a" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #1a1a1a" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#222222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #222222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#333333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #333333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#2d3142" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #2d3142" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#555555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #555555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#5a6580" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #5a6580" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#5b6b82" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #5b6b82" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#666666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #666666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#777" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color: #777" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color:#888" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color: #888" i]{color:#8a8373!important}
+
+/* ── milo 暗色模式：本頁圖解顏色自動換算 ── */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg [fill="#8fa3b8" i]{fill:#66819e}:root:not([data-theme="light"]) svg [stroke="#8fa3b8" i]{stroke:#66819e}:root:not([data-theme="light"]) svg [fill="#3a4a5c" i]{fill:#b3c0cf}:root:not([data-theme="light"]) svg [stroke="#3a4a5c" i]{stroke:#b3c0cf}}
+:root[data-theme="dark"] svg [fill="#8fa3b8" i]{fill:#66819e}:root[data-theme="dark"] svg [stroke="#8fa3b8" i]{stroke:#66819e}:root[data-theme="dark"] svg [fill="#3a4a5c" i]{fill:#b3c0cf}:root[data-theme="dark"] svg [stroke="#3a4a5c" i]{stroke:#b3c0cf}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body>
+<main>
+<p class="eyebrow page-kicker">原文學習 · Cedric Chin</p><h1>心智模型謬誤</h1>
+<p class="en-title">原文標題：The Mental Model Fallacy</p>
+<div class="meta">
+<p><strong>作者：</strong>Cedric Chin</p>
+<p><strong>原文：</strong><a href="https://commoncog.com/the-mental-model-fallacy/">https://commoncog.com/the-mental-model-fallacy/</a></p>
+<p><strong>日期：</strong>2018-11-13（原文首次發布；2026-05-08 最後更新）</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<nav class="tabs">
+<label for="r-tl" class="tl">原文翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</nav>
+<section class="panel" id="panel-translation" role="tabpanel">
+<figure>
+<img decoding="async" src="img/commoncog-mental-model-fallacy/d98ca14eedc4.webp" width="1024" height="678" alt="原文封面：黑白照片，一隻黑猩猩坐在草地上，背景是木牆與一堆乾草">
+<figcaption>原文封面圖（照片：Dominik Scythe／Unsplash）。</figcaption>
+</figure>
+
+<p><em>如果你是從 HN 過來的，而且覺得這篇批評很奇怪，建議你先讀<a href="https://commoncog.com/the-mental-model-faq/">這篇簡短的摘要文章</a>。</em></p>
+
+<p>所謂心智模型（mental model）謬誤，是指：為了追求自我提升與成功，去讀那些由非實務者撰寫、彙整的心智模型描述，是值得的。</p>
+
+<p>如果這聽起來很有爭議，讓我換個方式重新表述這個主張。</p>
+
+<p>假設你想成為一名成功的綜合格鬥（MMA）選手。我走到你面前對你說：「嘿，Joe！我要成為下一位綜合格鬥（MMA）冠軍！所以我把所有時間都花在聽綜合格鬥（MMA）評論員描述綜合格鬥（MMA）超級巨星如何取勝的祕訣。」</p>
+
+<p>這句話乍看之下就很荒謬。第一，很明顯，不練習就不可能把武術練好。第二，你應該清楚，聽綜合格鬥（MMA）節目評論員，不如聽綜合格鬥（MMA）選手本人談論這項運動的實際操練。第三，就算你聽的是綜合格鬥（MMA）選手本人，<em>如果</em>你缺乏練習，你也會缺乏理解他們所擁有之知識的必要心智架構。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/commoncog-mental-model-fallacy/5d805d65cb2d.webp" width="1024" height="683" alt="一名穿紅色背心的選手坐著，雙手纏著紅色與白色的手部綁帶">
+<figcaption>「我會……回去讀綜合格鬥（MMA）的資料了。」（圖中手部綁帶上印有細小的英文字樣。）</figcaption>
+</figure>
+
+<p>這整篇文章都會用來拆解這三個主張的意涵，但現在先想一件事：<em>你只能學會你已經準備好學會的東西</em>——因為人類是<a href="https://commoncog.com/you-cant-teach-what-they-arent-ready-to-know/">從自己當下已知的東西出發，建構出知識來學習的</a>。因此，沒有練習，也沒有爬上這些綜合格鬥（MMA）冠軍所在的技能樹（skill tree），你不太可能理解他們能提供的洞見。更糟的是，如果你聽的是非實務者在複述他們從選手本人那裡聽來的東西，你就是在一件本來就難以傳達的事情上，又多加了一層間接轉手。</p>
+
+<p>綜合格鬥（MMA）選手如此，商業、軟體工程、投資、決策，以及人生，也是如此。</p>
+
+<p>這個論證的結論是：不要讀非實務者寫的部落格，那些文章大談的洞見和他們自己的實務領域無關。不要讀 <a href="https://fs.blog/?ref=commoncog.com">Farnam Street</a>。不要讀 Medium 上那些人生沒什麼成就的人寫的自我提升技巧。見鬼，也不要讀這個部落格——尤其如果你的職涯目標和我的不同。我能提供給你的東西，很少是練習給不了的。</p>
+
+<p>相反地，去讀你所處領域中實務者的一手原始材料，模仿他們的行動，爬上他們的技能樹，並透過試錯來反思。</p>
+
+<p>讓我們來檢視，為什麼閱讀第三方對心智模型的描述是浪費時間。</p>
+
+<h2>心智模型寫作的問題<span class="en">The Problem with Mental Model Writing</span></h2>
+
+<p>心智模型教育的核心設想如下：</p>
+
+<p>成功、高效的人之所以能做出好決策、在人生中取得成功的成果，是因為他們擁有更好的心智模型。因此，在商業與人生中取得成功成果的祕訣，就是把他們的心智模型提煉成書面原則，<em>然後學會它們</em>。這件事可以由一位老師來做：由他彙整並摘要世上最優秀實務者的心智模型。</p>
+
+<p>這個主張的前半是真的：成功、高效的人<em>確實</em>擁有更好的心智模型，這些模型為他們在各自的領域帶來成功。他們是透過一生的練習建立起這些模型的。</p>
+
+<p>這個主張的後半是假的：你<em>無法</em>透過閱讀和思考，學會那些造就成功的心智模型。原因和試圖靠讀書學會騎腳踏車一樣愚蠢。最有價值的心智模型<em>無法在編碼化（codification）之後留存下來</em>。它們無法只靠文字來表達。</p>
+
+<blockquote>
+<p>最有價值的心智模型無法在編碼化之後留存下來。它們無法只靠文字來表達。</p>
+</blockquote>
+
+<p>現在我已經能聽到你的反對了：「可是 Cedric！這根本明顯是錯的！看看 <a href="https://fs.blog/mental-models/?ref=commoncog.com">Farnam Street 上那份心智模型清單</a>！如果心智模型無法在編碼化之後留存下來，為什麼 Shane Parrish 的網站上會有那麼長一串清楚編碼化的模型？」</p>
+
+<p><em>（Farnam Street 是最有名的「心智模型教育」網站。我訂閱 Farnam Street 已經超過三年了。）</em></p>
+
+<p>為了回應你的抱怨，我提出一個思想實驗。假設 Warren Buffett 和 Charlie Munger 明天退休，接下來幾年把他們知道的<strong>每一個</strong>心智模型都寫下來。讓我們想像這件事不知怎麼地是可能的——即使這是一件困難的工作，需要數百個人時。幸運的是，Buffett 和 Munger 幾十年來一直在分享他們的一部分智慧——Buffett 透過 Berkshire Hathaway 的年度股東信，Munger 透過《窮查理的普通常識》（<em>Poor Charlie’s Almanack</em>）——我們只是希望他們把<em>其餘</em>尚未編碼化的東西全部寫下來。</p>
+
+<p>等 Buffett 和 Munger 寫完之後，你坐下來拿著他們的清單，花一年時間研讀。一年後，你拿到一筆錢，要像 Buffett 和 Munger 那樣投資，並被迫和他們競爭。誰會贏？</p>
+
+<p>我敢打賭，會贏的是 Buffett 和 Munger。</p>
+
+<p>「可是——！」你說，「這太短了！Buffett 和 Munger 有<em>一輩子的經驗</em>。至少給我幾年時間去練習！有這份心智模型清單當指引，我一定會做得更好！」</p>
+
+<p>問題的核心就在這裡。如果心智模型是成功的關鍵，為什麼閱讀並理解這些心智模型還不夠？經驗要放在哪裡？為什麼我們會假定，即使實務者已經把他們所有的心智模型都編碼化了，<em>在那之後</em>，他們一輩子的經驗仍然讓他們佔有優勢？</p>
+
+<p>答案當然是：練習很重要。在理論上知道某件事，和在實務中知道某件事，不是同一回事。但<em>為什麼</em>會這樣？我們又為什麼該懷疑那些人——他們不像那些試圖把自己的心智模型外化出來的實務者，只是把這些模型當成淺薄的複製品來複述？</p>
+
+<p>答案是：讓 Buffett 和 Munger 如此高效的心智模型，分成兩種類型：屬於顯性知識（explicit knowledge）的心智模型，以及屬於默會知識（tacit knowledge）的心智模型。</p>
+
+<p>顯性的心智模型適合編碼化，內容是觀看世界的各種透鏡——「知道什麼」的框架（事實）與「知道為什麼」的框架（科學）。它們包括像「贏家通吃的市場確實存在，而這些是它的特性」，以及「這就是通貨緊縮型債務循環如何影響股票市場」這類東西。</p>
+
+<p>但也存在幾乎不可能傳達的心智模型。我們稱之為默會知識（tacit knowledge）。我相信，最能解釋實務者成功的，正是這些心智模型。它是執行起來<em>感覺</em>如何。它是綜合格鬥（MMA）選手撲上前準備摔倒對手時，所展現的那一連串動作。它是你做決定時腦中閃過、幾乎不被你的意識察覺的東西。它是我需要說服老闆某件事時，或是需要在組織的政治地形中穿梭、推出一項新政策時，所感受到的東西。</p>
+
+<blockquote>
+<p>當 Warren Buffett 研究一家公司時，他看到的不是一份他必須套用的心智模型檢查清單。</p>
+</blockquote>
+
+<p>當 Warren Buffett 研究一家公司時，他看到的不是一份他必須套用的心智模型檢查清單。他甚至看到的不是一疊他必須翻閱的財務報表。相反地，他看到的是一個具身的公司模型，一個他能在心中穿行的地方，就像你我能在一個房間裡走動一樣篤定。</p>
+
+<p>建立<em>這個</em>模型，才是有價值的事。無論它多麼難以理解，無論它多麼無法描述，在<em>任何</em>領域中，作為實務者建立專業能力的核心挑戰，就是建立起能讓你有效行動、追求目標的模型。</p>
+
+<p>有些人稱之為「專家的直覺」。但我們可以說得比這更具體。</p>
+
+<h2>一點認識論就大有幫助<span class="en">A Little Bit of Epistemology Goes a Long Way</span></h2>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/commoncog-mental-model-fallacy/702ea7d12f64.webp" width="1024" height="637" alt="教室裡，一位老師站在白板前，學生坐在課桌前聽講">
+<figcaption>「老師每天都得和心智模型搏鬥。」</figcaption>
+</figure>
+
+<p>我很驚訝地發現，學習科學的研究者幾十年前就已經知道心智模型了。心智模型作為一個概念，並沒有什麼特別之處——你我腦中都有關於現實的模型，而且只要我們還有脈搏，就會一直如此。這就是<a href="https://teachtogether.tech/en/index.html?ref=commoncog.com#s:models">人類自然學習的方式</a>。</p>
+
+<p>同樣地，知識可以分成顯性與默會，這個想法也不新：古希臘人把前者稱為 <em>epistêmê</em>，把後者稱為 <em>technê</em>，大致可譯為「知識」與「技藝」。（我個人偏好使用「technê」，並且在這個部落格裡把它和默會知識（tacit knowledge）交替使用）。</p>
+
+<p>另一方面，「默會知識（tacit knowledge）」這個詞，是邁可・波蘭尼（Michael Polanyi）在他 1958 年的著作《個人知識》（<em>Personal Knowledge</em>）中提出的；這本書原本是 1951–52 年的<a href="https://en.wikipedia.org/wiki/Gifford_Lectures?ref=commoncog.com">吉福德講座（Gifford Lectures）</a>。波蘭尼主張，有些知識無法用言語充分表述，並斷言人類大部分的知識都根植於默會的認知。</p>
+
+<p>我不想把我們拖進認識論的枝微末節裡，所以我改為指向知識管理這個領域。</p>
+
+<p>知識管理主要關注的，是組織學習脈絡中的默會知識（tacit knowledge）。這個領域的研究者相信，構成一家公司營運能力與競爭優勢主體的，是默會知識（tacit knowledge）——而<em>不是</em>顯性知識（explicit knowledge）！<a href="https://journals.sagepub.com/doi/10.1177/0170840600213001?ref=commoncog.com">Lam, 2000</a> 摘要了默會知識（tacit knowledge）的三個特質：</p>
+
+<blockquote>
+<p>（第一）：默會的知識是直覺的、未經表述的。它存在於波普（Popper）的「世界二」之中，在那裡，知識若離開「認知主體」，就無法被傳達、理解或使用。（…）對於透過實際經驗習得的操作技能與訣竅，尤其如此。這類知識以行動為導向，並具有一種個人特質，使其難以形式化或傳達。</p>
+<p>第二，這兩種知識形式在習得與累積的主要方法上也有所不同。顯性知識（explicit knowledge）可以透過邏輯演繹產生，並透過正規學習習得。相較之下，默會知識（tacit knowledge）只能透過在相關情境中的實際經驗來習得，也就是「做中學」。</p>
+<p>第三，這兩種知識形式在可彙整的程度與佔用的方式上也有所不同。顯性知識（explicit knowledge）可以彙整在單一地點，以客觀形式儲存，並且不需要認知主體參與就能被佔用。相較之下，默會知識（tacit knowledge）是個人的、依情境而定的。它是分散的，不容易被彙整。要充分發揮它的潛力，需要認知主體的密切參與和合作。</p>
+</blockquote>
+
+<p>同樣值得知道的是，默會知識（tacit knowledge）與顯性知識（explicit knowledge）雖然被分開歸類，在實務上卻不是彼此分離、各自獨立的。例如，理解市場如何運作，可能是 Buffett 和 Munger 腦中的一個顯性心智模型，但學會這個模型，並不足以讓你像他們那樣行動。你還需要那個模型底下的冰山——他們關於如何應用它、何時應用它，以及在哪些情境下什麼可以忽略的默會知識（tacit knowledge）。</p>
+
+<p>我常常注意到，當一位實務者描述一個顯性模型時，他或她會用一種<em>可用的</em>形式來描述——也就是，如果你是同為實務者，就能使用的形式。其中一部分是用恰當的細節層級來描述，另一部分則是用可以被檢驗、並能拿來應用的方式來描述。</p>
+
+<p>然而，當我讀 Farnam Street 寫到我<a href="https://commoncog.com/chinese-businessmen-maybe-strategy-matters/">有一些專業能力</a>的主題時——例如商業競爭的本質，比方說<a href="https://fs.blog/2018/09/mental-model-winner-take-all/?ref=commoncog.com">贏家通吃的市場</a>——我發現它明顯<em>缺乏</em>可操作的著力點。這就是我說你應該懷疑非實務者撰寫實務者心智模型時，所暗示的意思。沒有<em>實際</em>經營企業的經驗，Parrish 的寫作所用的解析度是錯的。</p>
+
+<p><em>（為了總結我對<a href="https://fs.blog/2018/09/mental-model-winner-take-all/?ref=commoncog.com">那篇文章</a>的疑慮，請你邊讀邊問自己以下問題：如果你身處贏家通吃的市場，你有哪些可用的策略可以取勝？如果你<em>不</em>在贏家通吃的市場——而這類市場，和 Parrish 的斷言相反，並<em>不</em>構成絕大多數的市場——你要怎麼對付競爭對手？Parrish 的文章裡有任何東西能幫到你嗎？Parrish 的文章只是在解釋贏家通吃的市場存在嗎？但那有什麼用？事實上：對 Farnam Street 的<em>每一篇</em>文章都問這個：<em>這有什麼用？我要怎麼在實務中檢驗這個想法？</em>我懷疑，你會發現自己失望的時候比較多。）</em></p>
+
+<p>細心的讀者現在應該開始明白：如果你想學會那些造就實務者成功的默會心智模型，你的問題必須歸結為：<em>要如何學會 technê？</em></p>
+
+<p>要回答這個問題，我們必須轉向那些必須<em>教授</em> technê、而且有巨大財務誘因要把這件事做好的領域。我們必須轉向職業運動。</p>
+
+<h2>網球的內心遊戲<span class="en">The Inner Game of Tennis</span></h2>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/commoncog-mental-model-fallacy/5a94480b03e4.webp" width="1024" height="712" alt="俯瞰藍色網球場，一名穿白色上衣、戴白帽的選手正在揮拍擊球">
+<figcaption>〈網球的內心遊戲〉一節的配圖：網球選手在藍色球場上揮拍。</figcaption>
+</figure>
+
+<p>Timothy Gallwey 剛從哈佛畢業、還是新手網球教練時，常常觀察到：他指導的學生在他給出口頭指示時表現變差，而當他請他們模仿他的擊球、並讓意識裡的喃喃自語安靜下來時，表現反而變好。Gallwey 在開始教練生涯後不久寫了<a href="https://www.amazon.com/Inner-Game-Tennis-Classic-Performance/dp/0679778314?ref=commoncog.com">《比賽，從心開始》（<em>The Inner Game of Tennis</em>）</a>，當時完全沒想到它能賣超過兩萬本。</p>
+
+<p>讓他完全震驚、也讓他的出版商欣喜的是，這本書在之後的幾十年間賣出超過一百萬本，成為業餘與職業網球選手都在使用的現象級作品。Buzzfeed <a href="https://www.buzzfeed.com/reeveswiedeman/the-inner-game-of-everything-why-is-a-four-decade-old-tennis?ref=commoncog.com">報導</a>，NFL 防守端鋒 Lawrence Jackson 曾用 <em>The Inner Game</em> 提升自己的表現，並進一步說明：</p>
+
+<blockquote>
+<p>它已成為有史以來最具影響力的網球書，受到職業選手——Billie Jean King 曾告訴 Gallwey，這本書是她的網球聖經——和業餘選手同樣的讚譽。Jimmy Carter 承認，他讀這本書是為了幫助自己在白宮和國家安全顧問 Zbigniew Brzezinski 打球；而 Rainn Wilson——《辦公室瘋雲》（<em>The Office</em>）裡的 Dwight——則告訴《洛杉磯時報》，在一位給了他這本書的教練底下受訓，「基本上就像和尤達一起打網球。」Gallwey 本人至今仍是炙手可熱的老師和大師——為了這篇報導想安排採訪他，就像想在藝人宣傳巡迴期間爭取幾分鐘和對方見面一樣。</p>
+</blockquote>
+
+<p>我第一次讀這本書時，比起 <em>Inner Game</em> 的運動心理學成分，更吸引我的是 Gallwey 在開頭探討的核心謎題：</p>
+
+<blockquote>
+<p>想像一下，一位熱切的學生向一位同樣熱切的新手網球教練上課時，他的腦中發生了什麼事。假設這位學生是一名中年商人，一心想提升自己在俱樂部的排名。教練站在網前，旁邊放著一大籃球，而且因為有點不確定學生是否認為他值得這筆學費，他正仔細評估每一球。「很好，不過你在隨揮時拍面稍微翻過去了一點，Weil 先生。現在，迎向球跨步時，把重心移到前腳……現在你收拍太晚了……你的後擺應該比上一球再低一點……對了，好多了。」沒過多久，Weil 先生的腦子裡就翻攪著六個關於自己該做什麼的念頭，以及十六個關於自己不該做什麼的念頭。進步看來渺茫而且非常複雜，但他和教練都對每一拍的仔細分析感到印象深刻，而在收到「把這些都練一練，最後你會看到很大的進步」的建議後，學費也欣然付清了。</p>
+<p>（…）那天我的下一堂課，是一位從來沒拿過球拍的初學者，名叫 Paul。我決心用盡可能少的指示教他打球；我會試著讓他的腦袋保持不雜亂，看看這樣是否會帶來不同。所以我一開始就告訴 Paul，我正在嘗試新方法：我會完全跳過平常對初學者講的基本正手拍正確握拍、揮拍和步法說明。相反地，我會自己打十記正手拍，而我希望他仔細看，不要去想我在做什麼，只是試著掌握正手拍的視覺影像。他要在腦中把這個影像重複幾次，然後就讓身體去模仿。在我打完十記正手拍之後，Paul 想像自己也這樣做。然後，當我把球拍放進他手裡、把它調整成正確的握法時，他對我說：「我注意到你做的第一件事是移動你的腳。」我用不置可否的咕噥聲回應，並請他讓身體盡可能模仿那個正手拍。他讓球落下，做出完美的後擺，向前揮出，拍面保持水平，並以自然流暢的動作在肩膀高度結束揮拍，以他的第一次嘗試來說堪稱完美！但是等等，他的腳；它們一步也沒有離開他在收拍之前擺好的完美準備姿勢。它們像是釘在球場上。我指了指他的腳，Paul 說：「喔對，我忘了它們！」Paul 試圖記住的那個揮拍要素，正是他唯一沒做到的事！其他一切都在沒有說出一個字、沒有給出任何指示的情況下，被吸收並重現了出來！</p>
+<p>我開始學到所有優秀的網球教練和學生都必須學到的事：影像勝過文字，示範勝過講述，過多的指示比沒有指示更糟，而且用力嘗試往往會產生負面結果。有一個問題讓我困惑：嘗試有什麼不對？太過努力是什麼意思？</p>
+</blockquote>
+
+<p>我知道，對任何沒打過競技運動的人來說，這聽起來完全是胡扯。但這類故事並不罕見。</p>
+
+<p>我以前認真練過柔道，曾在 2007 年代表我所在的州參加馬來西亞全國錦標賽。我記得在柔道生涯早期有一段乾旱期，比賽時我摔不倒任何人。我花了好幾個月，才學會不再聽師父的指示，轉而專注於取得成功使出摔技時的<em>感覺</em>。我慢下來，模仿道場裡的黑帶，終於在第二年得到一連串勝利作為回報。</p>
+
+<p>這個領悟之後，我突然能看見——就像上方一連串往上開啟的門——在專業之路上稍微更前面的地方。在我理解如何成功使出摔技之前，我的老師（sensei）關於持續移動與控制的指示，對我來說並沒有意義。</p>
+
+<p>學習 technê 的困難在於，你<em>無法</em>靠談話來學。<em>Inner Game</em> 最精彩的部分，是 Gallwey 終於開始討論技術的時候。他說，技術不過是職業選手學會的一連串「感覺」，只能透過<em>共同經驗</em>傳遞；請注意，Gallwey 所說的，和我們剛才關於默會知識（tacit knowledge）所學到的，有多麼吻合：</p>
+
+<blockquote>
+<p>網球在 1800 年代晚期從歐洲傳到美國。當時沒有職業網球教練來教授技術。最優秀的是那些在揮拍中體驗到某些感覺、並試著把那些感覺傳達給別人的選手。在努力理解如何運用技術知識或理論時，我相信最重要的是認識到，從根本上說，<strong>經驗先於技術知識</strong>。我們可能在拿起球拍之前，就讀過提出技術指示的書籍或文章，但這些指示是從哪裡來的？在某個時刻，它們難道不是源自某人的經驗嗎？無論是偶然還是刻意，某人用某種方式擊球，感覺很好，而且有效。經過實驗，做出了改良，最後定型成一個可重複的擊球動作。也許是為了能夠再次重複那種擊球方式，或是為了把它傳給另一個人，這個人試著用語言描述那個擊球動作。<strong>但文字只能代表動作、想法和經驗。語言不是動作本身，充其量只能暗示擊球動作中所包含的細微之處與複雜性。</strong>雖然如此構思出來的指示，現在可以儲存在心智中記憶語言的那個部分，但必須承認，記住指示並不等於記住擊球動作本身。</p>
+</blockquote>
+
+<p>這不只適用於網球，而是適用於所有的 technê。</p>
+
+<blockquote>
+<p>你怎麼知道一個電腦程式設計得很糟？你不會逐項核對心智檢查清單；相反地，你會感到厭惡，而這種感覺被你的經驗所染色。</p>
+</blockquote>
+
+<p>想想學騎腳踏車。想想要把你知道的東西，傳達給一個剛開始拆掉輔助輪的孩子，有多困難。</p>
+
+<p>如果你寫軟體：想想你在操作一個程式時的感覺。你怎麼知道這個程式設計得很糟？你不會逐項核對心智檢查清單；相反地，你會感到厭惡，而這種感覺被你的經驗所染色。</p>
+
+<p>如果你是設計師，你怎麼知道某個東西看起來好看？當然，你有在設計學校學到的顯性原則：像黃金比例，以及「形式永遠追隨功能」。但當你正在創作時，是什麼引導你的手做出美學決定？也許你會說是品味，但這種品味是怎麼學會的？</p>
+
+<p>在 Commonplace 上較早的<a href="https://commoncog.com/chinese-businessmen-let-reality-be-the-teacher/">一系列文章</a>中，我主張亞洲的家族經營集團，是靠父親帶兒子（或父親帶女兒）熟悉經營一個複雜事業組合的門道來運作的。我接著主張，他們能成功這樣做，告訴我們商業很可能是一種 technê——一種可以透過學徒制與練習的結合來學會的技能。</p>
+
+<p>這一切的共同點是：真正的成功<em>不</em>在於學會顯性的心智模型，而在於發展出默會的心智模型。顯性模型只是冰山露出海面的一角，底下藏著一大團能力。</p>
+
+<h2>別再落入心智模型謬誤<span class="en">Stop Falling for the Mental Model Fallacy</span></h2>
+
+<p>我想用一系列問題來收尾。</p>
+
+<p>首先，如果 technê 連專業實務者都很難傳達，你憑什麼認為自己能從非實務者那裡得到什麼？你憑什麼認為這位作者有可能寫對？記住，談到 technê 時，文字只是提示；你真正要的是那種<em>感覺</em>——專家只能勉強試圖傳達的深層原則與具身知識。</p>
+
+<p>如果你讀的作者缺乏練習，他或她不太可能擁有理解那位專業人士想說什麼所需的心智模型。你會發現，非實務者會寫出關於專業人士心智模型、過度複雜的論述。<em>你會發現，他們缺乏把事情寫得有用的智慧。</em></p>
+
+<p>所以，我把最初的建議留給你：</p>
+
+<p>去讀大師級實務者的一手原始材料，模仿他們的行動，爬上他們的技能樹，並透過試錯來反思。不要讀第三方對 technê 的記述。如果你的職涯目標和我的不同，也別再讀這個部落格。</p>
+
+<p><em>我寫了一個後續系列，作為這些想法的建設性版本。你可以在這裡找到：<a href="https://commoncog.com/a-framework-for-putting-mental-models-to-practice/">將心智模型付諸實行的框架（A Framework for Putting Mental Models to Practice）</a>。</em></p>
+
+<p class="note">原文首次發布於 2018 年 11 月 13 日，最後更新於 2026 年 5 月 8 日。</p>
+
+<p>本文屬於<a href="https://commoncog.com/expertise">加速專業能力（Expertise Acceleration）</a>主題系列。在這裡閱讀<a href="https://commoncog.com/expertise">更多這個主題的文章→</a></p>
+
+</section>
+<section class="panel tk" id="panel-takeaways" role="tabpanel">
+<p class="note">以下為譯者整理，非原文內容</p>
+
+<h2>這篇在說什麼</h2>
+<p class="lead">Cedric Chin 指出一種他稱為「心智模型謬誤」的想法：以為讀非實務者整理出來的心智模型（mental model）描述，就能自我提升、取得成功。他用綜合格鬥（MMA）、巴菲特與蒙格的思想實驗、知識管理研究和《比賽，從心開始》說明，真正造就高手的多半是默會知識（tacit knowledge），而這種知識靠練習與共同經驗取得，不能只靠閱讀文字。</p>
+
+<h2>為什麼值得學</h2>
+<p>很多人收藏了大量「思維模型清單」「成功人士原則」，讀完覺得懂了，做事時卻用不上。這篇把問題拆開：不是那些原則全是假的，而是最有價值的部分往往寫不出來；就算寫得出來，沒有實作經驗的人也缺少讀懂它的基礎。讀懂這個區分，可以少把時間花在二手整理，多花在能長出判斷力的實作上。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 成功者確實有較好的心智模型，但那不是讀來的</h3>
+<p>作者承認前半句成立：高效的人在自己的領域裡，確實有更好的心智模型，而且是一輩子練出來的。他反對的是後半句：把這些模型寫成原則，再靠閱讀和思考學會。他說，這就像想靠讀書學會騎腳踏車。</p>
+</div>
+
+<div class="pt">
+<h3>2. 最有價值的模型，編碼化之後就留不住</h3>
+<p>心智模型分成兩種。顯性知識（explicit knowledge）可以寫成事實與原理，例如「贏家通吃的市場有哪些特性」。默會知識（tacit knowledge）則是執行時的感覺、出手的順序、做決定時幾乎沒被意識到的判斷。作者認為，後者才最能解釋實務者為什麼成功。</p>
+</div>
+
+<div class="pt">
+<h3>3. 沒有練習，連高手本人的話也聽不懂</h3>
+<p>人是用已經知道的東西去建構新知識，所以只能學會自己準備好學會的東西。作者以柔道為例：老師講的持續移動與控制，要等他自己做出成功的摔技之後才聽得懂。非實務者再轉述一次，等於在本來就難傳達的知識上又隔了一層。</p>
+</div>
+
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>面向</th><th>常見做法</th><th>作者做法與代價</th></tr></thead>
+<tbody>
+<tr><td>學高手</td><td>讀別人整理的心智模型清單與原則</td><td>讀該領域實務者的一手材料，並自己上場練；代價是慢，而且要承受試錯</td></tr>
+<tr><td>看待文字</td><td>把寫下來的模型當成可以直接學會的內容</td><td>把文字當成提示，真正要的是感覺與具身知識；代價是不能只靠「讀懂了」自我感覺良好</td></tr>
+<tr><td>判斷文章</td><td>看它是否把概念講得完整、複雜</td><td>問「這有什麼用？我要怎麼在實務中檢驗？」；代價是許多整理文會讓人失望</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+<p>作者沒有給一套細步驟，但他在開頭和結尾給了同一條學習路徑，並補上判斷讀物的問題：</p>
+<ol>
+<li><strong>讀一手材料：</strong>讀你所在領域裡實務者自己寫的東西，而不是非實務者轉述的心智模型。</li>
+<li><strong>模仿行動：</strong>照著他們實際怎麼做，而不是只記住他們怎麼說。</li>
+<li><strong>爬技能樹：</strong>沿著那個領域本身的能力階梯往上，而不是跳去收集跨領域的原則清單。</li>
+<li><strong>試錯並反思：</strong>做了、錯了、再對照，讓經驗變成能用的判斷。</li>
+<li><strong>檢查讀物是否可用：</strong>讀任何心智模型文章時問兩句：「這有什麼用？」「我要怎麼在實務中檢驗這個想法？」</li>
+</ol>
+
+<figure class="dgf">
+<div class="dg-wrap"><svg class="dg" viewBox="0 0 340 292" role="img" aria-labelledby="dg2-t dg2-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg2-t">作者建議的學習路徑：從一手材料到試錯反思</title>
+<desc id="dg2-d">樹狀圖，頂端是作者的建議「讀實務者一手材料」，往下分成模仿他們的行動與爬上他們的技能樹，兩者再匯向透過試錯來反思。</desc>
+<rect x="0" y="0" width="340" height="292" fill="#ffffff"/>
+<rect x="62" y="16" width="216" height="56" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="2"/>
+<text x="170" y="50" text-anchor="middle" font-size="14" font-weight="700" fill="#1d6fb8">讀實務者一手材料</text>
+<line x1="170" y1="72" x2="170" y2="96" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="88" y1="96" x2="252" y2="96" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="88" y1="96" x2="88" y2="118" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="252" y1="96" x2="252" y2="118" stroke="#8fa3b8" stroke-width="1.5"/>
+<rect x="16" y="118" width="144" height="64" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="88" y="156" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">模仿他們的行動</text>
+<rect x="180" y="118" width="144" height="64" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="252" y="156" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">爬上他們的技能樹</text>
+<line x1="88" y1="182" x2="88" y2="206" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="252" y1="182" x2="252" y2="206" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="88" y1="206" x2="252" y2="206" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="170" y1="206" x2="170" y2="222" stroke="#8fa3b8" stroke-width="1.5"/>
+<polygon points="170,230 165,221 175,221" fill="#8fa3b8"/>
+<rect x="62" y="230" width="216" height="52" rx="6" fill="#fafbfc" stroke="#8fa3b8" stroke-width="1.2"/>
+<text x="170" y="262" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a1a">透過試錯來反思</text>
+</svg></div>
+<figcaption>樹狀圖：作者在開頭與結尾重複的建議。先讀實務者的一手原始材料，再模仿行動、爬技能樹，最後落到試錯與反思。</figcaption>
+</figure>
+
+<p class="tn">〔譯者補充〕作者文末提到，他後來寫了後續系列〈將心智模型付諸實行的框架〉（A Framework for Putting Mental Models to Practice），作為這些想法的建設性版本。本篇本身停在「不要讀第三方轉述」，沒有展開那套框架。</p>
+
+<p class="fit"><strong>適用邊界／反例：</strong>這條路徑針對的是「想學會實務能力」的情況，例如經營事業、寫軟體、投資或一項技藝。它不是說所有閱讀都沒用：作者承認顯性知識可以透過正規學習取得，也承認自己訂閱 Farnam Street 超過三年。若目標只是先知道某個名詞或事實，讀整理文仍然可以；但若目標是做出和高手相近的判斷，只讀二手描述就不夠。另外，作者也說，如果你的職涯目標和他不同，連他的部落格都可以不讀。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>前提：</strong>成功、高效的人確實有更好的心智模型。<strong>問題：</strong>若把這些模型全部寫下來，讀一年是否就能做得和他們一樣好？<strong>推論：</strong>不能。因為模型分成能編碼的顯性知識，和幾乎無法用文字傳達的默會知識（tacit knowledge）；後者要在相關情境裡做中學，而且沒有練習就缺少理解它的心智架構。<strong>結論：</strong>不要讀非實務者轉述的心智模型；去讀實務者的一手材料，模仿、爬技能樹，並在試錯中反思。</p>
+
+<figure class="dgf">
+<div class="dg-wrap"><svg class="dg" viewBox="0 0 340 330" role="img" aria-labelledby="dg1-t dg1-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg1-t">心智模型的冰山層疊：轉述、顯性模型與默會知識</title>
+<desc id="dg1-d">三層由上而下堆疊：最上層是非實務者的轉述，中層是能寫下來的顯性心智模型，底層以藍色強調，是靠實作累積的默會知識。右側箭頭標示離實作越來越遠。</desc>
+<rect x="0" y="0" width="340" height="330" fill="#ffffff"/>
+<text x="170" y="24" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a1a">能寫下來的，只是冰山一角</text>
+<line x1="22" y1="300" x2="22" y2="52" stroke="#8fa3b8" stroke-width="1.5"/>
+<polygon points="22,44 18,53 26,53" fill="#8fa3b8"/>
+<text transform="rotate(-90 12 176)" x="12" y="176" text-anchor="middle" font-size="12" fill="#5a6580">離實作越來越遠</text>
+<rect x="40" y="40" width="284" height="72" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="182" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#3a4a5c">非實務者的轉述</text>
+<text x="182" y="94" text-anchor="middle" font-size="12.5" fill="#5a6580">多隔一層，更難懂</text>
+<rect x="40" y="116" width="284" height="72" rx="6" fill="#f3f8fc" stroke="#8fa3b8" stroke-width="1.2"/>
+<text x="182" y="146" text-anchor="middle" font-size="14" font-weight="700" fill="#1a1a1a">顯性心智模型</text>
+<text x="182" y="169" text-anchor="middle" font-size="12.5" fill="#3a4a5c">能寫下來的冰山一角</text>
+<rect x="40" y="196" width="284" height="112" rx="6" fill="#e8f1fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="182" y="232" text-anchor="middle" font-size="15" font-weight="700" fill="#1d6fb8">默會知識（tacit knowledge）</text>
+<text x="182" y="258" text-anchor="middle" font-size="12.5" fill="#1d3a5c">水下的一大團能力</text>
+<text x="182" y="282" text-anchor="middle" font-size="12.5" fill="#1d3a5c">靠實作與試錯累積</text>
+</svg></div>
+<figcaption>層疊圖：作者把顯性心智模型比作冰山露出海面的一角，底下是默會知識（tacit knowledge）；非實務者的轉述又在其上多加一層間接轉手。</figcaption>
+</figure>
+
+<ul>
+<li><strong>思想實驗（作者構想，非真實實驗）：</strong>假設巴菲特與蒙格把所知的每一個心智模型都寫下來，你研讀一年後拿錢和他們比賽。作者打賭他們仍會贏。即使多給幾年練習，問題仍在：經驗為什麼在模型被寫完之後仍然構成優勢。</li>
+<li><strong>外部研究（知識管理）：</strong>作者引用 Lam, 2000，整理默會知識（tacit knowledge）的三點：它是直覺的、難以表述；只能靠相關情境中的實作習得；它是個人的、分散的，不容易彙整。作者並指出，知識管理研究者認為構成公司營運能力與競爭優勢主體的是默會知識，而不是顯性知識。</li>
+<li><strong>教學案例（書中記述）：</strong>《比賽，從心開始》裡，學生 Weil 先生被一連串口頭修正塞滿腦袋；初學者 Paul 則被要求看教練示範、讓身體模仿，第一次正手拍幾乎完美，唯獨他刻意記住的「移動腳步」沒做到。Gallwey 的結論是：影像勝過文字，示範勝過講述，過多指示比沒有指示更糟。</li>
+<li><strong>親身經驗：</strong>作者說自己曾認真練柔道，並在 2007 年代表所在的州參加馬來西亞全國錦標賽。早期有一段比賽摔不倒人的時期；他花了好幾個月不再只聽師父指示，改為抓住成功摔技的感覺，放慢、模仿道場黑帶，第二年才迎來一連串勝利。</li>
+<li><strong>作者自己的閱讀觀察：</strong>他以 Farnam Street 談贏家通吃市場的文章為例，認為沒有實際經營企業的經驗時，文章缺少可操作的著力點，解析度不對。這是作者的判斷，不是對該站的量化評測。</li>
+</ul>
+
+<h2>原文金句</h2>
+
+<blockquote>
+<p>「你只能學會你已經準備好學會的東西」</p>
+<span class="orig">you can only learn what you are ready to learn</span>
+<p class="src">—— 開篇｜適合引用於：說明為什麼同一段高手經驗，對新手和對有實作基礎的人意義不同。</p>
+</blockquote>
+
+<blockquote>
+<p>「最有價值的心智模型無法在編碼化之後留存下來。它們無法只靠文字來表達。」</p>
+<span class="orig">The most valuable mental models do not survive codification. They cannot be expressed through words alone.</span>
+<p class="src">—— 心智模型寫作的問題｜適合引用於：討論「把高手方法整理成清單」為什麼不夠。</p>
+</blockquote>
+
+<blockquote>
+<p>「但文字只能代表動作、想法和經驗。語言不是動作本身，充其量只能暗示擊球動作中所包含的細微之處與複雜性。」</p>
+<span class="orig">But words can only represent actions, ideas and experiences. Language is not the action, and at best can only hint at the subtlety and complexity contained in the stroke.</span>
+<p class="src">—— 網球的內心遊戲（引 Gallwey）｜適合引用於：提醒教學或寫作時，文字說明不能取代實際做過。</p>
+</blockquote>
+
+<blockquote>
+<p>「真正的成功不在於學會顯性的心智模型，而在於發展出默會的心智模型。」</p>
+<span class="orig">true success is not in learning explicit mental models, but in developing tacit ones.</span>
+<p class="src">—— 網球的內心遊戲｜適合引用於：總結這篇文章的核心區分。</p>
+</blockquote>
+
+<h2>怎麼開始</h2>
+
+<div class="pt">
+<h3>第一步（今天 10 分鐘）：挑一篇你最近讀過的「心智模型」文章，做可用性檢查</h3>
+<p>打開那篇文章，逐段用下面兩題檢查，只填「有」或「沒有」：</p>
+<div class="code">
+<p class="code-lab">可直接照勾的讀物檢查</p>
+<pre>文章標題：________
+[ ] 這有什麼用？我能指出一個它會改變的具體決定或動作。
+[ ] 我要怎麼在實務中檢驗這個想法？我能寫出一個本週做得到的小測試。
+[ ] 作者是這個領域的實務者，還是在轉述別人？
+結論：兩題都是「有」→ 留下並安排測試；否則 → 改去找該領域實務者的一手材料。</pre>
+</div>
+<p><strong>驗收標準：</strong>三格都有具體答案，並且寫下一個替代來源（某位實務者的文章、股東信、作品或示範），而不是只寫「再找資料」。</p>
+</div>
+
+<div class="pt">
+<h3>第二步（這週）：用「看示範、再模仿」練一件你正在學的事</h3>
+<p>選一個你這週真的會做的技能，例如一段簡報、一次客戶溝通、一個設計稿或一項運動動作。先找該領域實務者的示範，看的時候不要急著把每個口令背下來，而是抓住整體影像；然後自己做一次，記下哪裡做成了、哪裡只有「知道該做」卻沒做出來。</p>
+<ul>
+<li>[ ] 我看的是實務者本人的示範或一手記述，不是別人的二手整理。</li>
+<li>[ ] 我實際做了至少一次，而不是只讀完或只看完。</li>
+<li>[ ] 我寫下的是做成時的感覺或結果，而不只是一串該遵守的口令。</li>
+</ul>
+<p><strong>驗收標準：</strong>本週至少完成一次「看示範 → 自己做 → 寫下對照」，三項檢查都勾選。</p>
+</div>
+
+<figure class="dgf">
+<div class="dg-wrap"><svg class="dg" viewBox="0 0 340 400" role="img" aria-labelledby="dg3-t dg3-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg3-t">練習循環：看示範、模仿、抓住感覺、再做一次</title>
+<desc id="dg3-d">四個站點以直角連線順時針圍成循環：看示範抓影像、讓身體模仿、抓住成功的感覺、再做一次並對照。虛線由各站指向中央，中央是累積起來的默會知識。回到起點的一段是虛線箭頭。</desc>
+<rect x="0" y="0" width="340" height="400" fill="#ffffff"/>
+<defs>
+<marker id="dg3-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6580"/></marker>
+</defs>
+<polyline points="262,48 332,48 332,128 276,128 276,140" fill="none" stroke="#8fa3b8" stroke-width="1.5" marker-end="url(#dg3-a)"/>
+<polyline points="276,220 276,236 332,236 332,316 262,316" fill="none" stroke="#8fa3b8" stroke-width="1.5" marker-end="url(#dg3-a)"/>
+<polyline points="78,316 8,316 8,236 64,236 64,220" fill="none" stroke="#8fa3b8" stroke-width="1.5" marker-end="url(#dg3-a)"/>
+<polyline points="64,140 64,128 8,128 8,48 78,48" fill="none" stroke="#5a6580" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#dg3-a)"/>
+<line x1="170" y1="88" x2="170" y2="146" stroke="#8fa3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+<line x1="216" y1="180" x2="206" y2="180" stroke="#8fa3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+<line x1="170" y1="272" x2="170" y2="214" stroke="#8fa3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+<line x1="124" y1="180" x2="134" y2="180" stroke="#8fa3b8" stroke-width="1.3" stroke-dasharray="4 3"/>
+<rect x="136" y="146" width="68" height="68" rx="6" fill="#1d3a5c"/>
+<text x="170" y="176" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">默會</text>
+<text x="170" y="196" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">知識</text>
+<rect x="86" y="14" width="168" height="74" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="2"/>
+<text x="170" y="46" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d6fb8">看示範，抓影像</text>
+<text x="170" y="68" text-anchor="middle" font-size="12" fill="#1d3a5c">少聽口頭指示</text>
+<rect x="216" y="146" width="104" height="68" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="268" y="186" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">讓身體模仿</text>
+<rect x="86" y="272" width="168" height="74" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="304" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">抓住成功的感覺</text>
+<text x="170" y="326" text-anchor="middle" font-size="12" fill="#5a6580">而不是背指示</text>
+<rect x="20" y="146" width="104" height="68" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="72" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">再做一次</text>
+<text x="72" y="196" text-anchor="middle" font-size="12" fill="#5a6580">對照感覺</text>
+<text x="170" y="378" text-anchor="middle" font-size="12" fill="#5a6580">虛線：每一圈寫回中央</text>
+</svg></div>
+<figcaption>循環圖：把 Gallwey 的示範法與作者的柔道經驗整理成可重複的練習圈。虛線表示每一圈都把經驗寫回中央的默會知識（tacit knowledge）；回到起點的那一段以虛線箭頭表示。</figcaption>
+</figure>
+
+<div class="pt">
+<h3>第三步（接下來一個月）：把試錯固定成反思紀錄</h3>
+<p>每做完一次，用三行記下：我模仿了誰的哪個做法、結果如何、下次只改哪一件事。月底回看，標出哪些指示是在你做成之後才聽懂的。</p>
+<p><strong>驗收標準：</strong>一個月內至少有 4 筆這樣的紀錄，而且至少有 1 筆能指出「以前看不懂、做過之後才懂」的具體指示。</p>
+</div>
+
+</section>
+<footer>原文：Cedric Chin〈The Mental Model Fallacy〉。繁體中文翻譯，僅供個人閱讀。</footer>
+</main>
+</body>
+</html>
