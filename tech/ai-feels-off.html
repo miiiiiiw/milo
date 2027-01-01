@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 都幫你改好了，怎麼還是怪怪的</title>
+<meta name="origin" content="grokbot-insights">
+<meta name="keywords" content="AI 協作, AI 改稿, 提示詞, 白描, criteria drift, 品味, 批判思考">
+<meta name="description" content="AI 改出來的東西通順完整，看起來卻總覺得怪怪的；從剪頭髮的經驗談起，說明怎麼找出合適的詞讓 AI 知道改稿方向，以及為什麼選擇和檢查還是得留給自己。">
+<meta name="date" content="2026-12-30">
+  <meta name="aliases" content="AI 改稿">
+  <style>
+    :root {
+      --bg: #F6F3EC;
+      --card: #FFFDF8;
+      --ink: #2E2A26;
+      --mute: #6E665E;
+      --line: #DDD5C7;
+      --acc: #4A6572;
+      --acc2: #4A6572;
+      --good: #5E7D4E;
+      --warn: #A2553A;
+      --tint: #EFEAE0;
+      --th: #EDE7DC;
+      --code-bg: #2F2B26;
+      --code-ink: #F3EADB;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "Noto Sans TC", "Noto Sans CJK TC", "PingFang TC", "Hiragino Sans CNS", "Microsoft JhengHei", sans-serif;
+      font-size: 18px; line-height: 1.9; font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+    }
+    article { max-width: 660px; margin: 0 auto; padding: 40px 20px 80px; }
+    .kicker { font-size: 13px; font-weight: 600; letter-spacing: .14em; color: var(--acc); margin: 0; }
+    h1, h2 { font-family: "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC", "PMingLiU", serif; font-weight: 600; }
+    h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.35; margin: .35em 0 .3em; }
+    .meta { color: var(--mute); margin: 0 0 1.4rem; font-size: .9rem; font-family: Inter, "Noto Sans TC", sans-serif; font-variant-numeric: tabular-nums; }
+    h2 { font-size: 24px; line-height: 1.45; margin: 2.6em 0 .8em; }
+    p { margin: 0 0 1.15em; }
+    figure { margin: 2rem 0; }
+    figure img { width: 100%; height: auto; display: block; border: 0; box-shadow: none; background: var(--bg); }
+    figure.card img { max-width: 520px; margin: 0 auto; }
+    figcaption { margin-top: .6rem; font-size: .86rem; line-height: 1.7; color: var(--mute); text-align: center; }
+    blockquote { margin: 1.8em 0; padding: 0 0 0 20px; border-left: 2px solid var(--acc); }
+    blockquote p { font-family: "Noto Serif TC", "Noto Serif CJK TC", "Source Han Serif TC", "Songti TC", serif; margin: 0 0 .4em; }
+    blockquote p:last-child { margin-bottom: 0; color: var(--mute); font-size: .95em; }
+    .tblwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.4em 0; }
+    table { width: 100%; border-collapse: collapse; font-size: .92em; line-height: 1.6; }
+    th, td { text-align: left; vertical-align: top; padding: .6em .7em; border: 0; border-bottom: 1px solid var(--line); }
+    th { background: var(--th); font-weight: 600; white-space: nowrap; }
+    td:first-child { white-space: nowrap; }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 3em 0 1.6em; }
+    ol.refs { padding-left: 1.6em; font-size: .88em; line-height: 1.75; color: var(--mute); }
+    ol.refs li { margin: 0 0 .6em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    a { color: var(--acc); text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; }
+    .num, td, th { font-variant-numeric: tabular-nums; }
+    @media (max-width: 600px) {
+      body { font-size: 16.5px; line-height: 1.85; }
+      article { padding: 28px 16px 64px; }
+      h2 { font-size: 21px; }
+      table { font-size: .88em; }
+      td:first-child, th { white-space: normal; }
+    }
+    blockquote.compare p:last-child { color: var(--ink); font-size: 1em; }
+    blockquote.compare p { margin-bottom: .9em; }
+    blockquote.compare p:last-child { margin-bottom: 0; }
+    body, article { overflow-wrap: anywhere; }
+    @media (max-width: 600px) {
+      table { min-width: 480px; }
+      th, td { padding: .6em .65em; }
+    }
+    ul.refs { padding-left: 1.6em; font-size: .88em; line-height: 1.75; color: var(--mute); }
+    ul.refs li { margin: 0 0 .6em; overflow-wrap: anywhere; }
+    ul { padding-left: 1.6em; margin: 0 0 1.15em; }
+    ul li { margin: 0 0 .4em; }
+  
+/* ── milo：激盪洞見收件匣同步自動加入，請勿手改 ── */
+body>main,body>article{padding-top:56px!important}main>article{padding-top:0!important;margin-top:0!important}
+header:has(>.page-kicker){padding-top:0!important;margin-top:0!important}
+@media (max-width:560px){body>main,body>article{padding-top:32px!important}}
+:where(p,li,td,th,figcaption,footer) code,:where(p,li) a{overflow-wrap:anywhere}
+p,li,td,th,figcaption,dd,blockquote,h2,h3,h4,.tldr,.card,.note{text-wrap-style:auto!important}
+@media (max-width:560px){table.ins-stack,table.ins-stack tbody{display:block;width:100%;min-width:0!important;background:none!important;border-radius:0!important;overflow:visible!important}table.ins-stack tr.ins-head{display:none}table.ins-stack tr{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}table.ins-stack td,table.ins-stack th{display:block;border:0!important;padding:3px 0!important;text-align:left!important;white-space:normal!important;background:none!important}table.ins-stack tr>:first-child{font-weight:700;padding-bottom:6px!important;margin-bottom:4px;border-bottom:1px solid var(--line)!important}table.ins-stack tr>:only-child{border-bottom:0!important;margin:0;padding-bottom:3px!important}table.ins-stack [data-label]{display:grid;grid-template-columns:7.5em 1fr;gap:10px}table.ins-stack [data-label]::before{content:attr(data-label);color:var(--mute);font-weight:400}.tblwrap:has(>table.ins-stack){overflow:visible}}
+/* milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 */
+.ins-series{font-size:14px;line-height:24px;color:var(--mute,#7A7066);margin:12px 0 0}.ins-series b{color:var(--acc,#B5532E);font-weight:600}
+.ins-series-nav{margin:48px 0 8px;padding:16px 20px;border:1px solid var(--line,#E2D9CA);border-radius:12px;background:var(--card,#fff)}.ins-series-nav>p{margin:0;font-size:14px;line-height:24px;color:var(--mute,#7A7066)}.ins-series-nav>p b{color:var(--ink,#2A2522)}.ins-series-nav ol{margin:8px 0 0;padding-left:1.4em}.ins-series-nav li{margin:4px 0;line-height:28px}.ins-series-nav a{color:var(--acc,#B5532E)}.ins-series-nav li[aria-current]{font-weight:700;color:var(--ink,#2A2522)}
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;color:var(--mute,#7A7066)}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+/* ── 激盪洞見：補齊 milo 字型規範（收件匣同步自動加入，請勿手改） ── */
+h1,h2,h3,h4,blockquote,blockquote p,.meta,.sub,.tldr,figcaption{font-family:inherit}
+.sub{font-size:16px;line-height:28px;font-weight:400}
+table{font-size:14px;line-height:22px}
+ol.refs,.refs{font-size:14px;line-height:24px}
+blockquote p:last-child{font-size:14px;line-height:24px}
+
+/* ── milo 淺色模式紙張與方格線（激盪洞見收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f2f1ee;--card:#f9f8f5;--tint:#f0efeb;--th:#edece7;--line:#dfddd7}}
+:root[data-theme="light"]{--bg:#f2f1ee;--card:#f9f8f5;--tint:#f0efeb;--th:#edece7;--line:#dfddd7}
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) article{background-color:var(--card);background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) figure img{background:var(--card)}}
+:where(:root[data-theme="light"]) body{background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) article{background-color:var(--card);background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) figure img{background:var(--card)}
+
+/* ── milo 暗色模式（激盪洞見收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]){--bg:#16150f;--card:#1f1d17;--ink:#ece6d8;--mute:#b3aa9a;--line:#3a362b;--acc:#d9b443;--acc2:#b8963a;--good:#9cbf86;--warn:#e39274;--tint:#2a2617;--th:#2c2921;--code-bg:#1e1c16;--code-ink:#ece6d8}:root:not([data-theme="light"]) th{background:var(--th)}:root:not([data-theme="light"]) .tldr{background:var(--tint)}:root:not([data-theme="light"]) pre{background:var(--code-bg);color:var(--code-ink)}:root:not([data-theme="light"]) figure img,:root:not([data-theme="light"]) .thumb img,:root:not([data-theme="light"]) article img{filter:brightness(.88)}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"]{--bg:#16150f;--card:#1f1d17;--ink:#ece6d8;--mute:#b3aa9a;--line:#3a362b;--acc:#d9b443;--acc2:#b8963a;--good:#9cbf86;--warn:#e39274;--tint:#2a2617;--th:#2c2921;--code-bg:#1e1c16;--code-ink:#ece6d8}:root[data-theme="dark"] th{background:var(--th)}:root[data-theme="dark"] .tldr{background:var(--tint)}:root[data-theme="dark"] pre{background:var(--code-bg);color:var(--code-ink)}:root[data-theme="dark"] figure img,:root[data-theme="dark"] .thumb img,:root[data-theme="dark"] article img{filter:brightness(.88)}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤（激盪洞見版） */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean);if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="https://miiiiiiw.github.io/milo/?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var h=document.querySelector("h1");if(!h)return;var hd=h.closest("header");if(hd)hd.appendChild(nav);else h.parentNode.insertBefore(nav,h.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script>
+</head>
+<body>
+<article id="panel-article">
+  <header>
+    <p class="eyebrow page-kicker">技術筆記 · AI 寫作</p>
+    <h1>AI 都幫你改好了，怎麼還是怪怪的</h1>
+    <p class="meta">寫於 2026-12-30</p>
+  </header>
+  <figure>
+    <img loading="eager" fetchpriority="high" decoding="async" src="img/ai-feels-off-00-cover.webp" width="1600" height="900" alt="水墨淡彩插畫：戴黃色絲巾的男子坐在髮廊椅上使用膝上的筆電，皺眉看著鏡子前檯面上的稿子，標題為「AI 都幫你改好了，怎麼還是怪怪的」。">
+    <figcaption>改得通順又完整，總覺得還差了一點。</figcaption>
+  </figure>
+  <h2>剪完頭髮照鏡子，覺得怪又說不上來</h2>
+  <p>「今天想怎麼剪？」</p>
+  <p>「修一點就好，不要太短。」</p>
+  <p>「瀏海呢？」</p>
+  <p>「嗯，自然一點。」</p>
+  <p>四十分鐘後，圍布拿掉。頭髮確實修了一點，也沒有太短。設計師舉起鏡子讓你看後面，問這樣可以嗎。左看右看，總覺得哪裡怪，又說不出是哪裡，只好點點頭說可以。</p>
+  <p>設計師手藝沒問題，你說的每一句，他也都照做了。</p>
+  <figure>
+    <img src="img/ai-feels-off-01-barber-mirror.webp" width="1600" height="900" loading="lazy" alt="水墨淡彩插畫：男子剪完頭髮坐在髮廊椅上，設計師站在一旁舉起手鏡，男子看向鏡子，神情疑惑。">
+    <figcaption>每句話都照做了，心裡那股怪還是說不出來。</figcaption>
+  </figure>
+  <p>那股怪，到底是從哪裡來的？</p>
+  <p>跟 AI 一起做事，也常遇到這面鏡子。它交出來的東西通順、完整，挑不出錯，看著卻總覺得差了一點。</p>
+  <h2>步驟可以少教 AI，目標和邊界還是要講</h2>
+  <p>早些時候，教人用 AI 的文章很愛給步驟，第一步做什麼，第二步做什麼，最後加一句「請一步一步想」。現在這些話可以少說一點了。華頓商學院的團隊在 2025 年測過那句「一步一步想」，對會先自行推理再回答的模型來說，加了幾乎沒有多少好處。</p>
+  <p>他們只測了這一種技巧，不能說所有步驟都不必給。但方向跟我的感覺相同，做法可以慢慢放手。就像走進髮廊，沒有人會教設計師怎麼拿剪刀。</p>
+  <p>該說的是另外兩件事。一件是目標，這東西給誰看，看完要做什麼。一件是邊界，哪些地方不能動。請 AI 寫一封停班通知，與其規定它分三段，不如告訴它，同事看完要馬上知道哪幾天不用進公司，日期一個字都不能改。</p>
+  <figure>
+    <img src="img/ai-feels-off-02-goal-and-boundary.webp" width="1600" height="900" loading="lazy" alt="水墨淡彩示意圖：戴眼鏡的男子拿白板筆，指向白板上的「目標：給誰看、看完做什麼」和「邊界：哪些地方不能動」，另一側的「第一步」「第二步」已被劃掉。">
+    <figcaption>做法可以放手，想達成的效果和不能碰的限制要講明。</figcaption>
+  </figure>
+  <p>目標和邊界，開口前想一想，多半講得出來。比較難的是告訴它，怎樣才算好。</p>
+  <h2>想先訂好標準，卻要看到成品才知道</h2>
+  <p>照理說，把「怎樣才算好」想清楚再開口，就不會有鏡子前的尷尬。可是坐上椅子的時候，你是真的以為「自然一點」已經說得很清楚了。</p>
+  <p>柏克萊等校的研究者看過類似的事。他們在 2024 年發表一篇論文，請九位有經驗的業界人士替 AI 的回答打分數。打分數需要標準，這些人卻是一邊打，一邊才弄清楚自己的標準，有些標準甚至要看到某個回答，才會冒出來。論文把這個現象叫做 criteria drift，意思是標準會跟著看到的東西移動。</p>
+  <figure>
+    <img src="img/ai-feels-off-03-criteria-drift.webp" width="1600" height="900" loading="lazy" alt="水墨淡彩插畫：戴眼鏡的男子坐在桌前，一手拿著翻開的書，一手舉著彎曲的尺，桌上攤著幾張圖畫，上方寫著「標準會跟著看到的東西移動」。">
+    <figcaption>有些地方自己有多在意，看到成品才知道。</figcaption>
+  </figure>
+  <p>九個人不多，當不了定論。不過照過鏡子的人，大概都懂那種感覺。瀏海剪下去之前，誰也不知道自己這麼在意它的長短。</p>
+  <p>所以第一次說不清楚，很正常。麻煩的是第二次開口，東西已經擺在眼前，也知道不對了，能說的還是只有一句「怪怪的」。</p>
+  <h2>只說「怪怪的」，AI 也改得好，換個詞就換了方向</h2>
+  <p>我原本以為，只說「怪怪的」，AI 會猜不到哪裡怪。2026 年 12 月，我拿 Claude Opus 5.6 試了一下。</p>
+  <p>先試一則公司公告。大樓要換電梯，全公司得在家上班五天，公告卻從「公司搬到現在的大樓已經三年了」寫起，繞了一大圈才說到正事。我只跟 AI 說，這段讀起來怪怪的，有點悶。</p>
+  <p>它改完的版本，一開頭就是哪幾天在家上班。</p>
+  <p>我沒說哪裡怪，它自己猜到了。</p>
+  <p>再試一段短文，寫的是阿嬤的麵店收掉了，裡面塞滿愛與回憶、無限的感動。這次我用了兩種說法，一種還是「怪怪的」，另一種換成一個詞，請它用「白描」改寫。白描就是只寫看得見的動作和東西，不直接說出心情。原文有這麼一句，改出來很不一樣。</p>
+  <blockquote class="compare">
+    <p><strong>原文</strong>　每當我看見她佝僂的背影在蒸氣中忙碌，心中總是湧起無限的感動與不捨。</p>
+    <p><strong>說「怪怪的」</strong>　我每次去，她都駝著背在蒸氣裡煮麵，我看了總是捨不得。</p>
+    <p><strong>說「白描」</strong>　她背駝了，還是站在爐子前煮麵，鍋蓋一掀，蒸氣就把她遮住。</p>
+  </blockquote>
+  <p>改過的兩句都順多了。一句直接告訴你，我捨不得。另一句沒有提到心情，只讓你看見她被蒸氣遮住。</p>
+  <figure>
+    <img src="img/ai-feels-off-04-plain-description.webp" width="1600" height="900" loading="lazy" alt="水墨淡彩資訊圖表：戴眼鏡的男子使用筆電，描述阿嬤煮麵的原文分成兩路，經「怪怪的」改成「我看了總是捨不得」，經「白描」改成「她背駝了，還是站在爐子前煮麵」。">
+    <figcaption>換一個說法，一句直接講心情，一句只寫動作。</figcaption>
+  </figure>
+  <p>這只是個小測試。每種說法我試了三次，這裡各挑一句，不是每次都差這麼多，換個模型或換段文字，結果也可能不同。</p>
+  <p>不過它讓我想通一件事。像公告那樣，毛病很明顯，不用多說，AI 自己猜得到。阿嬤那一段就不一樣了，可以寫得直接，也可以寫得含蓄，兩種都好。你想要哪一種，得告訴它，而「白描」兩個字就夠了。</p>
+  <figure>
+    <img src="img/ai-feels-off-05-noodle-shop.webp" width="1600" height="900" loading="lazy" alt="水墨淡彩插畫：男子坐在小麵店裡端碗拿筷，看著白髮微駝的阿嬤在蒸氣中煮麵。">
+    <figcaption>不寫出心情，看的人也會想起自己的那碗麵。</figcaption>
+  </figure>
+  <p>寫程式的人也有類似的體會。工程師 Matt Pocock 從一本老書裡撿到「曳光彈」（tracer bullet）這個說法，指的是先打通一條從頭到尾能跑的最短路徑，再慢慢補齊。他把這個詞講給 AI 聽，做出來的程式就比較好，後來便回頭去翻經典，找更多這樣的詞。另一位工程師 Lauren Tan 也鼓勵大家多學新詞，知道一行裡的詞彙，指揮起 AI 會更有效。</p>
+  <p>這些都是他們工作裡的觀察，沒有做過對照實驗。我自己用 AI，受惠最多的也是多認得了一些詞。</p>
+  <h2>十種改法都不差，要哪一種得自己認</h2>
+  <p>那麼，不知道該用哪個詞，直接問 AI 不就好了？</p>
+  <p>可以，而且很好用。請它列出十種改法，附上每一種的名稱，它很快就能給你。這就像設計師翻開一本髮型目錄，層次、齊瀏海、空氣瀏海，一頁一頁指給你看。每一張都好看，每一張也都有人適合。</p>
+  <p>回頭看剛才阿嬤的那兩句，你比較喜歡哪一句？</p>
+  <p>有人喜歡「我看了總是捨不得」，覺得親近。有人喜歡鍋蓋掀開的那一下，覺得什麼都沒說，反而更難過。兩邊都有道理，AI 也都寫得出來。</p>
+  <p>它能把十種改法都擺在你面前，卻沒辦法替你喜歡其中一種。</p>
+  <p>你剛剛心裡選的那一句，就是平常說的品味。選得出來，是因為以前讀過一些東西，有的讀完就忘，有的記到現在。剪壞過幾次頭髮的人，翻目錄也會快很多，哪一張好看卻不適合自己，看一眼就知道。看過的、試過的、失敗過的，平常不見得想得起來，要認的時候才會派上用場。</p>
+  <figure>
+    <img src="img/ai-feels-off-06-hairstyle-catalogue.webp" width="1600" height="900" loading="lazy" alt="水墨淡彩插畫：設計師翻開一本髮型目錄，坐在髮廊椅上的男子伸手指著其中一款，上方寫著「它能給你十種，你得自己認一種」。">
+    <figcaption>每一款都好看，你憑什麼挑這一款，就是品味。</figcaption>
+  </figure>
+  <blockquote>
+    <p>操千曲而後曉聲，觀千劍而後識器。</p>
+    <p>《文心雕龍．知音》</p>
+  </blockquote>
+  <h2>做的事可以交給 AI，檢查要留給自己</h2>
+  <p>AI 什麼都會，很容易讓人覺得，自己不會也沒關係。</p>
+  <p>微軟和卡內基美隆大學的研究者在 2025 年發表過一份調查，問了 319 位工作中會用 AI 的人。越信任 AI 的人，自認動腦檢查得越少；對自己的能力越有信心的人，檢查得越多。這是受訪者自己的回答，只能看出兩件事有關聯，不能說 AI 把人變笨了。它倒是提醒了我，懂得少的時候，最容易什麼都說好。</p>
+  <p>回頭看白描改出來的那一句，「鍋蓋一掀，蒸氣就把她遮住」，畫面很漂亮。可是我給 AI 的原文裡只有蒸氣，鍋蓋是它自己加上去的。如果寫的是你的阿嬤，她煮麵到底蓋不蓋鍋蓋，只有你知道。</p>
+  <figure>
+    <img src="img/ai-feels-off-07-check-yourself.webp" width="1600" height="900" loading="lazy" alt="水墨淡彩插畫：戴眼鏡的男子拿放大鏡檢查桌上的稿子，稿子上的「鍋蓋」兩字被紅圈圈起，旁邊有一個問號。">
+    <figcaption>寫得越漂亮的細節，越要回頭查是不是原文就有的。</figcaption>
+  </figure>
+  <p>也有些時候，連過程都不能放手。牽涉到錢、健康或合約，錯了很難收拾，每一步都要看。還有一種，是那個步驟本身就是你的講究。我寫文章有一套固定的流程，先查證，再定方向，寫完要逐項檢查，跟 AI 共筆也照著走。</p>
+  <p>這篇就靠它救了一次。我原本想寫的是，只說「怪怪的」，AI 一定改不好。動筆前照流程先試一遍，拿的就是前面那則公告，結果它改得很好。要是省掉這一步，你現在讀到的就會是一個錯的說法。</p>
+  <p>將來的 AI 會更了解你，記得你選過什麼、退過什麼。我猜那會省下很多來回。只是那些選擇，還是得你先選過，它才學得到。</p>
+  <h2>下次覺得怪，先把那個詞找出來</h2>
+  <p>下次又覺得怪，先別急著說「再改一版」。停一分鐘，想想怪在哪裡。想不出來，就請 AI 給你幾種不同方向的改法，附上名稱，挑出最接近的那一個，把它的名字記下來。</p>
+  <p>下面幾個詞可以先拿去用。</p>
+  <div class="tblwrap">
+  <table class="ins-stack">
+  <thead><tr class="ins-head"><th>覺得哪裡怪</th><th>可以試的詞</th><th>它會往哪裡走</th></tr></thead>
+  <tbody>
+  <tr><td>讀了半天才看到重點</td><td data-label="可以試的詞">結論先行</td><td data-label="它會往哪裡走">最重要的放第一句</td></tr>
+  <tr><td>太煽情，有點膩</td><td data-label="可以試的詞">白描</td><td data-label="它會往哪裡走">只寫動作和畫面</td></tr>
+  <tr><td>版面很擠，喘不過氣</td><td data-label="可以試的詞">留白</td><td data-label="它會往哪裡走">空出位置，少放東西</td></tr>
+  <tr><td>不知道該先看哪裡</td><td data-label="可以試的詞">視覺層級</td><td data-label="它會往哪裡走">用大小和粗細分出先後</td></tr>
+  <tr><td>頭髮看起來厚重</td><td data-label="可以試的詞">層次</td><td data-label="它會往哪裡走">剪出長短差，變得輕一些</td></tr>
+  </tbody>
+  </table>
+  </div>
+  <p>這張表只是開頭，用久了，你會有自己的一張。</p>
+  <figure class="card">
+    <img src="img/ai-feels-off-08-word-table-card.webp" width="1200" height="1600" loading="lazy" alt="直式水墨淡彩知識卡「改稿用詞小卡」：整理結論先行、白描、留白、視覺層級、層次五個詞的用法，戴眼鏡的男子拿著筆記本思考，頁尾提醒停一分鐘想想怪在哪裡。">
+    <figcaption>存起來，下次改稿先從這幾個詞挑一個試試。</figcaption>
+  </figure>
+  <p>說「觀千劍」的劉勰，下一句寫的是「務先博觀」，要人先廣泛地看。千這個數字聽起來很嚇人，但沒有人是看完第一千把，才忽然認得劍的。看到第三把，已經會覺得第一把哪裡怪怪的了。</p>
+  <p>那個「怪怪的」，就是開始。</p>
+  <hr>
+  <h2>參考資料</h2>
+  <ul class="refs">
+    <li>Meincke 等人，華頓商學院 <a href="https://arxiv.org/abs/2506.07142" rel="noopener">Prompting Science Report 2</a>，2025 年（「一步一步想」的效果）。</li>
+    <li>Shankar 等人，<a href="https://arxiv.org/abs/2404.12272" rel="noopener">Who Validates the Validators?</a>，2024 年（criteria drift）。</li>
+    <li>The Pragmatic Engineer，<a href="https://newsletter.pragmaticengineer.com/p/ai-skills-with-matt-pocock" rel="noopener">AI Skills with Matt Pocock</a>，2026 年 9 月（曳光彈與經典書）。</li>
+    <li>Lauren Tan 的 X 貼文，<a href="https://x.com/poteto/status/2109885001584292091" rel="noopener">談詞彙與指揮 AI</a>、<a href="https://x.com/poteto/status/2128224903812006072" rel="noopener">鼓勵學新詞</a>，2026 年。</li>
+    <li>Lee 等人，<a href="https://www.microsoft.com/en-us/research/?p=1135061" rel="noopener">The Impact of Generative AI on Critical Thinking</a>，2025 年（319 位知識工作者的調查）。</li>
+    <li>劉勰，<a href="https://www.shidianguji.com/zh/book/SBCK317/chapter/1j740tc9bun97_59" rel="noopener">《文心雕龍．知音》</a>。</li>
+    <li>改寫測試：2026 年 12 月 28 日，Claude Opus 5.6，兩段文字，每種說法各三次。</li>
+  </ul>
+</article>
+</body>
+</html>
