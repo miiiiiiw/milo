@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讓 AI 百分之百像你一樣寫作：給非技術研究者的 AI 模型微調指南（Get AI to write 100% like you: A guide to fine-tuning an AI model (for non-technical researchers)）</title><meta name="date" content="2026-12-30"><meta name="category" content="build">
+<meta name="description" content="不必懂技術，用 Claude Code 微調開源模型，讓 AI 寫得像你本人，並用盲測檢查成果。">
+<meta name="keywords" content="原文學習, 微調, Claude Code, AI 寫作, 研究方法, Mushtaq Bilal, PhD">
+<meta name="kicker" content="Mushtaq Bilal, PhD">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}.meta p{margin:2px 0}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}h2 .en{display:block;font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}h3 .en{display:block;font-size:14.5px;color:#777;font-weight:500}
+figure{margin:22px 0}figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:6px}
+a{color:#1d6fb8}li{margin:6px 0}
+pre,code{font-family:'SFMono-Regular',Menlo,Consolas,monospace}pre{background:#0f1720;color:#e6edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.6}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}#r-tk:checked~#panel-takeaways{display:block}#r-tk:checked~#panel-translation{display:none}
+.meta a[href*="/status/"]{word-break:break-all}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+blockquote{margin:16px 0;padding:8px 14px;border-left:3px solid #1d9bf0;background:#f3f8fc;color:#1a1a1a}
+blockquote p{margin:6px 0}
+blockquote .src{font-size:14px;color:#666}
+.cta{background:#f3f8fc;border-left:3px solid #1d9bf0;padding:12px 14px;margin:22px 0;font-size:16px}
+.code{margin:16px 0}.code-lab{font-size:12.5px;color:#5a6580;margin:0 0 4px;font-weight:600}.code pre{margin:0;white-space:pre-wrap;word-break:break-word}
+p code,li code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.88em}
+h4{font-size:17px;margin:22px 0 8px}h4 .en{display:block;font-size:13.5px;color:#777;font-weight:500}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}.tbl{table-layout:fixed}.tbl th:nth-child(1){width:26%}.tbl th:nth-child(2){width:37%}.tbl td{overflow-wrap:anywhere}
+.tbl th,.tbl td{border:1px solid #e3e6ea;padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{background:#f3f8fc;font-weight:600}
+.tbl tr:nth-child(even) td{background:#fafbfc}
+.flow{background:#f3f8fc;border-radius:6px;padding:10px 12px;font-size:15px;line-height:1.7;color:#1d3a5c}
+figure img.img-sm{width:auto;max-width:100%;margin:0 auto}
+.zh-note{background:#f3f8fc;border-radius:6px;padding:8px 12px;margin:12px 0;font-size:15px}.zh-note summary{cursor:pointer;font-weight:600;color:#1d3a5c}
+.tn{font-size:14.5px;color:#5a6580;background:#fafbfc;border-left:3px solid #c9d3de;padding:6px 10px;margin:12px 0}
+.fit{font-size:15px;color:#3a4a5c;margin:4px 0 8px}
+.orig{display:block;font-size:14.5px;color:#666;margin-top:4px;font-style:italic}
+.tbl.t4{min-width:600px;table-layout:auto}.tbl.t4 th{width:auto!important}
+.lead{font-size:18px}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（原文學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) h4 .en,:root:not([data-theme="light"]) blockquote .src,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) hr{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .cta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root:not([data-theme="light"]) .fit{color:#a9a291}:root:not([data-theme="light"]) .orig{color:#8a8373}:root:not([data-theme="light"]) .qa-sub{color:#a9a291}:root:not([data-theme="light"]) .tweet .emb-note,:root:not([data-theme="light"]) .emb-note{color:#8a8373}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) th,:root:not([data-theme="light"]) td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th,:root:not([data-theme="light"]) .tbl td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .tbl tr:nth-child(even) td{background:#26231c}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note summary{color:#cfe0f2}:root:not([data-theme="light"]) th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .xpost{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .xpost .who{color:#a9a291}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [fill="#f5f8fb" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#e4e7ec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#9aa8bd" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#b9b2a6" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#d5d9e0" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8d99ae" i]{fill:#7a7466}:root:not([data-theme="light"]) svg [stroke="#8d99ae" i]{stroke:#7a7466}:root:not([data-theme="light"]) svg [fill="#f3f5f8" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#e6ebf1" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e6e9ee" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6e9ee" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f4f7fa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f4f7fa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#eef4fb" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="#eef4fb" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#eef0f4" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#eef0f4" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#e9ebef" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e9ebef" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e6e9ef" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6e9ef" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#dcdee5" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#dcdee5" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8a94a8" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a94a8" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#e6ebf2" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e3e6ea" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="#9aa6b8" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ab" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ab" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#eceff3" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#eceff3" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#d5dbe3" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#b9c3d3" i]{fill:#4a4d55}:root:not([data-theme="light"]) svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root:not([data-theme="light"]) svg [fill="#9fb0c8" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#8a93a6" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a93a6" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ad" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ad" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#6b7790" i]{fill:#9a9384}:root:not([data-theme="light"]) svg [stroke="#6b7790" i]{stroke:#9a9384}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#fafbfc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafbfc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#e8f2fc" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root:not([data-theme="light"]) svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root:not([data-theme="light"]) svg [fill="#7da9d6" i]{fill:#7db4e6}:root:not([data-theme="light"]) svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root:not([data-theme="light"]) svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root:not([data-theme="light"]) svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root:not([data-theme="light"]) svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [fill="#5b88a9" i]{fill:#8db4d4}:root:not([data-theme="light"]) svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root:not([data-theme="light"]) svg [fill="#ffb86b" i]{fill:#d9a066}:root:not([data-theme="light"]) svg [stroke="#ffb86b" i]{stroke:#d9a066}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#9ec3e6" i]{fill:#3d5a75}:root:not([data-theme="light"]) svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root:not([data-theme="light"]) svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [fill="#c9d3de" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#c9d3de" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#2e7d4f" i]{fill:#5fbf80}:root:not([data-theme="light"]) svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root:not([data-theme="light"]) svg [fill="#b23b3b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#b23b3b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) [style*="background:#ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="color:#1a1a1a" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #1a1a1a" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#222222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #222222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#333333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #333333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#2d3142" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #2d3142" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#555555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #555555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#5a6580" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #5a6580" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#5b6b82" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #5b6b82" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#666666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #666666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#777" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color: #777" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color:#888" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color: #888" i]{color:#8a8373!important}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] h4 .en,:root[data-theme="dark"] blockquote .src,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer,:root[data-theme="dark"] hr{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta,:root[data-theme="dark"] .cta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root[data-theme="dark"] .fit{color:#a9a291}:root[data-theme="dark"] .orig{color:#8a8373}:root[data-theme="dark"] .qa-sub{color:#a9a291}:root[data-theme="dark"] .tweet .emb-note,:root[data-theme="dark"] .emb-note{color:#8a8373}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th,:root[data-theme="dark"] .tbl td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .tbl tr:nth-child(even) td{background:#26231c}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note summary{color:#cfe0f2}:root[data-theme="dark"] th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .xpost{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .xpost .who{color:#a9a291}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [fill="#f5f8fb" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#e4e7ec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#9aa8bd" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#b9b2a6" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#d5d9e0" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8d99ae" i]{fill:#7a7466}:root[data-theme="dark"] svg [stroke="#8d99ae" i]{stroke:#7a7466}:root[data-theme="dark"] svg [fill="#f3f5f8" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#e6ebf1" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e6e9ee" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6e9ee" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f4f7fa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f4f7fa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#eef4fb" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="#eef4fb" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#eef0f4" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#eef0f4" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#e9ebef" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e9ebef" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e6e9ef" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6e9ef" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#dcdee5" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#dcdee5" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8a94a8" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a94a8" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#e6ebf2" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e3e6ea" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="#9aa6b8" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ab" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ab" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#eceff3" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#eceff3" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#d5dbe3" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#b9c3d3" i]{fill:#4a4d55}:root[data-theme="dark"] svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root[data-theme="dark"] svg [fill="#9fb0c8" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#8a93a6" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a93a6" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ad" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ad" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#6b7790" i]{fill:#9a9384}:root[data-theme="dark"] svg [stroke="#6b7790" i]{stroke:#9a9384}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#fafbfc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafbfc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#e8f2fc" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root[data-theme="dark"] svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root[data-theme="dark"] svg [fill="#7da9d6" i]{fill:#7db4e6}:root[data-theme="dark"] svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root[data-theme="dark"] svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root[data-theme="dark"] svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root[data-theme="dark"] svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [fill="#5b88a9" i]{fill:#8db4d4}:root[data-theme="dark"] svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root[data-theme="dark"] svg [fill="#ffb86b" i]{fill:#d9a066}:root[data-theme="dark"] svg [stroke="#ffb86b" i]{stroke:#d9a066}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#9ec3e6" i]{fill:#3d5a75}:root[data-theme="dark"] svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root[data-theme="dark"] svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [fill="#c9d3de" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#c9d3de" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#2e7d4f" i]{fill:#5fbf80}:root[data-theme="dark"] svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root[data-theme="dark"] svg [fill="#b23b3b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#b23b3b" i]{stroke:#ff7a63}:root[data-theme="dark"] [style*="background:#ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="color:#1a1a1a" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #1a1a1a" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#222222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #222222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#333333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #333333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#2d3142" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #2d3142" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#555555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #555555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#5a6580" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #5a6580" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#5b6b82" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #5b6b82" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#666666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #666666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#777" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color: #777" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color:#888" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color: #888" i]{color:#8a8373!important}
+
+/* ── milo 暗色模式：本頁圖解顏色自動換算 ── */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg [fill="#f2f4f7" i]{fill:#22262c}:root:not([data-theme="light"]) svg [stroke="#f2f4f7" i]{stroke:#22262c}:root:not([data-theme="light"]) svg [fill="#8a97a8" i]{fill:#7b8a9d}:root:not([data-theme="light"]) svg [stroke="#8a97a8" i]{stroke:#7b8a9d}:root:not([data-theme="light"]) svg [fill="#3a4a5c" i]{fill:#b3c0cf}:root:not([data-theme="light"]) svg [stroke="#3a4a5c" i]{stroke:#b3c0cf}:root:not([data-theme="light"]) svg [fill="#eef0f3" i]{fill:#26282d}:root:not([data-theme="light"]) svg [stroke="#eef0f3" i]{stroke:#26282d}}
+:root[data-theme="dark"] svg [fill="#f2f4f7" i]{fill:#22262c}:root[data-theme="dark"] svg [stroke="#f2f4f7" i]{stroke:#22262c}:root[data-theme="dark"] svg [fill="#8a97a8" i]{fill:#7b8a9d}:root[data-theme="dark"] svg [stroke="#8a97a8" i]{stroke:#7b8a9d}:root[data-theme="dark"] svg [fill="#3a4a5c" i]{fill:#b3c0cf}:root[data-theme="dark"] svg [stroke="#3a4a5c" i]{stroke:#b3c0cf}:root[data-theme="dark"] svg [fill="#eef0f3" i]{fill:#26282d}:root[data-theme="dark"] svg [stroke="#eef0f3" i]{stroke:#26282d}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body>
+<main>
+<p class="eyebrow page-kicker">原文學習 · Mushtaq Bilal, PhD</p><h1>讓 AI 百分之百像你一樣寫作：給非技術研究者的 AI 模型微調指南</h1>
+<p class="en-title">原文標題：Get AI to write 100% like you: A guide to fine-tuning an AI model (for non-technical researchers)</p>
+<div class="meta">
+<p><strong>作者：</strong>Mushtaq Bilal, PhD（<a href="https://x.com/MushtaqBilalPhD">@MushtaqBilalPhD</a>）</p>
+<p><strong>原文：</strong><a href="https://x.com/mushtaqbilalphd/status/2136938590328299933">https://x.com/mushtaqbilalphd/status/2136938590328299933</a></p>
+<p><strong>日期：</strong>2026-12-27</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<nav class="tabs">
+<label for="r-tl" class="tl">原文翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</nav>
+<section class="panel" id="panel-translation" role="tabpanel">
+<figure>
+<img decoding="async" src="img/mushtaq-finetune-voice/82aa7a46e6b7.webp" width="1600" height="640" alt="原文封面：左側是一位戴眼鏡、手持筆沉思的男子插畫；右側標題 THE FINE-TUNING PIPELINE，六張卡片依序為 WRITING SAMPLES、TRAINING PAIRS、SFT (MIMICKING)、DPO (REFINING)、TINKER CLOUD、DESKTOP APP">
+<figcaption>原文封面圖：「THE FINE-TUNING PIPELINE」（微調流程）。六個階段依序為：writing samples（寫作樣本）、training pairs（訓練配對）、SFT phase（監督式微調階段）、DPO refining（DPO 精修）、tinker training（Tinker 訓練）、desktop app（桌面應用程式）。</figcaption>
+</figure>
+
+<p>讀完這篇文章，你將學會如何微調（fine-tune）一個寫起來就像你本人的開源（open-source）AI 模型，以及一個用來使用它的桌面應用程式。</p>
+
+<blockquote>
+<p><strong>捷徑：</strong>複製這篇文章或它的連結，貼到 Claude Code 裡，請它依照這份指南執行。</p>
+</blockquote>
+
+<p>要跟著這份教學操作，你不需要任何技術能力。你需要熟悉幾個術語，下面會列出。</p>
+
+<h3>你會需要的東西：<span class="en">Things you’d need:</span></h3>
+<ul>
+<li>10 萬到 15 萬字、由你自己寫的寫作樣本。這可以是一篇學位論文、一本書，或多篇研究論文。<br><br>（如果你自己沒有這麼多字，可以使用公有領域的內容，但請記住，如果你不給它你的文字，模型聽起來就不會像你。）</li>
+<li>一個 Tinker 帳號。</li>
+<li>一個 AI 寫程式助理（Claude Code 或 Codex，這份教學中我使用 Claude Code）</li>
+</ul>
+
+<h2>什麼是微調？<span class="en">What is fine-tuning?</span></h2>
+
+<p>當我們使用 ChatGPT 或 Claude 這類 AI 模型時，可以看出它有特定的寫作風格。這種風格是訓練的結果，而訓練涉及一層又一層複雜的數學計算。</p>
+
+<p>當我們微調一個 AI 模型時，我們想做兩件事：我們希望模型忘掉它原本被賦予的風格，也希望它採用一種新的寫作風格，而這種風格將由我們提供。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/mushtaq-finetune-voice/3c3060175634.webp" width="1600" height="1000" alt="圖解：標題 Fine-tuning trains a thin layer, not the whole model，左側多條灰色橫線代表凍結的原始模型，右側一小段深藍色代表受訓練的 LoRA；右側三點說明 1. LORA、2. SFT、3. DPO">
+<figcaption>「Fine-tuning trains a thin layer, not the whole model」（微調訓練的是薄薄一層，而不是整個模型）。副標：「The original model stays as it is. A small set of new numbers learns your style.」（原始模型維持原樣，由一小組新的數值學會你的風格。）圖例：ORIGINAL MODEL · FROZEN（原始模型・凍結）、LORA · TRAINED（LoRA・受訓練）。右側三點：1. LORA：凍結模型，只訓練薄薄一層新的數值。2. SFT：第 1 輪，它學會把筆記轉成你的段落。3. DPO：第 2 輪，它學會偏好你的段落，而不是它自己聽起來像 AI 的段落。</figcaption>
+</figure>
+
+<p>我們將遵循的微調流程有三個步驟：</p>
+<ol>
+<li><strong>LoRA（低秩適應，Low-Rank Adaptation）：</strong>原始模型會保持凍結。我們不會改動它，因為那非常昂貴，而且耗時很長。取而代之，我們只會在模型之上加上薄薄一層我們的偏好，因此稱為「低秩適應」。</li>
+<li><strong>（SFT）監督式微調（Supervised Fine-Tuning）：</strong>模型研讀根據你提供的寫作樣本所做的筆記。接著模型試著模仿你的寫作風格，並請你為有納入與沒有納入你寫作偏好所生成的文字評分。</li>
+<li><strong>（DPO）直接偏好最佳化（Direct Preference Optimization）：</strong>模型研讀你評為較好的文字，以學會什麼不該做。</li>
+</ol>
+
+<p>你不需要記住這些步驟。你只需要熟悉這些術語，這樣當你的 AI 代理詢問或告訴你這些術語時，你才能理解它們。</p>
+
+<h2>步驟 1：準備你的寫作樣本<span class="en">Step 1: Prepare Your Writing Samples</span></h2>
+
+<p>收集你的論文、學位論文、專論、書籍。避免合著論文，以及</p>
+
+<p>你的寫作樣本絕對不能含有任何 AI 生成的內容。如果你有疑慮，請選擇 2023 年以前的作品。</p>
+
+<p>最好能使用 MS Word 檔案，因為 PDF 會把頁首、註腳、參考文獻混在一起，你的 AI 代理將不得不清理它們。</p>
+
+<p>移除所有不是你寫的文字，例如參考書目、引言區塊等。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/mushtaq-finetune-voice/496ffde444e3.webp" width="1600" height="1000" alt="圖表：標題 How much of your own writing you need，一條字數軸標出 0、40,000、100,000–150,000、400,000 words，各區間標為 Too little、Can work、Aim here、Fine, but slower、No real gain">
+<figcaption>「How much of your own writing you need」（你需要多少自己的文字）。副標：「Only prose you wrote alone. Leave out quotations, references and co-authored work.」（只算你獨自寫的文字。排除引文、參考文獻與合著作品。）字數軸由左至右：0 到 40,000 為 Too little（太少）；40,000 起為 Can work（可行）；100,000–150,000 為 Aim here（以此為目標）；之後到 400,000 為 Fine, but slower（可以，但較慢）；超過 400,000 words 為 No real gain（沒有實質增益）。</figcaption>
+</figure>
+
+<p>目標至少 10 萬字。少於 10 萬字並不理想，但仍然可能行得通。但如果你低於 4 萬字，模型就無法充分掌握你的文字風格。</p>
+
+<p>你可以多到 40 萬字，但沒有必要超過。那只會讓流程變慢，卻沒有顯著的改善。</p>
+
+<h2>步驟 2：挑選一個開源模型<span class="en">Step 2: Pick an Open-Source Model</span></h2>
+
+<p>打開你的 AI 代理（以我的情況來說是 Claude Code），輸入以下提示詞（prompt）：</p>
+
+<div class="code">
+<p class="code-lab">原文</p>
+<pre>I want to fine-tune an open-source AI model using Tinker.</pre>
+</div>
+<div class="code">
+<p class="code-lab">繁中翻譯</p>
+<pre>我想用 Tinker 微調一個開源（open-source）AI 模型。</pre>
+</div>
+
+<p>Claude Code 會問你有哪些可供訓練的寫作樣本。把你在步驟 1 準備好的寫作樣本交給它。</p>
+
+<p>或者，你也可以把寫作樣本放進一個你在電腦上建立、名為「Fine-Tuning Open-Source Model」的資料夾，並在 Claude Code 中打開它。這樣 Claude Code 就能取用這些寫作樣本。</p>
+
+<p>接著 Claude Code 會請你建立一個 Tinker 帳號並儲值。</p>
+
+<p>前往 <a href="https://tinker.thinkingmachines.ai/">https://tinker.thinkingmachines.ai/</a> 建立帳號。Tinker 是 Thinking Machines Lab 推出的工具。它向你出租雲端的訓練時間。</p>
+
+<p>建立帳號後，加值 25 美元。</p>
+
+<p>接著 Claude 會為你打開一個文字檔，請你在那個檔案中加入你的 Tinker API。</p>
+
+<p>前往你的 Tinker 帳號，建立一組 API 金鑰（API key），並貼到那個文字檔中。然後告訴 Claude Code 你已經把 API 金鑰（API key）加到檔案裡了。絕對不要把你的金鑰貼在聊天中。</p>
+
+<p>接著 Claude Code 會請你挑選一個開源（open-source）模型，或者它會自己挑一個。以我的情況來說，Claude Code 挑了 Qwen3.8-27B，每百萬訓練令牌（token）的費用是 4.10 美元。</p>
+
+<p>你也可以挑選 Kimi 模型，但就我們的目的而言，Qwen3.8-27B 就夠了。</p>
+
+<h2>步驟 3：Claude Code 製作訓練配對<span class="en">Step 3: Claude Code Makes Training Pairs</span></h2>
+
+<p>一旦 Claude Code 取得你的 Tinker API，它就會開始從訓練配對（training pairs）中學習。原始模型會閱讀你寫作樣本中的每一個段落，並為它準備簡短的筆記。這就像你在閱讀時用條列重點做筆記一樣。</p>
+
+<p>模型會確保它不會照抄完全相同的詞句和句子，因為那樣它就只會學會複製，而不是生成新的文字。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/mushtaq-finetune-voice/fbacdb046cd5.webp" width="1600" height="1000" alt="圖解：標題 One training pair，左側 NOTES · MADE BY THE ORIGINAL MODEL 列出關於晚 1850 年代加爾各答方言文學學會的條列筆記，箭頭指向右側 THE ANSWER · YOUR OWN PARAGRAPH 的完整段落">
+<figcaption>「One training pair」（一組訓練配對）。副標：「The model sees the notes and learns to write the paragraph that goes with them.」（模型看到筆記，學會寫出與之對應的段落。）左欄「NOTES · MADE BY THE ORIGINAL MODEL」（筆記・由原始模型製作）是關於 19 世紀中葉加爾各答「方言文學學會」（Vernacular Literature Society）的條列筆記；右欄「THE ANSWER · YOUR OWN PARAGRAPH」（答案・你自己的段落）是對應的原文段落。</figcaption>
+</figure>
+
+<p>在這個階段，你唯一的工作，就是在 Claude Code 告知你費用後核准費用。Claude Code 也會請你看幾組配對並檢查它們。</p>
+
+<p>處理 15 萬字應該只會花你大約 50 美分。</p>
+
+<h2>步驟 4：SFT——第一輪訓練<span class="en">Step 4: SFT – First Training Round</span></h2>
+
+<p>配對準備好之後，Claude Code 會開始訓練流程。模型會閱讀每一組配對，並不斷修改它，直到它自己寫的段落符合你的段落的風格。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/mushtaq-finetune-voice/587feeec470d.webp" width="1600" height="1000" alt="折線圖：標題 Round 1 took 41 minutes and cost $8.45，縱軸為 ERROR ON WRITING IT HAD NEVER SEEN，數值從 Start 的 1.44 降到 After 1 read-through of your writing 的約 1.0，再到 After 2 的 0.94">
+<figcaption>「Round 1 took 41 minutes and cost $8.45」（第 1 輪花了 41 分鐘，費用 8.45 美元）。副標：「Keep your computer on until it finishes.」（在它完成之前，讓你的電腦保持開機。）縱軸「ERROR ON WRITING IT HAD NEVER SEEN」（在它從未見過的文字上的誤差），右上註明「Lower = closer to your writing」（越低＝越接近你的文字）。誤差從 Start（開始）的 1.44，降到 After 1 read-through of your writing（完整讀過一次你的文字之後）約 1.0，再到 After 2（第二次之後）的 0.94。</figcaption>
+</figure>
+
+<p>這可能需要 40 分鐘到 2 小時不等，在這段期間你需要讓電腦保持開機。</p>
+
+<p>這次訓練花了我 8.45 美元。我的寫作樣本大約有 40 萬字。</p>
+
+<h2>步驟 5：進行盲測<span class="en">Step 5: Run a Blind Test</span></h2>
+
+<p>Claude Code 完成後，會為你建立一個有 20 道題目的測試頁面。每道題目會有一段來自你自己寫作樣本的真實段落、一段由原始模型就同一主題寫的段落，以及一段由訓練後模型寫的段落。</p>
+
+<p>你應該能相對容易地挑出原始模型寫的段落，因為它會帶有 AI 寫作的所有破綻。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/mushtaq-finetune-voice/665de3de3a0e.webp" width="1600" height="1000" alt="盲測頁面截圖：標題 Which one would you post?，進度 10 of 20，上方是 NOTES FOR A TWEET 條列筆記，下方並排 Option A、Option B、Option C、Option D 四個段落，每個選項有 Grey out 按鈕，Option D 被紅框標出且呈灰色">
+<figcaption>盲測頁面，第 10 題，共 20 題。「Which one would you post?」（你會發布哪一個？）上方「NOTES FOR A TWEET」（一則推文的筆記）列出五點筆記；下方 Option A 到 Option D 是同一主題的四個版本，可按「Grey out」（變灰）排除不喜歡的版本，再點選你會發布的那一個。圖中 Option D 已被變灰並以紅框標出。提示文字：「Grey out the ones you don’t like, then click the one you’d post.」（把你不喜歡的變灰，然後點選你會發布的那一個。）</figcaption>
+</figure>
+
+<p>在剩下的段落中，如果你難以確定哪一段是你的，就代表訓練成功了。選出你會放進自己手稿的那一段。</p>
+
+<p>你回答完所有題目後，Claude Code 會給你統計數據，顯示你有多少次選了自己原本的段落，或訓練後模型寫的段落。</p>
+
+<p>如果結果不夠明確，請 Claude Code 再給你另一組 20 道題目。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/mushtaq-finetune-voice/126fc00e51c0.webp" width="1600" height="1000" alt="盲測結果截圖：標題 Results，20 picks，紅框標出 You picked a trained version 13 times out of 20.，表格列出 Your real post 6、Plain Qwen (no training) 1、Trained, round 1 5、Trained, round 2 8">
+<figcaption>盲測結果（Results，共 20 次選擇）。紅框標出：「You picked a trained version 13 times out of 20.」（20 次中，你有 13 次選了訓練後的版本。）表格「Version／Times picked」（版本／被選次數）：Your real post（你真實的貼文）6 次；Plain Qwen (no training)（未經訓練的原始 Qwen）1 次；Trained, round 1（訓練後，第 1 輪）5 次；Trained, round 2（訓練後，第 2 輪）8 次。</figcaption>
+</figure>
+
+<h2>步驟 6：讓訓練後的模型寫作<span class="en">Step 6: Get the Trained Model to Write</span></h2>
+
+<p>請 Claude Code 讓訓練後的模型就任何主題為你寫一篇約 750 字的文章。</p>
+
+<p>拿那篇文章，用 Pangram 跑一次，看看有多少比例的文字是 AI 寫的。如果你完成了上述所有步驟，AI 文字的比例可能在 50% 左右。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/mushtaq-finetune-voice/78ce1d7f07c0.webp" width="1600" height="1000" alt="Pangram 偵測報告截圖：AI Detection Report，740 Words，Summary 寫 We believe that this text is a mix of AI and human-written content.，Authorship Breakdown 顯示 47% AI Generated、0.1% AI Assisted、53% Human Written">
+<figcaption>Pangram 的 AI 偵測報告（AI Detection Report），2026 年 12 月 25 日，740 字，Pangram 4.2。摘要：「We believe that this text is a mix of AI and human-written content.」（我們認為這段文字是 AI 與人類撰寫內容的混合。）作者身分組成（Authorship Breakdown）：47% 為 AI 生成（AI Generated）、0.1% 為 AI 輔助（AI Assisted）、53% 為人類撰寫（Human Written）。右側為作者身分進程（Authorship Progression）。</figcaption>
+</figure>
+
+<p>下載 Pangram 報告，交給 Claude Code，請它理解這份報告。</p>
+
+<p>在這個階段，你的模型已經學會了你的偏好，但它原本的偏好仍然存在。這就是為什麼 Pangram 會顯示其中有部分是 AI 生成的。</p>
+
+<h2>步驟 7：DPO——第二輪訓練<span class="en">Step 7: DPO – Second Training Round</span></h2>
+
+<p>Claude Code 應該會提示你進行 DPO，但如果它沒有，你可以自己請它執行 DPO。</p>
+
+<p>在這一輪中，模型會學會如何擺脫它自己的偏好，並避開典型的 AI 用詞、片語和句式。</p>
+
+<p>DPO 這一輪完成後，再做一次盲測（blind test），看看你比較偏好自己原本的文字，還是訓練後模型寫的文字。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/mushtaq-finetune-voice/31126eef9683.webp" width="1600" height="1000" alt="Pangram 偵測報告截圖：AI Detection Report，705 Words，Summary 寫 We believe that this entire text is human-written.，Authorship Breakdown 顯示 100% Human Written、0.1% AI Generated、0.1% AI Assisted">
+<figcaption>Pangram 的 AI 偵測報告（AI Detection Report），2026 年 12 月 25 日，705 字，Pangram 4.2。摘要：「We believe that this entire text is human-written.」（我們認為這整段文字都是人類撰寫的。）作者身分組成（Authorship Breakdown）：100% 為人類撰寫（Human Written）、0.1% 為 AI 生成（AI Generated）、0.1% 為 AI 輔助（AI Assisted）。右側為作者身分進程（Authorship Progression）。</figcaption>
+</figure>
+
+<h2>步驟 8：打造一個桌面應用程式<span class="en">Step 8: Build a Desktop App</span></h2>
+
+<p>請 Claude Code 打造一個桌面應用程式，用來使用微調後的模型。這個應用程式應該有一個放筆記框的視窗、格式選擇功能（段落、摘要等），以及一到三個可供選擇的版本。</p>
+
+<p>請注意，微調後的模型在 Tinker 上，所以你需要連上網路才能執行這個應用程式。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/mushtaq-finetune-voice/3de50b930057.webp" width="1600" height="1000" alt="桌面應用程式 Tweet Voice 截圖：左側 NOTES 筆記框，下方 FORMAT 有 Tweet、Thread、Long post，VERSIONS 有 1、2、3，Write 按鈕；右側 RESULTS 顯示 TODAY 14:11、LONG POST · 5 SECTIONS · 618 WORDS 的生成文章">
+<figcaption>作者打造的桌面應用程式「Tweet Voice」。左上角狀態列顯示「Ready · v1 · DPO model」（就緒・v1・DPO 模型）。左側是 NOTES（筆記）框；下方 FORMAT（格式）可選 Tweet（推文）、Thread（串文）、Long post（長貼文），VERSIONS（版本）可選 1、2、3；按下 Write（撰寫）或 Ctrl + Enter 生成，底部顯示「Spent in this app so far: $0.032」（此應用程式目前已花費：0.032 美元）。右側 RESULTS（結果）顯示一篇長貼文：5 個段落、618 字，並註明「Your brief was planned into 5 sections. Their notes are now in the Notes box; edit them and click Write to rewrite the post. Bring back my brief」（你的簡述已被規劃成 5 個段落。它們的筆記現在在筆記框中；編輯這些筆記並點選 Write 即可重寫這篇貼文。還原我的簡述）。</figcaption>
+</figure>
+
+</section>
+<section class="panel tk" id="panel-takeaways" role="tabpanel">
+<p class="note">以下為譯者整理，非原文內容</p>
+
+<h2>這篇在說什麼</h2>
+<p class="lead">Mushtaq Bilal 寫給不懂技術的研究者：只要準備 10 萬到 15 萬字自己寫的文字，交給 Claude Code，再透過 Tinker 這個雲端訓練服務，就能把一個開源（open-source）AI 模型微調成寫起來像你本人的樣子。全文分成八個步驟，從整理寫作樣本、兩輪訓練、盲測（blind test）與 Pangram 檢測，一直到做出一個桌面應用程式來使用這個模型。</p>
+
+<h2>為什麼值得學</h2>
+<p>很多人用 AI 寫作時，最困擾的是文字「一看就知道是 AI 寫的」。常見做法是在提示詞（prompt）裡描述自己的風格，但效果有限。這篇示範另一條路：不改提示詞（prompt），而是用自己過去的文字去訓練模型本身，並且每一步都由 Claude Code 代勞，人只需要準備材料、核准費用、做判斷。對想讓 AI 產出保留個人聲音的研究者和作者來說，這是一份可以照著走的路線圖。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 微調不是重寫整個模型，而是在上面加一層薄薄的偏好</h3>
+<p>作者解釋，直接改動原始模型非常昂貴又耗時，所以 LoRA（低秩適應，Low-Rank Adaptation）讓原始模型保持凍結，只訓練加上去的一小層。這也是為什麼整個流程的費用可以壓在一般人負擔得起的範圍。</p>
+</div>
+
+<div class="pt">
+<h3>2. 訓練材料的品質，決定模型像不像你</h3>
+<p>作者反覆強調樣本必須是你自己寫的：不能有 AI 生成內容，要排除合著作品、引文和參考書目。如果改用公有領域的內容，模型就不會聽起來像你。換句話說，模型學到的是材料裡的聲音，材料不是你的，結果也不會是你。</p>
+</div>
+
+<div class="pt">
+<h3>3. 一輪訓練學會你的風格，第二輪才去掉 AI 的習慣</h3>
+<p>第一輪監督式微調（SFT）之後，模型已經學會你的偏好，但原本的偏好還在，所以 Pangram 仍會判定部分文字是 AI 生成的。第二輪 DPO（直接偏好最佳化）讓模型學會避開典型的 AI 用詞、片語和句式。作者用兩輪分工說明：模仿你，和不再像 AI，是兩件不同的事。</p>
+</div>
+
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>面向</th><th>常見做法</th><th>作者做法與代價</th></tr></thead>
+<tbody>
+<tr><td>讓 AI 像你</td><td>每次在提示詞（prompt）裡描述或貼上自己的風格〔譯者補充：此欄為譯者對照，原文未直接比較〕</td><td>用自己的文字訓練模型本身；代價是要先準備大量乾淨的個人文字，並支付訓練費用</td></tr>
+<tr><td>判斷成效</td><td>憑感覺看像不像</td><td>用盲測（blind test）和 Pangram 報告交叉檢查；代價是要多花時間作答與解讀報告</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+<p>原文的八個步驟可以整理成下面的流程。多數技術工作由 Claude Code 執行，你負責的是材料、費用和判斷：</p>
+<ol>
+<li><strong>準備寫作樣本：</strong>收集自己獨寫的論文、學位論文、專論或書籍，優先用 MS Word 檔，移除參考書目、引言區塊等不是你寫的文字。目標 10 萬到 15 萬字；低於 4 萬字，模型無法充分掌握你的風格；超過 40 萬字沒有必要。</li>
+<li><strong>挑選開源（open-source）模型：</strong>在 Claude Code 輸入起始提示詞（prompt），交出樣本；建立 Tinker 帳號並加值 25 美元；把 API 金鑰（API key）貼進 Claude Code 打開的文字檔，不要貼在聊天中。作者使用的是 Qwen3.8-27B。</li>
+<li><strong>製作訓練配對（training pairs）：</strong>原始模型為你的每個段落寫下簡短筆記，形成「筆記 → 你的段落」的配對，而且不會照抄原句。你只需核准費用並抽查幾組配對。</li>
+<li><strong>SFT 第一輪訓練：</strong>模型反覆修改自己的段落，直到風格接近你的段落。需時 40 分鐘到 2 小時，期間電腦要保持開機。</li>
+<li><strong>盲測（blind test）：</strong>在 20 道題目中，每題比較你的原文、原始模型的段落和訓練後模型的段落。若分不出哪段是你的，代表訓練成功；結果不明確就再做一組 20 題。</li>
+<li><strong>讓訓練後的模型寫作：</strong>請它寫一篇約 750 字的文章，用 Pangram 檢測 AI 比例，並把報告交給 Claude Code 理解。</li>
+<li><strong>DPO 第二輪訓練：</strong>讓模型擺脫原本的偏好，完成後再做一次盲測（blind test）。</li>
+<li><strong>打造桌面應用程式：</strong>包含筆記框、格式選擇，以及一到三個版本可選。模型在 Tinker 上，使用時需要網路。</li>
+</ol>
+
+<figure class="dgf">
+<div class="dg-wrap"><svg class="dg" viewBox="0 0 340 494" width="100%" role="img" aria-labelledby="sw-t sw-d" xmlns="http://www.w3.org/2000/svg">
+<title id="sw-t">微調流程的分工泳道圖</title>
+<desc id="sw-d">左欄是你要做的事，右欄是 Claude Code 做的事，由上而下依步驟 1 到步驟 8 排列，箭頭表示交接。</desc>
+<defs><marker id="sw-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5a6580"/></marker></defs>
+<rect x="8" y="8" width="156" height="44" rx="6" fill="#e8f1fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="86" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#1d6fb8">你</text>
+<rect x="176" y="8" width="156" height="44" rx="6" fill="#f2f4f7" stroke="#8a97a8" stroke-width="1.5"/>
+<text x="254" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#3a4a5c">Claude Code</text>
+<line x1="170" y1="58" x2="170" y2="486" stroke="#d5dbe3" stroke-width="1"/>
+
+<rect x="14" y="64" width="144" height="46" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="86" y="93" text-anchor="middle" font-size="13" fill="#1a1a1a">1 準備寫作樣本</text>
+
+<rect x="182" y="118" width="144" height="46" rx="6" fill="#fff" stroke="#8a97a8" stroke-width="1.5"/>
+<text x="254" y="147" text-anchor="middle" font-size="13" fill="#1a1a1a">2 挑模型、接 Tinker</text>
+<line x1="182" y1="141" x2="160" y2="141" stroke="#5a6580" stroke-width="1.5" marker-end="url(#sw-a)"/>
+<rect x="14" y="118" width="144" height="46" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="86" y="147" text-anchor="middle" font-size="13" fill="#1a1a1a">給樣本、存金鑰</text>
+
+<rect x="182" y="172" width="144" height="46" rx="6" fill="#fff" stroke="#8a97a8" stroke-width="1.5"/>
+<text x="254" y="201" text-anchor="middle" font-size="13" fill="#1a1a1a">3 製作訓練配對</text>
+<line x1="182" y1="195" x2="160" y2="195" stroke="#5a6580" stroke-width="1.5" marker-end="url(#sw-a)"/>
+<rect x="14" y="172" width="144" height="46" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="86" y="201" text-anchor="middle" font-size="13" fill="#1a1a1a">核准費用、抽查</text>
+
+<rect x="182" y="226" width="144" height="46" rx="6" fill="#fff" stroke="#8a97a8" stroke-width="1.5"/>
+<text x="254" y="255" text-anchor="middle" font-size="13" fill="#1a1a1a">4 SFT 第一輪訓練</text>
+
+<rect x="182" y="280" width="144" height="46" rx="6" fill="#fff" stroke="#8a97a8" stroke-width="1.5"/>
+<text x="254" y="309" text-anchor="middle" font-size="13" fill="#1a1a1a">5 建立盲測頁</text>
+<line x1="182" y1="303" x2="160" y2="303" stroke="#5a6580" stroke-width="1.5" marker-end="url(#sw-a)"/>
+<rect x="14" y="280" width="144" height="46" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="86" y="309" text-anchor="middle" font-size="13" fill="#1a1a1a">盲測 20 題並挑選</text>
+
+<rect x="182" y="334" width="144" height="46" rx="6" fill="#fff" stroke="#8a97a8" stroke-width="1.5"/>
+<text x="254" y="363" text-anchor="middle" font-size="13" fill="#1a1a1a">6 寫約 750 字</text>
+<line x1="182" y1="357" x2="160" y2="357" stroke="#5a6580" stroke-width="1.5" marker-end="url(#sw-a)"/>
+<rect x="14" y="334" width="144" height="46" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="86" y="363" text-anchor="middle" font-size="13" fill="#1a1a1a">用 Pangram 檢測</text>
+
+<rect x="182" y="388" width="144" height="46" rx="6" fill="#e8f1fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="254" y="417" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">7 DPO 第二輪訓練</text>
+<line x1="182" y1="411" x2="160" y2="411" stroke="#5a6580" stroke-width="1.5" marker-end="url(#sw-a)"/>
+<rect x="14" y="388" width="144" height="46" rx="6" fill="#fff" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="86" y="417" text-anchor="middle" font-size="13" fill="#1a1a1a">再做一次盲測</text>
+
+<rect x="182" y="442" width="144" height="46" rx="6" fill="#fff" stroke="#8a97a8" stroke-width="1.5"/>
+<text x="254" y="471" text-anchor="middle" font-size="13" fill="#1a1a1a">8 打造桌面應用程式</text>
+</svg></div>
+<figcaption>泳道圖：八個步驟中，你負責的事（左欄）與 Claude Code 負責的事（右欄）。第 7 步 DPO 以藍色強調，因為作者指出要到這一輪，模型才會擺脫原本的 AI 偏好。</figcaption>
+</figure>
+
+<p class="tn"><strong>適用邊界／反例：</strong>這套流程的前提是你已經有足夠多、確定不是 AI 寫的個人文字；如果寫作量很少，或大量文字是合著或 AI 輔助完成的，就不適合硬套。另外，作者的示範以學術寫作為主，桌面應用程式截圖則顯示他也用推文測試過；換成其他文類時，效果需要自己用盲測（blind test）確認。費用與時間都是作者這一次的經驗，不同模型或樣本量可能不同。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>前提：</strong>通用 AI 模型有自己固定的寫作風格，而這種風格來自訓練。</p>
+<p><strong>推論：</strong>如果用作者本人的文字，先以監督式微調（SFT）讓模型模仿，再用 DPO 讓它遠離原本的偏好，模型寫出來的文字應該會越來越難和作者本人區分，也越來越不會被判定為 AI。</p>
+<p><strong>結論：</strong>作者的盲測（blind test）與 Pangram 報告支持這個推論：第二輪之後，訓練後的版本被選中的次數多於作者真實的貼文，Pangram 也判定全文為人類撰寫。</p>
+<ul>
+<li><strong>盲測（blind test）結果（作者截圖，親身經驗）：</strong>20 次選擇中，訓練後的版本共被選 13 次。其中你真實的貼文 6 次、未經訓練的原始 Qwen 1 次、訓練後第 1 輪 5 次、訓練後第 2 輪 8 次。</li>
+<li><strong>Pangram 報告（作者截圖，親身經驗）：</strong>第一輪後的 740 字文章，47% 被判定為 AI 生成、53% 為人類撰寫；第二輪後的 705 字文章，100% 被判定為人類撰寫。</li>
+<li><strong>費用與時間（作者自述，親身經驗）：</strong>製作訓練配對（training pairs）處理 15 萬字約 50 美分；第一輪訓練花了 41 分鐘與 8.45 美元，樣本約 40 萬字；Qwen3.8-27B 每百萬訓練令牌（token）4.10 美元。</li>
+</ul>
+
+<figure class="dgf">
+<div class="dg-wrap"><svg class="dg" viewBox="0 0 340 300" width="100%" role="img" aria-labelledby="bar-t bar-d" xmlns="http://www.w3.org/2000/svg">
+<title id="bar-t">盲測 20 次選擇的分布長條圖</title>
+<desc id="bar-d">你真實的貼文 6 次，未經訓練的原始 Qwen 1 次，訓練後第 1 輪 5 次，訓練後第 2 輪 8 次。第 2 輪以藍色強調。</desc>
+<text x="170" y="24" text-anchor="middle" font-size="13" fill="#3a4a5c">盲測 20 次選擇：各版本被選次數</text>
+<line x1="40" y1="50" x2="40" y2="230" stroke="#1a1a1a" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="40" y1="230" x2="326" y2="230" stroke="#1a1a1a" stroke-opacity="0.25" stroke-width="1"/>
+<line x1="40" y1="140" x2="326" y2="140" stroke="#1a1a1a" stroke-opacity="0.08" stroke-width="1"/>
+<line x1="40" y1="50" x2="326" y2="50" stroke="#1a1a1a" stroke-opacity="0.08" stroke-width="1"/>
+<text x="32" y="235" text-anchor="end" font-size="12" fill="#5a6580">0</text>
+<text x="32" y="145" text-anchor="end" font-size="12" fill="#5a6580">5</text>
+<text x="32" y="55" text-anchor="end" font-size="12" fill="#5a6580">10</text>
+
+<rect x="56" y="122" width="48" height="108" fill="#eef0f3" stroke="#8a97a8" stroke-width="1"/>
+<text x="80" y="114" text-anchor="middle" font-size="13" fill="#5a6580">6</text>
+<text x="80" y="252" text-anchor="middle" font-size="12" fill="#3a4a5c">你的</text>
+<text x="80" y="270" text-anchor="middle" font-size="12" fill="#3a4a5c">真實貼文</text>
+
+<rect x="128" y="212" width="48" height="18" fill="#eef0f3" stroke="#8a97a8" stroke-width="1"/>
+<text x="152" y="204" text-anchor="middle" font-size="13" fill="#5a6580">1</text>
+<text x="152" y="252" text-anchor="middle" font-size="12" fill="#3a4a5c">原始</text>
+<text x="152" y="270" text-anchor="middle" font-size="12" fill="#3a4a5c">Qwen</text>
+
+<rect x="200" y="140" width="48" height="90" fill="#eef0f3" stroke="#8a97a8" stroke-width="1"/>
+<text x="224" y="132" text-anchor="middle" font-size="13" fill="#5a6580">5</text>
+<text x="224" y="252" text-anchor="middle" font-size="12" fill="#3a4a5c">訓練後</text>
+<text x="224" y="270" text-anchor="middle" font-size="12" fill="#3a4a5c">第 1 輪</text>
+
+<rect x="272" y="86" width="48" height="144" fill="#e8f1fa" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="296" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">8</text>
+<text x="296" y="252" text-anchor="middle" font-size="12" fill="#1d3a5c">訓練後</text>
+<text x="296" y="270" text-anchor="middle" font-size="12" fill="#1d3a5c">第 2 輪</text>
+</svg></div>
+<figcaption>長條圖：作者盲測（blind test）結果截圖中，四種版本在 20 次選擇裡各被選中的次數。第 2 輪以藍色強調。</figcaption>
+</figure>
+
+<h2>原文金句</h2>
+
+<blockquote>
+<p>「當我們微調一個 AI 模型時，我們想做兩件事：我們希望模型忘掉它原本被賦予的風格，也希望它採用一種新的寫作風格，而這種風格將由我們提供。」</p>
+<span class="orig">When we fine-tune an AI model, we want to do two things: we want the model to forget the style it was given originally, and we want it to adopt a new style of writing, which we will provide.</span>
+<p class="src">—— 什麼是微調？｜適合引用於：用一句話解釋微調在做什麼。</p>
+</blockquote>
+
+<blockquote>
+<p>「你的寫作樣本絕對不能含有任何 AI 生成的內容。」</p>
+<span class="orig">Your writing samples MUST NOT have any AI-generated content at all.</span>
+<p class="src">—— 步驟 1：準備你的寫作樣本｜適合引用於：提醒訓練資料必須乾淨。</p>
+</blockquote>
+
+<blockquote>
+<p>「在剩下的段落中，如果你難以確定哪一段是你的，就代表訓練成功了。」</p>
+<span class="orig">Among the remaining paragraphs, if you struggle to ascertain which is yours, the training worked.</span>
+<p class="src">—— 步驟 5：進行盲測｜適合引用於：說明如何判斷模型是否學會了你的風格。</p>
+</blockquote>
+
+<blockquote>
+<p>「在這個階段，你的模型已經學會了你的偏好，但它原本的偏好仍然存在。」</p>
+<span class="orig">At this stage, your model has learned your preferences, but it still has its original preferences in place.</span>
+<p class="src">—— 步驟 6：讓訓練後的模型寫作｜適合引用於：解釋為什麼還需要第二輪訓練。</p>
+</blockquote>
+
+<h2>怎麼開始</h2>
+
+<div class="pt">
+<h3>第一步（今天 10 分鐘）：盤點你自己獨寫的文字有多少字</h3>
+<p>列出你獨力完成的論文、學位論文、專論、書籍或文章，記下每份的大約字數並加總。</p>
+<div class="code">
+<p class="code-lab">可直接照勾的盤點表</p>
+<pre>作品名稱：________　大約字數：________　年份：________
+[ ] 是我獨自寫的，沒有合著者
+[ ] 寫於 2023 年以前，或我確定沒有 AI 生成內容
+[ ] 有 MS Word 檔，或能轉成 Word 檔
+合計字數：________
+[ ] 合計至少 40,000 字
+[ ] 合計達到 100,000 字</pre>
+</div>
+<p><strong>驗收標準：</strong>前三項全部勾選的作品，合計至少 4 萬字；理想是達到 10 萬字。</p>
+</div>
+
+<div class="pt">
+<h3>第二步（這週）：把樣本整理成乾淨的 Word 檔</h3>
+<p>把通過盤點的作品放進一個名為「Fine-Tuning Open-Source Model」的資料夾，刪掉參考書目、引言區塊、頁首、註腳等不是你寫的文字。</p>
+<p><strong>驗收標準：</strong>隨機打開兩個檔案，各抽看三頁，都找不到不是你寫的段落。</p>
+</div>
+
+<div class="pt">
+<h3>第三步（樣本達標後）：把文章交給 Claude Code</h3>
+<p>在 Claude Code 中打開上述資料夾，貼上這篇文章的連結，並附上下面這段話：</p>
+<div class="code">
+<p class="code-lab">可直接複製的起步訊息</p>
+<pre>請依照這篇文章的步驟，用這個資料夾裡的寫作樣本，
+帶我微調一個開源 AI 模型。
+每一步需要我做決定或付費之前，先停下來問我。
+I want to fine-tune an open-source AI model using Tinker.</pre>
+</div>
+<p class="tn">〔譯者補充〕最後一行是作者原文的起始提示詞（prompt）；「付費前先停下來問我」是譯者加上的保險，原文沒有這句。</p>
+<p><strong>驗收標準：</strong>Claude Code 開始詢問你的寫作樣本或 Tinker 帳號，而且在任何付費步驟前都先徵求你同意。</p>
+</div>
+
+<figure class="dgf">
+<div class="dg-wrap"><svg class="dg" viewBox="0 0 340 330" width="100%" role="img" aria-labelledby="st-t st-d" xmlns="http://www.w3.org/2000/svg">
+<title id="st-t">三個起步動作</title>
+<desc id="st-d">今天盤點自己的獨寫文字字數，這週整理成乾淨的 Word 檔，準備好後把文章交給 Claude Code 開始。</desc>
+<defs><marker id="st-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5a6580"/></marker></defs>
+<rect x="30" y="10" width="280" height="80" rx="6" fill="#fff" stroke="#8a97a8" stroke-width="1.5"/>
+<text x="170" y="38" text-anchor="middle" font-size="12" fill="#5a6580">今天・10 分鐘</text>
+<text x="170" y="64" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">盤點獨寫文字的字數</text>
+<line x1="170" y1="90" x2="170" y2="112" stroke="#5a6580" stroke-width="1.5" marker-end="url(#st-a)"/>
+
+<rect x="30" y="116" width="280" height="80" rx="6" fill="#fff" stroke="#8a97a8" stroke-width="1.5"/>
+<text x="170" y="144" text-anchor="middle" font-size="12" fill="#5a6580">這週</text>
+<text x="170" y="170" text-anchor="middle" font-size="15" font-weight="700" fill="#1a1a1a">整理成乾淨的 Word 檔</text>
+<line x1="170" y1="196" x2="170" y2="218" stroke="#5a6580" stroke-width="1.5" marker-end="url(#st-a)"/>
+
+<rect x="30" y="222" width="280" height="80" rx="6" fill="#e8f1fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="170" y="250" text-anchor="middle" font-size="12" fill="#1d3a5c">樣本達標後</text>
+<text x="170" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="#1d6fb8">交給 Claude Code 開始</text>
+</svg></div>
+<figcaption>步驟圖：三個起步動作，由上而下依序進行。第三步以藍色強調，代表正式開始交給 Claude Code。</figcaption>
+</figure>
+
+</section>
+<footer>原文：Mushtaq Bilal, PhD〈Get AI to write 100% like you: A guide to fine-tuning an AI model (for non-technical researchers)〉。繁體中文翻譯，僅供個人閱讀。</footer>
+</main>
+</body>
+</html>

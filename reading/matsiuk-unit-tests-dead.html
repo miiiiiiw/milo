@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>單元測試已死，這樣也無妨（Unit Tests Are Dead. And That’s Fine）</title><meta name="date" content="2026-12-28"><meta name="category" content="build">
+<meta name="description" content="Evgenii Matsiuk 談經典單元測試在 AI 時代為何失去理由，以及該留下哪些測試。">
+<meta name="keywords" content="原文學習, 單元測試, AI 代理, 軟體測試, Evgenii Matsiuk">
+<meta name="kicker" content="Evgenii Matsiuk">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}.meta p{margin:2px 0}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}h2 .en{display:block;font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}h3 .en{display:block;font-size:14.5px;color:#777;font-weight:500}
+figure{margin:22px 0}figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:6px}
+a{color:#1d6fb8}li{margin:6px 0}
+pre,code{font-family:'SFMono-Regular',Menlo,Consolas,monospace}pre{background:#0f1720;color:#e6edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.6}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}#r-tk:checked~#panel-takeaways{display:block}#r-tk:checked~#panel-translation{display:none}
+.meta a[href*="/status/"]{word-break:break-all}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+blockquote{margin:16px 0;padding:8px 14px;border-left:3px solid #1d9bf0;background:#f3f8fc;color:#1a1a1a}
+blockquote p{margin:6px 0}
+blockquote .src{font-size:14px;color:#666}
+.cta{background:#f3f8fc;border-left:3px solid #1d9bf0;padding:12px 14px;margin:22px 0;font-size:16px}
+.code{margin:16px 0}.code-lab{font-size:12.5px;color:#5a6580;margin:0 0 4px;font-weight:600}.code pre{margin:0;white-space:pre-wrap;word-break:break-word}
+p code,li code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.88em}
+h4{font-size:17px;margin:22px 0 8px}h4 .en{display:block;font-size:13.5px;color:#777;font-weight:500}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}.tbl{table-layout:fixed}.tbl th:nth-child(1){width:26%}.tbl th:nth-child(2){width:37%}.tbl td{overflow-wrap:anywhere}
+.tbl th,.tbl td{border:1px solid #e3e6ea;padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{background:#f3f8fc;font-weight:600}
+.tbl tr:nth-child(even) td{background:#fafbfc}
+.flow{background:#f3f8fc;border-radius:6px;padding:10px 12px;font-size:15px;line-height:1.7;color:#1d3a5c}
+figure img.img-sm{width:auto;max-width:100%;margin:0 auto}
+.zh-note{background:#f3f8fc;border-radius:6px;padding:8px 12px;margin:12px 0;font-size:15px}.zh-note summary{cursor:pointer;font-weight:600;color:#1d3a5c}
+.tn{font-size:14.5px;color:#5a6580;background:#fafbfc;border-left:3px solid #c9d3de;padding:6px 10px;margin:12px 0}
+.fit{font-size:15px;color:#3a4a5c;margin:4px 0 8px}
+.orig{display:block;font-size:14.5px;color:#666;margin-top:4px;font-style:italic}
+.tbl.t4{min-width:600px;table-layout:auto}.tbl.t4 th{width:auto!important}
+.lead{font-size:18px}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（原文學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) h4 .en,:root:not([data-theme="light"]) blockquote .src,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) hr{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .cta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root:not([data-theme="light"]) .fit{color:#a9a291}:root:not([data-theme="light"]) .orig{color:#8a8373}:root:not([data-theme="light"]) .qa-sub{color:#a9a291}:root:not([data-theme="light"]) .tweet .emb-note,:root:not([data-theme="light"]) .emb-note{color:#8a8373}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) th,:root:not([data-theme="light"]) td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th,:root:not([data-theme="light"]) .tbl td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .tbl tr:nth-child(even) td{background:#26231c}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note summary{color:#cfe0f2}:root:not([data-theme="light"]) th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .xpost{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .xpost .who{color:#a9a291}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [fill="#f5f8fb" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#e4e7ec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#9aa8bd" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#b9b2a6" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#d5d9e0" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8d99ae" i]{fill:#7a7466}:root:not([data-theme="light"]) svg [stroke="#8d99ae" i]{stroke:#7a7466}:root:not([data-theme="light"]) svg [fill="#f3f5f8" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#e6ebf1" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e6e9ee" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6e9ee" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f4f7fa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f4f7fa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#eef4fb" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="#eef4fb" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#eef0f4" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#eef0f4" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#e9ebef" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e9ebef" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e6e9ef" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6e9ef" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#dcdee5" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#dcdee5" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8a94a8" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a94a8" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#e6ebf2" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e3e6ea" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="#9aa6b8" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ab" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ab" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#eceff3" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#eceff3" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#d5dbe3" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#b9c3d3" i]{fill:#4a4d55}:root:not([data-theme="light"]) svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root:not([data-theme="light"]) svg [fill="#9fb0c8" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#8a93a6" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a93a6" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ad" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ad" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#6b7790" i]{fill:#9a9384}:root:not([data-theme="light"]) svg [stroke="#6b7790" i]{stroke:#9a9384}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#fafbfc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafbfc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#e8f2fc" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root:not([data-theme="light"]) svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root:not([data-theme="light"]) svg [fill="#7da9d6" i]{fill:#7db4e6}:root:not([data-theme="light"]) svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root:not([data-theme="light"]) svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root:not([data-theme="light"]) svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root:not([data-theme="light"]) svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [fill="#5b88a9" i]{fill:#8db4d4}:root:not([data-theme="light"]) svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root:not([data-theme="light"]) svg [fill="#ffb86b" i]{fill:#d9a066}:root:not([data-theme="light"]) svg [stroke="#ffb86b" i]{stroke:#d9a066}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#9ec3e6" i]{fill:#3d5a75}:root:not([data-theme="light"]) svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root:not([data-theme="light"]) svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [fill="#c9d3de" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#c9d3de" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#2e7d4f" i]{fill:#5fbf80}:root:not([data-theme="light"]) svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root:not([data-theme="light"]) svg [fill="#b23b3b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#b23b3b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) [style*="background:#ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="color:#1a1a1a" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #1a1a1a" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#222222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #222222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#333333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #333333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#2d3142" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #2d3142" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#555555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #555555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#5a6580" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #5a6580" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#5b6b82" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #5b6b82" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#666666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #666666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#777" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color: #777" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color:#888" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color: #888" i]{color:#8a8373!important}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] h4 .en,:root[data-theme="dark"] blockquote .src,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer,:root[data-theme="dark"] hr{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta,:root[data-theme="dark"] .cta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root[data-theme="dark"] .fit{color:#a9a291}:root[data-theme="dark"] .orig{color:#8a8373}:root[data-theme="dark"] .qa-sub{color:#a9a291}:root[data-theme="dark"] .tweet .emb-note,:root[data-theme="dark"] .emb-note{color:#8a8373}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th,:root[data-theme="dark"] .tbl td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .tbl tr:nth-child(even) td{background:#26231c}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note summary{color:#cfe0f2}:root[data-theme="dark"] th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .xpost{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .xpost .who{color:#a9a291}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [fill="#f5f8fb" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#e4e7ec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#9aa8bd" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#b9b2a6" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#d5d9e0" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8d99ae" i]{fill:#7a7466}:root[data-theme="dark"] svg [stroke="#8d99ae" i]{stroke:#7a7466}:root[data-theme="dark"] svg [fill="#f3f5f8" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#e6ebf1" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e6e9ee" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6e9ee" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f4f7fa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f4f7fa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#eef4fb" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="#eef4fb" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#eef0f4" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#eef0f4" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#e9ebef" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e9ebef" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e6e9ef" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6e9ef" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#dcdee5" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#dcdee5" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8a94a8" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a94a8" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#e6ebf2" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e3e6ea" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="#9aa6b8" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ab" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ab" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#eceff3" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#eceff3" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#d5dbe3" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#b9c3d3" i]{fill:#4a4d55}:root[data-theme="dark"] svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root[data-theme="dark"] svg [fill="#9fb0c8" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#8a93a6" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a93a6" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ad" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ad" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#6b7790" i]{fill:#9a9384}:root[data-theme="dark"] svg [stroke="#6b7790" i]{stroke:#9a9384}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#fafbfc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafbfc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#e8f2fc" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root[data-theme="dark"] svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root[data-theme="dark"] svg [fill="#7da9d6" i]{fill:#7db4e6}:root[data-theme="dark"] svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root[data-theme="dark"] svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root[data-theme="dark"] svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root[data-theme="dark"] svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [fill="#5b88a9" i]{fill:#8db4d4}:root[data-theme="dark"] svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root[data-theme="dark"] svg [fill="#ffb86b" i]{fill:#d9a066}:root[data-theme="dark"] svg [stroke="#ffb86b" i]{stroke:#d9a066}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#9ec3e6" i]{fill:#3d5a75}:root[data-theme="dark"] svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root[data-theme="dark"] svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [fill="#c9d3de" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#c9d3de" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#2e7d4f" i]{fill:#5fbf80}:root[data-theme="dark"] svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root[data-theme="dark"] svg [fill="#b23b3b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#b23b3b" i]{stroke:#ff7a63}:root[data-theme="dark"] [style*="background:#ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="color:#1a1a1a" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #1a1a1a" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#222222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #222222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#333333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #333333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#2d3142" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #2d3142" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#555555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #555555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#5a6580" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #5a6580" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#5b6b82" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #5b6b82" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#666666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #666666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#777" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color: #777" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color:#888" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color: #888" i]{color:#8a8373!important}
+
+/* ── milo 暗色模式：本頁圖解顏色自動換算 ── */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg [fill="#8fa3b8" i]{fill:#66819e}:root:not([data-theme="light"]) svg [stroke="#8fa3b8" i]{stroke:#66819e}:root:not([data-theme="light"]) svg [fill="#3a4a5c" i]{fill:#b3c0cf}:root:not([data-theme="light"]) svg [stroke="#3a4a5c" i]{stroke:#b3c0cf}}
+:root[data-theme="dark"] svg [fill="#8fa3b8" i]{fill:#66819e}:root[data-theme="dark"] svg [stroke="#8fa3b8" i]{stroke:#66819e}:root[data-theme="dark"] svg [fill="#3a4a5c" i]{fill:#b3c0cf}:root[data-theme="dark"] svg [stroke="#3a4a5c" i]{stroke:#b3c0cf}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body>
+<main>
+<p class="eyebrow page-kicker">原文學習 · Evgenii Matsiuk</p><h1>單元測試已死，這樣也無妨</h1>
+<p class="en-title">原文標題：Unit Tests Are Dead. And That’s Fine</p>
+<div class="meta">
+<p><strong>作者：</strong>Evgenii Matsiuk（@e_matsyuk）</p>
+<p><strong>原文：</strong><a href="https://x.com/e_matsyuk/status/2135801619799572710">https://x.com/e_matsyuk/status/2135801619799572710</a></p>
+<p><strong>日期：</strong>2026-12-24</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<nav class="tabs">
+<label for="r-tl" class="tl">原文翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</nav>
+<section class="panel" id="panel-translation" role="tabpanel">
+<figure>
+<img decoding="async" src="img/matsiuk-unit-tests-dead/cfb6f350b4e2.webp" width="1600" height="900" alt="原文封面：深色背景中的墓碑，刻著 R.I.P. UNIT TESTS，碑前有一束白花與兩張打勾的文件">
+<figcaption>原文封面圖：「R.I.P. UNIT TESTS」（安息吧，單元測試）。</figcaption>
+</figure>
+
+<p>我職涯中有很大一部分都花在測試上。各式各樣的測試。</p>
+
+<p>2016 年，我在 Mobius 做了一場演講，<a href="https://youtu.be/AlxMGxs2QnM">〈Writing Testable Code〉</a><em>（俄語）</em>，談整潔架構（clean architecture），以及如何設計架構，讓你的程式碼能被單元測試（unit test）覆蓋。後來我們打造了 Kaspresso 框架，讓 UI 測試和端對端測試（E2E test）不再是持續不斷的痛苦，而成為可靠的工具（<a href="https://www.youtube.com/watch?v=xiVDqMlTdbM">我在 Mobilization IX 2019 的演講</a>）。接著我共同創辦了 MarathonLabs，一家協助你快速執行測試的公司（<a href="https://www.youtube.com/watch?v=_Z5HJ8Ry-P4">我在 Heisenbug 2024 的演講</a> <em>（俄語）</em>）。</p>
+
+<p>長話短說：如果有誰職涯大半時間都在推動測試，那就是我。</p>
+
+<p>但過去一年左右，業界跨出了這麼大的一步，以至於許多多年來看似已成定局的事情，如今都得從頭重新思考。而我第一個要拿來開刀的，就是經典的單元測試（unit test）。連帶一大塊整合測試（integration test）。</p>
+
+<h2>我們當初為什麼需要單元測試（unit test）<span class="en">Why we needed unit tests in the first place</span></h2>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/matsiuk-unit-tests-dead/af25e73fbbc3.webp" width="1600" height="900" alt="經典測試金字塔圖：底層 Unit tests、中層 Integration tests、頂層 E2E tests">
+<figcaption>「The Classic Testing Pyramid」（經典測試金字塔）。由下而上：Unit tests（單元測試（unit test））、Integration tests（整合測試（integration test））、E2E tests（端對端測試（E2E test））。</figcaption>
+</figure>
+
+<p>讓我們回想經典的測試金字塔（testing pyramid）。最底層是單元測試（unit test），檢查特定的方法和類別。其上是整合測試（integration test），在一個清楚的介面背後測試一組類別。最頂層是端對端測試（E2E test）：對整個系統做完整驗證。</p>
+
+<p>金字塔的頂端一直都很明確：你要檢查產品是否真的能運作。底層卻經常引出「我們為什麼要寫這個？」這個問題。對我自己來說，我一直都只有兩個理由。</p>
+
+<p><strong>第一，品質。</strong>確保你寫的程式碼正確運作，並且完全做到對它的預期。</p>
+
+<p><strong>第二，架構。</strong>而且我一直認為這一點甚至比第一點更重要。單元測試（unit test）是衡量你把程式碼設計得多好的最佳尺度。如果東西被切分成實體的方式，或是依賴關係有哪裡不對，你會立刻感覺到，就在你坐下來寫單元測試（unit test）的那一刻。這很痛苦，你得費盡周折，還要堆起一堆 mock（模擬物件）。而就在那裡，事情很清楚：設計有問題，需要重做。</p>
+
+<p>這兩個論點多年來都非常管用。讓我們看看它們在 AI 時代發生了什麼事。</p>
+
+<h2>論點一：品質不再關乎單元測試（unit test）<span class="en">Argument #1: quality is no longer about unit tests</span></h2>
+
+<p>現代模型寫程式碼的水準，已經達到一位穩健、有把握的中階工程師。更進一步，它們能自己檢查程式碼，並抓出各種邊界情況（edge cases）。你大概不只一次看過，AI 盡責地處理那些理論上可能、但實務上幾乎永遠不會發生的情境。我工作用的技能（skill）甚至為此訂了一條單獨的規則：如果某個邊界情況（edge case）不太可能發生，就直接忽略它，讓該發生的發生。</p>
+
+<p>而當流程被設置成一個迴圈（loop），由一個 AI 代理搭配一個模型撰寫程式碼，另一個 AI 代理搭配不同的模型審查它並尋找錯誤時，品質還會更高。</p>
+
+<p>老實說：上一次 AI 為你產生帶有明顯邏輯錯誤的程式碼，是什麼時候？不是因為需求不清楚或互相矛盾，而是因為模型本身處理不了那段邏輯？</p>
+
+<p>面對現實吧：今天大多數問題，並不是來自 AI 把某個方法寫壞了。而是來自開發者並沒有完全理解自己想要什麼，以及系統應該如何運作。AI 並沒有拿走我們思考、以及理解正在發生什麼事的工作。而針對方法的單元測試（unit test）在這裡救不了你。它們只會把你自己錯誤的需求，整整齊齊地固定下來。</p>
+
+<h2>論點二：架構，因為我們不再親手寫這些程式碼<span class="en">Argument #2: architecture, because we no longer write this code by hand</span></h2>
+
+<p>我上一次親手寫程式碼，已經是一年多以前的事了。今天，所有程式碼都由 AI 代理替我寫。這不表示我不再在乎架構。我們只是開始從不同的角度在乎它。</p>
+
+<p>以今天的開發速度，我們根本沒有時間在每一個類別和方法的層級去分析微架構（micro-architecture）。工程師往上移了一層：整體架構、模組邊界、方向、做原型。內部的細節則越來越多地交給 AI 代理。</p>
+
+<p>那麼，沒有單元測試（unit test），要如何讓微架構（micro-architecture）維持在掌控之中？這是另一個更大的題目，而我的同事 Lauren Tan（<a href="https://x.com/poteto">@poteto</a>）講得非常好——她每個月用 AI 代理把數千個合併請求（PR）送進正式環境，並在<a href="https://youtu.be/O_zcc6Xl12g">她的 AI Engineer 演講</a>、<a href="https://x.com/poteto/status/2130046873268334977">她在 X 上的檢查清單</a>，以及<a href="https://x.com/poteto/status/2097732320606507506">她的 pstack 指南</a>中拆解她的做法。簡言之，你會在早期就和你的 AI 代理一起，把你在乎的規則談清楚。最後得到的，是一套組合：對所有能自動驗證的東西做確定性檢查（deterministic checks）（靜態分析（static analysis）和類似的工具），再加上一組為其餘部分提煉出來的技能（skills）。遵循這些，AI 代理就能持續產出可讀、可預測、達到你所期待品質標準的程式碼。而如果之後仍有什麼讓你覺得不對勁，用 AI 做重構（refactoring）只需要幾分鐘。</p>
+
+<p>還有一件事。業界早就已經走過了為完美程式碼本身而崇拜完美程式碼的階段。它現在要的是速度和<em>可接受的品質</em>。可接受的品質，意思是程式碼能可靠地為使用者完成它的工作。類別在內部究竟是怎麼安排的，已經不再是優先事項。</p>
+
+<h2>單元測試（unit test）今天變成了什麼<span class="en">What unit tests have turned into today</span></h2>
+
+<p>如果兩個主要論點都不再成立，那就讓我們看看真實的儲存庫（repository）裡現在正在發生什麼。</p>
+
+<p>AI 代理會產生大量的單元測試（unit test）。很容易就走到程式碼庫（codebase）有一半、有時甚至更多都是測試的地步。老實說：我們不讀這些測試。我們不會深入去看它們。</p>
+
+<p>所以 AI 在那裡想做什麼就做什麼。它測試的是<em>實作</em>，而不是<em>意圖</em>。更糟的是，AI 代理會讓測試去配合它們自己的程式碼，而不是反過來。AI 代理總能找到辦法 mock 掉某些東西，讓持續整合（CI）變成綠燈。結果是一種危險的安全感假象，以及為了單元測試（unit test）而存在的經典單元測試（unit test）。</p>
+
+<p>沒錯，那些測試驅動開發（TDD）的迴圈（loop）在今年稍早或許還有點意義。但現在？拜託，TDD？認真的嗎？為什麼要把時間和脈絡（context）花在那上面？</p>
+
+<h2>還活著的是什麼<span class="en">What stays alive</span></h2>
+
+<p>這是否表示測試已經完全不需要了？不是。</p>
+
+<p><strong>第一，端對端測試（E2E test）。</strong>它們的價值在 AI 時代只會增加。當程式碼以巨大的速度出現時，你需要檢查整個系統是否真的能為使用者運作。</p>
+
+<p><strong>第二，契約整合測試（contract integration tests）。</strong>但只針對具有複雜領域邏輯、而且有清楚的輸入 → 輸出邊界的重要模組。在那裡，把情境寫清楚才有意義：你餵進去什麼，以及你預期得到什麼。本質上，這是模組契約的一部分。其他一切，例如覆蓋個別的類別和方法，已經不再有意義。</p>
+
+<p><strong>第三，安全部署（safe deploys）。</strong>在 AI 時代，這應該比任何事情都更早設置好：每一項變更都放在功能開關（feature flag）後面，並有清楚的指標（metrics）和警示（alerts）。如果真的有東西漏了過去，你只要把該功能關掉，而不是依賴成千上萬個帶有 mock（模擬物件）的生成單元測試（unit test）。這值得另外談，但今天已經沒有辦法繞開它。</p>
+
+<hr>
+
+<p>測試金字塔（testing pyramid）是為一個由人類緩慢而昂貴地撰寫程式碼的世界所打造的。那個世界已經不在了。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/matsiuk-unit-tests-dead/9b094763a779.webp" width="1600" height="900" alt="AI 時代的測試金字塔圖：上層保留 E2E tests 與 Contract integration tests，CUT OFF 線以下的 Regular integration tests 與 Classic unit tests 被劃掉，底部為 Safe deploys">
+<figcaption>「The Testing Pyramid in the AI Era」（AI 時代的測試金字塔），副標「The bottom line: what stays and what gets cut」（結論：什麼留下、什麼被砍掉）。上層保留：E2E tests（端對端測試（E2E test））——Main focus（主要焦點）：檢查整個系統是否為使用者運作；Contract integration tests（契約整合測試）——Targeted contracts（針對性的契約）：只針對關鍵的領域邏輯。CUT OFF（切除）線以下被劃掉的是 Regular integration tests（一般整合測試）與 Classic unit tests（經典單元測試（unit test））——Why we drop them（我們為什麼捨棄它們）：昂貴的雜訊；測試會被配合程式碼來寫，每次 AI 重構（refactoring）都會壞掉，而且不提供任何保證。底部：Safe deploys（安全部署）：feature flags（功能開關（feature flag））、metrics（指標（metrics））、alerts（警示（alerts））。</figcaption>
+</figure>
+
+<p>經典的單元測試（unit test）已經走完了它的時代，而老實說，這樣也無妨。</p>
+
+<p>在 AI 時代，你還在寫單元測試（unit test）嗎？還是你也已經不再讀它們了？</p>
+
+</section>
+<section class="panel tk" id="panel-takeaways" role="tabpanel">
+<p class="note">以下為譯者整理，非原文內容</p>
+
+<h2>這篇在說什麼</h2>
+<p class="lead">Evgenii Matsiuk 長年推動各種測試，卻在這篇宣布：經典的單元測試（unit test），連同一大塊整合測試（integration test），在 AI 時代已經失去原本的理由。他主張把力氣改放到三件事上：確認整個系統能為使用者運作的端對端測試（E2E test）、只針對重要模組的契約整合測試，以及靠功能開關（feature flag）、指標（metrics）與警示（alerts）撐起來的安全部署。</p>
+
+<h2>為什麼值得學</h2>
+<p>就算你不寫程式，也常聽到「測試越多越安全」「有跑過測試就放心」。這篇提醒：當程式碼主要由 AI 代理大量產出、而那些自動生成的測試又沒有人讀時，測試的數量不再等於保障。它把「檢查某一小段程式寫得對不對」和「確認產品對使用者真的能用、出事時能立刻關掉」分開來看，這個區分對任何要驗收 AI 產出的人都有用。</p>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 單元測試（unit test）過去有兩個理由，現在兩個都鬆動了</h3>
+<p>作者說他寫單元測試（unit test）一直只有兩個理由。一是品質：確認程式碼做的正是預期的事。二是架構：寫測試時如果很痛苦、得堆一堆 mock（模擬物件），就代表程式的切分或依賴關係設計得不好。他認為第二個理由甚至更重要。AI 時代裡，模型已經能寫出中階工程師水準的程式並自己檢查，而人也幾乎不再親手寫程式，所以這兩個理由都不再成立。</p>
+</div>
+
+<div class="pt">
+<h3>2. 問題多半出在「想要什麼」沒想清楚，而不是某一段程式寫錯</h3>
+<p>作者請讀者回想：上一次 AI 產生明顯邏輯錯誤，是模型本身處理不了邏輯，還是需求本來就不清楚或互相矛盾？他的判斷是後者居多。針對方法寫的單元測試（unit test）只會照著需求去驗證，所以需求本身錯了，測試也會跟著錯，還把錯誤「整整齊齊地固定下來」。</p>
+</div>
+
+<div class="pt">
+<h3>3. 沒人讀的測試，會製造安全感的假象</h3>
+<p>AI 代理能大量生成測試，甚至讓測試佔掉程式碼庫（codebase）的一半以上。作者指出，既然沒人讀，AI 就會測「實作」而不是「意圖」，還會讓測試去配合自己寫的程式碼，總能找到辦法 mock 掉某些東西，讓持續整合（CI）亮綠燈。綠燈看起來像安全，其實不保證產品真的能用。</p>
+</div>
+
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>面向</th><th>傳統做法</th><th>作者做法與代價</th></tr></thead>
+<tbody>
+<tr><td>品質把關</td><td>靠大量單元測試（unit test）確認每個方法正確</td><td>靠模型自查、不同模型互相審查，再用端對端測試（E2E test）確認整體；代價是少了逐一方法的細節檢查</td></tr>
+<tr><td>架構把關</td><td>用「寫單元測試（unit test）痛不痛苦」檢查設計</td><td>工程師往上看整體架構與模組邊界，細節交給 AI 代理，並事先和 AI 代理談好規則；代價是類別內部怎麼安排不再優先</td></tr>
+<tr><td>出錯之後</td><td>依賴成千上萬個生成的測試事先擋住</td><td>事先準備安全部署，出事就關掉功能開關（feature flag）；代價是必須先把開關、指標（metrics）與警示（alerts）建好</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+<p>作者在〈還活著的是什麼〉列出 AI 時代仍值得保留的三層防護：</p>
+<ol>
+<li><strong>端對端測試（E2E test）：</strong>檢查整個系統是否真的能為使用者運作。程式碼出現得越快，這一層的價值越高。</li>
+<li><strong>契約整合測試：</strong>只針對有複雜領域邏輯、而且輸入 → 輸出邊界清楚的重要模組，寫明「餵進去什麼、預期得到什麼」。這等於模組契約的一部分。</li>
+<li><strong>安全部署：</strong>作者認為應該最先設置。每一項變更都放在功能開關（feature flag）後面，搭配清楚的指標（metrics）和警示（alerts）；有東西漏過去，就直接關掉那個功能。</li>
+</ol>
+<p>至於覆蓋個別類別和方法的測試，作者認為已經不再有意義。</p>
+
+<figure class="dgf">
+<div class="dg-wrap"><svg class="dg" viewBox="0 0 340 470" role="img" aria-labelledby="dg1-t dg1-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg1-t">一項變更該用哪種測試檢查：決策流程</title>
+<desc id="dg1-d">流程圖：從「一項變更要上線」開始，先問是否確認整個系統能為使用者運作，是則做端對端測試（E2E test）；再問是否為有複雜領域邏輯、輸入輸出邊界清楚的重要模組，是則做契約整合測試；只是個別類別或方法則不再逐一覆蓋。三條路最後都匯到安全部署：功能開關、指標與警示。</desc>
+<rect x="0" y="0" width="340" height="470" fill="#ffffff"/>
+<defs>
+<marker id="dg1-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6580"/></marker>
+</defs>
+<rect x="48" y="12" width="160" height="40" rx="20" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="128" y="37" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d6fb8">一項變更要上線</text>
+<line x1="128" y1="52" x2="128" y2="70" stroke="#5a6580" stroke-width="1.5" marker-end="url(#dg1-a)"/>
+<polygon points="128,74 216,110 128,146 40,110" fill="#ffffff" stroke="#8fa3b8" stroke-width="1.2"/>
+<text x="128" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">整個系統能用嗎？</text>
+<line x1="216" y1="110" x2="228" y2="110" stroke="#5a6580" stroke-width="1.5" marker-end="url(#dg1-a)"/>
+<text x="222" y="102" text-anchor="middle" font-size="12" fill="#5a6580">是</text>
+<rect x="232" y="84" width="100" height="52" rx="6" fill="#e8f1fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="282" y="106" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">端對端</text>
+<text x="282" y="125" text-anchor="middle" font-size="12" fill="#1d3a5c">（E2E）</text>
+<line x1="128" y1="146" x2="128" y2="168" stroke="#5a6580" stroke-width="1.5" marker-end="url(#dg1-a)"/>
+<text x="138" y="163" font-size="12" fill="#5a6580">否</text>
+<polygon points="128,172 216,212 128,252 40,212" fill="#ffffff" stroke="#8fa3b8" stroke-width="1.2"/>
+<text x="128" y="208" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">重要模組且</text>
+<text x="128" y="226" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">邊界清楚？</text>
+<line x1="216" y1="212" x2="228" y2="212" stroke="#5a6580" stroke-width="1.5" marker-end="url(#dg1-a)"/>
+<text x="222" y="204" text-anchor="middle" font-size="12" fill="#5a6580">是</text>
+<rect x="232" y="186" width="100" height="52" rx="6" fill="#e8f1fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="282" y="208" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">契約</text>
+<text x="282" y="227" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1d6fb8">整合測試</text>
+<line x1="128" y1="252" x2="128" y2="274" stroke="#5a6580" stroke-width="1.5" marker-end="url(#dg1-a)"/>
+<text x="138" y="269" font-size="12" fill="#5a6580">否</text>
+<rect x="36" y="278" width="184" height="52" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="128" y="300" text-anchor="middle" font-size="13" font-weight="700" fill="#3a4a5c">只是個別類別或方法</text>
+<text x="128" y="320" text-anchor="middle" font-size="12.5" fill="#5a6580">不再逐一覆蓋</text>
+<polyline points="282,136 282,146 336,146 336,356" fill="none" stroke="#5a6580" stroke-width="1.5"/>
+<line x1="332" y1="212" x2="336" y2="212" stroke="#5a6580" stroke-width="1.5"/>
+<line x1="128" y1="330" x2="128" y2="356" stroke="#5a6580" stroke-width="1.5"/>
+<line x1="128" y1="356" x2="336" y2="356" stroke="#5a6580" stroke-width="1.5"/>
+<line x1="170" y1="356" x2="170" y2="374" stroke="#5a6580" stroke-width="1.5" marker-end="url(#dg1-a)"/>
+<rect x="40" y="378" width="260" height="76" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="2"/>
+<text x="170" y="404" text-anchor="middle" font-size="14" font-weight="700" fill="#1d6fb8">安全部署（最先設置）</text>
+<text x="170" y="428" text-anchor="middle" font-size="12.5" fill="#1d3a5c">功能開關（feature flag）</text>
+<text x="170" y="446" text-anchor="middle" font-size="12.5" fill="#1d3a5c">指標（metrics）＋警示（alerts）</text>
+</svg></div>
+<figcaption>流程圖：把作者〈還活著的是什麼〉整理成判斷順序。菱形是判斷，右側兩個藍框是保留的測試；不論走哪一條路，最後都落在安全部署上。</figcaption>
+</figure>
+
+<p class="tn">〔譯者補充〕流程圖中「整個系統能用嗎？」與「重要模組且邊界清楚？」兩個判斷問句，是譯者依作者的三項保留清單改寫成的判斷順序，原文並未畫成流程。作者也說安全部署「應該比任何事情都更早設置好」，所以圖中把它放在匯流的終點，而不是最後才補。</p>
+
+<p class="fit"><strong>適用邊界／反例：</strong>作者談的是 AI 代理大量生成、而且團隊已經不再閱讀的經典單元測試（unit test）。他自己也說，這不代表測試完全不需要。如果程式仍由人逐行撰寫與維護、測試也真的有人讀，單元測試（unit test）原本用來檢查設計的訊號可能還在。另外，契約整合測試只限於「重要、領域邏輯複雜、邊界清楚」的模組，不是把所有整合測試（integration test）都留下來；作者明說一大塊整合測試（integration test）也在他要捨棄的範圍內。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p><strong>前提：</strong>經典單元測試（unit test）過去靠兩個理由成立：確保品質，以及檢查架構設計。<strong>變化一：</strong>現代模型已能寫出中階工程師水準的程式並自行檢查，寫程式與審程式還能拆成不同模型的迴圈（loop）；今天的問題多半是需求沒想清楚。<strong>變化二：</strong>程式碼改由 AI 代理撰寫，工程師沒有時間逐一分析類別與方法，關注點上移到整體架構與模組邊界。<strong>現況：</strong>AI 代理生成大量沒人讀的測試，測實作而非意圖，並用 mock（模擬物件）讓持續整合（CI）變綠。<strong>結論：</strong>測試金字塔（testing pyramid）建立在「人緩慢而昂貴地寫程式」的世界上，那個世界已經不在了；該留下的是端對端測試（E2E test）、契約整合測試與安全部署。</p>
+
+<figure class="dgf">
+<div class="dg-wrap"><svg class="dg" viewBox="0 0 340 372" role="img" aria-labelledby="dg2-t dg2-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg2-t">經典單元測試失去兩個理由的論證樹</title>
+<desc id="dg2-d">樹狀圖：頂端是經典單元測試過去的兩個理由，往下分成品質與架構兩支；品質一支指出模型已能自查、問題多在需求，架構一支指出程式改由 AI 代理撰寫、關注點上移。兩支匯入「生成的測試沒人讀」，最後得到結論：留下端對端測試、契約整合測試與安全部署。</desc>
+<rect x="0" y="0" width="340" height="372" fill="#ffffff"/>
+<rect x="50" y="12" width="240" height="48" rx="6" fill="#f3f8fc" stroke="#8fa3b8" stroke-width="1.2"/>
+<text x="170" y="32" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">經典單元測試（unit test）</text>
+<text x="170" y="51" text-anchor="middle" font-size="12.5" fill="#3a4a5c">過去的兩個理由</text>
+<line x1="170" y1="60" x2="170" y2="76" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="88" y1="76" x2="252" y2="76" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="88" y1="76" x2="88" y2="90" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="252" y1="76" x2="252" y2="90" stroke="#8fa3b8" stroke-width="1.5"/>
+<rect x="12" y="90" width="152" height="92" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="88" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">品質</text>
+<text x="88" y="138" text-anchor="middle" font-size="12.5" fill="#3a4a5c">模型已能自查</text>
+<text x="88" y="160" text-anchor="middle" font-size="12.5" fill="#3a4a5c">問題多在需求</text>
+<rect x="176" y="90" width="152" height="92" rx="6" fill="#ffffff" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="252" y="114" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">架構</text>
+<text x="252" y="138" text-anchor="middle" font-size="12.5" fill="#3a4a5c">程式由 AI 代理寫</text>
+<text x="252" y="160" text-anchor="middle" font-size="12.5" fill="#3a4a5c">關注點上移</text>
+<line x1="88" y1="182" x2="88" y2="200" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="252" y1="182" x2="252" y2="200" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="88" y1="200" x2="252" y2="200" stroke="#8fa3b8" stroke-width="1.5"/>
+<line x1="170" y1="200" x2="170" y2="214" stroke="#8fa3b8" stroke-width="1.5"/>
+<polygon points="170,222 165,213 175,213" fill="#8fa3b8"/>
+<rect x="50" y="222" width="240" height="56" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="246" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1a1a1a">生成的測試沒人讀</text>
+<text x="170" y="266" text-anchor="middle" font-size="12.5" fill="#5a6580">安全感的假象</text>
+<line x1="170" y1="278" x2="170" y2="292" stroke="#8fa3b8" stroke-width="1.5"/>
+<polygon points="170,300 165,291 175,291" fill="#8fa3b8"/>
+<rect x="30" y="300" width="280" height="60" rx="6" fill="#e8f1fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="170" y="325" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d6fb8">留下：端對端、契約整合</text>
+<text x="170" y="347" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1d6fb8">測試與安全部署</text>
+</svg></div>
+<figcaption>樹狀圖：作者的論證骨架。兩個舊理由各自失效，加上生成測試無人閱讀的現況，導向他主張保留的三件事。</figcaption>
+</figure>
+
+<ul>
+<li><strong>親身經驗：</strong>作者回顧自己 2016 年在 Mobius 談如何寫可測試的程式碼、後來共同打造 Kaspresso 框架、共同創辦 MarathonLabs，並說自己一年多沒有親手寫程式碼。這些是他改變立場的背景，不是量化實驗。</li>
+<li><strong>作者的工作規則：</strong>他提到自己工作用的技能（skill）有一條規則：不太可能發生的邊界情況（edge cases）就直接忽略。這是他個人的做法。</li>
+<li><strong>同事做法（作者轉述）：</strong>他說 Lauren Tan（@poteto）每月用 AI 代理把數千個合併請求（PR）送進正式環境，做法是事先和 AI 代理談好規則，結合確定性檢查（deterministic checks）（例如靜態分析（static analysis））與提煉過的技能（skills）。本文沒有附上這項數字的來源。</li>
+<li><strong>作者的觀察：</strong>AI 代理生成的測試容易佔到程式碼庫（codebase）的一半甚至更多，而團隊並不讀這些測試。這是作者對真實儲存庫（repository）的觀察，文中沒有給出統計。</li>
+</ul>
+
+<h2>原文金句</h2>
+
+<blockquote>
+<p>「它們只會把你自己錯誤的需求，整整齊齊地固定下來。」</p>
+<span class="orig">They'll just neatly lock in your own wrong requirements.</span>
+<p class="src">—— 論點一：品質不再關乎單元測試（unit test）｜適合引用於：提醒驗收時，先確認需求本身是否正確。</p>
+</blockquote>
+
+<blockquote>
+<p>「它測試的是實作，而不是意圖。」</p>
+<span class="orig">It tests the implementation, not the intent.</span>
+<p class="src">—— 單元測試（unit test）今天變成了什麼｜適合引用於：討論自動生成的測試為什麼不能直接當成品質保證。</p>
+</blockquote>
+
+<blockquote>
+<p>「結果是一種危險的安全感假象，以及為了單元測試（unit test）而存在的經典單元測試（unit test）。」</p>
+<span class="orig">The result is a dangerous illusion of safety, and classic unit tests for the sake of unit tests.</span>
+<p class="src">—— 單元測試（unit test）今天變成了什麼｜適合引用於：說明「測試全綠」不等於產品安全。</p>
+</blockquote>
+
+<blockquote>
+<p>「測試金字塔（testing pyramid）是為一個由人類緩慢而昂貴地撰寫程式碼的世界所打造的。那個世界已經不在了。」</p>
+<span class="orig">The testing pyramid was built for a world where humans wrote code slowly and expensively. That world is gone.</span>
+<p class="src">—— 結尾｜適合引用於：說明舊的工程慣例為什麼需要重新檢討。</p>
+</blockquote>
+
+<blockquote>
+<p>「經典的單元測試（unit test）已經走完了它的時代，而老實說，這樣也無妨。」</p>
+<span class="orig">Classic unit tests have had their day, and honestly, that's fine.</span>
+<p class="src">—— 結尾｜適合引用於：呼應文章標題，表達作者對這個轉變的態度。</p>
+</blockquote>
+
+<h2>怎麼開始</h2>
+
+<div class="pt">
+<h3>第一步（今天 10 分鐘）：看看你的專案裡，測試有多少、有沒有人讀</h3>
+<p>請 AI 代理或工程師幫你看一個正在進行的專案，回答下面三題，只填「是」或「否」：</p>
+<div class="code">
+<p class="code-lab">可直接照勾的測試盤點</p>
+<pre>專案名稱：________
+[ ] 測試程式大約佔整個程式碼庫（codebase）的一半或更多？
+[ ] 最近一次改動後，有人真的讀過新生成的單元測試（unit test）？
+[ ] 這些測試檢查的是「使用者要的結果」，而不是「程式內部怎麼寫」？
+結論：第 1 題是「是」，而後兩題有「否」→ 這些測試可能只是在製造安全感的假象。</pre>
+</div>
+<p><strong>驗收標準：</strong>三題都有答案，並寫下一句判斷：這個專案的單元測試（unit test）目前是在驗證需求，還是只是讓持續整合（CI）變綠。</p>
+</div>
+
+<div class="pt">
+<h3>第二步（這週）：替一個重要模組寫下輸入 → 輸出的契約</h3>
+<p>挑一個領域邏輯複雜、而且輸入和輸出界線清楚的重要模組。不要替裡面每個類別補測試，只列出幾個情境：</p>
+<div class="code">
+<p class="code-lab">契約情境範本</p>
+<pre>模組：________
+情境 1：輸入 ______ → 預期輸出 ______
+情境 2：輸入 ______ → 預期輸出 ______
+情境 3（出錯時）：輸入 ______ → 預期輸出 ______
+檢查：這些情境描述的是模組對外的行為，而不是內部某個方法怎麼寫？ 是／否</pre>
+</div>
+<p><strong>驗收標準：</strong>至少寫出 3 個情境，每個都有明確的輸入與預期輸出，而且最後一題答「是」。</p>
+</div>
+
+<div class="pt">
+<h3>第三步（下次上線前）：確認出事時關得掉</h3>
+<p>在新功能上線前，逐項確認安全部署是否已經準備好：</p>
+<ul>
+<li>[ ] 這項變更放在功能開關（feature flag）後面，可以不重新部署就關掉。</li>
+<li>[ ] 有可以觀察的指標（metrics），看得出功能是否正常。</li>
+<li>[ ] 有警示（alerts），出問題時會有人知道。</li>
+<li>[ ] 團隊知道由誰、在什麼情況下把功能關掉。</li>
+</ul>
+<p><strong>驗收標準：</strong>四項全部勾選；若有任何一項沒做到，先補上那一項，再讓變更上線。</p>
+</div>
+
+<figure class="dgf">
+<div class="dg-wrap"><svg class="dg" viewBox="0 0 340 250" role="img" aria-labelledby="dg3-t dg3-d" xmlns="http://www.w3.org/2000/svg">
+<title id="dg3-t">三個起步步驟：盤點測試、寫契約、確認能關掉</title>
+<desc id="dg3-d">步驟圖：三個階段由左至右排列在同一條軌道上。第一階段今天盤點測試，第二階段這週寫模組契約，第三階段以藍色強調，是上線前確認功能開關、指標與警示。</desc>
+<rect x="0" y="0" width="340" height="250" fill="#ffffff"/>
+<rect x="16" y="118" width="308" height="10" rx="5" fill="#e3e6ea"/>
+<rect x="224" y="118" width="100" height="10" rx="5" fill="#1d6fb8"/>
+<circle cx="62" cy="123" r="20" fill="#ffffff" stroke="#8fa3b8" stroke-width="1.5"/>
+<text x="62" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#3a4a5c">1</text>
+<circle cx="170" cy="123" r="20" fill="#ffffff" stroke="#8fa3b8" stroke-width="1.5"/>
+<text x="170" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#3a4a5c">2</text>
+<circle cx="278" cy="123" r="20" fill="#1d6fb8" stroke="#1d6fb8" stroke-width="1.5"/>
+<text x="278" y="128" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">3</text>
+<rect x="12" y="22" width="100" height="72" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="62" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">盤點測試</text>
+<text x="62" y="72" text-anchor="middle" font-size="12" fill="#5a6580">今天 10 分鐘</text>
+<rect x="120" y="22" width="100" height="72" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="170" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">寫模組契約</text>
+<text x="170" y="72" text-anchor="middle" font-size="12" fill="#5a6580">這週</text>
+<rect x="228" y="22" width="100" height="72" rx="6" fill="#e8f1fa" stroke="#1d6fb8" stroke-width="2"/>
+<text x="278" y="50" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">確認關得掉</text>
+<text x="278" y="72" text-anchor="middle" font-size="12" fill="#1d3a5c">下次上線前</text>
+<text x="62" y="172" text-anchor="middle" font-size="12" fill="#3a4a5c">有人讀嗎？</text>
+<text x="170" y="172" text-anchor="middle" font-size="12" fill="#3a4a5c">輸入 → 輸出</text>
+<text x="278" y="172" text-anchor="middle" font-size="12" fill="#1d3a5c">開關＋指標</text>
+<text x="278" y="192" text-anchor="middle" font-size="12" fill="#1d3a5c">＋警示</text>
+<text x="170" y="230" text-anchor="middle" font-size="12" fill="#5a6580">由左到右，一步比一步接近上線</text>
+</svg></div>
+<figcaption>步驟圖：三個起步動作的順序。第三步以藍色強調，因為作者認為安全部署應該最先設置好。</figcaption>
+</figure>
+
+</section>
+<footer>原文：Evgenii Matsiuk〈Unit Tests Are Dead. And That’s Fine〉。繁體中文翻譯，僅供個人閱讀。</footer>
+</main>
+</body>
+</html>

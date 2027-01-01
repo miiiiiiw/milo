@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>毫無保留地分享一下，我們折騰了一整年的 AI＋短影音全套工作流程</title><meta name="date" content="2026-12-30"><meta name="category" content="motion">
+<meta name="description" content="数字生命卡兹克公開一整年打磨的 AI 短影音工作流程：從腳本粗剪、調色修音到程式碼動態效果與審片台。">
+<meta name="keywords" content="原文學習, AI 影片, 短影音, 工作流程, 程式碼動態效果, Claude, Codex, Seedance, 数字生命卡兹克">
+<meta name="kicker" content="数字生命卡兹克">
+<style>
+body{margin:0;background:#fafafa;color:#1a1a1a;font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC',sans-serif;line-height:1.85;font-size:17px}
+main{max-width:760px;margin:0 auto;padding:40px 22px 80px;background:#fff}
+h1{font-size:30px;line-height:1.35;margin:0 0 4px}.en-title{font-size:19px;color:#555;margin:0 0 18px;font-weight:500}
+.meta{font-size:14.5px;color:#555;border-left:3px solid #1d9bf0;padding:6px 12px;background:#f3f8fc;margin-bottom:26px}.meta p{margin:2px 0}
+h2{font-size:23px;margin:46px 0 12px;padding-top:12px;border-top:1px solid #eee}h2 .en{display:block;font-size:16px;color:#777;font-weight:500}
+h3{font-size:19px;margin:28px 0 10px}h3 .en{display:block;font-size:14.5px;color:#777;font-weight:500}
+figure{margin:22px 0}figure img{width:100%;height:auto;border-radius:10px;display:block}
+figcaption{font-size:14px;color:#555;background:#f5f5f5;padding:8px 12px;border-radius:0 0 8px 8px;margin-top:6px}
+a{color:#1d6fb8}li{margin:6px 0}
+pre,code{font-family:'SFMono-Regular',Menlo,Consolas,monospace}pre{background:#0f1720;color:#e6edf3;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:14px;line-height:1.6}
+footer{font-size:13px;color:#888;margin-top:50px;border-top:1px solid #eee;padding-top:12px}
+.tabs{position:sticky;top:0;z-index:5;display:flex;gap:6px;background:#fff;padding:10px 0;margin:0 0 8px;border-bottom:1px solid #e5e5e5}
+.tab-r{position:absolute;opacity:0;width:0;height:0;pointer-events:none}
+.tabs label{flex:1;text-align:center;color:#555;font-size:16px;font-weight:600;padding:12px 8px;min-height:44px;box-sizing:border-box;border-radius:10px;background:#f2f2f2;cursor:pointer;-webkit-tap-highlight-color:transparent;display:block}
+.tabs label .s{display:block;font-size:12px;font-weight:500;opacity:.75}
+#r-tl:checked~.tabs .tl,#r-tk:checked~.tabs .tk{background:#1d9bf0;color:#fff}
+#panel-takeaways{display:none}#r-tk:checked~#panel-takeaways{display:block}#r-tk:checked~#panel-translation{display:none}
+.meta a[href*="/status/"]{word-break:break-all}
+.note{font-size:13px;color:#888;margin:14px 0 6px}
+.tk h2{border-top:none;margin-top:34px}
+.tk .lead{font-size:18px}
+.pt{border-left:3px solid #1d9bf0;padding:2px 0 2px 14px;margin:22px 0}
+.pt h3{font-size:18.5px;margin:0 0 4px}.pt p{margin:6px 0}
+.eg{color:#555;font-size:15.5px}
+.tk ol li{margin:10px 0}
+.dg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.dg{box-sizing:border-box;display:block;width:100%;min-width:300px;max-width:520px;height:auto;margin:0 auto;border:1px solid rgba(45,49,66,.12);border-radius:8px}
+.dgf{margin:16px 0 6px}.dgf figcaption{max-width:496px;margin:6px auto 0;border-radius:6px}
+@media print{.dg{min-width:0}}
+blockquote{margin:16px 0;padding:8px 14px;border-left:3px solid #1d9bf0;background:#f3f8fc;color:#1a1a1a}
+blockquote p{margin:6px 0}
+blockquote .src{font-size:14px;color:#666}
+.cta{background:#f3f8fc;border-left:3px solid #1d9bf0;padding:12px 14px;margin:22px 0;font-size:16px}
+.code{margin:16px 0}.code-lab{font-size:12.5px;color:#5a6580;margin:0 0 4px;font-weight:600}.code pre{margin:0;white-space:pre-wrap;word-break:break-word}
+p code,li code{background:#f0f2f5;padding:1px 5px;border-radius:4px;font-size:.88em}
+h4{font-size:17px;margin:22px 0 8px}h4 .en{display:block;font-size:13.5px;color:#777;font-weight:500}
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.6}.tbl{table-layout:fixed}.tbl th:nth-child(1){width:26%}.tbl th:nth-child(2){width:37%}.tbl td{overflow-wrap:anywhere}
+.tbl th,.tbl td{border:1px solid #e3e6ea;padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{background:#f3f8fc;font-weight:600}
+.tbl tr:nth-child(even) td{background:#fafbfc}
+.flow{background:#f3f8fc;border-radius:6px;padding:10px 12px;font-size:15px;line-height:1.7;color:#1d3a5c}
+figure img.img-sm{width:auto;max-width:100%;margin:0 auto}
+.zh-note{background:#f3f8fc;border-radius:6px;padding:8px 12px;margin:12px 0;font-size:15px}.zh-note summary{cursor:pointer;font-weight:600;color:#1d3a5c}
+.tn{font-size:14.5px;color:#5a6580;background:#fafbfc;border-left:3px solid #c9d3de;padding:6px 10px;margin:12px 0}
+.fit{font-size:15px;color:#3a4a5c;margin:4px 0 8px}
+.orig{display:block;font-size:14.5px;color:#666;margin-top:4px;font-style:italic}
+.tbl.t4{min-width:600px;table-layout:auto}.tbl.t4 th{width:auto!important}
+.lead{font-size:18px}
+
+main{padding-top:56px}@media (max-width:560px){main{padding-top:32px}}.eyebrow{color:#555}
+/* ── milo 頁首小標規範（見 README「頁首小標」），請勿個別調整 ── */
+.page-kicker{font-family:ui-monospace, monospace;font-size:12px;line-height:1.4;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px}
+h1+.meta{margin-top:18px}
+
+/* ── milo 字型規範（原文學習、影片學習共用，收件匣同步自動加入，請勿手改） ── */
+body{font-family:'Saira','PingFang TC','Noto Sans TC','Noto Sans CJK TC','Microsoft JhengHei',sans-serif;font-size:16px;line-height:1.75;font-weight:300;letter-spacing:.5px}
+strong,b{font-weight:700}
+h1{font-size:28px;line-height:36px;font-weight:600}
+h2{font-size:22px;line-height:32px;font-weight:600}
+h3,h4,.pt h3{font-size:18px;line-height:28px;font-weight:600}
+.en-title{font-size:16px;line-height:24px}
+h2 .en{font-size:14px;line-height:20px}
+h3 .en,h4 .en{font-size:12px;line-height:20px}
+.lead,.tk .lead{font-size:16px;line-height:28px;font-weight:400}
+.meta,.tn,.orig,.eg,.flow,.zh-note,.fit,.tweet .who,blockquote .src{font-size:14px;line-height:24px}
+.tbl{font-size:14px;line-height:22px}
+pre{font-size:14px;line-height:22px}
+blockquote{line-height:24px}
+blockquote p{margin:4px 0}
+figcaption{font-size:12px;line-height:18px}
+.note,footer,.tweet .when,.emb-note,.zh-note .orig,.code-lab,.tweet .tr-lbl,.tabs label .s{font-size:12px;line-height:20px}
+@media (max-width:560px){h1{font-size:24px;line-height:32px}h2{font-size:20px;line-height:28px}}
+
+/* ── milo 淺色模式紙張與方格線（收件匣同步自動加入，請勿手改） ── */
+@media (prefers-color-scheme:light){:where(:root:not([data-theme="dark"])) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root:not([data-theme="dark"])) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .tabs a,:where(:root:not([data-theme="dark"])) .tabs label{background:#efeeea}:where(:root:not([data-theme="dark"])) figcaption,:where(:root:not([data-theme="dark"])) .lbl{background:#efeeea}:where(:root:not([data-theme="dark"])) code,:where(:root:not([data-theme="dark"])) p code,:where(:root:not([data-theme="dark"])) li code{background:#efeeea}:where(:root:not([data-theme="dark"])) pre code{background:none}:where(:root:not([data-theme="dark"])) .meta,:where(:root:not([data-theme="dark"])) .cta,:where(:root:not([data-theme="dark"])) blockquote,:where(:root:not([data-theme="dark"])) .flow,:where(:root:not([data-theme="dark"])) .zh-note,:where(:root:not([data-theme="dark"])) th,:where(:root:not([data-theme="dark"])) .tbl th,:where(:root:not([data-theme="dark"])) .callout,:where(:root:not([data-theme="dark"])) .callout.pin{background:rgba(29,111,184,.07)}:where(:root:not([data-theme="dark"])) blockquote.q{background:rgba(29,111,184,.045)}:where(:root:not([data-theme="dark"])) .tn,:where(:root:not([data-theme="dark"])) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root:not([data-theme="dark"])) .tweet,:where(:root:not([data-theme="dark"])) .xpost{background:#f3f2ee}:where(:root:not([data-theme="dark"])) .callout.warn{background:rgba(201,122,44,.10)}:where(:root:not([data-theme="dark"])) .callout.ok{background:rgba(47,125,74,.09)}:where(:root:not([data-theme="dark"])) h2,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) hr{border-color:#e3e1dc}:where(:root:not([data-theme="dark"])) .note,:where(:root:not([data-theme="dark"])) footer,:where(:root:not([data-theme="dark"])) h2 .en,:where(:root:not([data-theme="dark"])) h3 .en,:where(:root:not([data-theme="dark"])) h4 .en,:where(:root:not([data-theme="dark"])) .tweet .when{color:#65635d}:where(:root:not([data-theme="dark"])) a,:where(:root:not([data-theme="dark"])) .tc{color:#1a63a5}}
+:where(:root[data-theme="light"]) body{background-color:#f2f1ee;background-image:linear-gradient(rgba(60,58,52,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.06) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) main{background-color:#f9f8f5;background-image:linear-gradient(rgba(60,58,52,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(60,58,52,.03) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px}:where(:root[data-theme="light"]) .tabs{background:#f9f8f5;border-color:#e3e1dc}:where(:root[data-theme="light"]) .tabs a,:where(:root[data-theme="light"]) .tabs label{background:#efeeea}:where(:root[data-theme="light"]) figcaption,:where(:root[data-theme="light"]) .lbl{background:#efeeea}:where(:root[data-theme="light"]) code,:where(:root[data-theme="light"]) p code,:where(:root[data-theme="light"]) li code{background:#efeeea}:where(:root[data-theme="light"]) pre code{background:none}:where(:root[data-theme="light"]) .meta,:where(:root[data-theme="light"]) .cta,:where(:root[data-theme="light"]) blockquote,:where(:root[data-theme="light"]) .flow,:where(:root[data-theme="light"]) .zh-note,:where(:root[data-theme="light"]) th,:where(:root[data-theme="light"]) .tbl th,:where(:root[data-theme="light"]) .callout,:where(:root[data-theme="light"]) .callout.pin{background:rgba(29,111,184,.07)}:where(:root[data-theme="light"]) blockquote.q{background:rgba(29,111,184,.045)}:where(:root[data-theme="light"]) .tn,:where(:root[data-theme="light"]) .tbl tr:nth-child(even) td{background:rgba(60,58,52,.05)}:where(:root[data-theme="light"]) .tweet,:where(:root[data-theme="light"]) .xpost{background:#f3f2ee}:where(:root[data-theme="light"]) .callout.warn{background:rgba(201,122,44,.10)}:where(:root[data-theme="light"]) .callout.ok{background:rgba(47,125,74,.09)}:where(:root[data-theme="light"]) h2,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) hr{border-color:#e3e1dc}:where(:root[data-theme="light"]) .note,:where(:root[data-theme="light"]) footer,:where(:root[data-theme="light"]) h2 .en,:where(:root[data-theme="light"]) h3 .en,:where(:root[data-theme="light"]) h4 .en,:where(:root[data-theme="light"]) .tweet .when{color:#65635d}:where(:root[data-theme="light"]) a,:where(:root[data-theme="light"]) .tc{color:#1a63a5}
+
+/* ── milo 暗色模式（原文學習收件匣同步自動加入，請勿手改） ── */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark}:root:not([data-theme="light"]) body{background:#16150f;color:#ece6d8}:root:not([data-theme="light"]) main{background:#1e1c16}:root:not([data-theme="light"]) .en-title,:root:not([data-theme="light"]) .zh-title,:root:not([data-theme="light"]) .eg,:root:not([data-theme="light"]) .eyebrow,:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) h2 .en,:root:not([data-theme="light"]) h3 .en,:root:not([data-theme="light"]) h4 .en,:root:not([data-theme="light"]) blockquote .src,:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label,:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .prompt-lbl,:root:not([data-theme="light"]) blockquote.q .src,:root:not([data-theme="light"]) .tweet .tr-lbl{color:#a9a291}:root:not([data-theme="light"]) .note,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) .tweet .when,:root:not([data-theme="light"]) .pair .lbl{color:#8a8373}:root:not([data-theme="light"]) .code-lab{color:#a9a291}:root:not([data-theme="light"]) h2,:root:not([data-theme="light"]) footer,:root:not([data-theme="light"]) hr{border-color:#2f2c23}:root:not([data-theme="light"]) .tabs{background:#1e1c16;border-color:#2f2c23}:root:not([data-theme="light"]) .tabs a,:root:not([data-theme="light"]) .tabs label{background:#26231c}:root:not([data-theme="light"]) #r-tl:checked~.tabs .tl,:root:not([data-theme="light"]) #r-tk:checked~.tabs .tk,:root:not([data-theme="light"]) .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root:not([data-theme="light"]) .meta,:root:not([data-theme="light"]) .cta{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) figcaption,:root:not([data-theme="light"]) .lbl{background:#26231c}:root:not([data-theme="light"]) .tweet{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .tweet .tr{border-color:#2f2c23}:root:not([data-theme="light"]) code,:root:not([data-theme="light"]) p code,:root:not([data-theme="light"]) li code{background:#2c2921}:root:not([data-theme="light"]) pre code{background:none}:root:not([data-theme="light"]) .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root:not([data-theme="light"]) .fit{color:#a9a291}:root:not([data-theme="light"]) .orig{color:#8a8373}:root:not([data-theme="light"]) .qa-sub{color:#a9a291}:root:not([data-theme="light"]) .tweet .emb-note,:root:not([data-theme="light"]) .emb-note{color:#8a8373}:root:not([data-theme="light"]) pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root:not([data-theme="light"]) a{color:#7db4e6}:root:not([data-theme="light"]) .dg{border-color:rgba(236,230,216,.12)}:root:not([data-theme="light"]) img{filter:brightness(.88)}:root:not([data-theme="light"]) blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root:not([data-theme="light"]) blockquote.q{background:#26231c}:root:not([data-theme="light"]) th,:root:not([data-theme="light"]) td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th,:root:not([data-theme="light"]) .tbl td{border-color:#2f2c23}:root:not([data-theme="light"]) .tbl th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .tbl tr:nth-child(even) td{background:#26231c}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .flow,:root:not([data-theme="light"]) .zh-note summary{color:#cfe0f2}:root:not([data-theme="light"]) th{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .xpost{background:#26231c;border-color:#2f2c23}:root:not([data-theme="light"]) .xpost .who{color:#a9a291}:root:not([data-theme="light"]) .callout,:root:not([data-theme="light"]) .callout.pin{background:rgba(29,155,240,.10)}:root:not([data-theme="light"]) .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root:not([data-theme="light"]) .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root:not([data-theme="light"]) svg [fill="#ffffff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#ffffff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#fff" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#fff" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#f5f5f5" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#ececec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#ececec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#2d3142" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#2d3142" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#4f5d75" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#4f5d75" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#5a6580" i]{fill:#a9a291}:root:not([data-theme="light"]) svg [stroke="#5a6580" i]{stroke:#a9a291}:root:not([data-theme="light"]) svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root:not([data-theme="light"]) svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root:not([data-theme="light"]) svg [fill="#c43c2c" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="#b42318" i]{fill:#ff8a75}:root:not([data-theme="light"]) svg [stroke="#b42318" i]{stroke:#ff8a75}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="#c0392b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#c0392b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root:not([data-theme="light"]) svg [fill="#f5f8fb" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#e4e7ec" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#9aa8bd" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#b9b2a6" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#d5d9e0" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8d99ae" i]{fill:#7a7466}:root:not([data-theme="light"]) svg [stroke="#8d99ae" i]{stroke:#7a7466}:root:not([data-theme="light"]) svg [fill="#f3f5f8" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#e6ebf1" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e6e9ee" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6e9ee" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f4f7fa" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#f4f7fa" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#eef4fb" i]{fill:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [stroke="#eef4fb" i]{stroke:rgba(111,177,236,.14)}:root:not([data-theme="light"]) svg [fill="#eef0f4" i]{fill:#26231c}:root:not([data-theme="light"]) svg [stroke="#eef0f4" i]{stroke:#26231c}:root:not([data-theme="light"]) svg [fill="#e9ebef" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e9ebef" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e6e9ef" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6e9ef" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#dcdee5" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#dcdee5" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#8a94a8" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a94a8" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#e6ebf2" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#e3e6ea" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root:not([data-theme="light"]) svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="#9aa6b8" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ab" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ab" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#eceff3" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#eceff3" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#d5dbe3" i]{fill:#3a362d}:root:not([data-theme="light"]) svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root:not([data-theme="light"]) svg [fill="#b9c3d3" i]{fill:#4a4d55}:root:not([data-theme="light"]) svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root:not([data-theme="light"]) svg [fill="#9fb0c8" i]{fill:#5f6878}:root:not([data-theme="light"]) svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root:not([data-theme="light"]) svg [fill="#8a93a6" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a93a6" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#8a97ad" i]{fill:#6f7686}:root:not([data-theme="light"]) svg [stroke="#8a97ad" i]{stroke:#6f7686}:root:not([data-theme="light"]) svg [fill="#6b7790" i]{fill:#9a9384}:root:not([data-theme="light"]) svg [stroke="#6b7790" i]{stroke:#9a9384}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root:not([data-theme="light"]) svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root:not([data-theme="light"]) svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root:not([data-theme="light"]) svg [fill="#fafbfc" i]{fill:#1a1813}:root:not([data-theme="light"]) svg [stroke="#fafbfc" i]{stroke:#1a1813}:root:not([data-theme="light"]) svg [fill="#1a1a1a" i]{fill:#ece6d8}:root:not([data-theme="light"]) svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root:not([data-theme="light"]) svg [fill="#f0f2f5" i]{fill:#2c2921}:root:not([data-theme="light"]) svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root:not([data-theme="light"]) svg [fill="#f3f8fc" i]{fill:#1c242b}:root:not([data-theme="light"]) svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root:not([data-theme="light"]) svg [fill="#e8f2fc" i]{fill:#1f2a33}:root:not([data-theme="light"]) svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root:not([data-theme="light"]) svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root:not([data-theme="light"]) svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root:not([data-theme="light"]) svg [fill="#7da9d6" i]{fill:#7db4e6}:root:not([data-theme="light"]) svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root:not([data-theme="light"]) svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root:not([data-theme="light"]) svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root:not([data-theme="light"]) svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root:not([data-theme="light"]) svg [fill="#5b88a9" i]{fill:#8db4d4}:root:not([data-theme="light"]) svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root:not([data-theme="light"]) svg [fill="#ffb86b" i]{fill:#d9a066}:root:not([data-theme="light"]) svg [stroke="#ffb86b" i]{stroke:#d9a066}:root:not([data-theme="light"]) svg [fill="#777" i]{fill:#8a8373}:root:not([data-theme="light"]) svg [stroke="#777" i]{stroke:#8a8373}:root:not([data-theme="light"]) svg [fill="#9ec3e6" i]{fill:#3d5a75}:root:not([data-theme="light"]) svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root:not([data-theme="light"]) svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root:not([data-theme="light"]) svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root:not([data-theme="light"]) svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root:not([data-theme="light"]) svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root:not([data-theme="light"]) svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root:not([data-theme="light"]) svg [fill="#c9d3de" i]{fill:#5a5446}:root:not([data-theme="light"]) svg [stroke="#c9d3de" i]{stroke:#5a5446}:root:not([data-theme="light"]) svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root:not([data-theme="light"]) svg [fill="#2e7d4f" i]{fill:#5fbf80}:root:not([data-theme="light"]) svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root:not([data-theme="light"]) svg [fill="#b23b3b" i]{fill:#ff7a63}:root:not([data-theme="light"]) svg [stroke="#b23b3b" i]{stroke:#ff7a63}:root:not([data-theme="light"]) [style*="background:#ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #ffffff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #fff" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #fafafa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f7fafc" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f5f5f5" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background: #f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color:#f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background-color: #f5f7fa" i]{background:#26231c!important}:root:not([data-theme="light"]) [style*="background:#f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #f2f2f2" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #f0f2f5" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background: #eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color:#eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background-color: #eef2f6" i]{background:#2c2921!important}:root:not([data-theme="light"]) [style*="background:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="background-color: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root:not([data-theme="light"]) [style*="color:#1a1a1a" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #1a1a1a" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#222222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #222222" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#333333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #333333" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#2d3142" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color: #2d3142" i]{color:#ece6d8!important}:root:not([data-theme="light"]) [style*="color:#555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#555555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #555555" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#5a6580" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #5a6580" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#5b6b82" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #5b6b82" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#666666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color: #666666" i]{color:#a9a291!important}:root:not([data-theme="light"]) [style*="color:#777" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color: #777" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color:#888" i]{color:#8a8373!important}:root:not([data-theme="light"]) [style*="color: #888" i]{color:#8a8373!important}}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="dark"] body{background:#16150f;color:#ece6d8}:root[data-theme="dark"] main{background:#1e1c16}:root[data-theme="dark"] .en-title,:root[data-theme="dark"] .zh-title,:root[data-theme="dark"] .eg,:root[data-theme="dark"] .eyebrow,:root[data-theme="dark"] figcaption,:root[data-theme="dark"] h2 .en,:root[data-theme="dark"] h3 .en,:root[data-theme="dark"] h4 .en,:root[data-theme="dark"] blockquote .src,:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label,:root[data-theme="dark"] .meta,:root[data-theme="dark"] .prompt-lbl,:root[data-theme="dark"] blockquote.q .src,:root[data-theme="dark"] .tweet .tr-lbl{color:#a9a291}:root[data-theme="dark"] .note,:root[data-theme="dark"] footer,:root[data-theme="dark"] .tweet .when,:root[data-theme="dark"] .pair .lbl{color:#8a8373}:root[data-theme="dark"] .code-lab{color:#a9a291}:root[data-theme="dark"] h2,:root[data-theme="dark"] footer,:root[data-theme="dark"] hr{border-color:#2f2c23}:root[data-theme="dark"] .tabs{background:#1e1c16;border-color:#2f2c23}:root[data-theme="dark"] .tabs a,:root[data-theme="dark"] .tabs label{background:#26231c}:root[data-theme="dark"] #r-tl:checked~.tabs .tl,:root[data-theme="dark"] #r-tk:checked~.tabs .tk,:root[data-theme="dark"] .tabs a[aria-selected="true"]{background:#1d9bf0;color:#fff}:root[data-theme="dark"] .meta,:root[data-theme="dark"] .cta{background:rgba(29,155,240,.10)}:root[data-theme="dark"] figcaption,:root[data-theme="dark"] .lbl{background:#26231c}:root[data-theme="dark"] .tweet{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .tweet .tr{border-color:#2f2c23}:root[data-theme="dark"] code,:root[data-theme="dark"] p code,:root[data-theme="dark"] li code{background:#2c2921}:root[data-theme="dark"] pre code{background:none}:root[data-theme="dark"] .tn{background:#26231c;border-left-color:#5a5446;color:#a9a291}:root[data-theme="dark"] .fit{color:#a9a291}:root[data-theme="dark"] .orig{color:#8a8373}:root[data-theme="dark"] .qa-sub{color:#a9a291}:root[data-theme="dark"] .tweet .emb-note,:root[data-theme="dark"] .emb-note{color:#8a8373}:root[data-theme="dark"] pre{background:#0f0e0a;color:#e6edf3;border:1px solid #2f2c23}:root[data-theme="dark"] a{color:#7db4e6}:root[data-theme="dark"] .dg{border-color:rgba(236,230,216,.12)}:root[data-theme="dark"] img{filter:brightness(.88)}:root[data-theme="dark"] blockquote{background:rgba(29,155,240,.10);color:#ece6d8}:root[data-theme="dark"] blockquote.q{background:#26231c}:root[data-theme="dark"] th,:root[data-theme="dark"] td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th,:root[data-theme="dark"] .tbl td{border-color:#2f2c23}:root[data-theme="dark"] .tbl th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .tbl tr:nth-child(even) td{background:#26231c}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .flow,:root[data-theme="dark"] .zh-note summary{color:#cfe0f2}:root[data-theme="dark"] th{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .xpost{background:#26231c;border-color:#2f2c23}:root[data-theme="dark"] .xpost .who{color:#a9a291}:root[data-theme="dark"] .callout,:root[data-theme="dark"] .callout.pin{background:rgba(29,155,240,.10)}:root[data-theme="dark"] .callout.warn{background:rgba(201,122,44,.14);border-left-color:#e0a060}:root[data-theme="dark"] .callout.ok{background:rgba(47,125,74,.18);border-left-color:#5fbf80}:root[data-theme="dark"] svg [fill="#ffffff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#ffffff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#fff" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#fff" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#f5f5f5" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f5f5" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#ececec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#ececec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#2d3142" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#2d3142" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#4f5d75" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#4f5d75" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#5a6580" i]{fill:#a9a291}:root[data-theme="dark"] svg [stroke="#5a6580" i]{stroke:#a9a291}:root[data-theme="dark"] svg [fill="#1d6fb8" i]{fill:#6fb1ec}:root[data-theme="dark"] svg [stroke="#1d6fb8" i]{stroke:#6fb1ec}:root[data-theme="dark"] svg [fill="#c43c2c" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c43c2c" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="#b42318" i]{fill:#ff8a75}:root[data-theme="dark"] svg [stroke="#b42318" i]{stroke:#ff8a75}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.45)" i]{fill:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.45)" i]{stroke:rgba(236,230,216,.35)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.35)" i]{fill:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.35)" i]{stroke:rgba(236,230,216,.28)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.16)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.16)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="#c0392b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#c0392b" i]{stroke:#ff7a63}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.09)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.09)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.07)" i]{fill:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.07)" i]{stroke:rgba(111,177,236,.12)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.1)" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.1)" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.24)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.24)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.16)" i]{fill:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.16)" i]{stroke:rgba(111,177,236,.2)}:root[data-theme="dark"] svg [fill="#f5f8fb" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f5f8fb" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.2)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.2)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#e8f0f8" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f0f8" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#e4e7ec" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e4e7ec" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#9aa8bd" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9aa8bd" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#b9b2a6" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#b9b2a6" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#d5d9e0" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5d9e0" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8d99ae" i]{fill:#7a7466}:root[data-theme="dark"] svg [stroke="#8d99ae" i]{stroke:#7a7466}:root[data-theme="dark"] svg [fill="#f3f5f8" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f3f5f8" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#e6ebf1" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf1" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e6e9ee" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6e9ee" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f4f7fa" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#f4f7fa" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#eef4fb" i]{fill:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [stroke="#eef4fb" i]{stroke:rgba(111,177,236,.14)}:root[data-theme="dark"] svg [fill="#eef0f4" i]{fill:#26231c}:root[data-theme="dark"] svg [stroke="#eef0f4" i]{stroke:#26231c}:root[data-theme="dark"] svg [fill="#e9ebef" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e9ebef" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e6e9ef" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6e9ef" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#dcdee5" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#dcdee5" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#8a94a8" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a94a8" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#e6ebf2" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#e6ebf2" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#e3e6ea" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#e3e6ea" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#eaf3fb" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#eaf3fb" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#d6e6f5" i]{fill:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [stroke="#d6e6f5" i]{stroke:rgba(111,177,236,.22)}:root[data-theme="dark"] svg [fill="#9fbfe0" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="#9fbfe0" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="#9aa6b8" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#9aa6b8" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ab" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ab" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#e8f1f9" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1f9" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#eceff3" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#eceff3" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#d5dbe3" i]{fill:#3a362d}:root[data-theme="dark"] svg [stroke="#d5dbe3" i]{stroke:#3a362d}:root[data-theme="dark"] svg [fill="#b9c3d3" i]{fill:#4a4d55}:root[data-theme="dark"] svg [stroke="#b9c3d3" i]{stroke:#4a4d55}:root[data-theme="dark"] svg [fill="#9fb0c8" i]{fill:#5f6878}:root[data-theme="dark"] svg [stroke="#9fb0c8" i]{stroke:#5f6878}:root[data-theme="dark"] svg [fill="#8a93a6" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a93a6" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#8a97ad" i]{fill:#6f7686}:root[data-theme="dark"] svg [stroke="#8a97ad" i]{stroke:#6f7686}:root[data-theme="dark"] svg [fill="#6b7790" i]{fill:#9a9384}:root[data-theme="dark"] svg [stroke="#6b7790" i]{stroke:#9a9384}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.25)" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.25)" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.18)" i]{fill:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.18)" i]{stroke:rgba(111,177,236,.24)}:root[data-theme="dark"] svg [fill="#aab4c3" i]{fill:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [stroke="#aab4c3" i]{stroke:rgba(236,230,216,.30)}:root[data-theme="dark"] svg [fill="#cfd6df" i]{fill:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [stroke="#cfd6df" i]{stroke:rgba(236,230,216,.22)}:root[data-theme="dark"] svg [fill="#fafbfc" i]{fill:#1a1813}:root[data-theme="dark"] svg [stroke="#fafbfc" i]{stroke:#1a1813}:root[data-theme="dark"] svg [fill="#1a1a1a" i]{fill:#ece6d8}:root[data-theme="dark"] svg [stroke="#1a1a1a" i]{stroke:#ece6d8}:root[data-theme="dark"] svg [fill="#f0f2f5" i]{fill:#2c2921}:root[data-theme="dark"] svg [stroke="#f0f2f5" i]{stroke:#2c2921}:root[data-theme="dark"] svg [fill="#f3f8fc" i]{fill:#1c242b}:root[data-theme="dark"] svg [stroke="#f3f8fc" i]{stroke:#1c242b}:root[data-theme="dark"] svg [fill="#e8f2fc" i]{fill:#1f2a33}:root[data-theme="dark"] svg [stroke="#e8f2fc" i]{stroke:#1f2a33}:root[data-theme="dark"] svg [fill="#1d3a5c" i]{fill:#b9d4ee}:root[data-theme="dark"] svg [stroke="#1d3a5c" i]{stroke:#b9d4ee}:root[data-theme="dark"] svg [fill="#7da9d6" i]{fill:#7db4e6}:root[data-theme="dark"] svg [stroke="#7da9d6" i]{stroke:#7db4e6}:root[data-theme="dark"] svg [fill="#9fb0c3" i]{fill:#5d6b7a}:root[data-theme="dark"] svg [stroke="#9fb0c3" i]{stroke:#5d6b7a}:root[data-theme="dark"] svg [fill="#e3e8ef" i]{fill:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [stroke="#e3e8ef" i]{stroke:rgba(236,230,216,.10)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.15)" i]{fill:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.15)" i]{stroke:rgba(236,230,216,.14)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.25)" i]{fill:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.25)" i]{stroke:rgba(111,177,236,.30)}:root[data-theme="dark"] svg [fill="#5b88a9" i]{fill:#8db4d4}:root[data-theme="dark"] svg [stroke="#5b88a9" i]{stroke:#8db4d4}:root[data-theme="dark"] svg [fill="#ffb86b" i]{fill:#d9a066}:root[data-theme="dark"] svg [stroke="#ffb86b" i]{stroke:#d9a066}:root[data-theme="dark"] svg [fill="#777" i]{fill:#8a8373}:root[data-theme="dark"] svg [stroke="#777" i]{stroke:#8a8373}:root[data-theme="dark"] svg [fill="#9ec3e6" i]{fill:#3d5a75}:root[data-theme="dark"] svg [stroke="#9ec3e6" i]{stroke:#3d5a75}:root[data-theme="dark"] svg [fill="#d5dae1" i]{fill:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [stroke="#d5dae1" i]{stroke:rgba(236,230,216,.18)}:root[data-theme="dark"] svg [fill="rgba(255,255,255,0.6)" i]{fill:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [stroke="rgba(255,255,255,0.6)" i]{stroke:rgba(30,28,24,.6)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.05)" i]{fill:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.05)" i]{stroke:rgba(111,177,236,.08)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.12)" i]{fill:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.12)" i]{stroke:rgba(111,177,236,.18)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.22)" i]{fill:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.22)" i]{stroke:rgba(111,177,236,.28)}:root[data-theme="dark"] svg [fill="rgba(29,111,184,0.42)" i]{fill:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [stroke="rgba(29,111,184,0.42)" i]{stroke:rgba(111,177,236,.45)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.3)" i]{fill:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.3)" i]{stroke:rgba(236,230,216,.25)}:root[data-theme="dark"] svg [fill="rgba(45,49,66,0.08)" i]{fill:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [stroke="rgba(45,49,66,0.08)" i]{stroke:rgba(236,230,216,.06)}:root[data-theme="dark"] svg [fill="#161615" i]{fill:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [stroke="#161615" i]{stroke:rgba(236,230,216,.4)}:root[data-theme="dark"] svg [fill="#c9d3de" i]{fill:#5a5446}:root[data-theme="dark"] svg [stroke="#c9d3de" i]{stroke:#5a5446}:root[data-theme="dark"] svg [fill="#e8f1fa" i]{fill:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [stroke="#e8f1fa" i]{stroke:rgba(111,177,236,.16)}:root[data-theme="dark"] svg [fill="#2e7d4f" i]{fill:#5fbf80}:root[data-theme="dark"] svg [stroke="#2e7d4f" i]{stroke:#5fbf80}:root[data-theme="dark"] svg [fill="#b23b3b" i]{fill:#ff7a63}:root[data-theme="dark"] svg [stroke="#b23b3b" i]{stroke:#ff7a63}:root[data-theme="dark"] [style*="background:#ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #ffffff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #fff" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #fafafa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f7fafc" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f5f5f5" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background: #f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color:#f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background-color: #f5f7fa" i]{background:#26231c!important}:root[data-theme="dark"] [style*="background:#f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #f2f2f2" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #f0f2f5" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background: #eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color:#eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background-color: #eef2f6" i]{background:#2c2921!important}:root[data-theme="dark"] [style*="background:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #f3f8fc" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #eaf3fb" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color:#e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="background-color: #e8f1fa" i]{background:rgba(29,155,240,.10)!important}:root[data-theme="dark"] [style*="color:#1a1a1a" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #1a1a1a" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#222222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #222222" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#333333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #333333" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#2d3142" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color: #2d3142" i]{color:#ece6d8!important}:root[data-theme="dark"] [style*="color:#555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#555555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #555555" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#5a6580" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #5a6580" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#5b6b82" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #5b6b82" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#666666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color: #666666" i]{color:#a9a291!important}:root[data-theme="dark"] [style*="color:#777" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color: #777" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color:#888" i]{color:#8a8373!important}:root[data-theme="dark"] [style*="color: #888" i]{color:#8a8373!important}
+
+/* ── milo 暗色模式：本頁圖解顏色自動換算 ── */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) svg [fill="#8a96a8" i]{fill:#7b899d}:root:not([data-theme="light"]) svg [stroke="#8a96a8" i]{stroke:#7b899d}:root:not([data-theme="light"]) svg [fill="#3a4a5c" i]{fill:#b3c0cf}:root:not([data-theme="light"]) svg [stroke="#3a4a5c" i]{stroke:#b3c0cf}}
+:root[data-theme="dark"] svg [fill="#8a96a8" i]{fill:#7b899d}:root[data-theme="dark"] svg [stroke="#8a96a8" i]{stroke:#7b899d}:root[data-theme="dark"] svg [fill="#3a4a5c" i]{fill:#b3c0cf}:root[data-theme="dark"] svg [stroke="#3a4a5c" i]{stroke:#b3c0cf}
+
+/* ── milo 分頁置頂縮小（收件匣同步自動加入，請勿手改） ── */
+.tabs{box-sizing:border-box;align-items:flex-start;padding-bottom:11px;border-bottom-style:none;clip-path:inset(0 0 0 0);transition:padding .3s ease,clip-path .3s ease}
+.tabs::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:0;border-bottom:1px solid;border-color:inherit;transition:top .3s ease;pointer-events:none}
+.tabs label,.tabs a{transition:font-size .3s ease,line-height .3s ease,padding .3s ease,min-height .3s ease,border-radius .3s ease,-webkit-text-fill-color .15s ease,background-color .2s,color .2s}
+.tabs label .s,.tabs a .s{transition:font-size .3s ease,line-height .3s ease,letter-spacing .3s ease,opacity .3s ease}
+.tabs.stuck{height:var(--h0);padding:6px 0;clip-path:inset(0 0 calc(100% - var(--hc)) 0)}
+.tabs.stuck::after{top:calc(var(--hc) - 1px)}
+.tabs.stuck label,.tabs.stuck a{font-size:0;padding:8px;min-height:0;border-radius:8px;-webkit-text-fill-color:transparent}
+.tabs.stuck label .s,.tabs.stuck a .s{font-size:13.5px;font-weight:600;opacity:1;letter-spacing:.02em;line-height:1.3;-webkit-text-fill-color:currentColor}
+.tabs.milo-probe,.tabs.milo-probe *{transition:none!important}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs::after,.tabs label,.tabs a,.tabs .s{transition:none!important}}
+
+/* ── milo 閱讀進度條（收件匣同步自動加入，請勿手改） ── */
+#milo-rp{position:fixed;top:0;left:0;right:0;height:5px;z-index:50;pointer-events:none;background:rgba(255,140,90,.14)}
+#milo-rp .fill{position:relative;height:100%;width:0;filter:drop-shadow(0 0 4px rgba(255,120,70,.45))}
+#milo-rp .body{position:absolute;top:0;bottom:0;left:0;right:-4px;background:linear-gradient(90deg,#ff5f6d,#ff8a4c,#ffc23d,#ff8a4c,#ff5f6d);background-size:200% 100%;animation:milo-rp-flow 3s linear infinite;-webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),rgba(0,0,0,.7) calc(100% - 14px),rgba(0,0,0,.3) calc(100% - 8px),transparent calc(100% - 4px)),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%),linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;mask-position:0 0,right 6px top 0px,right 9px top 1px,right 3px top 2px,right 10px top 3px,right 7px top 4px;-webkit-mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px;mask-size:100% 100%,12px 1px,9px 1px,15px 1px,8px 1px,11px 1px}
+#milo-rp .body::after{content:"";position:absolute;top:0;right:0;width:72px;height:100%;background:linear-gradient(90deg,rgba(255,244,214,0),rgba(255,244,214,.85) 60%,rgba(255,244,214,.85));opacity:.4;transition:opacity .3s}
+#milo-rp.moving .body::after{opacity:1}
+@keyframes milo-rp-flow{to{background-position:-200% 0}}
+#milo-rp .tick{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85);transition:background .4s,box-shadow .4s}
+#milo-rp .tick.lit{background:#fff6d8;box-shadow:0 0 5px 1px rgba(255,196,80,.95)}
+#milo-rp .sweep{position:absolute;top:0;left:0;width:140px;height:100%;background:linear-gradient(90deg,rgba(255,240,200,0),rgba(255,236,170,.75) 40%,#fff 55%,rgba(255,236,170,.75) 70%,rgba(255,240,200,0));opacity:0;z-index:1}
+#milo-rp .fill{transition:filter .4s}
+#milo-rp.charging .fill{filter:drop-shadow(0 0 12px rgba(255,170,50,1)) drop-shadow(0 0 3px rgba(255,245,210,1))}
+#milo-rp-aura{position:fixed;left:0;right:0;top:0;height:90px;z-index:48;pointer-events:none;background:linear-gradient(180deg,rgba(255,186,80,.42),rgba(255,186,80,.12) 45%,rgba(255,186,80,0));opacity:0}
+#milo-rp.charged .body{animation:milo-rp-flow 3s linear infinite,milo-rp-charged 1.2s ease-out 1}
+@keyframes milo-rp-charged{0%{filter:brightness(1)}15%{filter:brightness(2) saturate(1.3)}40%{filter:brightness(1.5) saturate(1.15)}100%{filter:brightness(1)}}
+#milo-rp.charged .tick.lit{animation:milo-rp-twinkle 1.2s ease-out 1}
+@keyframes milo-rp-twinkle{20%{box-shadow:0 0 14px 5px rgba(255,210,100,1);background:#fff}50%{box-shadow:0 0 8px 2px rgba(255,210,100,.9)}}
+#milo-rp .body::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffc23d,#ffd86b);opacity:0;transition:opacity .6s ease}
+#milo-rp.done .body::before{opacity:1}
+#milo-rp.done .body{animation:milo-rp-flow 3s linear infinite,milo-rp-done 1.2s ease-out 1}
+#milo-rp.done .body::after{opacity:0}
+@keyframes milo-rp-done{30%{filter:brightness(1.35)}100%{filter:brightness(1)}}
+#milo-rp-toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-8px);z-index:51;font:600 13px/20px 'Saira','PingFang TC',sans-serif;letter-spacing:.5px;color:#7a3b00;background:#fff3d6;border:1px solid #ffd27a;border-radius:999px;padding:4px 14px;box-shadow:0 4px 14px rgba(255,150,50,.25);opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap}
+#milo-rp-toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}}
+:root[data-theme=dark] #milo-rp-toast{color:#ffe2ad;background:#3a2a12;border-color:#7a5520}
+@media (prefers-reduced-motion:reduce){#milo-rp .body{animation:none}#milo-rp-toast{transition:none}}
+#milo-rp-confetti{position:fixed;inset:0;z-index:49;pointer-events:none;overflow:hidden}
+#milo-rp-confetti i{position:absolute;top:-14px;border-radius:1px;will-change:transform,opacity}
+#milo-rp-spark{position:fixed;left:0;top:0;width:0;height:0;z-index:52;pointer-events:none}
+#milo-rp-spark b{position:absolute;left:0;top:0;font:400 10px/1 sans-serif;margin:-5px 0 0 -5px;text-shadow:0 0 6px rgba(255,190,80,.9);will-change:transform,opacity}
+@media print{#milo-rp,#milo-rp-toast,#milo-rp-confetti,#milo-rp-spark,#milo-rp-aura{display:none}}
+
+/* ── milo 文章標籤（收件匣同步自動加入，請勿手改） ── */
+.milo-tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+.milo-tags a{font-size:12px;line-height:20px;letter-spacing:.5px;padding:2px 10px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;opacity:.8;transition:opacity .2s,background .2s}
+.milo-tags a::before{content:"#";margin-right:2px;opacity:.55}
+.milo-tags a:hover,.milo-tags a:focus-visible{opacity:1;background:rgba(255,138,76,.18)}
+@media print{.milo-tags{display:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Saira:wght@300;400;600;700&display=swap" rel="stylesheet"><script>/* milo 暗色模式：跟隨導覽頁的明暗切換 */(function(){var r=document.documentElement;function a(){try{var t=JSON.parse(localStorage.getItem("cab:theme"));if(t==="dark"||t==="light")r.dataset.theme=t;else delete r.dataset.theme}catch(e){}}a();addEventListener("storage",function(e){if(e.key==="cab:theme")a()})})();</script><script>/* milo 分頁置頂縮小 */(function(){function init(){var t=document.querySelector(".tabs");if(!t||!("IntersectionObserver" in window))return;var s=document.createElement("div");s.setAttribute("aria-hidden","true");s.style.cssText="height:1px;margin-top:-1px";t.parentNode.insertBefore(s,t);var base=parseFloat(getComputedStyle(t).marginBottom)||0;function measure(){var was=t.classList.contains("stuck");t.classList.add("milo-probe");t.classList.remove("stuck");t.style.removeProperty("--h0");var h0=t.offsetHeight;var c=t.cloneNode(true);c.classList.add("stuck","milo-probe");c.style.cssText="position:absolute;visibility:hidden;left:0;right:0;top:0;height:auto;clip-path:none";t.parentNode.appendChild(c);var hc=c.offsetHeight+1;c.remove();t.style.setProperty("--h0",h0+"px");t.style.setProperty("--hc",hc+"px");if(was)t.classList.add("stuck");void t.offsetHeight;t.classList.remove("milo-probe");return hc}var hc=measure();addEventListener("load",function(){hc=measure()});addEventListener("resize",function(){hc=measure()});new IntersectionObserver(function(e){var r=e[0];t.classList.toggle("stuck",!r.isIntersecting&&r.boundingClientRect.top<0)}).observe(s);function nx(){var p=t.nextElementSibling;while(p&&!p.offsetHeight)p=p.nextElementSibling;return p}document.querySelectorAll("input.tab-r").forEach(function(r){r.addEventListener("change",function(){if(!t.classList.contains("stuck"))return;var p=nx();if(p)window.scrollTo(0,p.getBoundingClientRect().top+window.pageYOffset-hc-base)})})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 閱讀進度條 */(function(){function init(){var bar=document.createElement("div");bar.id="milo-rp";bar.innerHTML='<div class="fill"><i class="body"><i class="sweep"></i></i></div>';var toast=document.createElement("div");toast.id="milo-rp-toast";document.body.appendChild(bar);document.body.appendChild(toast);var fill=bar.firstChild,done=false,half=false,last=-1,raf=0,mt=0,tt=0,TK=[],lit={};function say(s){toast.textContent=s;toast.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove("show")},2200)}var BD=fill.firstChild,RW=[12,9,15,8,11],S=18,EXT=4,ph=0,lt=0,cf=0,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;var ST="linear-gradient(90deg,transparent,#000 30%,rgba(0,0,0,.3) 58%,transparent 85%)";function shape(){var k=Math.max(0,Math.min(1,(1-cf)/.04));if(k<=0){BD.style.right="0";BD.style.webkitMaskImage=BD.style.maskImage="none";return}var s=S*k,x=EXT*k,img="linear-gradient(90deg,#000 0,#000 calc(100% - "+(s+4*k)+"px),rgba(0,0,0,.7) calc(100% - "+(s-4*k)+"px),rgba(0,0,0,.3) calc(100% - "+(x+4*k)+"px),transparent calc(100% - "+x+"px))",sz="100% 100%",ps="0 0";for(var i=0;i<5;i++){var w=Math.max(0,Math.min(s,(RW[i]+3*Math.sin(ph+i*1.2))*k));img+=","+ST;sz+=","+w.toFixed(1)+"px 1px";ps+=",right "+(s-w).toFixed(1)+"px top "+i+"px"}BD.style.right=(-x)+"px";BD.style.webkitMaskImage=BD.style.maskImage=img;BD.style.webkitMaskSize=BD.style.maskSize=sz;BD.style.webkitMaskPosition=BD.style.maskPosition=ps}function wave(ts){var dt=lt?Math.min(.1,(ts-lt)/1000):0;lt=ts;if(!document.hidden){ph+=dt*2*Math.PI/(bar.classList.contains("moving")?.8:1.8);shape()}requestAnimationFrame(wave)}if(!RM)requestAnimationFrame(wave);function confetti(){if(RM||!document.body.animate)return;var c=document.createElement("div");c.id="milo-rp-confetti";document.body.appendChild(c);var C=["#ff6f61","#ff9a4c","#ffc23d","#ffe0a3","#ff8a7a"],H=innerHeight,W=innerWidth,n=W<600?40:64;for(var i=0;i<n;i++){var e=document.createElement("i"),lg=Math.random()<.25,w=lg?3:4+Math.random()*3,h=lg?14+Math.random()*8:8+Math.random()*6,x=Math.random()*W,dx=(Math.random()-.5)*160,r=Math.random()*360,sp=(Math.random()<.5?-1:1)*(180+Math.random()*360);e.style.cssText="left:"+x+"px;width:"+w+"px;height:"+h+"px;background:"+C[i%C.length];c.appendChild(e);e.animate([{transform:"translate(0,0) rotate("+r+"deg) rotateX(0deg)",opacity:0},{opacity:1,offset:.08},{transform:"translate("+dx*.6+"px,"+H*.55+"px) rotate("+(r+sp*.6)+"deg) rotateX(360deg)",opacity:1,offset:.55},{transform:"translate("+dx+"px,"+H*1.02+"px) rotate("+(r+sp)+"deg) rotateX(540deg)",opacity:0}],{duration:2600+Math.random()*1400,delay:(i%2?500:0)+Math.random()*500,easing:"cubic-bezier(.25,.6,.45,1)",fill:"forwards"})}setTimeout(function(){c.remove()},5400)}function spark(n,m){n=n||8;m=m||1;if(RM||!document.body.animate)return;var r=fill.getBoundingClientRect(),x=Math.max(16,Math.min(innerWidth-16,r.right)),c=document.createElement("div");c.id="milo-rp-spark";c.style.left=x+"px";c.style.top="3px";document.body.appendChild(c);var C=["#ffc23d","#ffe0a3","#ff9a4c","#fff3d6"];for(var i=0;i<n;i++){var e=document.createElement("b"),a=(15+i*150/(n-1)+(Math.random()-.5)*14)*Math.PI/180,d=(34+Math.random()*40)*m,s=(.7+Math.random()*.7)*m;e.textContent="✦";e.style.color=C[i%C.length];e.style.fontSize=(8+Math.random()*6)+"px";c.appendChild(e);e.animate([{transform:"translate(0,0) scale(.2) rotate(0deg)",opacity:0},{transform:"translate("+Math.cos(a)*d*.55+"px,"+Math.sin(a)*d*.55+"px) scale("+s+") rotate(45deg)",opacity:1,offset:.35},{transform:"translate("+Math.cos(a)*d+"px,"+(Math.sin(a)*d+8)+"px) scale("+s*.5+") rotate(90deg)",opacity:0}],{duration:(900+Math.random()*400)*(m<1?.75:1),delay:Math.random()*120,easing:"cubic-bezier(.2,.7,.3,1)",fill:"forwards"})}setTimeout(function(){c.remove()},1800)}function sweep(){var sw=BD.firstChild,w=BD.getBoundingClientRect().width;if(RM||!sw.animate){say("過半了，繼續加油 ✦");return}bar.classList.add("charging");var K=[{transform:"translateX(-140px)",opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.88},{transform:"translateX("+(w-60)+"px)",opacity:0}];sw.animate(K,{duration:1300,easing:"cubic-bezier(.5,0,.2,1)"});var s2=sw.cloneNode();BD.appendChild(s2);s2.animate(K,{duration:1300,delay:220,easing:"cubic-bezier(.5,0,.2,1)"});setTimeout(function(){s2.remove()},1700);var au=document.createElement("div");au.id="milo-rp-aura";document.body.appendChild(au);au.animate([{opacity:0},{opacity:.45,offset:.5},{opacity:.45,offset:.72},{opacity:1,offset:.8},{opacity:0}],{duration:2700,easing:"ease-out",fill:"forwards"});setTimeout(function(){au.remove()},2800);setTimeout(function(){bar.classList.remove("charging");bar.classList.add("charged");say("過半了，繼續加油 ✦");setTimeout(function(){bar.classList.remove("charged")},1250)},1350)}function panel(){var ps=document.querySelectorAll('[id^="panel-"]');for(var i=0;i<ps.length;i++){if(ps[i].offsetParent!==null)return ps[i]}return document.querySelector("main")||document.body}function len(p){var top=p.getBoundingClientRect().top+scrollY,end=document.documentElement.scrollHeight-innerHeight-top;return Math.max(1,Math.min(p.offsetHeight-innerHeight*.6,end))}function ticks(){TK=[];var old=bar.querySelectorAll(".tick");for(var i=0;i<old.length;i++)old[i].remove();var p=panel(),top=p.getBoundingClientRect().top+scrollY,L=len(p),hs=p.querySelectorAll("h2");for(var j=0;j<hs.length;j++){var f=(hs[j].getBoundingClientRect().top+scrollY-top)/L;if(f>.02&&f<.98){var t=document.createElement("i");t.className="tick"+(lit[TK.length]?" lit":"");t.style.left=(f*100)+"%";bar.appendChild(t);TK.push({f:f,el:t})}}}function upd(){raf=0;var p=panel(),f=Math.min(1,Math.max(0,-p.getBoundingClientRect().top/len(p)));fill.style.width=(f*100)+"%";cf=f;if(RM)shape();if(last>=0&&last<.5&&f>=.5&&f<.995&&!half){half=true;sweep()}if(f<.45)half=false;if(last>=0)for(var q=0;q<TK.length;q++){var tf=TK[q].f;if(!lit[q]&&last<tf&&f>=tf){lit[q]=1;TK[q].el.classList.add("lit");if(Math.abs(tf-.5)>.04&&f<.98)spark(5,.7)}}if(f>=.995&&!done){done=true;bar.classList.add("done");say("讀完了，辛苦了 ✦");confetti()}else if(f<.97&&done){done=false;bar.classList.remove("done")}last=f}function req(){if(!raf)raf=requestAnimationFrame(upd)}addEventListener("scroll",function(){req();bar.classList.add("moving");clearTimeout(mt);mt=setTimeout(function(){bar.classList.remove("moving")},500)},{passive:true});addEventListener("resize",function(){ticks();req()});addEventListener("load",function(){ticks();req()});var rs=document.querySelectorAll(".tab-r");for(var k=0;k<rs.length;k++)rs[k].addEventListener("change",function(){done=false;half=false;last=-1;lit={};bar.classList.remove("done");setTimeout(function(){ticks();upd()},50)});ticks();upd()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init()})();</script><script>/* milo 文章標籤 */(function(){function go(){var m=document.querySelector('meta[name="keywords"]');if(!m||document.querySelector(".milo-tags"))return;var skip={"原文學習":1,"影片學習":1},tags=m.content.split(/[,，]/).map(function(s){return s.trim()}).filter(function(t){return t&&!skip[t]});if(!tags.length)return;var nav=document.createElement("nav");nav.className="milo-tags";nav.setAttribute("aria-label","標籤");function host(){try{var p=window.parent;if(p!==window&&p.location.origin===location.origin&&p.document.getElementById("q"))return p}catch(e){}return null}tags.forEach(function(t){var a=document.createElement("a");a.href="../?q="+encodeURIComponent(t);a.textContent=t;a.addEventListener("click",function(e){var p=host();if(p){e.preventDefault();p.postMessage({milo:"tag",q:t},location.origin)}});nav.appendChild(a)});var at=document.querySelector(".meta")||document.querySelector("h1");if(at)at.parentNode.insertBefore(nav,at.nextSibling)}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script></head>
+<body>
+<main>
+<p class="eyebrow page-kicker">原文學習 · 数字生命卡兹克</p><h1>毫無保留地分享一下，我們折騰了一整年的 AI＋短影音全套工作流程</h1>
+<div class="meta">
+<p><strong>作者：</strong>数字生命卡兹克（<a href="https://x.com/Khazix0918">@Khazix0918</a>）</p>
+<p><strong>原文：</strong><a href="https://x.com/khazix0918/status/2137783884465201645">https://x.com/khazix0918/status/2137783884465201645</a></p>
+<p><strong>日期：</strong>2026-12-29</p>
+<p><strong>備註：</strong>繁體中文翻譯，僅供個人閱讀。</p>
+</div>
+<input type="radio" name="tab" id="r-tl" class="tab-r" checked>
+<input type="radio" name="tab" id="r-tk" class="tab-r">
+<nav class="tabs">
+<label for="r-tl" class="tl">原文翻譯<span class="s">Translation</span></label>
+<label for="r-tk" class="tk">學習重點<span class="s">Takeaways</span></label>
+</nav>
+<section class="panel" id="panel-translation" role="tabpanel">
+<figure>
+<img decoding="async" src="img/khazix-ai-shortvideo/2b892921ec3d.webp" alt="数字生命卡兹克駕駛黃色 AI 飛機飛越剪輯時間軸素材海的封面圖" width="900" height="381">
+<figcaption>文章封面圖：作者乘著標有「AI」字樣的黃色飛機，飛越由大量剪輯畫面與波形構成的素材海。</figcaption>
+</figure>
+
+<p>最近，有很多小夥伴在我們短影音下面問，我們的影片到底是怎麼做出來的。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/22f6aadb9faa.webp" class="img-sm" alt="留言區截圖：兩則觀眾詢問影片剪輯經驗與製作工作流程的留言" width="323" height="201">
+<figcaption>留言區截圖（原文為簡體中文）：觀眾留言「卡神你現在影片做得越來越好啦，什麼時候寫篇文章分享一下影片剪輯經驗呀？」以及「這個影片太強了，能分享這個影片的製作工作流程嗎」（獲 36 讚）。</figcaption>
+</figure>
+
+<p>講道理⋯⋯我知道我的短影音一直做得不是很好，但每次影片下面沒有多少人關注主題，然後都一堆人問怎麼製作的，我實在有點撐不住 = =</p>
+<p>不過還是秉持著有求必應的原則，這一次，還是決定毫無保留地跟大家全面分享一下，我們也差不多折騰了一年的 AI 輔助短影音製作全流程吧⋯⋯</p>
+<p>都是我們自己的一些小經驗，跟真正的影片大神們肯定沒法比，但如果能對一些普通玩家有一些幫助，那就實在是太棒了。</p>
+<p>而且坦白講，每次新模型的發布，我們自己做影片的工作流程也一直在瘋狂地迭代。</p>
+<p>一年前，我們做一個一分半的影片，能在一天內做完，基本上就已經是極限了。</p>
+<p>而現在，同類型的四、五分鐘時長影片，有時候一天就能極限做完。</p>
+<p>最主要的原因是，以前我們大量的時間，都花在 AE 裡面，一點一點地手工硬做動態效果。</p>
+<p>而現在，絕大部分動態效果，都可以交給 AI 用程式碼來完成了。</p>
+<p>甚至做一些產品教學的時候，我們連螢幕都不需要錄了⋯⋯</p>
+<p>所以今天，想毫無保留地跟大家分享一下，我們現在到底是怎麼做一期影片的。</p>
+<p>話不多說，我們直接開始。</p>
+
+<h2>一、腳本設計</h2>
+<p>先給大家看看我們目前的整套短影音工作流程。</p>
+<p>最開始的最開始，肯定就是寫整篇短影音的文案了，這個沒什麼特別多 AI 輔助的地方，跟我們寫公眾號文章差不多，觀點和結構 AI 給不了一點，基本還是以親手撰寫為主，AI 輔助寫一些句子之類的，這塊先按下不表。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/d26379dc1dd0.webp" alt="從腳本到成片五步工作流程圖：先剪口播，再鋪畫面" width="900" height="506">
+<figcaption>作者團隊的五步短影音工作流程（原圖為簡體中文）：「從腳本到成片：先剪口播，再鋪畫面」——01 設計分鏡（拆解腳本、安排畫面）→ 02 手工粗剪（剪掉重複、定下節奏）→ 03 鋪好實拍（挑選鏡頭、調色修音）→ 04 補齊畫面（AI 影片與程式碼動態效果並行）→ 05 精剪匯出（逐幀審片、字幕配樂）。</figcaption>
+</figure>
+
+<p>而拿到一份文案之後，就正式開始了我們的腳本製作環節。</p>
+<p>我們要做的第一件事，就是決定每一段文案，應該用什麼樣的畫面來呈現。</p>
+<p>目前，我們影片裡的畫面，基本上可以分為四類。</p>
+<p>真人口播、實拍素材、AI 影片素材，以及動態效果。</p>
+<p>什麼時候用什麼素材，其實還是有一些自己的經驗的。</p>
+<p>比如在總結內容、章節過渡，以及我自己想表達一些觀點和情緒的時候，一般我都會選擇真人出鏡。</p>
+<p>因為有些話，透過一個人的表情、眼神和語氣傳遞給你，跟你看著一堆動畫聽完，感受是完全不一樣的。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/a9bd02eb5411.webp" alt="原文影片 2×2 關鍵畫面拼圖：作者真人出鏡口播表達對設計師身分的感謝與熱愛" width="884" height="500">
+<figcaption>原文此處為影片（關鍵畫面 2×2 拼圖）：作者真人出鏡口播片段，以表情、手勢與語氣傳遞觀點與情緒（字幕原文：「我永遠感謝我曾經做／設計師的理念和思維塑造了我／我永遠喜歡設計／我永遠因為我是設計師」）。</figcaption>
+</figure>
+
+<p>然後就是實拍。</p>
+<p>這裡有一個我們自己做內容的原則：凡是涉及真實產品的外觀、結構，以及實際使用表現，需要用來佐證事實的畫面，我們都一定是實拍。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/9c7b39135536.webp" alt="真實產品實拍素材對照：手持智慧型手機操作語音助理與頭戴式顯示裝置實拍" width="900" height="323">
+<figcaption>實拍素材範例：左為手持手機與外接鏡頭實際測試語音互動介面，右為頭戴式裝置與行動電源實體近拍。</figcaption>
+</figure>
+
+<p>而一些用來烘托氛圍的空鏡，或者為了方便大家理解某個概念而設計的小故事，考量到我們小團隊的人力和成本，這部分我們就會用 AI 影片模型來產生。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/9571c5dd0840.webp" alt="原文影片 2×2 關鍵畫面拼圖：從作者真人口播切入 AI 產生的黑白漫畫風格對談小故事" width="884" height="500">
+<figcaption>原文此處為影片（關鍵畫面 2×2 拼圖）：從真人口播「10 年前我第一次入行的時候」切入 AI 影片模型產生的漫畫風敘事片段，呈現「我問過很多前輩：設計師的價值到底是什麼？」的概念小故事。</figcaption>
+</figure>
+
+<p>最後，還有一些需要非常精準地傳遞資訊的畫面。</p>
+<p>比如技術原理、產品操作演示、數據視覺化等等。</p>
+<p>這些，我們現在基本上都會用程式碼動態效果來完成。</p>
+<p>這也是我認為整套工作流程中最有價值的部分。</p>
+<p>決定好每一段文案應該用哪種畫面去呈現，到這一步，整個腳本就定好了。</p>
+
+<h2>二、粗剪與原始素材處理</h2>
+<p>腳本確定之後，第二部分就是口播。</p>
+<p>錄好實拍口播之後，我們需要先將原始口播裡面那些重複的話、無效的停頓、口水音等等全部剪掉。</p>
+<p>這一步，我們內部叫粗剪。</p>
+<p>這裡放兩個粗剪前後的音訊片段，大家可以感受一下。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/a09ef64308cc.webp" alt="原文影片截圖：粗剪前音訊播放條，總長 23 秒" width="640" height="360">
+<figcaption>原文此處為影片（音訊示範畫面截圖）：粗剪前的原始口播音訊，時長 0:23（含重複語句、停頓與氣口）。</figcaption>
+</figure>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/e5a9819368c1.webp" alt="原文影片截圖：粗剪後音訊播放條，總長縮短為 17 秒" width="640" height="360">
+<figcaption>原文此處為影片（音訊示範畫面截圖）：手工粗剪後的口播音訊，時長由 0:23 精簡至 0:17，節奏更緊湊。</figcaption>
+</figure>
+
+<p>其實這一步我們也能拿 AI 做，但我們依然會手工粗剪一遍。</p>
+<p>因為在粗剪的過程中，也是在把整篇腳本在腦子裡重新過一遍。</p>
+<p>哪些地方的情緒應該往上推，哪些地方應該留白，甚至為了整個影片的節奏，有些原本寫在腳本裡的話，其實也可以刪掉。</p>
+<p>粗剪完成之後，整個影片基本的時長和節奏就已經確定下來了。</p>
+<p>接下來，就是往上面鋪畫面。</p>
+<p>這裡面有一個曾經非常折磨人的活。</p>
+<p>找素材⋯⋯</p>
+<p>尤其是拍 Vlog。</p>
+<p>比如我去拍了一個入場 Vlog 那天，我們拍了一大堆素材回來，打開資料夾，大概是這樣的，而且往下翻，還有無數個⋯⋯</p>
+<p>全是相機自動產生的檔名。</p>
+<p>你光看檔名，鬼知道裡面拍了個啥⋯⋯</p>
+<p>之前如果要找鏡頭，只能非常傻傻地挨個去翻素材。</p>
+<p>現在，我們可以直接用 Codex 打開素材資料夾，告訴它某一段口播的內容，或者我想要找一個什麼樣的鏡頭，讓它幫我們找到合適的素材，並且標出對應的時間段。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/c40831b691f8.webp" alt="上半部為相機自動命名的 DJI MP4 素材清單，下半部為用自然語言請 AI 找出「配置 MCP」片段並標出時間段的對話截圖" width="960" height="712">
+<figcaption>用自然語言找素材截圖（原圖為簡體中文）：上方是大量 <code>DJI_20261105...MP4</code> 自動編號素材檔；下方直接提問「幫我找一下這些影片裡面，設定 MCP 是在哪個影片的哪一部分」，AI 耗時 2 分 25 秒即精準定位到第 0038 號檔的 00:04–00:19，並附上內容摘要與截取好的 15 秒原聲片段。</figcaption>
+</figure>
+
+<p>你甚至可以讓 AI 先幫裡面的素材打上各種各樣的標籤，把整個資料夾變成一個可以用自然語言搜尋的素材庫。</p>
+<p>這東西對於累積了大量素材的朋友，真的很實用。</p>
+<p>除此之外，還有兩個很多朋友可能沒想到、可以交給 AI 做的事情。</p>
+<p>調色和修音。</p>
+<p>比如我們之前有期影片，有一些鏡頭是白天拍的，還有一些是晚上補拍的。</p>
+<p>這裡就出現了一個問題：晚上整個辦公室的燈光偏黃，導致白天和晚上的素材放在一起，色調差得非常多。</p>
+<p>我們可以直接拿白天和晚上的兩段素材給 Codex，告訴它以白天的畫面為參考，把晚上拍的這段素材調整到接近的色調，它會直接幫我們輸出一個 LUT 檔案。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/83ab4450441a.webp" alt="請 Codex 以白天素材為參考，校正夜間補拍素材白平衡並輸出 LUT 檔案的對話截圖" width="882" height="674">
+<figcaption>AI 調色對話截圖（原圖為簡體中文）：向 Codex 說明前段為白天拍攝、後段為夜間補錄且白平衡偏暖，AI 耗時 10 分 23 秒即輸出完整調色影片與可匯入剪映的調色 LUT 檔，並附上前後六宮格對照預覽。</figcaption>
+</figure>
+
+<p>LUT，Look-Up Table，中文叫色彩對照表（查找表）。</p>
+<p>簡單來說，你可以把它理解成一套顏色轉換規則，裡面規定好了原本是什麼顏色，現在應該變成什麼顏色。</p>
+<p>給大家看看用 LUT 調色後的畫面對比。</p>
+<p>最左邊是給的參考影片效果，中間是原始素材，右邊是經過 LUT 調色後的素材。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/40d2328225d6.webp" alt="LUT 色彩對照表原理圖與白天參考、夜間原片、套用 LUT 後的實拍畫面對比" width="900" height="881">
+<figcaption>LUT 原理與調色前後對比（原圖為簡體中文）：上方以 RGB 數值示意 LUT 如何將套用前偏黃色塊對應轉換為套用後的標準色；下方三欄依序為「白天原片參考 DJI」「夜間補拍原片」「白天匹配版」，可見套用 LUT 後夜間補拍畫面的暖黃色偏明顯獲得修正。</figcaption>
+</figure>
+
+<p>有了這個檔案，對於同樣光照條件下拍攝的其他素材，都可以直接套用。</p>
+<p>修音也是一樣。</p>
+<p>我在公司直播間錄的聲音其實都差不多，但因為我經常出差，所以有的素材是我自己在飯店裡面錄的，和直播間相比聽起來就會差很多。</p>
+<p>比如這一段，就錄得很悶、很有距離感。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/a91057a89382.webp" alt="原文影片截圖：飯店錄製的原始音訊播放條，時長 7 秒" width="640" height="360">
+<figcaption>原文此處為影片（音訊示範畫面截圖）：在飯店錄製的原始音訊（0:07），低頻偏悶且帶有空間距離感。</figcaption>
+</figure>
+
+<p>這種時候，我們就會把這段音訊丟給 Codex。</p>
+<p>告訴它現在這段音訊聽起來有什麼問題，讓它幫我們修音。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/7de035a5b36c.webp" alt="在 Codex（GPT-6.3 Astra Ultra）中以白話回饋修音兩輪的對話截圖" width="960" height="769">
+<figcaption>AI 修音對話截圖（原圖為簡體中文）：使用者只需用白話描述「聲音聽起來太悶了」「修復後的噪音還是好大，去除一下環境音」，Codex 即自動減弱低頻悶沉感、去除環境底噪與房間回響，並附上等響度前後對比與無損 WAV 檔供驗收。</figcaption>
+</figure>
+
+<p>你也不需要知道音訊處理裡面那些專業的參數到底叫什麼。你只需要有正常的聽感，能告訴 AI 哪裡不對勁就行了。</p>
+<p>最後改出來的效果是這樣的。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/cd5a2f0f40ef.webp" alt="原文影片截圖：修音後的音訊播放條，時長 7 秒" width="640" height="360">
+<figcaption>原文此處為影片（音訊示範畫面截圖）：經 Codex 兩輪去悶聲與環境降噪後的修音成品（0:07）。</figcaption>
+</figure>
+
+<p>到了這一步，真人口播和實拍素材就都處理好了。</p>
+<p>接下來也就是我們的第四步：AI 影片素材和程式碼動態效果了。</p>
+<p>這兩部分在我們實際幹活的時候，通常都是並行的。這裡為了方便大家理解，我們分開來說。</p>
+
+<h2>三、AI 影片素材</h2>
+<p>先說 AI 影片素材。</p>
+<p>在傳統的影片製作裡面，有一個概念叫 B-roll。</p>
+<p>簡單理解，就是當你看到一個影片創作者在說話的時候，畫面沒有一直停留在他的臉上，而是切到了一些輔助理解內容、渲染氛圍的鏡頭。</p>
+<p>以前，這些東西大部分都得自己拍，或者去素材網站上找。</p>
+<p>但是很多時候，我們腦子裡想要的畫面，壓根就找不到現成的素材。</p>
+<p>這部分，我們就會拿 AI 影片模型去產生。</p>
+<p>目前我們用得比較多的平台是即夢和 LibTV。</p>
+<p>影片模型的話，目前主力還是 Seedance 2.5 和 HappyWan。</p>
+<p>Seedance 2.5 的分鏡能力、畫面質感和細節表現，依然是我們非常喜歡的。HappyWan 的優勢主要是 CP 值，在一些對畫面要求沒有那麼那麼高的鏡頭上，能省下不少錢。</p>
+<p>但目前的影片模型用來做科普向的影片有一個很大的問題，就是它的一致性和精準控制性。</p>
+<p>比如我們想跟大家解釋一個 AI 代理（Agent）是怎麼呼叫工具的。</p>
+<p>有幾個 AI 代理（Agent），有幾個工具，誰呼叫了誰，資料是怎麼輸入輸出的。</p>
+<p>所以，我們還有最後一種素材：程式碼動態效果。</p>
+<p>也是這套工作流程裡面，我覺得和傳統工作流程變化最大、最有意思的部分。</p>
+
+<h2>四、程式碼動態效果</h2>
+<p>可能很多沒接觸過剪輯的朋友，不太能理解，在過去，動態效果是一種非常昂貴的資產。</p>
+<p>比如你想讓畫面裡面的一個圖示，沿著拋物線飛出去。</p>
+<p>就這麼一個簡單的動畫。</p>
+<p>以前得打開 AE，準備素材、拆分圖層、拉關鍵幀（keyframe）、調整運動軌跡和速度曲線。</p>
+<p>如果一整個畫面裡面有十幾個元素，它們分別在做不同的運動，還得互相配合，那工作量就更加恐怖了。</p>
+<p>這是我們之前做影片的專案檔。可能看上去並不是很嚇人，但其實裡面像俄羅斯娃娃一樣，一軌套一軌。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/63944a9b3278.webp" alt="傳統剪輯軟體中層層嵌套序列與顏色遮罩的複雜時間軸截圖" width="791" height="490">
+<figcaption>過去的傳統剪輯專案時間軸截圖（原圖為簡體中文）：佈滿多層「嵌套序列」「顏色遮罩」與「文字畫面外移動」軌道，一軌套一軌，手工調校成本極高。</figcaption>
+</figure>
+
+<p>真就是一條菸一壺酒，一根曲線調一宿。</p>
+<p>所以以前，我們在做影片的時候，經常需要考慮一個問題：哪裡是必須要有動態效果的。</p>
+<p>其他地方，能省則省。</p>
+<p>而現在，在動態效果上，真就是從沒有打過這麼富裕的仗。</p>
+<p>舉個例子。</p>
+<p>前段時間，我們做了一期 DeepSeek Harness 的影片。</p>
+<p>當時，我們直接把中間四分半的口播和相關資料，一口氣全部扔給了 Claude。</p>
+<p>然後，它直出了一整段四分半的動態效果影片⋯⋯</p>
+<p>非常誇張，我們甚至是反過來做剪輯的。</p>
+<p>先有一整段動態效果素材，再從裡面挑出一些地方，替換回我的真人口播。</p>
+<p>你仔細感受一下，這個變化其實非常恐怖。</p>
+<p>過去，我們捨不得多做幾秒鐘的動態效果。</p>
+<p>現在，我們甚至可以因為某個地方用真人口播效果更好，就刪掉一段已經做好的動態效果。</p>
+<p>當一個曾經極其稀缺的東西，開始變得相對充裕，整個生產流程都會隨之發生變化。</p>
+<p>當然，一次性製作四分半鐘的動態效果，也是一個比較特殊的案例。</p>
+<p>就這段四分半的動態效果，當時我們剪輯小夥伴用的 100 美元 Claude 會員，前前後後跑了兩天，消耗了將近四輪 5 小時的使用額度。</p>
+<p>所以我們日常還是更傾向於分段來做。</p>
+<p>既方便修改，也能避免它跑了半天，最後打開一看，整段影片的畫面風格壓根就不是自己想要的⋯⋯</p>
+<p>按照我們之前的實際使用情況，100 美元的會員，一輪 5 小時的使用額度，大概能做兩個一分鐘左右的動態效果片段。</p>
+
+<h3>1. 動態效果製作流程</h3>
+<p>先分享一下我們現在比較常用的幾個模型。</p>
+<p>做平面動態效果，我們目前的主力還是 Opus 5.6，其次是 Neon 在做平面素材上效果也還行。</p>
+<p>Claude 對於平面畫面的審美、元素之間的互動，以及動畫連貫性的處理，依然是目前最強的。</p>
+<p>而 GPT-6.3 Astra 在我們做的這些平面動態效果上，審美還沒有達到我們的要求。</p>
+<p>但如果你的影片涉及一些複雜的 3D 場景、空間化的表達，那我就反而強烈建議你用 GPT-6.3 Astra 了。</p>
+<p>具體的操作也非常簡單。</p>
+<p>把對應段落粗剪好的口播音訊、文案、相關的參考資料，以及自己腦子裡的畫面，全部給到 AI。它就可以根據整段口播的時間和節奏去設計動態效果。</p>
+<p>比如之前有期影片，我們希望整個過程用鉛筆手繪的風格來呈現，而且所有的畫面都要隨著口播連貫地變化。</p>
+<p>這裡，因為我們這位小夥伴給 Claude 立的人設是外國人，所以他都是用英文跟 Claude 交流 = =</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/612b24397960.webp" alt="以英文提示詞要求 Claude 扮演資深動態設計師、用白色手繪線條在無限畫布製作 86 秒動畫的對話截圖" width="960" height="660">
+<figcaption>英文提示詞（prompt）對話截圖：上傳黑底背景影片與 86 秒口播音訊，請 Claude 扮演資深動態設計師與影片導演，以隨性白色手繪線條在無限畫布上連續運鏡；下方可見 Claude 自動轉錄音訊抓取逐字時間軸，並上網核對淘寶設計團隊 AI 產品名稱。</figcaption>
+</figure>
+
+<p>翻譯過來的提示詞（prompt）大概是這樣的。</p>
+<p>後面所有的英文提示詞（prompt），我也都會把中文版貼上，方便大家參考。</p>
+
+<blockquote>
+<p>請你扮演一位資深動態效果設計師和影片導演。技術堆疊方面，可以參考這個 GitHub 專案。</p>
+<p>使用我提供的影片作為背景，根據文案製作一段配套動畫。我希望採用白色手繪線條，筆觸要隨性、略帶粗糙感，就像小孩子畫的畫一樣。不要讓線條看起來過於僵硬或精緻。</p>
+<p>整段影片應該給人一種在無限畫布上連續穿行的感覺，透過鏡頭平滑地向左右、上下移動，將前後的故事自然地串聯起來。</p>
+<p>每當文案中提到某個具體產品時，盡量用同樣的手繪風格，把這個產品的完整網頁介面畫出來。</p>
+</blockquote>
+
+<p>一開始的影片效果是這樣的。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/06c36cb3737a.webp" alt="原文影片 2×2 關鍵畫面拼圖：AI 初版白色手繪線條動態效果" width="884" height="500">
+<figcaption>原文此處為影片（關鍵畫面 2×2 拼圖）：初版白色手繪線條動態效果，包含原子化元件、輸入提示詞（prompt）產生 UI、跑鞋互動評論與匯報排版等手繪畫面。</figcaption>
+</figure>
+
+<p>當然中間也是不斷根據自己的判斷去反覆調整。</p>
+<p>最後做出來是這樣的。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/8b912128b939.webp" alt="原文影片 2×2 關鍵畫面拼圖：經人工反覆調校後的最終版手繪動態效果" width="884" height="500">
+<figcaption>原文此處為影片（關鍵畫面 2×2 拼圖）：反覆調校後的最終版手繪動態效果，筆觸更自然粗獷，運鏡與口播字幕（TaoDesign、數位用戶畫像、自動排版美化）緊密咬合。</figcaption>
+</figure>
+
+<p>除此之外，我們還會搭配用自己的一個 Skill（技能檔）。</p>
+<p>這個 Skill 裡面其實沒多少內容，主要就是我們在做影片的過程中，慢慢累積下來的一些審美標準。</p>
+<p>比如禁止簡報（PPT）風，禁止大字報，畫面要留足邊距，不要直接把參考截圖貼上去，以及頁面之間的切換、元素之間的變化，要有合理的過渡動畫等等。</p>
+<p>另外，還有一個我們用過的開源專案，非常推薦剛開始嘗試程式碼動態效果的朋友去試試。</p>
+<p><a href="https://github.com/Vincentwei1021/mg-styles-15">https://github.com/Vincentwei1021/mg-styles-15</a></p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/11a8bcf717f3.webp" alt="開源專案 15 Motion Design Styles 頁面截圖，展示 15 種由 Claude Opus 5.5 寫程式產生的 10 秒動態設計風格" width="898" height="708">
+<figcaption>開源專案「15 Motion Design Styles」截圖（原圖為中英對照）：展示 15 種由 Claude Opus 5.5 寫程式碼製作的 10 秒動態設計風格（逐幀手繪、等距 2.5D、扁平向量、線條動畫、3D 渲染、賽博龐克 HUD、拼貼、毛玻璃、像素風等），每支皆附風格說明、完整提示詞（prompt）與原始碼。</figcaption>
+</figure>
+
+<p>作者拿 Opus 5.5 做了 15 種不同風格的動態效果影片，每種風格都提供了對應的提示詞（prompt）和完整原始碼。</p>
+<p>如果你腦子裡還沒有什麼特別具體的畫面，完全可以讓 AI 參考裡面已有的風格和實作方法，結合自己的文案來做。</p>
+<p>相當於不用每次都讓 AI 從零開始摸索。</p>
+<p>大家可以直接用下面的提示詞（prompt）範本，放上自己影片的文案就行。</p>
+
+<blockquote>
+<p>閱讀我提供的 GitHub 專案：<a href="https://github.com/Vincentwei1021/mg-styles-15">https://github.com/Vincentwei1021/mg-styles-15</a></p>
+<p>根據我的文案，從這個專案中選擇最合適的動態效果風格，參考它的設計思路和程式碼實作方式，製作一段配套的動態效果影片。</p>
+<p>務必確保所有內容和資訊準確。如果缺少必要的參考資料，請自行連網查找和核實。</p>
+<p>我的文案是：</p>
+</blockquote>
+
+<h3>2. 截圖重建 UI</h3>
+<p>程式碼動態效果還有一個我覺得非常實用的玩法。</p>
+<p>以前做產品教學的時候，最痛苦的就是螢幕錄影。</p>
+<p>因為人在操作軟體的時候，滑鼠經常在螢幕上晃來晃去，找個按鈕找半天，有時候還點錯了，又得重新錄。</p>
+<p>給大家看一段之前我們影片裡的畫面。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/e9452d6ca760.webp" alt="原文影片 2×2 關鍵畫面拼圖：AI 用程式碼 1 比 1 重建電商設計介面並模擬流暢滑鼠操作與捲動" width="884" height="500">
+<figcaption>原文此處為影片（關鍵畫面 2×2 拼圖）：完全由 AI 寫程式碼重建的產品介面演示，包含流暢的縮放、點擊、捲動商品列表與右下角口播子母畫面（畫面左上標示「影片為 AI 還原卡茲克作品」）。</figcaption>
+</figure>
+
+<p>你看裡面的滑鼠移動、按鈕點擊、頁面切換等等。</p>
+<p>有沒有覺得我們的螢幕錄影格外絲滑？</p>
+<p>但這個畫面，完完全全是 AI 用程式碼重新做出來的。</p>
+<p>我們把介面的參考截圖丟給 AI，讓它重建用於演示的 UI，再根據腳本，用程式碼模擬整個操作過程。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/3816ea81f971.webp" alt="上傳腳本截圖與兩張介面效果圖，並以英文提示詞要求 AI 1 比 1 精確還原介面並製作即時操作動畫的對話截圖" width="960" height="790">
+<figcaption>截圖重建 UI 提示詞（prompt）截圖：附上腳本文字圖與兩張參考介面截圖，以英文指示 AI 1:1 精確還原該介面（右半部為自由畫布），並依腳本製作彷彿真人即時操作的動畫。</figcaption>
+</figure>
+
+<blockquote>
+<p>提示詞（prompt）：</p>
+<p>我發的第一張圖是整個影片的腳本。目前我還沒有收到音訊檔。第二張和第三張圖展示的是腳本中對應段落所描述的效果。</p>
+<p>我希望你能 1:1 精確還原這個介面。介面的右半部分是一塊自由畫布。請根據腳本製作一段動畫，模擬其中涉及的操作過程，讓它看起來就像有人正在即時操作這個介面一樣。</p>
+</blockquote>
+
+<p>這裡面其實有程式碼動態效果跟影片產生非常重要的兩個區別。</p>
+<p>一個是用程式碼做出來的演示畫面，裡面的文字、按鈕、滑鼠、頁面卡片，都可以作為獨立的元素進行控制。</p>
+<p>想實現什麼效果直接跟 AI 說就行了。</p>
+<p>這部分，涉及到實際的產品功能和使用流程，我們也會用真實的截圖和操作螢幕錄影去核對。</p>
+<p>二是資產的複用。</p>
+<p>影片模型給到我們的，通常是一段已經產生好的影片。</p>
+<p>而用程式碼做 UI 演示的時候，AI 還會幫我們留下一套可以繼續編輯的專案檔。</p>
+<p>相當於做完一次影片之後，你就累積下來了一套這個產品的介面演示元件。</p>
+<p>之後再做這個產品的其他功能演示，完全可以讓 AI 在原有專案的基礎上，繼續修改和製作。</p>
+<p>這對於經常做產品教學、功能介紹的朋友來說，非常非常實用。</p>
+
+<h3>3. 讓程式碼模型去二次魔改 AI 影片</h3>
+<p>再給大家看一個我們最近探索出來的、非常有意思的玩法。</p>
+<p>起源於前段時間，我們想做一個畫面。</p>
+<p>讓一開始的二維平面倒下來，裡面的幾個小人變成立體的小人，然後被一隻巨大的手提起來，放到另一個房間裡面去。</p>
+<p>就像這樣。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/7650a62e6515.webp" alt="原文影片 2×2 關鍵畫面拼圖：三張 2D 角色卡片倒下變立體，後方出現巨大 3D 男孩伸手將角色放進辦公室模型屋" width="884" height="500">
+<figcaption>原文此處為影片（關鍵畫面 2×2 拼圖）：結合 AI 影片素材與程式碼精準控制的混合動畫——三個 2D 小角色卡片倒下化為立體，後方現身戴眼鏡的 3D 巨型男孩，伸手將其中一位角色放進紙箱辦公室場景中。</figcaption>
+</figure>
+
+<p>這個鏡頭如果直接拿影片模型去產生，很容易翻車。</p>
+<p>因為我們對整個畫面裡各個角色的動作、空間位置，以及不同事件發生的順序，都有比較具體的要求。</p>
+<p>所以，我們換了一個思路。</p>
+<p>讓 Codex 透過 LibTV 的 CLI，去呼叫圖片和影片產生模型，產生它自己需要的素材，再透過程式碼來製作整段動態效果。</p>
+<p>比如這裡，先讓 Seedance 2.5 去產生幾個小人和這隻手的相關影片素材。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/9541d483c8aa.webp" alt="節點式畫布工具中以綠幕批次產生四個角色多角度與動作素材的資產庫截圖" width="900" height="482">
+<figcaption>AI 角色素材產生畫布截圖（原圖為簡體中文）：透過節點畫布批次產生 3D 男孩多視角圖與三位小角色的綠幕動作素材，再交由程式碼模型精準編排軌跡與時序。</figcaption>
+</figure>
+
+<p>然後，再讓 AI 用程式碼去控制和組合這些素材。</p>
+<p>比如小人沿著什麼軌跡移動，什麼時候抓起來，抓到多高，什麼時候放下。</p>
+<p>當時我們給 AI 的提示詞（prompt）大概是這樣的。</p>
+
+<blockquote>
+<p>我想用這三個小角色，配合腳本做一段短動畫。我目前腦海裡的畫面是這樣的：</p>
+<p>開場時，畫面被分成大小不一的三個分割畫面，每個分割畫面裡分別放一個我之前發給你的角色。每個角色都做一組木偶戲風格的循環小動畫，透過各自的動作展現性格特點。</p>
+<p>我還想把之前發給你的參考圖裡的那個男孩做成一個 3D 角色。然後，我們來一次徹底打破第四面牆的演出。整個背景佈景轟然倒下，露出站在三個小傢伙身後的男孩。他就像特攝片裡的巨人一樣，身形無比高大。他低頭看著這三個小傢伙，伸手探入畫面，拿起其中一個，再把牠放到另一個獨立的辦公室場景裡。</p>
+<p>目前我想到的就是這些。我想把你之前製作影片的方式，和我這邊提供的 AI 產生素材結合起來。你能來主導這次的創意設計，幫我一起規劃一下，哪些部分適合用 AI 產生，哪些部分適合用程式碼來實作動畫嗎？</p>
+</blockquote>
+
+<p>這個玩法，我覺得特別有意思的地方在於：影片模型擅長產生複雜、有質感的畫面，程式碼則擅長精準地控制元素之間的關係。</p>
+<p>把這兩種能力結合起來以後，原來單獨用哪一個模型都很難做好的畫面，現在就有機會做出來了。</p>
+
+<h3>4. 審片台</h3>
+<p>雖然現在 AI 製作動態效果的能力已經非常強了，但按照我們的標準，AI 一輪做出來的影片，其實很少能直接拿來用。</p>
+<p>因為影片這東西，實在是太吃細節了。</p>
+<p>有的地方文字太小了，有的地方畫面沒有對齊，有的地方動畫的節奏不對，甚至一個元素多停留了半秒鐘，都有可能影響整個畫面的觀感。</p>
+<p>但如果每次都需要用文字描述，讓 AI 去修改影片裡的這些問題，其實是非常麻煩的。</p>
+<p>你得告訴它，在第幾秒、哪個畫面裡的哪個元素，現在是什麼樣子，我希望把它改成什麼樣子。</p>
+<p>一條條寫下來，想到就頭痛⋯⋯</p>
+<p>所以，我們索性就拿 Codex 自己做了一個審片台。</p>
+<p>功能也沒多複雜。</p>
+<p>把 AI 產生的影片匯入進去之後，就可以開始審片了。</p>
+<p>看到不滿意的地方，就在這一幀（Frame）或者這一段影片上打個點，還可以直接圈選畫面裡的元素，告訴 AI 這裡想怎麼改。</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/f80af0e6b2cd.webp" alt="團隊用 Codex 自製的「逐幀 Frame Desk」審片台介面截圖，左側為時間軸播放與畫面圈選，右側為附時間戳記的待修改清單" width="960" height="1028">
+<figcaption>自製審片台「逐幀 Frame Desk」截圖（原圖為簡體中文）：匯入影片後可在時間軸上逐幀打點、圈選畫面元素，右側自動彙整帶精確時間戳記（如 02:44:06、03:12:00）的修改清單，再一次性丟回給 AI 修正。</figcaption>
+</figure>
+
+<p>看完一遍影片之後，所有的修改意見、對應的時間戳記，都會被自動整理成一份清單。</p>
+<p>直接扔給之前製作動態效果的 AI，讓它一次性全部改掉。</p>
+
+<h2>五、精剪與成片</h2>
+<p>OK，到這一步，我們所有的畫面素材都有了。</p>
+<p>再精調一下整部片子的節奏，配上字幕、音樂，就到了最終成片了。</p>
+<p>配樂這部分，我們基本都是拿 Claude＋Suno 做的。</p>
+<p>比如淘寶那期 Vlog，我們會先把文案，以及自己對於整個故事情緒的安排，告訴 Claude。</p>
+<p>提示詞（prompt）：</p>
+
+<blockquote>
+<p>我正在製作一條口播影片，希望開場音樂極具戲劇性和緊張感，充滿突然的大起大落。</p>
+<p>我希望音樂一上來就火力全開，然後突然跌落，緊接著又迅速拉升。要營造出一種危機四伏、一波未平一波又起的感覺。</p>
+<p>主旋律的律動方面，我希望更偏向 Funk（放克）風格，因為我個人非常喜歡這種音樂。</p>
+</blockquote>
+
+<p>讓 Claude 幫我們整理成音樂產生的提示詞（prompt），再去 Suno 裡面產生完整的曲子，最後由我們自己從裡面來挑選和剪輯想要的片段。</p>
+<p>雖然用 AI 產生，但這裡對整個作品節奏的把控，其實還是非常吃人的經驗和判斷。</p>
+<p>最後，匯出，成片。</p>
+<p>整個工作流程，除了圖文版，我們也做成了影片，喜歡看影片的朋友也可以看看～</p>
+<p>（PS，這期影片也是按照這一整套工作流程來做的，從開始製作到最後發布，大概花了 4 天的時間。）</p>
+
+<figure>
+<img loading="lazy" decoding="async" src="img/khazix-ai-shortvideo/581493a9fa15.webp" alt="原文影片 2×2 關鍵畫面拼圖：作者完整解說本套 AI 短影音工作流程的 7 分鐘影片精選畫面" width="884" height="500">
+<figcaption>原文此處為影片（關鍵畫面 2×2 拼圖）：全長約 7 分鐘的完整工作流程解說影片（亦依本套流程耗時約 4 天製成），展示口播粗剪示意、剪輯時間軸、AI 還原介面演示與配樂波形軌道。</figcaption>
+</figure>
+
+<h2>寫在最後</h2>
+<p>回頭看看這一年，我們整個影片工作流程的變化，其實還挺魔幻的。</p>
+<p>過去，我們腦子裡有一個很棒的畫面，可能會限於人力、工期、成本的限制沒有辦法去做。</p>
+<p>但現在很多時候，我們已經可以先將這個畫面做出來，甚至要是不滿意的話，做很多個，然後挑一個。</p>
+<p>這種接近資產無限的感覺，真的非常爽。</p>
+<p>這也是 AI 時代帶來的一個非常大的好處。</p>
+<p>當然，現在我們整個影片的製作流程裡面，依然有大量的事情需要人去做。</p>
+<p>我們依然需要思考故事，需要設計分鏡，需要去拍攝真實的素材，需要一遍又一遍認認真真去審片，判斷一個畫面到底好不好。</p>
+<p>但我們終於可以把更多的時間，花在這些真正屬於創作的事情上了。</p>
+<p>以前，想像力常常要向生產力妥協。</p>
+<p>現在，生產力終於開始追趕我們的想像力了。</p>
+<p>願大家腦子裡那些天馬行空的想法，都有機會被做出來。</p>
+<p>最後，祝大家，創作愉快。</p>
+<p><strong>以上，既然看到這裡了，如果覺得不錯，隨手點個讚、留言、轉發三連吧，這對我們有特別大的幫助～</strong></p>
+<p><strong>謝謝你看我的文章，我們，下次再見。</strong></p>
+</section>
+<section class="panel tk" id="panel-takeaways" role="tabpanel">
+<p class="note">以下為譯者整理，非原文內容。</p>
+
+<h2>這篇在說什麼</h2>
+<p class="lead">數字生命卡茲克團隊花了一整年迭代，把原本一天極限只能做完 1.5 分鐘的短影音流程，改造成一天有機會做出 4–5 分鐘成片的 AI 協作工作流程。全篇的核心不是「用 AI 一鍵生片」，而是把<strong>口播、實拍、AI 影片、程式碼動態效果</strong>四類畫面拆清楚，讓 AI 接手繁瑣執行（找素材、調色、修音、寫動畫與 UI 演示），讓人把時間留給寫稿、節奏、事實核對與逐幀審片。</p>
+
+<h2>為什麼值得學</h2>
+<ul>
+<li><strong>給不寫程式、也不熟 AE 的創作者一條新路徑</strong>：過去動輒熬夜在 AE 拉關鍵幀（keyframe）的資訊圖表與產品教學畫面，現在能用白話描述交給 AI 寫程式碼直出，且改字、改節奏不必重錄螢幕。</li>
+<li><strong>清楚劃出「人該留著做」與「AI 該接手做」的界線</strong>：文章點破一個常見誤區——AI 越強，手工粗剪、真實拍攝與逐幀審片反而越關鍵，因為作品成敗取決於品味與節奏，而非純粹出圖速度。</li>
+<li><strong>把單次製作變成可累積的資產</strong>：無論是沉澱成 Skill（技能檔）的審美規矩、可重複套用的調色 LUT，還是能繼續修改的 UI 專案檔，每一支片都在幫下一支片鋪路。</li>
+</ul>
+
+<h2>核心洞見</h2>
+
+<div class="pt">
+<h3>1. 程式碼動態效果的核心優勢是「精準可控＋元件可複用」，不是炫技</h3>
+<p>一般人以為 AI 做片就是拿文字去抽影片模型的盲盒，但卡茲克把「氛圍敘事」與「精準資訊」徹底分開：影片模型擅長營造質感，卻很難精準控制「哪個 AI 代理（Agent）呼叫哪個工具」；一旦改由程式碼產生動態效果，每個文字、按鈕、滑鼠軌跡都是獨立元件，還能留下專案檔供日後直接修改複用。</p>
+</div>
+
+<div class="pt">
+<h3>2. 審片反饋的瓶頸不在 AI 改不動，而在人用文字描述太累</h3>
+<p>AI 初版動畫很少能直接上線，問題往往出在「字太小、沒對齊、多停半秒」這類細微觀感。與其每次手打長文寫「第幾秒哪個方塊往左移」，團隊乾脆用 Codex 自製一個「邊看邊打點圈選」的審片台，把零碎意見自動轉成帶時間戳記的清單一次交給 AI 批次返修——<strong>為自己做小工具，本身就是工作流程的一部分</strong>。</p>
+</div>
+
+<div class="pt">
+<h3>3. 保留「手工粗剪」不是落伍，而是確保整支片有靈魂</h3>
+<p>粗剪口播明明能交給 AI，團隊卻刻意堅持人工親手剪一遍，因為刪掉多餘停頓與口水音的過程，就是創作者重新體會情緒起伏與留白節奏的過程；先把聲音骨幹定下來，後面所有 AI 畫面才有對齊的依據。</p>
+</div>
+
+<div class="tbl-wrap">
+<table class="tbl">
+<thead>
+<tr><th>維度</th><th>傳統短影音做法</th><th>作者的 AI 協作做法與代價</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>動態效果定位</strong></td><td>昂貴稀缺資產，能省則省，只在關鍵處手調 AE 關鍵幀（keyframe）</td><td>相對充裕資產，甚至「先出整段動態效果，再替換回真人口播」；代價是需控管會員額度與分段產出，避免一次跑偏</td></tr>
+<tr><td><strong>產品教學演示</strong></td><td>反覆螢幕錄影，滑鼠晃動或點錯就得重錄</td><td>丟截圖讓 AI 用程式碼 1:1 重建 UI 並模擬操作；代價是仍須拿真實截圖與錄影核對事實，防 AI 捏造介面</td></tr>
+<tr><td><strong>高難度複合鏡頭</strong></td><td>單靠實拍太貴、單靠 AI 影片模型容易時序翻車</td><td>用程式碼模型透過 CLI 呼叫影片模型產綠幕素材，再用程式控制軌跡與節奏（二次魔改）；代價是前期需拆解哪些歸素材、哪些歸程式</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>可套用的方法論／框架</h2>
+<p>作者團隊把整套製作濃縮為「<strong>先剪口播，再鋪畫面</strong>」五階段流程：<strong>01 寫文案與設計分鏡</strong>（逐段指派畫面類型）→ <strong>02 錄音並手工粗剪</strong>（定下總長與節奏）→ <strong>03 實拍整理、AI 調色（LUT）與白話修音</strong> → <strong>04 AI 影片素材與程式碼動態效果並行製作</strong>（搭配審美 Skill 與開源風格範本）→ <strong>05 審片台打點批次返修、Claude＋Suno 配樂與精剪匯出</strong>。</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 388" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>四類畫面素材選型四象限圖</title>
+<desc>以橫軸「氛圍敘事到精準可控」與縱軸「AI 批次執行到真人親拍實錄」，劃分真人口播、實拍素材、AI 影片素材與程式碼動態效果四類畫面的適用情境。</desc>
+<defs>
+  <marker id="q-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M1,1 L7,4 L1,7" fill="none" stroke="#5a6580" stroke-width="1.3"/>
+  </marker>
+</defs>
+<rect width="340" height="388" fill="#ffffff"/>
+<line x1="170" y1="34" x2="170" y2="354" stroke="#8a96a8" stroke-width="1.2" marker-start="url(#q-arr)" marker-end="url(#q-arr)"/>
+<line x1="10" y1="194" x2="330" y2="194" stroke="#8a96a8" stroke-width="1.2" marker-start="url(#q-arr)" marker-end="url(#q-arr)"/>
+<text x="170" y="22" text-anchor="middle" font-size="12" font-weight="600" fill="#5a6580">真人親拍實錄</text>
+<text x="170" y="374" text-anchor="middle" font-size="12" font-weight="600" fill="#5a6580">AI 批次執行</text>
+<text x="16" y="186" text-anchor="start" font-size="12" font-weight="600" fill="#5a6580">氛圍敘事</text>
+<text x="324" y="186" text-anchor="end" font-size="12" font-weight="600" fill="#5a6580">精準可控</text>
+<rect x="12" y="42" width="146" height="124" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="26" y="69" font-size="12" font-weight="600" fill="#5a6580">01 · 情緒共鳴</text>
+<text x="26" y="92" font-size="13" font-weight="700" fill="#1a1a1a">真人口播</text>
+<text x="26" y="116" font-size="12" fill="#3a4a5c">總結、過場、談觀點</text>
+<text x="26" y="138" font-size="12" fill="#3a4a5c">眼神與語氣無可取代</text>
+<rect x="182" y="42" width="146" height="124" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="196" y="69" font-size="12" font-weight="600" fill="#5a6580">02 · 事實佐證</text>
+<text x="196" y="92" font-size="13" font-weight="700" fill="#1a1a1a">實拍素材</text>
+<text x="196" y="116" font-size="12" fill="#3a4a5c">產品外觀與真實操作</text>
+<text x="196" y="138" font-size="12" fill="#3a4a5c">佐證事實絕不造假</text>
+<rect x="12" y="214" width="146" height="124" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="26" y="241" font-size="12" font-weight="600" fill="#5a6580">03 · 氛圍空鏡</text>
+<text x="26" y="264" font-size="13" font-weight="700" fill="#1a1a1a">AI 影片素材</text>
+<text x="26" y="288" font-size="12" fill="#3a4a5c">B-roll 與概念故事</text>
+<text x="26" y="310" font-size="12" fill="#3a4a5c">省成本、不求細控</text>
+<rect x="182" y="214" width="146" height="124" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.8"/>
+<text x="196" y="241" font-size="12" font-weight="600" fill="#1d6fb8">04 · 最大紅利</text>
+<text x="196" y="264" font-size="13" font-weight="700" fill="#1d3a5c">程式碼動態效果</text>
+<text x="196" y="288" font-size="12" fill="#1d3a5c">原理、數據、UI演示</text>
+<text x="196" y="310" font-size="12" fill="#1d3a5c">獨立可調、可複用</text>
+</svg>
+</div>
+<figcaption>四類畫面素材選型四象限：寫完文案進入腳本階段時，依「重情緒還是重精準」「需實拍還是可由 AI 產出」快速指派每一段文案的畫面類型。</figcaption>
+</figure>
+
+<h3>關鍵決策規則與常見誤區</h3>
+<ul>
+<li><strong>分段做，別貪心一口氣生整支</strong>：100 美元方案一輪 5 小時額度約可穩定產出兩段 1 分鐘動態效果；一次丟四分半雖可行，但跑偏風險高且修改成本大。</li>
+<li><strong>依題材分工模型</strong>：平面動態效果與連貫互動優先用 Claude（作者主力 Opus 5.6），複雜 3D 或空間化表達改用 GPT-6.3 Astra；AI 影片 B-roll 主力質感用 Seedance 2.5，追求 CP 值用 HappyWan。</li>
+<li><strong>審美規矩寫成 Skill，而非每次口頭提醒</strong>：明確列負面清單（禁止簡報風、禁止大字報、留足邊距、別直接貼原截圖、切換要有過渡動畫）。</li>
+<li><strong>常見誤區</strong>：把「AI 重建 UI」當成免查證——涉及真實產品功能與流程時，務必用真實截圖與螢幕錄影核對。</li>
+</ul>
+<p class="fit"><strong>適用邊界／反例</strong>：這套流程最適合資訊密度高、需要大量圖解或產品演示的知識型、評測型與科普型短影音。若你的影片以現場紀實、人物訪談、純生活感 Vlog 或強烈個人攝影美學為主，核心價值在「當下真實捕捉」，硬套程式碼動態效果反而會顯得生硬多餘。</p>
+<p class="tn">〔譯者補充〕原文中提到的「用程式碼寫影片動態效果」，在業界常見的底層技術包含 Remotion、HTML/CSS/Canvas 或 Motion Canvas 等框架，本質上是把每一幀（Frame）畫面寫成可程式化控制的網頁或向量動畫，再渲染成影片檔。</p>
+
+<h2>邏輯鏈與證據鏈</h2>
+<p>作者之所以斷言「整個生產流程都會隨之變化」，背後是一條從「生產要素稀缺度翻轉」推導出的因果鏈：</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 340 356" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>動態效果充裕化因果論證樹</title>
+<desc>呈現前提「動態效果由稀缺變充裕」如何推導出「剪輯順序反轉」與「專案資產可複用」，最終帶來產出效率躍升與創作重心回歸的證據鏈。</desc>
+<defs>
+  <marker id="t-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1,1 L7,4 L1,7" fill="none" stroke="#5a6580" stroke-width="1.3"/>
+  </marker>
+</defs>
+<rect width="340" height="356" fill="#ffffff"/>
+<path d="M170,84 L170,104 L88,104 L88,122" fill="none" stroke="#8a96a8" stroke-width="1.2" marker-end="url(#t-arr)"/>
+<path d="M170,104 L252,104 L252,122" fill="none" stroke="#8a96a8" stroke-width="1.2" marker-end="url(#t-arr)"/>
+<path d="M88,212 L88,228 L170,228 L170,244" fill="none" stroke="#8a96a8" stroke-width="1.2" marker-end="url(#t-arr)"/>
+<path d="M252,212 L252,228 L170,228" fill="none" stroke="#8a96a8" stroke-width="1.2"/>
+<rect x="26" y="14" width="288" height="70" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.8"/>
+<text x="170" y="42" text-anchor="middle" font-size="13" font-weight="700" fill="#1d3a5c">前提：動態效果由稀缺變充裕</text>
+<text x="170" y="65" text-anchor="middle" font-size="12" fill="#3a4a5c">AI 寫程式直出，取代 AE 手調關鍵幀</text>
+<rect x="14" y="122" width="148" height="90" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="88" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">推論一：剪輯反轉</text>
+<text x="88" y="171" text-anchor="middle" font-size="12" fill="#3a4a5c">先出整段動態素材</text>
+<text x="88" y="193" text-anchor="middle" font-size="12" fill="#3a4a5c">再挑段落換回口播</text>
+<rect x="178" y="122" width="148" height="90" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="252" y="149" text-anchor="middle" font-size="12" font-weight="700" fill="#1a1a1a">推論二：資產複用</text>
+<text x="252" y="171" text-anchor="middle" font-size="12" fill="#3a4a5c">保留可編修專案檔</text>
+<text x="252" y="193" text-anchor="middle" font-size="12" fill="#3a4a5c">累積 UI 演示元件庫</text>
+<rect x="20" y="244" width="300" height="96" rx="6" fill="#fafbfc" stroke="#8a96a8" stroke-width="1.2"/>
+<text x="170" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#1d6fb8">結論與證據（作者團隊一年親身實測）</text>
+<text x="170" y="295" text-anchor="middle" font-size="12" fill="#1a1a1a">一天極限從 1.5 分鐘躍升至 4–5 分鐘</text>
+<text x="170" y="318" text-anchor="middle" font-size="12" fill="#3a4a5c">人力從拉曲線解放，回歸故事、實拍與審片</text>
+</svg>
+</div>
+<figcaption>因果論證樹：原文所有時間與額度數據皆來自作者團隊近一年的親身製作經驗，非外部研究統計。</figcaption>
+</figure>
+
+<ul>
+<li><strong>產出速度實測（親身經驗）</strong>：一年前做 1.5 分鐘影片一天完工已是極限；導入程式碼動態效果後，同類型 4–5 分鐘影片有時一天就能極限做完，本文配套的 7 分鐘完整解說影片則從頭到尾花費約 4 天。</li>
+<li><strong>極限案例與成本基準（親身經驗）</strong>：DeepSeek Harness 一期中，直接將 4.5 分鐘口播與資料交給 Claude 直出動態效果，使用 100 美元方案跑了兩天、消耗近 4 輪 5 小時額度；日常分段實測則為 1 輪 5 小時額度約產出兩段 1 分鐘片段。</li>
+<li><strong>細節效率案例（親身經驗）</strong>：自然語言找素材耗時 2 分 25 秒即從大量 DJI 編號檔定位出 15 秒片段；AI 匹配白天色調產出 LUT 耗時 10 分 23 秒；飯店悶聲修音兩輪分別耗時 4 分 34 秒與 41 分 42 秒。</li>
+</ul>
+
+<h2>原文金句</h2>
+
+<blockquote>
+<p>「當一個曾經極其稀缺的東西，開始變得相對充裕，整個生產流程都會隨之發生變化。」</p>
+<p class="src">——第四章〈程式碼動態效果〉（適合在團隊討論「引入 AI 不只是加速舊流程，而是該重寫流程」時引用）</p>
+</blockquote>
+
+<blockquote>
+<p>「你也不需要知道音訊處理裡面那些專業的參數到底叫什麼。你只需要有正常的聽感，能告訴 AI 哪裡不對勁就行了。」</p>
+<p class="src">——第二章〈粗剪與原始素材處理〉（適合點破非專業人士使用 AI 工具的門檻：品味與判斷力比背參數重要）</p>
+</blockquote>
+
+<blockquote>
+<p>「影片模型擅長產生複雜、有質感的畫面，程式碼則擅長精準地控制元素之間的關係。」</p>
+<p class="src">——第四章第 3 節〈讓程式碼模型去二次魔改 AI 影片〉（適合解釋多工具混合工作流程的分工邏輯）</p>
+</blockquote>
+
+<blockquote>
+<p>「以前，想像力常常要向生產力妥協。現在，生產力終於開始追趕我們的想像力了。」</p>
+<p class="src">——〈寫在最後〉（適合作為 AI 創作分享或簡報的收尾金句）</p>
+</blockquote>
+
+<h2>怎麼開始</h2>
+<p>不需要第一天就重做整套五步流程，先從「一段 30–60 秒的解說段落」跑通一次閉環，把審美規則與專案檔存下來，下一支片就會明顯變快：</p>
+
+<figure class="dgf">
+<div class="dg-wrap">
+<svg class="dg" viewBox="0 0 360 366" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>程式碼動態效果起步與資產沉澱閉環圖</title>
+<desc>展示從分段餵入素材、AI 直出初版、審片打點、批次返修到沉澱複用的五站循環，以及將審美 Skill 與專案檔寫回中央共用資產庫的虛線回饋。</desc>
+<defs>
+  <marker id="l-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1,1 L7,4 L1,7" fill="none" stroke="#5a6580" stroke-width="1.3"/>
+  </marker>
+  <marker id="l-arr-b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M1,1 L7,4 L1,7" fill="none" stroke="#1d6fb8" stroke-width="1.3"/>
+  </marker>
+</defs>
+<rect width="360" height="366" fill="#ffffff"/>
+<path d="M274,46 L294,46 L294,94" fill="none" stroke="#8a96a8" stroke-width="1.3" marker-end="url(#l-arr)"/>
+<path d="M294,162 L294,276" fill="none" stroke="#8a96a8" stroke-width="1.3" marker-end="url(#l-arr)"/>
+<path d="M204,310 L156,310" fill="none" stroke="#8a96a8" stroke-width="1.3" marker-end="url(#l-arr)"/>
+<path d="M66,276 L66,162" fill="none" stroke="#8a96a8" stroke-width="1.3" marker-end="url(#l-arr)"/>
+<path d="M66,94 L66,46 L86,46" fill="none" stroke="#8a96a8" stroke-width="1.3" marker-end="url(#l-arr)"/>
+<path d="M228,276 L228,256" fill="none" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#l-arr-b)"/>
+<path d="M132,162 L132,182" fill="none" stroke="#1d6fb8" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#l-arr-b)"/>
+<path d="M228,182 L228,162" fill="none" stroke="#8a96a8" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#l-arr)"/>
+<rect x="86" y="12" width="188" height="68" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="180" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">1. 切分單段素材</text>
+<text x="180" y="61" text-anchor="middle" font-size="13" fill="#3a4a5c">粗剪口播＋文案＋參考圖</text>
+<rect x="204" y="94" width="144" height="68" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="276" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">2. 程式碼直出</text>
+<text x="276" y="143" text-anchor="middle" font-size="13" fill="#3a4a5c">套開源風格初版</text>
+<rect x="204" y="276" width="144" height="70" rx="6" fill="#f3f8fc" stroke="#1d6fb8" stroke-width="1.8"/>
+<text x="276" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="#1d3a5c">3. 逐幀審片打點</text>
+<text x="276" y="326" text-anchor="middle" font-size="13" fill="#1d3a5c">圈選記時間戳記</text>
+<rect x="12" y="276" width="144" height="70" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="84" y="305" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">4. 清單批次返修</text>
+<text x="84" y="326" text-anchor="middle" font-size="13" fill="#3a4a5c">一次交 AI 修正</text>
+<rect x="12" y="94" width="144" height="68" rx="6" fill="#fafbfc" stroke="#c9d3de" stroke-width="1.2"/>
+<text x="84" y="122" text-anchor="middle" font-size="13" font-weight="700" fill="#1a1a1a">5. 沉澱可複用</text>
+<text x="84" y="143" text-anchor="middle" font-size="13" fill="#3a4a5c">補進規矩與元件</text>
+<rect x="74" y="182" width="212" height="74" rx="6" fill="#f3f8fc" stroke="#8a96a8" stroke-width="1.4"/>
+<text x="180" y="212" text-anchor="middle" font-size="13" font-weight="700" fill="#1d6fb8">共用資產庫（Hub）</text>
+<text x="180" y="235" text-anchor="middle" font-size="13" fill="#1d3a5c">審美 Skill ＋ UI 專案檔</text>
+</svg>
+</div>
+<figcaption>起步與資產沉澱閉環：每跑完一段 1 分鐘影片，就把審片踩過的坑寫回審美 Skill、保留專案檔，讓下一段越做越快。</figcaption>
+</figure>
+
+<ol>
+<li><strong>今天 10 分鐘最小動作：用開源風格範本跑出第一段 30 秒動態效果</strong><br>
+從自己最近寫過的一段 100–150 字解說文案切出一段，直接貼入作者提供的提示詞（prompt）範本，把 <a href="https://github.com/Vincentwei1021/mg-styles-15">mg-styles-15</a> 專案連結附給 Claude，請它挑一種最搭的風格直出動畫。<br>
+<em>驗收標準</em>：拿到一段不需開 AE 就能播放的動態效果影片，且資訊與文案一致無錯字。</li>
+
+<li><strong>這週放進流程的一步：建立你的「5 條審美 Skill 負面清單」</strong><br>
+在專案資料夾開一份純文字檔（例如 <code>video-style-skill.md</code>），每次交辦 AI 做畫面時一併附上，先照抄這五條當起步檢查表：
+<div class="code">
+<p class="code-lab">可直接複製的審美 Skill 起步清單（依原文第四章整理）</p>
+<pre>- [ ] 禁止簡報（PPT）條列排版與滿屏大字報
+- [ ] 四周保留充足安全邊距，文字不貼邊
+- [ ] 不直接把參考截圖原樣貼上畫面，改用重繪或結構化元素呈現
+- [ ] 頁面切換與元素進出皆須有平滑過渡動畫，避免硬切
+- [ ] 凡涉及真實產品功能與流程，須先對照真實截圖核對無誤</pre>
+</div>
+<em>驗收標準</em>：下一支影片做完初版時，能對照這 5 條逐項勾選，並把新踩到的視覺地雷（如字級太小、停留太久）補寫成第 6 條。</li>
+
+<li><strong>進階一步：把「白話回饋」套用在找素材、調色或修音上</strong><br>
+下次遇到白天與夜間補拍色差、出差錄音太悶，或相機編號檔太難翻找時，把檔案放進同一個資料夾，直接用白話告訴 Codex「哪裡聽起來／看起來不對勁」或「幫我找講到 ○○ 的秒數」，要求它輸出 LUT、對比音檔或時間段清單。<br>
+<em>驗收標準</em>：在不背任何 EQ 或調色參數的前提下，15 分鐘內拿到一份可直接匯入剪輯軟體套用的 LUT 檔或標好時間段的素材清單。</li>
+</ol>
+</section>
+<footer>原文：数字生命卡兹克〈毫無保留地分享一下，我們折騰了一整年的 AI＋短影音全套工作流程〉。繁體中文翻譯，僅供個人閱讀。</footer>
+</main>
+</body>
+</html>
